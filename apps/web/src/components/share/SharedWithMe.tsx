@@ -12,6 +12,7 @@ import { usePrefs } from "../../lib/prefs.ts";
 import { addShare, moveShare, reconnectShare, type RemoteShare, removeShare, renameShare, startSharedChat, useRemotes } from "../../lib/remotes.ts";
 import { openSession, toast } from "../../lib/store.ts";
 import { Button, Field, Input, Textarea } from "../ui.tsx";
+import { SnapshotImport } from "./SnapshotImport.tsx";
 import { ShareTexts } from "./texts.ts";
 
 const M = defineMessages({
@@ -291,14 +292,17 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 					<Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} maxLength={60} />
 				</Field>
 				{error && <p className="text-sm text-rose-400">{error}</p>}
-				<div className="flex justify-end gap-2">
+				<div className="flex items-center justify-between gap-2">
+<SnapshotImport onDone={onClose} />
+<div className="flex gap-2">
 					<Button variant="ghost" onClick={onClose}>
 						{t("cancel")}
 					</Button>
 					<Button variant="primary" disabled={!text.trim()} onClick={submit}>
 						{t("add")}
 					</Button>
-				</div>
+</div>
+</div>
 			</div>
 		</div>,
 		document.body,

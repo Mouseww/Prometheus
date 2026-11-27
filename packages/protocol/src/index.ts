@@ -369,6 +369,35 @@ export interface ShareCreateInput {
 	expiresAt?: number;
 }
 
+// ---------- Snapshot sharing: a copy the other person continues on their own machine ----------
+
+export interface SnapshotFile {
+	/** Relative to the working folder, forward slashes. */
+	path: string;
+	/** File bytes, base64. */
+	data: string;
+}
+
+/** What a snapshot file holds once unpacked. */
+export interface SnapshotBundle {
+	v: 1;
+	name?: string;
+	createdAt: number;
+	/** Who made it, as the exporter's machine names itself. */
+	from?: string;
+	messages: ChatMessage[];
+	files: SnapshotFile[];
+}
+
+export interface SnapshotExported {
+	/** The saved `.psnap` file, in the Downloads folder of the machine running this server. */
+	path: string;
+	messages: number;
+	files: number;
+	/** Files left out (credentials, too large, over the limit). */
+	skipped: number;
+}
+
 export interface ShareUpdateInput {
 	id: string;
 	label?: string;
@@ -1410,6 +1439,10 @@ export interface RpcMethods {
 	/** Point-to-point sharing; the server lets only the machine's own user call these. `token` is shown once. */
 	"share.create": { params: ShareCreateInput; result: { grant: ShareGrantView; token: string } };
 	"share.list": { params: Record<string, never>; result: ShareGrantView[] };
+	/** Packs a chat (and, when asked, its working folder's files) into a snapshot the other person imports. Local user only. */
+	"snapshot.export": { params: { sessionId: string; includeFiles: boolean }; result: SnapshotExported };
+	/** Continues a snapshot here as a new chat. `dir` is where its files unpack; absent means a new folder under Documents. Local user only. */
+	"snapshot.import": { params: { data: string; dir?: string }; result: SessionSnapshot };
 	"share.update": { params: ShareUpdateInput; result: ShareGrantView };
 	"share.revoke": { params: { id: string }; result: ShareGrantView };
 	/** For a share guest: its own grant (level, ceiling, scope), so the guest's screens can hide what it may not do. */

@@ -213,7 +213,14 @@ describe("network access (end to end)", () => {
 		expect(isConn(viaProxy)).toBe(true);
 		if (isConn(viaProxy)) viaProxy.ws.close();
 		const crossSite = await connect(LAN, { host: "agent.example.com", origin: "https://evil.example.com" });
-		expect(isConn(crossSite)).toBe(false);
+		// A share guest's own Prometheus runs at its own origin, so the socket opens; but from a foreign origin only a
+		// share token can sign in. The owner's password and session token are refused there.
+		expect(isConn(crossSite)).toBe(true);
+		if (isConn(crossSite)) {
+			await crossSite.next(type("hello"));
+			crossSite.send({ type: "login", password: PASSWORD });
+			expect(await crossSite.closed).toBe(4003);
+		}
 	});
 
 	it("keeps plugin routes behind the password on the network listener", async () => {

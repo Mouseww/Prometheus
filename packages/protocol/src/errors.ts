@@ -19,6 +19,8 @@ export const ERROR_PARAMS = {
 	shareOutOfScope: [],
 	shareModeTooHigh: ["mode"],
 	shareLocalOnly: [],
+	snapshotInvalid: [],
+	snapshotNoSession: [],
 	workspaceNotFound: ["id"],
 	workdirNotFound: ["dir"],
 	dirNotFound: ["dir"],

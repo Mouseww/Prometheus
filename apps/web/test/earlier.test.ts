@@ -6,7 +6,7 @@ vi.stubGlobal("window", globalThis);
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
 vi.stubGlobal("requestAnimationFrame", (fn: () => void) => setTimeout(fn, 0));
 vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }));
-vi.stubGlobal("document", { documentElement: { classList: { add: () => undefined, remove: () => undefined, toggle: () => undefined }, style: { setProperty: () => undefined }, dataset: {} }, addEventListener: () => undefined, visibilityState: "visible" });
+vi.stubGlobal("document", { querySelector: () => ({}), documentElement: { classList: { add: () => undefined, remove: () => undefined, toggle: () => undefined }, style: { setProperty: () => undefined }, dataset: {} }, addEventListener: () => undefined, visibilityState: "visible" });
 // The store reads browser globals while loading, so it is imported after they exist.
 const { deleteMessage, loadEarlier, openSession, useStore } = await import("../src/lib/store.ts");
 
@@ -40,6 +40,9 @@ describe("a conversation opened with only its latest turns", () => {
 	beforeEach(() => {
 		calls = [];
 		const client = {
+			clientFor() {
+				return this;
+			},
 			subscribe: () => undefined,
 			unsubscribe: () => undefined,
 			rpc: async (method: string, params: Record<string, unknown>) => {
@@ -89,7 +92,7 @@ describe("prefetching and full tool results", () => {
 	it("asks the server to warm a hovered conversation once, after a short pause, and not the open one", async () => {
 		vi.useFakeTimers();
 		const calls: string[] = [];
-		const client = { subscribe: () => undefined, unsubscribe: () => undefined, rpc: async (m: string, p: { sessionId?: string }) => (calls.push(`${m}:${p.sessionId}`), null) };
+		const client = { clientFor() { return this; }, subscribe: () => undefined, unsubscribe: () => undefined, rpc: async (m: string, p: { sessionId?: string }) => (calls.push(`${m}:${p.sessionId}`), null) };
 		useStore.setState({ client: client as never, session: { id: "open" } as never });
 		const { prefetchSession } = await import("../src/lib/store.ts");
 		prefetchSession("open");
@@ -105,7 +108,7 @@ describe("prefetching and full tool results", () => {
 
 	it("fetches the untruncated tool result of the open conversation", async () => {
 		const { fetchToolResult } = await import("../src/lib/store.ts");
-		const client = { subscribe: () => undefined, unsubscribe: () => undefined, rpc: async (m: string, p: unknown) => (m === "session.toolResult" ? { content: [{ type: "text", text: "all of it" }], p } : null) };
+		const client = { clientFor() { return this; }, subscribe: () => undefined, unsubscribe: () => undefined, rpc: async (m: string, p: unknown) => (m === "session.toolResult" ? { content: [{ type: "text", text: "all of it" }], p } : null) };
 		useStore.setState({ client: client as never, session: { id: "s1" } as never });
 		expect(await fetchToolResult("t1")).toEqual([{ type: "text", text: "all of it" }]);
 	});

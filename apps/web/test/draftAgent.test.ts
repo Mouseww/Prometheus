@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.stubGlobal("window", globalThis);
 vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined }));
-vi.stubGlobal("document", { documentElement: { classList: { add: () => undefined, remove: () => undefined, toggle: () => undefined }, style: { setProperty: () => undefined }, dataset: {} }, addEventListener: () => undefined, visibilityState: "visible" });
+vi.stubGlobal("document", { querySelector: () => ({}), documentElement: { classList: { add: () => undefined, remove: () => undefined, toggle: () => undefined }, style: { setProperty: () => undefined }, dataset: {} }, addEventListener: () => undefined, visibilityState: "visible" });
 vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined, removeItem: () => undefined });
 vi.stubGlobal("requestAnimationFrame", (fn: () => void) => setTimeout(fn, 0));
 // The store reads browser globals while loading, so it is imported after they exist.
@@ -41,6 +41,9 @@ describe("setDraftAgent", () => {
 	beforeEach(() => {
 		calls = [];
 		const client = {
+			clientFor() {
+				return this;
+			},
 			subscribe: () => undefined,
 			unsubscribe: () => undefined,
 			rpc: async (method: string, params: Record<string, unknown>) => {

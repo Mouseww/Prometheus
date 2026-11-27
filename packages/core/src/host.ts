@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, hostname } from "node:os";
 import { dirname, join } from "node:path";
 import { DEFAULT_CATALOG_URL, listModels, matchModelDefaults, mergeGatewayUpdate, type ModelCatalog, parseModelCatalog, redactGateway } from "@prometheus/gateway";
 import type { AgentRunOptions, AgentRunResult, OpenSessionOptions, PrometheusPlugin, StreamPublishOptions } from "@prometheus/plugin-sdk";
@@ -51,6 +51,7 @@ import {
 import { ToolBus } from "./agent/bus/tool-bus.ts";
 import { isShareIdentity, ShareGuard } from "./share/guard.ts";
 import { modeWithin } from "./share/policy.ts";
+import { collectFiles, packBundle, saveSnapshotFile, SNAPSHOT_VERSION, snapshotSlug, unpackBundle, writeFiles } from "./share/snapshot.ts";
 import { ShareStore, viewOf } from "./share/store.ts";
 import { bundledClaudeBinary, bundledClaudeVersion, ClaudeCodeRuntime } from "./agent/claude-code/cc-runtime.ts";
 import { CodexRuntime } from "./agent/codex/codex-runtime.ts";
@@ -1798,6 +1799,28 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 		"plugin.list": () => this.runtime.plugins.list(),
 		"plugin.compatibility": () => this.runtime.plugins.compatibility(),
+		"snapshot.export": async ({ sessionId, includeFiles }) => {
+			if (!(await this.sessionExists(sessionId))) throw new AppError("snapshotNoSession");
+			const live = await this.open(sessionId);
+			const state = live.session.snapshotState();
+			const { files, skipped } = includeFiles ? await collectFiles(state.cwd) : { files: [], skipped: [] };
+			const name = state.name?.trim() || undefined;
+			const data = packBundle({ v: SNAPSHOT_VERSION, ...(name ? { name } : {}), createdAt: Date.now(), from: hostname(), messages: state.messages, files });
+			const path = await saveSnapshotFile(join(homedir(), "Downloads"), snapshotSlug(name), data);
+			return { path, messages: state.messages.length, files: files.length, skipped: skipped.length };
+		},
+		"snapshot.import": async ({ data, dir }) => {
+			const bundle = unpackBundle(data);
+			const wanted = dir?.trim();
+			const target = wanted ? normalizeDir(wanted) : join(homedir(), "Documents", "Prometheus Snapshots", `${snapshotSlug(bundle.name)}-${Date.now().toString(36)}`);
+			await mkdir(target, { recursive: true });
+			await writeFiles(target, bundle.files);
+			await this.workspaces.add(target);
+			const live = await this.attach((init) => this.needPi.create({ ...init, cwd: normalizeDir(target), history: bundle.messages }));
+			live.session.setName(bundle.name ? `${bundle.name} (snapshot)` : "Snapshot");
+			this.listener.sessionsChanged();
+			return this.snapshot(live);
+		},
 		"share.create": async (input) => {
 			const scope = input?.scope;
 			const exists =

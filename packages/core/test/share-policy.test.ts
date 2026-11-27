@@ -49,7 +49,7 @@ describe("share policy: every RPC method against every level", () => {
 	});
 
 	it("never opens the dangerous methods, whatever the level", () => {
-		const dangerous = ["message.fork", "session.switchRuntime", "sync.exportSession", "sync.export", "session.delete", "settings.set", "gateway.list", "plugin.call", "plugin.install", "workspace.add", "fs.dirs", "system.open", "network.set", "runtime.env", "share.create", "share.list", "share.update", "share.revoke", "agent.install", "kb.search", "usage.stats", "panel.link"];
+		const dangerous = ["message.fork", "session.switchRuntime", "sync.exportSession", "sync.export", "session.delete", "settings.set", "gateway.list", "plugin.call", "plugin.install", "workspace.add", "fs.dirs", "system.open", "network.set", "runtime.env", "share.create", "share.list", "share.update", "share.revoke", "snapshot.export", "snapshot.import", "agent.install", "kb.search", "usage.stats", "panel.link"];
 		for (const m of dangerous) expect(allowed(grant({ level: "operate" }), m, { sessionId: "s1" }), m).toBe(false);
 	});
 
