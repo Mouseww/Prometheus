@@ -26,11 +26,15 @@ import { BranchPicker } from "./BranchPicker.tsx";
 import { SessionChanges } from "./SessionChanges.tsx";
 import { WorktreePanel, WorktreeSwitch } from "./WorktreePanel.tsx";
 import { PersonalChip, WorkspaceChip, WorkspacePicker } from "./WorkspacePicker.tsx";
+import { useSharedGrant } from "../lib/remotes.ts";
+import { modesFor, settingsLocked } from "../lib/share.ts";
 
 const M = defineMessages({
 	zh: {
 		placeholder: "向 Agent 下达任务，输入 / 查看命令",
 		placeholderStreaming: "回复中… 按“{mode}”发送  (Esc 中断)",
+		placeholderViewOnly: "对方只给了你查看权限，不能在这里发消息",
+		sharedLocked: "共享会话：用的是对方的模型和设置，对方没有给你修改的权限",
 		steer: "插队",
 		followUp: "排队",
 		steerHint: "在当前工具调用结束后立即插入",
@@ -84,6 +88,8 @@ const M = defineMessages({
 	en: {
 		placeholder: "Give the agent a task, type / for commands",
 		placeholderStreaming: "Replying… sends as \"{mode}\"  (Esc to stop)",
+		placeholderViewOnly: "The owner shared this chat for viewing only; you cannot send messages here.",
+		sharedLocked: "Shared chat: it runs on the owner's models and settings, and they did not let you change them",
 		steer: "Steer",
 		followUp: "Queue",
 		steerHint: "Insert right after the current tool call",
@@ -206,6 +212,7 @@ function ModelPicker() {
 	const models = useStore((s) => s.models);
 	const gateways = useStore((s) => s.gateways);
 	const current = useStore((s) => s.session?.model ?? s.draftModel);
+	const locked = settingsLocked(useSharedGrant(useStore((s) => s.session?.id)));
 	const { open, setOpen, ref } = usePopover();
 	const [q, setQ] = useState("");
 	const aliases = usePrefs((p) => p.modelAliases);
@@ -237,12 +244,13 @@ function ModelPicker() {
 		<div ref={ref} className="min-w-0 max-w-full md:relative md:max-w-80">
 			<button
 				type="button"
+				disabled={locked}
 				onClick={() => setOpen(!open)}
 				className={clsx(
-					"flex w-full min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors",
-					current ? "text-ink-300 hover:bg-ink-800 hover:text-ink-100" : "bg-ember-500/10 text-ember-300 hover:bg-ember-500/15",
+					"flex w-full min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors disabled:cursor-default",
+					current ? "text-ink-300 enabled:hover:bg-ink-800 enabled:hover:text-ink-100" : "bg-ember-500/10 text-ember-300 enabled:hover:bg-ember-500/15",
 				)}
-				title={current ? `${channel} / ${info?.name ?? current.id}
+				title={locked ? t("sharedLocked") : current ? `${channel} / ${info?.name ?? current.id}
 ${current.provider}/${current.id}` : undefined}
 			>
 				<Cpu className="size-3.5 shrink-0" />
@@ -425,6 +433,7 @@ function EffortPicker() {
 	const t = useT(M);
 	const levels = useStore((s) => s.session?.availableThinkingLevels ?? NO_LEVELS);
 	const level = useStore((s) => s.session?.thinkingLevel ?? "off");
+	const locked = settingsLocked(useSharedGrant(useStore((s) => s.session?.id)));
 	const { open, setOpen, ref } = usePopover();
 	if (levels.length <= 1) return null;
 
@@ -437,9 +446,10 @@ function EffortPicker() {
 		<div ref={ref} className="shrink-0 md:relative">
 			<button
 				type="button"
+				disabled={locked}
 				onClick={() => setOpen(!open)}
-				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-ink-800", level === "off" ? "text-ink-400 hover:text-ink-200" : "text-ember-300")}
-				title={t("effort")}
+				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors enabled:hover:bg-ink-800 disabled:cursor-default", level === "off" ? "text-ink-400 enabled:hover:text-ink-200" : "text-ember-300")}
+				title={locked ? t("sharedLocked") : t("effort")}
 			>
 				<Brain className="size-3.5" />
 				<EffortBars value={lit} total={steps.length} />
@@ -495,6 +505,9 @@ let appliedEditorNonce = 0;
 export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const t = useT(M);
 	const session = useStore((s) => s.session);
+	const sharedGrant = useSharedGrant(session?.id);
+	const viewOnly = sharedGrant?.level === "view";
+	const mirrored = viewOnly;
 	const home = useStore((s) => s.assistant?.home ?? null);
 	// A blank chat in the assistant's home is personal whatever tab is selected: it must not offer a project chooser.
 	const personalSpace = useSpace() === "personal" || (newChat && !!session && sessionSpace(session, home) === "personal");
@@ -735,7 +748,9 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		if (e.key === "Tab" && e.shiftKey) {
 			e.preventDefault();
 			const { session: s, draftPermission } = useStore.getState();
-			void setPermissionMode(nextPermissionMode(s?.permissionMode ?? draftPermission));
+			const current = s?.permissionMode ?? draftPermission;
+			const next = nextPermissionMode(current, modesFor(sharedGrant));
+			if (next !== current) void setPermissionMode(next);
 			return;
 		}
 		if (showMention && !e.nativeEvent.isComposing) {
@@ -949,7 +964,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					onKeyDown={onKeyDown}
 					onPaste={onPaste}
 					rows={1}
-					placeholder={streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
+					disabled={mirrored}
+					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
 					className="block max-h-64 w-full resize-none bg-transparent py-3.5 pr-9 pb-2 pl-4 text-[15px] text-ink-100 placeholder:text-ink-500 focus:outline-none"
 				/>
 				</div>

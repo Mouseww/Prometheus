@@ -24,6 +24,7 @@ import {
 	Plus,
 	PuzzleIcon,
 	Settings,
+	Share2,
 	Trash2,
 	X,
 } from "lucide-react";
@@ -55,6 +56,8 @@ import {
 	useStore,
 } from "../lib/store.ts";
 import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
+import { ShareDialog } from "./share/ShareDialog.tsx";
+import { SharedWithMe } from "./share/SharedWithMe.tsx";
 import { usePopover } from "./TitleBar.tsx";
 
 const M = defineMessages({
@@ -87,6 +90,7 @@ const M = defineMessages({
 		messages: "{n} 条",
 		archived: "已归档 ({n})",
 		rename: "重命名",
+		share: "分享…",
 		archive: "归档",
 		unarchive: "取消归档",
 		delete: "删除",
@@ -131,6 +135,7 @@ const M = defineMessages({
 		messages: "{n} msgs",
 		archived: "Archived ({n})",
 		rename: "Rename",
+		share: "Share…",
 		archive: "Archive",
 		unarchive: "Unarchive",
 		delete: "Delete",
@@ -194,6 +199,9 @@ function FloatingMenu({ anchor, width, onClose, children }: { anchor: RefObject<
 function SessionMenu({ s, onRename }: { s: SessionSummary; onRename: () => void }) {
 	const t = useT(M);
 	const { open, setOpen, ref } = usePopover();
+	const [sharing, setSharing] = useState(false);
+	// Sharing is managed on the machine itself only (the server refuses share.* from anywhere else).
+	const canShare = useStore((st) => st.client?.local ?? false);
 	const title = s.name || localizeError(s.firstMessage ?? "") || t("newSession");
 	return (
 		<div ref={ref} className="relative" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
@@ -217,6 +225,18 @@ function SessionMenu({ s, onRename }: { s: SessionSummary; onRename: () => void 
 					>
 						<Pencil className="size-3.5" /> {t("rename")}
 					</button>
+					{canShare && (
+						<button
+							type="button"
+							className={clsx(menuItem, "text-ink-200 hover:bg-ink-800")}
+							onClick={() => {
+								setOpen(false);
+								setSharing(true);
+							}}
+						>
+							<Share2 className="size-3.5" /> {t("share")}
+						</button>
+					)}
 					<button
 						type="button"
 						className={clsx(menuItem, "text-ink-200 hover:bg-ink-800")}
@@ -239,6 +259,7 @@ function SessionMenu({ s, onRename }: { s: SessionSummary; onRename: () => void 
 					</button>
 				</FloatingMenu>
 			)}
+			{sharing && <ShareDialog scope={{ kind: "session", sessionId: s.id }} name={title} onClose={() => setSharing(false)} />}
 		</div>
 	);
 }
@@ -394,6 +415,8 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 	const archived = sessions.filter((s) => s.archived);
 	const menu = usePopover();
 	const [foldersOf, setFoldersOf] = useState<WorkspaceInfo | null>(null);
+	const [sharing, setSharing] = useState(false);
+	const canShare = useStore((st) => st.client?.local ?? false);
 	// One collapsed workspace at a time per app run (plus whichever is open), remembered per folder.
 	const open = useExpanded(w.id);
 	// Opening a chat in here is a request to see this workspace, not to leave it folded.
@@ -453,6 +476,18 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 							>
 								<FolderPlus className="size-3.5" /> {t("manageFolders")}
 							</button>
+							{canShare && (
+								<button
+									type="button"
+									className={clsx(menuItem, "text-ink-200 hover:bg-ink-800")}
+									onClick={() => {
+										menu.setOpen(false);
+										setSharing(true);
+									}}
+								>
+									<Share2 className="size-3.5" /> {t("share")}
+								</button>
+							)}
 							<button
 								type="button"
 								className={clsx(menuItem, "text-rose-400 hover:bg-rose-400/10")}
@@ -470,6 +505,7 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 					<Plus className="size-4" />
 				</button>
 				{foldersOf && <WorkspaceFolders existing={foldersOf} onClose={() => setFoldersOf(null)} />}
+				{sharing && <ShareDialog scope={{ kind: "workspace", workspaceId: w.id }} name={w.name} onClose={() => setSharing(false)} />}
 			</div>
 			<Collapse open={open.isOpen}>
 				<div className="mt-0.5 ml-3 space-y-0.5 border-l border-ink-800 pl-1.5">
@@ -657,6 +693,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				{workspaces.map((w) => (
 					<WorkspaceGroup key={w.id} w={w} sessions={grouped.get(w.id) ?? []} activeId={openingId ?? active?.id} current={active?.workspaceId === w.id} />
 				))}
+				<SharedWithMe activeId={openingId ?? active?.id} />
 			</div>
 				</>
 			)}

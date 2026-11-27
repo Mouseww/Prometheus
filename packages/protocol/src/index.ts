@@ -330,6 +330,61 @@ export interface RuntimeInfo {
 	capabilities: RuntimeCapabilities;
 }
 
+/** Who is calling. Absent means the machine's own user. Only a point-to-point share guest carries an identity here. */
+export interface Identity {
+	userId: string;
+	name?: string;
+	/** Present when the caller came in with a point-to-point share credential; the grant decides everything it may do. */
+	share?: { grantId: string };
+}
+
+// ---------- Point-to-point sharing (docs/superpowers/specs/2026-11-25-p2p-share-design.md) ----------
+
+/** view: read only. chat: also send, abort, start chats in a shared workspace. operate: also answer permission requests and switch modes up to the ceiling. */
+export type ShareLevel = "view" | "chat" | "operate";
+export type ShareScope = { kind: "workspace"; workspaceId: string } | { kind: "session"; sessionId: string };
+/** The highest permission mode a guest may drive the agent in; auto and bypassPermissions are never shareable. */
+export type ShareMaxMode = "default" | "acceptEdits";
+export type ShareStatus = "active" | "paused" | "revoked";
+
+/** A grant as the owner (and the guest it belongs to) sees it: never the secret or its hash. */
+export interface ShareGrantView {
+	id: string;
+	label: string;
+	scope: ShareScope;
+	level: ShareLevel;
+	maxMode: ShareMaxMode;
+	status: ShareStatus;
+	/** Milliseconds since the epoch. */
+	expiresAt?: number;
+	createdAt: number;
+	lastSeenAt?: number;
+}
+
+export interface ShareCreateInput {
+	label: string;
+	scope: ShareScope;
+	level: ShareLevel;
+	maxMode: ShareMaxMode;
+	expiresAt?: number;
+}
+
+export interface ShareUpdateInput {
+	id: string;
+	label?: string;
+	level?: ShareLevel;
+	maxMode?: ShareMaxMode;
+	/** revoked is final: use share.revoke, and a revoked grant cannot be changed back. */
+	status?: "active" | "paused";
+	/** null removes the expiry. */
+	expiresAt?: number | null;
+}
+
+/** Who made an RPC call. No identity means the machine's own user (token, password or loopback). */
+export interface Caller {
+	identity?: Identity;
+}
+
 export interface SessionSummary {
 	id: string;
 	name?: string;
@@ -1352,6 +1407,14 @@ export interface RpcMethods {
 	"network.set": { params: NetworkPatch; result: NetworkStatus };
 	"runtime.env": { params: RuntimeEnv; result: null };
 
+	/** Point-to-point sharing; the server lets only the machine's own user call these. `token` is shown once. */
+	"share.create": { params: ShareCreateInput; result: { grant: ShareGrantView; token: string } };
+	"share.list": { params: Record<string, never>; result: ShareGrantView[] };
+	"share.update": { params: ShareUpdateInput; result: ShareGrantView };
+	"share.revoke": { params: { id: string }; result: ShareGrantView };
+	/** For a share guest: its own grant (level, ceiling, scope), so the guest's screens can hide what it may not do. */
+	"share.whoami": { params: Record<string, never>; result: ShareGrantView };
+
 	"session.list": { params: Record<string, never>; result: SessionSummary[] };
 	"session.create": { params: { cwd?: string; name?: string; runtime?: RuntimeKind; agent?: string; /** Chosen model; its provider decides where traffic goes. */ model?: ModelRef; gateway?: GatewayChoice; /** Isolate the chat in its own worktree; absent follows the settings. */ worktree?: boolean }; result: SessionSnapshot };
 	"runtime.list": { params: Record<string, never>; result: RuntimeInfo[] };
@@ -1549,6 +1612,8 @@ export type ServerFrame =
 	 */
 	| { type: "plugin.event"; plugin: string; topic: string; data: unknown; binary?: Uint8Array }
 	| { type: "gateways.changed" }
+	/** Sent to a share guest when the owner changed its grant (level, mode ceiling, label) while it stays usable. */
+	| { type: "share.changed"; grant: ShareGrantView }
 	| { type: "pong" }
 	| { type: "error"; message: string };
 

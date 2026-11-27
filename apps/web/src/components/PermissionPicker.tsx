@@ -2,6 +2,8 @@ import clsx from "clsx";
 import { Bot, Check, ChevronDown, ClipboardList, FilePen, Hand, ShieldAlert } from "lucide-react";
 import { PERMISSION_MODES, type PermissionMode } from "@prometheus/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { useSharedGrant } from "../lib/remotes.ts";
+import { modesFor } from "../lib/share.ts";
 import { setPermissionMode, useStore } from "../lib/store.ts";
 import { usePopover } from "./TitleBar.tsx";
 
@@ -19,6 +21,8 @@ const M = defineMessages({
 		bypassPermissionsDesc: "不再询问，直接执行所有操作（有风险）",
 		auto: "Auto",
 		autoDesc: "权限全放开，遇到选择题由 AI 自己决定，不再打断你（有风险）",
+		sharedLocked: "共享会话：对方没有给你修改权限模式的权限",
+		sharedCeiling: "共享会话：只能在对方允许的范围内切换",
 	},
 	en: {
 		title: "Permission mode",
@@ -33,6 +37,8 @@ const M = defineMessages({
 		bypassPermissionsDesc: "Never ask; everything runs (risky)",
 		auto: "Auto",
 		autoDesc: "Everything allowed and the AI makes its own choices instead of asking you (risky)",
+		sharedLocked: "Shared chat: the owner did not let you change the permission mode",
+		sharedCeiling: "Shared chat: only the modes the owner allows",
 	},
 });
 
@@ -45,8 +51,10 @@ const TONE: Record<PermissionMode, string> = {
 	auto: "text-amber-400",
 };
 
-export function nextPermissionMode(mode: PermissionMode): PermissionMode {
-	return PERMISSION_MODES[(PERMISSION_MODES.indexOf(mode) + 1) % PERMISSION_MODES.length] ?? "default";
+/** The mode after `mode` among those allowed (a shared chat may allow fewer); stays put when none are. */
+export function nextPermissionMode(mode: PermissionMode, allowed: readonly PermissionMode[] = PERMISSION_MODES): PermissionMode {
+	if (!allowed.length) return mode;
+	return allowed[(allowed.indexOf(mode) + 1) % allowed.length] ?? mode;
 }
 
 export function usePermissionMode(): PermissionMode {
@@ -57,6 +65,9 @@ export function usePermissionMode(): PermissionMode {
 export function PermissionPicker() {
 	const t = useT(M);
 	const mode = usePermissionMode();
+	const grant = useSharedGrant(useStore((s) => s.session?.id));
+	const allowed = modesFor(grant);
+	const locked = allowed.length === 0;
 	const { open, setOpen, ref } = usePopover();
 	const Icon = ICONS[mode];
 
@@ -64,13 +75,14 @@ export function PermissionPicker() {
 		<div ref={ref} className="shrink-0 md:relative">
 			<button
 				type="button"
+				disabled={locked}
 				onClick={() => setOpen(!open)}
-				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-ink-800", TONE[mode])}
-				title={`${t("title")} · ${t("hint")}`}
+				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors enabled:hover:bg-ink-800 disabled:cursor-default", TONE[mode])}
+				title={locked ? t("sharedLocked") : `${t("title")} · ${t("hint")}`}
 			>
 				<Icon className="size-3.5 shrink-0" />
 				<span className="whitespace-nowrap">{t(mode)}</span>
-				<ChevronDown className="size-3 shrink-0 opacity-60" />
+				{!locked && <ChevronDown className="size-3 shrink-0 opacity-60" />}
 			</button>
 			{open && (
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
@@ -78,8 +90,9 @@ export function PermissionPicker() {
 						<span className="text-sm font-medium text-ink-100">{t("title")}</span>
 						<span className="font-mono text-[10.5px] text-ink-500">{t("hint")}</span>
 					</div>
+					{grant && <p className="px-3.5 pb-1 text-[11px] text-sky-300">{t("sharedCeiling")}</p>}
 					<div className="pb-1.5">
-						{PERMISSION_MODES.map((m) => {
+						{allowed.map((m) => {
 							const ModeIcon = ICONS[m];
 							return (
 								<button

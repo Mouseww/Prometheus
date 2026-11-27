@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
+import { BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Share2, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
@@ -17,6 +17,7 @@ import { MarketView } from "./MarketView.tsx";
 import { ConnectorsView } from "./ConnectorsView.tsx";
 import { McpView } from "./McpView.tsx";
 import { NetworkSettings } from "./NetworkSettings.tsx";
+import { SharesSettings } from "./share/SharesSettings.tsx";
 import { AgentsSettings } from "./AgentsSettings.tsx";
 import { AboutView } from "./AboutView.tsx";
 import { RuntimesSettings } from "./RuntimesSettings.tsx";
@@ -51,6 +52,7 @@ const M = defineMessages({
 		voice: "语音输入",
 		channels: "IM 通道",
 		network: "网络访问",
+		shares: "共享",
 		runtimes: "运行环境",
 		platforms: "多平台",
 		ssh: "SSH",
@@ -167,6 +169,7 @@ const M = defineMessages({
 		channels: "IM channels",
 		voice: "Voice",
 		network: "Network access",
+		shares: "Sharing",
 		runtimes: "Runtimes",
 		platforms: "Platforms",
 		ssh: "SSH",
@@ -865,6 +868,7 @@ const TAB_GROUPS: { id: SettingsTab; icon: typeof Network; plugin?: string; loca
 	],
 	[
 		{ id: "network", icon: Globe },
+		{ id: "shares", icon: Share2 },
 		{ id: "veil", icon: Shield, plugin: "veil" },
 		{ id: "platforms", icon: Server },
 	],
@@ -920,6 +924,7 @@ export function SettingsView() {
 				{tab === "voice" && <VoiceSettings />}
 				{tab === "channels" && <ChannelsSettings />}
 				{tab === "network" && <NetworkSettings />}
+				{tab === "shares" && <SharesSettings />}
 				{tab === "runtimes" && <RuntimesSettings />}
 				{tab === "modes" && <ModesView />}
 				{tab === "subagents" && <SubagentsView />}

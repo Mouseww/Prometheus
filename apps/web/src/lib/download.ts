@@ -66,7 +66,8 @@ export async function downloadFile(path: string, suggestedName?: string): Promis
 		const client = useStore.getState().client;
 		const link = await call((c) => c.rpc("file.link", { sessionId: session.id, path }));
 		if (!client || !link) return false;
-		const url = `${client.target.httpBase}/api/download/${encodeURIComponent(link.id)}`;
+		// A shared conversation's file is served by the machine that shared it.
+		const url = `${client.clientFor(session.id).target.httpBase}/api/download/${encodeURIComponent(link.id)}`;
 		if (isAndroid()) {
 			const host = window.PrometheusHost;
 			if (typeof host?.download === "function") {
@@ -141,7 +142,7 @@ export async function htmlViewUrl(path: string): Promise<string | undefined> {
 	// Quiet on failure: the caller has a fallback (the preview pane) and must not toast.
 	const link = await client.rpc("file.link", { sessionId: session.id, path }).catch(() => undefined);
 	if (!link) return undefined;
-	return `${client.target.httpBase}/api/download/${encodeURIComponent(link.id)}?view=1`;
+	return `${client.clientFor(session.id).target.httpBase}/api/download/${encodeURIComponent(link.id)}?view=1`;
 }
 
 /** Opens an HTML file of the open conversation in the system browser, rendered (a one-time link served inline). */

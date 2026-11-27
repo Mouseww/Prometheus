@@ -25,6 +25,7 @@ import {
 	PERMISSION_MODES,
 	THINKING_LEVELS,
 	type ThinkingLevel,
+	type Caller,
 	type PromptDisposition,
 	type RpcMethod,
 	type RpcParams,
@@ -48,6 +49,9 @@ import {
 	GOAL_MAX_TURNS,
 } from "@prometheus/protocol";
 import { ToolBus } from "./agent/bus/tool-bus.ts";
+import { isShareIdentity, ShareGuard } from "./share/guard.ts";
+import { modeWithin } from "./share/policy.ts";
+import { ShareStore, viewOf } from "./share/store.ts";
 import { bundledClaudeBinary, bundledClaudeVersion, ClaudeCodeRuntime } from "./agent/claude-code/cc-runtime.ts";
 import { CodexRuntime } from "./agent/codex/codex-runtime.ts";
 import { CODEX_CAPABILITIES } from "./agent/codex/codex-session.ts";
@@ -183,7 +187,7 @@ interface LiveSession {
 	handoff?: string;
 }
 
-type Handlers = { [M in Exclude<RpcMethod, ServerRpcMethod>]: (params: RpcParams<M>) => Promise<RpcResult<M>> | RpcResult<M> };
+type Handlers = { [M in Exclude<RpcMethod, ServerRpcMethod>]: (params: RpcParams<M>, caller?: Caller) => Promise<RpcResult<M>> | RpcResult<M> };
 
 /** Embeddable Prometheus host: one agent runtime, many sessions, all exposed through the RPC surface. */
 export class PrometheusHost {
@@ -201,6 +205,8 @@ export class PrometheusHost {
 	private readonly index: SessionIndex;
 	private readonly syncLedger: SyncLedger;
 	private readonly permissions: PermissionStore;
+	/** Point-to-point sharing: grants, and the checks every guest call goes through. */
+	readonly shares: ShareGuard;
 	private readonly externalRuntimes = new Map<string, AgentRuntime>();
 	/** Runtimes replaced after a profile edit; what they keep across chats (a shared server) stops with the host. */
 	private readonly retiredRuntimes: AgentRuntime[] = [];
@@ -224,6 +230,14 @@ export class PrometheusHost {
 		this.syncLedger = new SyncLedger(join(runtime.dataDir, "sessions", "sync-ledger.json"));
 		this.index = new SessionIndex(join(runtime.dataDir, "sessions", "index.json"));
 		this.permissions = new PermissionStore(join(runtime.dataDir, "sessions", "permissions.json"));
+		this.shares = new ShareGuard(new ShareStore(join(runtime.dataDir, "shares.json")), {
+			workspaceOfSession: (id) => {
+				const cwd = this.live.get(id)?.session.cwd ?? this.index.get(id)?.cwd;
+				return cwd ? workspaceId(this.worktrees.rootOf(cwd)) : undefined;
+			},
+			workspaceOfDir: (dir) => workspaceId(this.worktrees.rootOf(dir.trim())),
+			modeOf: (id) => this.live.get(id)?.gate.mode,
+		});
 		runtime.plugins.reloadSessions = () => this.reloadSessions();
 		runtime.plugins.workspaces = async () => (await this.workspaces.list()).map((w) => ({ id: w.id, path: w.path, name: w.name }));
 		runtime.plugins.hostProviders.push(async (req) => {
@@ -267,15 +281,23 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		await host.index.load();
 		await host.worktrees.load();
 		await host.permissions.load();
+		await host.shares.store.load();
 		pi?.syncGateways();
 		void pruneUploads().catch(() => {});
 		return host;
 	}
 
-	async call<M extends RpcMethod>(method: M, params: RpcParams<M>): Promise<RpcResult<M>> {
-		const handler = (this.handlers as Partial<Record<RpcMethod, unknown>>)[method] as ((p: RpcParams<M>) => Promise<RpcResult<M>> | RpcResult<M>) | undefined;
+	async call<M extends RpcMethod>(method: M, params: RpcParams<M>, caller?: Caller): Promise<RpcResult<M>> {
+		const handler = (this.handlers as Partial<Record<RpcMethod, unknown>>)[method] as ((p: RpcParams<M>, caller?: Caller) => Promise<RpcResult<M>> | RpcResult<M>) | undefined;
 		if (!handler) throw new AppError("notFound", { what: method });
-		return handler(params ?? ({} as RpcParams<M>));
+		// A share guest is judged by its grant alone, before (and instead of) any other rule.
+		if (isShareIdentity(caller?.identity)) {
+			const { grantId } = caller.identity.share;
+			this.shares.assertMayCall(grantId, method, params);
+			const result = await handler(params ?? ({} as RpcParams<M>), caller);
+			return this.shares.filterResult(grantId, method, result) as RpcResult<M>;
+		}
+		return handler(params ?? ({} as RpcParams<M>), caller);
 	}
 
 	/** The file a `file.link` ticket stands for (consumed by the HTTP download route). */
@@ -299,6 +321,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			await services?.relay.stop();
 		}
 		await this.index.flush();
+		await this.shares.store.flush();
 		await this.runtime.dispose();
 	}
 
@@ -614,10 +637,11 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	}
 
 	/** The file behind a path the user wants to download, if the conversation's folder or an upload/temp folder holds it. */
-	private async downloadable(sessionId: string, path: string) {
+	/** A share guest only reaches the session's folder: the upload folder holds every chat's attachments. */
+	private async downloadable(sessionId: string, path: string, caller?: Caller) {
 		const cwd = this.live.get(sessionId)?.session.cwd ?? this.index.get(sessionId)?.cwd;
 		if (!cwd) return undefined;
-		return resolveDownload(path, cwd, extraRoots(UPLOAD_ROOT));
+		return resolveDownload(path, cwd, isShareIdentity(caller?.identity) ? [] : extraRoots(UPLOAD_ROOT));
 	}
 
 	/** Sessions opened by `session.warm` that no one has opened for real yet, oldest first. */
@@ -1104,7 +1128,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}),
 
 		"session.list": () => this.listSessions(),
-		"session.create": async ({ cwd, name, runtime: kind, agent, model, gateway, worktree }) => {
+		"session.create": async ({ cwd, name, runtime: kind, agent, model, gateway, worktree }, caller) => {
 			const dir = cwd?.trim() || this.cwd;
 			if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new AppError("workdirNotFound", { dir });
 			await this.workspaces.add(dir);
@@ -1123,6 +1147,11 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			}
 			if (note) live.bridge.context().notify(note, "warning");
 			if (name?.trim()) live.session.setName(name.trim());
+			if (isShareIdentity(caller?.identity)) {
+				// A guest's chat belongs to the machine's user, and starts no higher than the guest may drive it.
+				const grant = this.shares.grantOf(caller.identity.share.grantId);
+				if (grant && !modeWithin(live.gate.mode, grant.maxMode)) live.gate.setMode(grant.maxMode);
+			}
 			// The configured starting level, if this model offers it; otherwise keep the model's own default.
 			const wanted = this.defaultThinking();
 			if (wanted && live.session.snapshotState().availableThinkingLevels.includes(wanted)) await live.session.setThinking(wanted);
@@ -1175,17 +1204,17 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (!content) throw new AppError("messageNotFound");
 			return { content };
 		},
-		"file.stat": async ({ sessionId, path }) => {
-			const file = await this.downloadable(sessionId, path);
+		"file.stat": async ({ sessionId, path }, caller) => {
+			const file = await this.downloadable(sessionId, path, caller);
 			return file ? { exists: true, name: file.name, size: file.size } : { exists: false };
 		},
-		"file.link": async ({ sessionId, path }) => {
-			const file = await this.downloadable(sessionId, path);
+		"file.link": async ({ sessionId, path }, caller) => {
+			const file = await this.downloadable(sessionId, path, caller);
 			if (!file) throw new AppError("fileNotFound", { path });
 			return { id: issueTicket(file), name: file.name };
 		},
-		"file.read": async ({ sessionId, path, offset, length }) => {
-			const file = await this.downloadable(sessionId, path);
+		"file.read": async ({ sessionId, path, offset, length }, caller) => {
+			const file = await this.downloadable(sessionId, path, caller);
 			if (!file) throw new AppError("fileNotFound", { path });
 			return readChunk(file, offset, length);
 		},
@@ -1361,8 +1390,10 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 		"usage.stats": ({ days }) => (this.pi ? this.pi.collectUsage(days ?? 0) : collectUsage([], 0)),
 
-		"chat.prompt": async ({ sessionId, text, images, files, delivery }) => {
-			if (!text.trim() && !images?.length && !files?.length) throw new AppError("messageEmpty");
+		"chat.prompt": async ({ sessionId, text: typed, images, files, delivery }, caller) => {
+			if (!typed.trim() && !images?.length && !files?.length) throw new AppError("messageEmpty");
+			// Like a granted team member, a share guest's words are marked so the owner and the agent know who spoke.
+			const text = isShareIdentity(caller?.identity) ? `[来自 ${caller.identity.name ?? "共享访客"}] ${typed}` : typed;
 			checkImages(images);
 			const wt = this.worktrees.get(sessionId);
 			if (wt && wt.state !== "active") throw new AppError("worktreeGone");
@@ -1767,6 +1798,22 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 		"plugin.list": () => this.runtime.plugins.list(),
 		"plugin.compatibility": () => this.runtime.plugins.compatibility(),
+		"share.create": async (input) => {
+			const scope = input?.scope;
+			const exists =
+				scope?.kind === "workspace" ? (await this.workspaces.list()).some((w) => w.id === scope.workspaceId) : scope?.kind === "session" ? await this.sessionExists(scope.sessionId) : false;
+			if (!exists) throw new AppError("shareInvalid", { field: "scope" });
+			return this.shares.store.create(input);
+		},
+		"share.list": () => this.shares.store.list(),
+		"share.update": (input) => this.shares.store.update(input),
+		"share.revoke": ({ id }) => this.shares.store.revoke(id),
+		"share.whoami": (_params, caller) => {
+			if (!isShareIdentity(caller?.identity)) throw new AppError("shareForbidden", { method: "share.whoami" });
+			const grant = this.shares.grantOf(caller.identity.share.grantId);
+			if (!grant) throw new AppError("shareRevoked", { id: caller.identity.share.grantId });
+			return viewOf(grant);
+		},
 		"plugin.install": (params) => this.runtime.plugins.install(params),
 		"plugin.setEnabled": ({ id, enabled }) => this.runtime.plugins.setEnabled(id, enabled),
 		"plugin.reload": ({ id }) => this.runtime.plugins.reload(id),

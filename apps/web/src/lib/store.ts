@@ -1,4 +1,5 @@
 import { speedTracker } from "./speed.ts";
+import { initRemotes } from "./remotes.ts";
 import { type Attachment, toWire } from "./attachments.ts";
 import { uuid } from "./uuid.ts";
 import { notifyTurnDone } from "./notify.ts";
@@ -183,7 +184,7 @@ function savedSort(): SubagentSort {
 	return v === "started" || v === "ended" ? v : "status";
 }
 
-export type SettingsTab = "general" | "appearance" | "chat" | "agents" | "gateways" | "mcp" | "connectors" | "skills" | "modes" | "subagents" | "market" | "veil" | "logs" | "plugins" | "voice" | "channels" | "network" | "runtimes" | "platforms" | "ssh" | "usage" | "about";
+export type SettingsTab = "general" | "appearance" | "chat" | "agents" | "gateways" | "mcp" | "connectors" | "skills" | "modes" | "subagents" | "market" | "veil" | "logs" | "plugins" | "voice" | "channels" | "network" | "shares" | "runtimes" | "platforms" | "ssh" | "usage" | "about";
 /** A question a delegated run asked and is waiting on (plugins/assistant/src/ask.ts). */
 export interface PendingQuestion {
 	id: string;
@@ -523,7 +524,7 @@ export function handleFrame(frame: ServerFrame): void {
 			{
 				const open = get().session;
 				if (!open) void refreshDraftModels();
-				else void refreshSessionModels(open.runtime ?? "pi", open.agent);
+				else void refreshSessionModels(open.runtime ?? "pi", open.agent, open.id);
 			}
 			return;
 		case "plugins.changed":
@@ -633,8 +634,9 @@ function activate(snapshot: SessionSnapshot): void {
 			...snapshot.pendingUI.filter((r) => !["notify", "setStatus", "setWidget", "setTitle", "setEditorText"].includes(r.method)).map((request) => ({ sessionId: snapshot.id, request })),
 		],
 	});
-	if (snapshot.runtime && snapshot.runtime !== "pi") void refreshSessionModels(snapshot.runtime, snapshot.agent, snapshot.id);
-	else if (previous && (previous.runtime ?? "pi") !== "pi") void refreshModels();
+	const runtime = snapshot.runtime ?? "pi";
+	const fromElsewhere = previous && ((previous.runtime ?? "pi") !== "pi" || isSharedChat(previous.id));
+	if (runtime !== "pi" || isSharedChat(snapshot.id) || fromElsewhere) void refreshSessionModels(runtime, snapshot.agent, snapshot.id);
 	localStorage.setItem("prometheus.lastSession", snapshot.id);
 	void refreshCommands();
 	void refreshStats();
@@ -817,10 +819,22 @@ export async function refreshModels(): Promise<void> {
 	if (models) set({ models });
 }
 
-/** Model list for an open chat: what its agent can use, across the agent's own login and every compatible gateway. */
+/** A chat someone shared with us: it runs on their machine, so its models and settings are theirs. */
+function isSharedChat(sessionId: string): boolean {
+	const client = get().client;
+	return !!client && client.clientFor(sessionId) !== client;
+}
+
+/**
+ * Model list for an open chat: what its agent can use, across the agent's own login and every compatible gateway. Asked of
+ * the machine the chat runs on, so a shared chat lists the owner's models.
+ */
 async function refreshSessionModels(runtime: RuntimeKind, agent: string | undefined, sessionId?: string): Promise<void> {
-	if (runtime === "pi") return refreshModels();
-	const models = await callNewer("runtime.models", (c) => c.rpc("runtime.models", { runtime, agent }));
+	if (runtime === "pi" && (!sessionId || !isSharedChat(sessionId))) return refreshModels();
+	const models = await callNewer("session.models", (c) => {
+		const target = sessionId ? c.clientFor(sessionId) : c;
+		return runtime === "pi" ? target.rpc("model.list", {}) : target.rpc("runtime.models", { runtime, agent });
+	});
 	if (models && (!sessionId || get().session?.id === sessionId)) set({ models });
 }
 
@@ -1102,7 +1116,8 @@ export function startNewChat(): void {
 	remember(current);
 	buffer = [];
 	const draft = defaultDraft();
-	const wasPi = draft.draftRuntime === "pi" && get().draftRuntime === "pi" && (current.runtime ?? "pi") === "pi";
+	// A shared chat's model is the owner's: never carry it over to a chat on this machine.
+	const wasPi = draft.draftRuntime === "pi" && get().draftRuntime === "pi" && (current.runtime ?? "pi") === "pi" && !isSharedChat(current.id);
 	set({ session: null, commands: [], draftModel: wasPi ? current.model : null, draftPermission: defaultPermission(), draftWorktree: null, ...draft });
 	if (!wasPi) void refreshDraftModels();
 }
@@ -1549,6 +1564,8 @@ export async function dismissPackageJob(id: string): Promise<void> {
 
 export function bindClient(client: PrometheusClient): () => void {
 	set({ client, conn: client.state });
+	// Workspaces shared with us by other machines: their chats are routed through this client.
+	initRemotes(client);
 	const offFrame = client.onFrame(handleFrame);
 	const offSpace = useStore.subscribe(followSession);
 	const offState = client.onState((conn) => {

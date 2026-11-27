@@ -42,6 +42,20 @@ interface Pending {
 	reject: (error: Error) => void;
 }
 
+/**
+ * Lets another backend serve some conversations through this client: a workspace someone shared with us lives on their
+ * machine, but the chat screens only know this client. Anything addressed to such a session goes to the owning client.
+ */
+export interface SessionRouter {
+	clientFor(sessionId: string): PrometheusClient | undefined;
+}
+
+/** The session a request is about, when its params name one. */
+export function sessionOf(params: unknown): string | undefined {
+	const id = params && typeof params === "object" ? (params as { sessionId?: unknown }).sessionId : undefined;
+	return typeof id === "string" ? id : undefined;
+}
+
 /** WebSocket client with first-frame auth, request correlation and exponential-backoff reconnect. */
 export class PrometheusClient {
 	readonly target: BackendTarget;
@@ -51,6 +65,8 @@ export class PrometheusClient {
 	loginKind: LoginKind = "none";
 	/** Called with the session token after a password login, so it can be saved for next time. */
 	onSession: ((token: string) => void) | undefined;
+	/** Set on the main client only: sends requests and subscriptions for shared sessions to the backend that owns them. */
+	router: SessionRouter | undefined;
 	private ws: WebSocket | undefined;
 	private seq = 0;
 	private retry = 0;
@@ -194,7 +210,15 @@ export class PrometheusClient {
 		this.failPending(tr(M, "closed"));
 	}
 
+	/** The client that actually serves this session (another backend for a shared one). */
+	clientFor(sessionId: string | undefined): PrometheusClient {
+		const other = sessionId === undefined ? undefined : this.router?.clientFor(sessionId);
+		return other && other !== this ? other : this;
+	}
+
 	async rpc<M extends RpcMethod>(method: M, params: RpcParams<M>): Promise<RpcResult<M>> {
+		const owner = this.clientFor(sessionOf(params));
+		if (owner !== this) return owner.rpc(method, params);
 		await this.ready();
 		const id = `r${++this.seq}`;
 		return new Promise<RpcResult<M>>((resolve, reject) => {
@@ -204,11 +228,15 @@ export class PrometheusClient {
 	}
 
 	subscribe(sessionId: string): void {
+		const owner = this.clientFor(sessionId);
+		if (owner !== this) return owner.subscribe(sessionId);
 		this.subscriptions.add(sessionId);
 		if (this.state === "open") this.send({ type: "subscribe", sessionId });
 	}
 
 	unsubscribe(sessionId: string): void {
+		const owner = this.clientFor(sessionId);
+		if (owner !== this) return owner.unsubscribe(sessionId);
 		this.subscriptions.delete(sessionId);
 		if (this.state === "open") this.send({ type: "unsubscribe", sessionId });
 	}
@@ -228,6 +256,11 @@ export class PrometheusClient {
 			this.watches.delete(key);
 			if (this.state === "open") this.send({ type: "plugin.unwatch", plugin, topic });
 		};
+	}
+
+	/** Delivers a frame from another backend (a shared session's events) to this client's listeners as if it came from here. */
+	relay(frame: ServerFrame): void {
+		for (const listener of [...this.frameListeners]) listener(frame);
 	}
 
 	onFrame(listener: (frame: ServerFrame) => void): () => void {

@@ -4,8 +4,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { delimiter, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { builtinPlugins } from "@prometheus/builtin-plugins";
-import { DEFAULT_LAN_PORT, PrometheusHost } from "@prometheus/core";
-import { AppError, type ClientFrame, encodeBinaryFrame, encodeError, type NetworkPatch, type NetworkStatus, PROTOCOL_VERSION, type RuntimeEnv, type ServerFrame } from "@prometheus/protocol";
+import { DEFAULT_LAN_PORT, isShareIdentity, isShareToken, PrometheusHost } from "@prometheus/core";
+import { AppError, type ClientFrame, encodeBinaryFrame, encodeError, type Identity, type NetworkPatch, type NetworkStatus, PROTOCOL_VERSION, type RuntimeEnv, type ServerFrame, type ShareGrantView } from "@prometheus/protocol";
 import { WebSocket, WebSocketServer } from "ws";
 import {
 	type Access,
@@ -17,12 +17,14 @@ import {
 	lanAddresses,
 	LoginLimiter,
 	networkRequestAllowed,
+	hostAllowed,
 	newSecret,
 	normalizeHosts,
 	signSession,
 	verifyPassword,
 	verifySession,
 } from "./network.ts";
+import { actors, type CredentialResult, mayReceive } from "./auth.ts";
 import { isLoopbackAddress, originAllowed, parseCookies, tokensEqual } from "./security.ts";
 import { defaultWebRoot, serveStatic } from "./static.ts";
 import { QuickTunnel } from "./tunnel.ts";
@@ -60,6 +62,8 @@ interface Client {
 	kind: Kind;
 	/** Plugin topics this client watches, as `<plugin>\0<topic>`. */
 	watches: Set<string>;
+	/** Set for a share guest; absent means the machine's own user. */
+	identity?: Identity;
 }
 
 const clients = new Set<Client>();
@@ -97,11 +101,21 @@ function send(client: Client, frame: ServerFrame): void {
 	if (client.ws.readyState === WebSocket.OPEN) client.ws.send(JSON.stringify(frame));
 }
 
+/** Sends to the signed-in clients that may answer for the session: local ones, and guests whose grant allows it. */
+function broadcastToActors(frame: ServerFrame, sessionId: string): void {
+	const data = JSON.stringify(frame);
+	for (const c of actors(clients, (grantId) => host.shares.mayRespond(grantId, sessionId))) {
+		if (c.ws.readyState === WebSocket.OPEN) c.ws.send(data);
+	}
+}
+
 function broadcast(frame: ServerFrame, sessionId?: string): void {
 	const data = JSON.stringify(frame);
 	for (const c of clients) {
 		if (!c.authed || c.ws.readyState !== WebSocket.OPEN) continue;
 		if (sessionId && !c.sessions.has(sessionId)) continue;
+		// Checked per frame, not at subscribe time only: a grant can be narrowed or revoked while the guest is connected.
+		if (!mayReceive(c.identity, sessionId, frame.type, (grantId, id) => host.shares.maySee(grantId, id))) continue;
 		c.ws.send(data);
 	}
 }
@@ -112,8 +126,9 @@ const host = await PrometheusHost.create({
 	builtinPlugins,
 	listener: {
 		event: (sessionId, event) => broadcast({ type: "event", sessionId, event }, sessionId),
-		uiRequest: (sessionId, request) => broadcast({ type: "ui.request", sessionId, request }, request.method === "permission" ? undefined : sessionId),
-		uiResolved: (sessionId, requestId) => broadcast({ type: "ui.resolved", sessionId, requestId }),
+		uiRequest: (sessionId, request) =>
+			request.method === "permission" ? broadcastToActors({ type: "ui.request", sessionId, request }, sessionId) : broadcast({ type: "ui.request", sessionId, request }, sessionId),
+		uiResolved: (sessionId, requestId) => broadcastToActors({ type: "ui.resolved", sessionId, requestId }, sessionId),
 		sessionsChanged: () => broadcast({ type: "sessions.changed" }),
 		gatewaysChanged: () => broadcast({ type: "gateways.changed" }),
 		pluginsChanged: () => broadcast({ type: "plugins.changed" }),
@@ -140,11 +155,36 @@ function accessOf(req: IncomingMessage, kind: Kind): Access {
 	});
 }
 
+const allowedHosts = (): string[] => [...config.network().allowedHosts, ...(tunnel.host() ? [tunnel.host() as string] : [])];
+
 /** Whether this request may talk to us at all (Host/Origin rules differ per listener). */
 function requestAllowed(req: IncomingMessage, kind: Kind, access: Access): boolean {
 	if (access.mode === "deny") return false;
-	if (kind === "network" || access.mode === "password") return networkRequestAllowed(req, [...config.network().allowedHosts, ...(tunnel.host() ? [tunnel.host() as string] : [])], EXTRA_ORIGINS);
+	if (kind === "network" || access.mode === "password") return networkRequestAllowed(req, allowedHosts(), EXTRA_ORIGINS);
 	return originAllowed(req, { tokenRequired: Boolean(TOKEN), extraOrigins: EXTRA_ORIGINS });
+}
+
+/**
+ * A share guest's own Prometheus runs at its own origin, so its socket arrives with a foreign Origin. The Origin rule guards
+ * credentials a browser attaches by itself (cookies); a socket here signs in with its first frame instead, so a foreign
+ * page could only get in with a share token it already holds. Such a socket is therefore let in for share tokens only.
+ */
+function shareOnlyAllowed(req: IncomingMessage, access: Access): boolean {
+	return access.mode === "password" && hostAllowed(req.headers.host, allowedHosts());
+}
+
+/** A share token first (guests), then the machine owner's token or password. */
+function checkCredential(access: Access, secret: string): CredentialResult {
+	if (access.mode === "none") return { ok: true };
+	// A share token is only honoured where a credential is asked for anyway (the password listener, the tunnel, a token server).
+	if (isShareToken(secret)) {
+		if (access.mode === "deny") return { ok: false };
+		const identity = host.shares.identityFor(secret);
+		return identity ? { ok: true, identity } : { ok: false };
+	}
+	if (access.mode === "token" && tokensEqual(secret, TOKEN)) return { ok: true };
+	if (access.mode === "password" && verifySession(config.network().secret, secret)) return { ok: true };
+	return { ok: false };
 }
 
 function validCredential(access: Access, secret: string): boolean {
@@ -310,12 +350,15 @@ function makeServer(kind: Kind): Server {
 	});
 	server.on("upgrade", (req, socket, head) => {
 		const { pathname } = new URL(req.url ?? "/", "http://x");
-		if (pathname !== "/ws" || !requestAllowed(req, kind, accessOf(req, kind))) {
+		const access = accessOf(req, kind);
+		const allowed = pathname === "/ws" && requestAllowed(req, kind, access);
+		const shareOnly = pathname === "/ws" && !allowed && shareOnlyAllowed(req, access);
+		if (!allowed && !shareOnly) {
 			socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
 			socket.destroy();
 			return;
 		}
-		wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req, kind));
+		wss.handleUpgrade(req, socket, head, (ws) => wss.emit("connection", ws, req, kind, shareOnly));
 	});
 	return server;
 }
@@ -426,9 +469,32 @@ async function updateNetwork(patch: NetworkPatch): Promise<NetworkStatus> {
 	return networkStatus(true);
 }
 
+// ---------- shares ----------
+
+/** Expiry has no event of its own, so connected guests are checked this often. */
+const SHARE_SWEEP_MS = 15_000;
+
+/** Applies an owner's change to connected guests at once: a grant that stopped working disconnects them, a narrowed one is re-filtered and announced. */
+function applyShareChange(grant: ShareGrantView): void {
+	for (const c of clients) {
+		if (!isShareIdentity(c.identity) || c.identity.share.grantId !== grant.id) continue;
+		if (!host.shares.grantOf(grant.id)) {
+			c.ws.close(4003, "share revoked");
+			continue;
+		}
+		for (const id of [...c.sessions]) if (!host.shares.maySee(grant.id, id)) c.sessions.delete(id);
+		send(c, { type: "share.changed", grant });
+	}
+}
+
+host.shares.store.onChange(applyShareChange);
+setInterval(() => {
+	for (const c of clients) if (isShareIdentity(c.identity) && !host.shares.grantOf(c.identity.share.grantId)) c.ws.close(4003, "share expired");
+}, SHARE_SWEEP_MS).unref();
+
 // ---------- websocket ----------
 
-wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind) => {
+wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind, shareOnly = false) => {
 	const access = accessOf(req, kind);
 	const client: Client = { id: randomUUID(), ws, authed: access.mode === "none", sessions: new Set(), access, kind, watches: new Set() };
 	clients.add(client);
@@ -484,12 +550,16 @@ wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind) => {
 		}
 
 		if (!client.authed) {
-			if (frame.type === "auth" && typeof frame.token === "string" && validCredential(access, frame.token)) {
+			// A socket from a foreign origin may only present a share token (see shareOnlyAllowed).
+			const token = frame.type === "auth" && typeof frame.token === "string" ? frame.token : undefined;
+			const checked = token !== undefined && (!shareOnly || isShareToken(token)) ? checkCredential(access, token) : undefined;
+			if (checked?.ok) {
 				client.authed = true;
+				if (checked.identity) client.identity = checked.identity;
 				clearTimeout(authTimer);
 				return send(client, { type: "auth_ok" });
 			}
-			if (frame.type === "login" && access.mode === "password") {
+			if (frame.type === "login" && access.mode === "password" && !shareOnly) {
 				const result = await tryLogin(req, frame.password);
 				if (!result.ok) {
 					send(client, { type: "login_failed", message: result.message, ...(result.retryAfter ? { retryAfter: result.retryAfter } : {}) });
@@ -510,6 +580,7 @@ wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind) => {
 			case "ping":
 				return send(client, { type: "pong" });
 			case "subscribe":
+				if (isShareIdentity(client.identity) && !host.shares.maySee(client.identity.share.grantId, frame.sessionId)) return;
 				client.sessions.add(frame.sessionId);
 				return;
 			case "unsubscribe":
@@ -518,6 +589,7 @@ wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind) => {
 			case "plugin.watch":
 			case "plugin.unwatch": {
 				if (typeof frame.plugin !== "string" || typeof frame.topic !== "string" || frame.plugin.length > 64 || frame.topic.length > 64) return;
+				if (isShareIdentity(client.identity)) return;
 				const key = watchKey(frame.plugin, frame.topic);
 				if (frame.type === "plugin.watch") {
 					if (client.watches.has(key) || client.watches.size >= MAX_WATCHES) return;
@@ -529,18 +601,20 @@ wss.on("connection", (ws: WebSocket, req: IncomingMessage, kind: Kind) => {
 			case "rpc": {
 				try {
 					let data: unknown;
-					if (frame.method === "network.get") data = networkStatus(access.local);
+					if (isShareIdentity(client.identity) && (frame.method === "network.get" || frame.method === "network.set" || frame.method === "runtime.env")) throw new AppError("shareForbidden", { method: frame.method });
+					if (frame.method.startsWith("share.") && frame.method !== "share.whoami" && (!access.local || client.identity)) throw new AppError("shareLocalOnly");
+					if (frame.method === "network.get") data = networkStatus(access.local && !client.identity);
 					else if (frame.method === "network.set") {
 						// Only the machine itself, with nothing in between, may open or reshape network access.
-						if (!access.local) throw new AppError("networkLocalOnly");
+						if (!access.local || client.identity) throw new AppError("networkLocalOnly");
 						data = await updateNetwork(frame.params as NetworkPatch);
 					} else if (frame.method === "runtime.env") {
 						// Changes what every command the agent runs inherits, so only the machine itself may do it.
-						if (!access.local) throw new AppError("networkLocalOnly");
+						if (!access.local || client.identity) throw new AppError("networkLocalOnly");
 						applyRuntimeEnv(frame.params as RuntimeEnv);
 						data = null;
 					} else {
-						data = await host.call(frame.method, frame.params as never);
+						data = await host.call(frame.method, frame.params as never, client.identity ? { identity: client.identity } : undefined);
 						if (frame.method === "session.create" || frame.method === "session.open") client.sessions.add((data as { id: string }).id);
 					}
 					send(client, { type: "response", id: frame.id, ok: true, data });
