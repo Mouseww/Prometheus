@@ -856,7 +856,7 @@
       <h2>思考力度 EffortPicker <small>七档；模型不支持思考（只有一档）时整个选择器隐藏</small></h2>
       <div class="specs">
         <figure class="spec"><figcaption>触发器 + 信号格图标<em>关闭时灰色，其余橙色；亮起的格数 = 档位</em></figcaption>
-          <div class="c-trigs">${[0, 1, 2, 3, 4, 5, 6].map((i) => effChip(Math.max(i - 0, 0) === 0 ? 0 : i - 0 > 6 ? 6 : i)).join('')}</div></figure>
+          <div class="c-trigs">${[0, 1, 2, 3, 4, 5, 6].map((i) => effChip(i)).join('')}</div></figure>
       </div>
       <div class="specs">
         <figure class="spec"><figcaption>高（当前）<em>点节点或标签切换</em></figcaption>${effortPop(EFFORT, 4)}</figure>
@@ -913,5 +913,184 @@
         </div>
       </div>`,
   });
-  /*@@POP-B@@*/
+  /* ============================================================= pop-composer-b */
+  const CSS_POPB = `
+.c-mk{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:600 11px var(--mono);flex:none}
+.c-mk.sm{width:16px;height:16px;border-radius:4px;font-size:9px}
+.c-mk.pi{background:var(--accent-soft);color:var(--accent)}.c-mk.cc{background:rgba(245,166,35,.16);color:var(--c-warn)}.c-mk.cx{background:rgba(44,111,209,.12);color:var(--c-info)}.c-mk.oc{background:rgba(47,168,79,.14);color:var(--good)}.c-mk.ac{background:rgba(122,90,248,.14);color:var(--c-viol)}.c-mk.dim{background:var(--surface-2);color:var(--text-3)}
+.c-rt{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;width:100%;text-align:left}
+.c-rt:hover:not(.dis){background:var(--hov)}.c-rt.on{background:var(--accent-soft)}.c-rt.dis{opacity:.6;cursor:not-allowed}.c-rt.on.dis{opacity:1}
+.c-rt .bd{flex:1;min-width:0}.c-rt .tt{display:flex;align-items:baseline;gap:6px;font-size:13.5px;font-weight:500}.c-rt.on .tt{color:var(--accent)}.c-rt.dis .tt{color:var(--text-3)}.c-rt .tt small{font:10.5px var(--mono);color:var(--text-3);font-weight:400}
+.c-rt .ds{display:block;font-size:11.5px;color:var(--text-3);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-rt .ck{color:var(--accent);width:16px;height:16px;flex:none}
+.c-br{display:flex;align-items:center;gap:8px;padding:6px 14px;width:100%;text-align:left;font:13px var(--mono)}.c-br:hover:not([disabled]){background:var(--hov)}.c-br.on{background:var(--accent-soft);color:var(--accent)}.c-br[disabled]{opacity:.4}
+.c-br .ckb{width:14px;flex:none}.c-br .ckb svg{width:14px;height:14px}
+.c-bact{display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;text-align:left;font-size:13.5px;border-top:var(--bw) solid var(--hair)}.c-bact:hover:not([disabled]){background:var(--hov)}.c-bact[disabled]{opacity:.4}.c-bact svg{width:15px;height:15px}.c-bact .m{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c-bact .n{font:11px var(--mono);color:var(--text-3)}.c-bact.acc{color:var(--accent)}
+.c-bwarn{padding:8px 14px;font-size:12px;color:var(--accent);border-bottom:var(--bw) solid var(--hair)}
+.c-cm{padding:14px}
+.c-cm .tp{display:flex;justify-content:space-between;align-items:baseline}.c-cm .tp b{font-size:13.5px;font-weight:600}.c-cm .tp span{font:12px var(--mono);color:var(--text-2)}
+.c-stk{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);margin-top:12px}
+.c-cm ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.c-cm li{display:flex;align-items:center;gap:8px}.c-cm li i{width:8px;height:8px;border-radius:50%;flex:none;display:block}.c-cm li span{flex:1;color:var(--text-2)}.c-cm li em{font:normal 12px var(--mono);color:var(--text-3)}
+.c-cm .sp{margin-top:12px;padding-top:10px;border-top:var(--bw) solid var(--hair)}.c-cm .sp b{font-size:12px;font-weight:600}
+.c-cm .sp ul{font:11px var(--mono);color:var(--text-3);gap:4px;margin-top:6px}.c-cm .sp ul li{display:block}.c-cm .sp .acc{color:var(--accent)}
+.c-cm .nt{font-size:10.5px;line-height:1.5;color:var(--text-3);margin-top:6px}
+.c-cm .est{font-size:11px;line-height:1.5;color:var(--text-3);margin-top:12px}
+.c-cm .io{font:11px var(--mono);color:var(--text-3);margin-top:4px}
+.c-cm .btn{width:100%;margin-top:12px;padding:7px;font-size:12.5px}.c-cm .btn svg{margin-right:6px}
+.c-cm .btn.line{background:transparent;color:var(--text);box-shadow:inset 0 0 0 var(--bw) var(--hair-2)}
+.c-ring-trig{font:11px var(--mono)}
+.c-ws{display:flex;align-items:center;gap:8px;padding:7px 14px;width:100%;text-align:left}.c-ws:hover{background:var(--hov)}.c-ws.on{background:var(--accent-soft);color:var(--accent)}
+.c-ws .ckb{width:14px;flex:none}.c-ws .ckb svg{width:14px;height:14px}.c-ws b{display:block;font-weight:400;font-size:13.5px;line-height:1.4}.c-ws small{display:block;font:10.5px var(--mono);color:var(--text-3)}
+.c-att{display:flex;flex-wrap:wrap;gap:8px}
+.c-ad{display:flex;align-items:center;gap:8px;height:56px;max-width:224px;padding:4px 6px 4px 12px;border:var(--bw) solid var(--hair);border-radius:12px;background:var(--surface)}
+.c-ad>svg{width:20px;height:20px;color:var(--accent);flex:none}.c-ad .nm{display:block;font-size:12px;line-height:1.4}.c-ad small{display:block;font:10.5px var(--mono);color:var(--text-3)}
+.c-ad .rm2,.c-ai .rm2{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);flex:none}.c-ad .rm2:hover,.c-ai .rm2:hover{background:var(--bad);color:#fff}.c-ad .rm2 svg,.c-ai .rm2 svg{width:12px;height:12px}
+.c-ai{position:relative;width:56px;height:56px}.c-ai .c-img{width:56px;height:56px;border-radius:12px;cursor:default}.c-ai .c-img::after{display:none}.c-ai .rm2{position:absolute;top:2px;right:2px;background:color-mix(in srgb,var(--bg) 85%,transparent);opacity:0}.c-ai:hover .rm2,.c-ai.hov .rm2{opacity:1}
+.c-skel{width:56px;height:56px;border-radius:12px;background:var(--surface-2);border:var(--bw) solid var(--hair);animation:c-pulse 1.4s ease-in-out infinite}
+.c-vb{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--text-2);position:relative;flex:none}.c-vb:hover{background:var(--hov);color:var(--text)}.c-vb.cfg{color:var(--accent)}.c-vb.rec{background:var(--bad);color:#fff}.c-vb.rec svg{width:13px;height:13px;fill:currentColor}.c-vb[disabled]{opacity:.4}
+.c-vb .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2;pointer-events:none}
+.c-vt{display:flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--text-3);padding:2px 6px}
+.c-dot{width:6px;height:6px;border-radius:50%;background:var(--bad);animation:c-pulse 1.2s ease-in-out infinite}
+.c-vrow{display:flex;align-items:center;gap:6px;padding:4px 8px;border:var(--bw) solid var(--hair);border-radius:12px;background:var(--bg)}
+.c-lb{position:relative;width:560px;height:360px;border-radius:16px;background:rgba(0,0,0,.82);display:grid;place-items:center;overflow:hidden}
+.c-lb .c-img{width:430px;height:270px;border-radius:12px;cursor:default;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.c-lb .x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}.c-lb .x:hover{background:rgba(255,255,255,.24)}
+.c-lb .x svg{width:18px;height:18px}
+.c-strip{display:flex;gap:8px;align-items:flex-start}
+.c-strip .c-img{position:relative}
+.c-strip .c-img.h{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.c-stub{width:100%}
+.c-modal-input{display:block}
+`;
+  const mk = (kind, g, o = '') => `<span class="c-mk ${kind}${o ? ' ' + o : ''}">${g}</span>`;
+  const rtRow = (kind, g, name, ver, note, o = {}) => `<button class="c-rt${o.on ? ' on' : ''}${o.dis ? ' dis' : ''}"${o.dis ? ' disabled' : ''}>${mk(o.dis ? 'dim' : kind, g)}<span class="bd"><span class="tt">${name}${ver ? `<small>${ver}</small>` : ''}</span>${note ? `<span class="ds" title="${note}">${note}</span>` : ''}</span>${o.on ? I('check', '', 'ck') : ''}</button>`;
+  const rtPop = (hint, rows) => `<div class="pop c-p w320"><div class="c-pt col"><b>Agent</b><p>${hint}</p></div><div class="c-lst" style="padding-top:4px">${rows}</div><button class="c-ftx link">管理 Agent…</button></div>`;
+  const brRow = (n, o = {}) => `<button class="c-br${o.on ? ' on' : ''}"${o.dis ? ' disabled' : ''}><span class="ckb">${o.on ? I('check') : ''}</span><span class="ell" style="flex:1">${n}</span></button>`;
+  const brPop = (o = {}) => `<div class="pop c-p w280">${o.running ? '<div class="c-bwarn">对话运行中，暂不能切换分支</div>' : ''}<div style="padding:4px 0">${o.empty ? '<div class="c-none" style="padding:12px 14px;font-size:13.5px">没有本地分支</div>' : `${brRow('main', { on: true })}${brRow('feature/ui-refresh', { dis: o.running })}${brRow('fix/acp-thinking', { dis: o.running })}${brRow('release/0.33', { dis: o.running })}`}</div>
+    <button class="c-bact"${o.running || o.syncing ? ' disabled' : ''}>${o.syncing ? '<span class="c-spin"></span>' : I('refresh')}<span class="m">${o.syncing ? '同步中…' : '同步远程（获取并快进拉取）'}</span><span class="n">↓${o.syncing ? 2 : 2}</span></button>
+    <button class="c-bact acc"${o.running ? ' disabled' : ''}>${I('plus')}<span class="m">新建分支…</span></button></div>`;
+  const ring = (p, label, cls = '') => { const col = p > 85 ? 'var(--bad)' : p > 60 ? 'var(--accent)' : 'var(--good)'; return `<button class="chip c-ring-trig ${cls}" title="上下文用量"><span class="meter" style="--p:${p};background:conic-gradient(${col} ${p}%,var(--surface-2) 0)"></span>${label}</button>`; };
+  const CMC = { system: 'var(--c-info)', tools: 'var(--good)', user: 'color-mix(in srgb,var(--accent) 50%,var(--bg))', assistant: 'var(--accent)', toolResults: 'var(--bad)', other: 'var(--text-3)', un: 'var(--hair-2)' };
+  const ctxPop = (o = {}) => {
+    const rows = o.est
+      ? [['system', '系统提示词', 8.2], ['tools', '工具定义', 11.5], ['user', '用户消息', 6.1], ['assistant', '助手回复', 5.0]]
+      : [['system', '系统提示词', 8.2], ['tools', '工具定义', 11.5], ['user', '用户消息', 6.1], ['assistant', '助手回复', 22.4], ['toolResults', '工具结果', 31.8], ['other', '其他', 1.2], ['un', '未归因', 5.2]];
+    const used = rows.reduce((a, r) => a + r[2], 0);
+    const pct = (used / 200) * 100;
+    return `<div class="pop c-p w320 c-cm"><div class="tp"><b>上下文用量</b><span>${pct.toFixed(1)}%</span></div>
+      <div class="c-stk">${rows.map((r) => `<div style="width:${(r[2] / 200) * 100}%;background:${CMC[r[0]]}" title="${r[1]} · ${r[2]}k"></div>`).join('')}</div>
+      <ul>${rows.map((r) => `<li><i style="background:${CMC[r[0]]}"></i><span>${r[1]}</span><em>${r[2]}k</em></li>`).join('')}<li><i style="border:1px solid var(--hair-2)"></i><span>剩余空间</span><em>${(200 - used).toFixed(1)}k</em></li></ul>
+      <div class="sp"><b>生成速度</b><ul>${o.noSpeed ? '<li>还没有可统计的回复（需要流式输出）</li>' : `${o.live ? '<li class="acc">当前 62.4 tokens/s（估算）</li>' : ''}<li>上一条回复 54.2 tokens/s · 输出 2.1k tokens</li><li>首字延迟 820 ms</li><li>本次打开以来平均 49.7 tokens/s（6 条回复）</li>`}</ul>
+        <p class="nt">从第一个字出来开始计时，不含等待首字的时间；输出 token 数以模型上报为准，进行中的速度为估算。</p></div>
+      <p class="est">${o.est ? '模型未返回用量（或刚压缩完），以下均为本地估算值' : '各项为估算值（约 4 字符 ≈ 1 token），与模型上报总量的差额计入「未归因」'}</p>
+      <p class="io">累计输入 412k · 输出 38.6k · $0.8421</p>
+      <p class="io">缓存命中率 91.4%（读取 376k / 写入 28.3k）</p>
+      <button class="btn line"${o.busy || o.compacting ? ' disabled style="opacity:.45;pointer-events:none"' : ''} title="${o.busy ? '对话进行中，无法压缩' : o.compacting ? '开始压缩上下文…' : ''}">${o.compacting ? '<span class="c-spin sm" style="vertical-align:-2px;margin-right:6px"></span>' : I('min2')}压缩上下文</button></div>`;
+  };
+  const wsRow = (n, p, on) => `<button class="c-ws${on ? ' on' : ''}" title="${p}"><span class="ckb">${on ? I('check') : ''}</span><span style="min-width:0"><b class="ell">${n}</b><small class="ell">${p}</small></span></button>`;
+  const adoc = (n, s) => `<div class="c-ad" title="${n}">${I('filetext')}<span style="min-width:0"><span class="nm ell" style="display:block">${n}</span><small>${s}</small></span><button class="rm2" title="移除文件" aria-label="移除文件">${I('x')}</button></div>`;
+  const aimg = (v, hov) => `<div class="c-ai${hov ? ' hov' : ''}"><span class="c-img ${v}"></span><button class="rm2" title="移除图片" aria-label="移除图片">${I('x')}</button></div>`;
+  const vbtn = (cls, ic, tip) => `<button class="c-vb ${cls}" title="${tip}" aria-label="${tip}"${cls === 'wk' ? ' disabled' : ''}>${ic}${tip && cls !== '' ? `<span class="tip">${tip}</span>` : ''}</button>`;
+  const stubComposer = (text, menu) => `<div style="position:relative;width:560px"><div style="position:absolute;left:0;right:0;bottom:calc(100% + 8px)">${menu}</div><div class="composer" style="max-width:none;margin:0"><textarea rows="1" aria-label="消息">${text}</textarea><div class="bar"><button class="icon" aria-label="添加">${I('plus')}</button><button class="chip">${I('cpu')}Claude Sonnet 4.5</button>${gap}<button class="send off" aria-label="发送">${I('up')}</button></div></div></div>`;
+
+  SCREEN({
+    id: 'pop-composer-b', group: '输入框与菜单', title: '输入框弹出 · Agent / 分支 / 上下文 / 工作区 / 附件 / 语音', desc: 'RuntimeMenu、BranchPicker、ContextMeter、WorkspacePicker、/ 与 @ 菜单、附件条、语音、灯箱', space: 'work', layout: 'stage', css: CSS + CSS_SH + CSS_POP + CSS_POPB,
+    html: () => `
+      <h2>Agent 菜单 RuntimeMenu <small>新对话页设置草稿的 Agent；已开始的对话里切换会带着记录继续</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>触发器<em>小图标 + 名称；ACP 的 Agent 用名字首字母做标记</em></figcaption>
+          <div class="c-trigs"><button class="chip">${mk('pi', 'PI', 'sm')}PI${I('chev', '', 'c')}</button><button class="chip">${mk('cc', 'CC', 'sm')}Claude Code${I('chev', '', 'c')}</button><button class="chip">${mk('ac', 'Qw', 'sm')}Qwen Code${I('chev', '', 'c')}</button></div></figure>
+        <figure class="spec"><figcaption>新对话（草稿）<em>不可用的置灰并写明原因</em></figcaption>
+          ${rtPop('选择由哪个 Agent 干活，模型在旁边的选择器里选。开始后仍可随时切换', `
+            ${rtRow('pi', 'PI', 'PI', '0.62.1', '内置，使用「网关」里配置的模型', { on: true })}
+            ${rtRow('cc', 'CC', 'Claude Code', '2.0.31', '')}
+            ${rtRow('cx', 'Cx', 'Codex', '', '未找到 codex 命令', { dis: true })}
+            ${rtRow('oc', 'OC', 'OpenCode', '1.4.2', '')}
+            ${rtRow('ac', 'Qw', 'Qwen Code', '0.2.1', '')}
+            ${rtRow('ac', 'Ge', 'Gemini CLI', '', 'Android 本机模式下需连接服务器 · 不可用', { dis: true })}`)}</figure>
+        <figure class="spec"><figcaption>已开始的对话 · 回复中<em>整列不可点；提示“回复结束后才能切换”</em></figcaption>
+          ${rtPop('回复结束后才能切换', `
+            ${rtRow('pi', 'PI', 'PI', '0.62.1', '内置，使用「网关」里配置的模型', { on: true, dis: true })}
+            ${rtRow('cc', 'CC', 'Claude Code', '2.0.31', '', { dis: true })}
+            ${rtRow('oc', 'OC', 'OpenCode', '1.4.2', '', { dis: true })}`)}</figure>
+        <figure class="spec"><figcaption>已开始的对话 · 空闲<em>说明文案不同</em></figcaption>
+          ${rtPop('切换后在当前会话里继续，已有记录会带过去', `
+            ${rtRow('pi', 'PI', 'PI', '0.62.1', '内置，使用「网关」里配置的模型')}
+            ${rtRow('cc', 'CC', 'Claude Code', '2.0.31', '', { on: true })}`)}</figure>
+      </div>
+
+      <h2>分支 BranchPicker <small>仅在 git 仓库里出现，位于输入框上方的上下文行</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>触发器<em>领先/落后提示 · 游离 HEAD</em></figcaption>
+          <div class="c-trigs"><button class="chip" title="切换分支">${I('branch', 'color:var(--accent)')}main<span style="font:10px var(--mono);color:var(--text-3)">↑1↓2</span>${I('chev', '', 'c')}</button><button class="chip" title="切换分支">${I('branch', 'color:var(--accent)')}游离 HEAD${I('chev', '', 'c')}</button></div></figure>
+        <figure class="spec"><figcaption>切换分支<em>同步远程和新建分支常驻底部</em></figcaption>${brPop()}</figure>
+        <figure class="spec"><figcaption>对话运行中<em>除当前分支外全部禁用</em></figcaption>${brPop({ running: true })}</figure>
+        <figure class="spec"><figcaption>同步中<em>图标转动</em></figcaption>${brPop({ syncing: true })}</figure>
+        <figure class="spec"><figcaption>没有本地分支</figcaption>${brPop({ empty: true })}</figure>
+        <figure class="spec"><figcaption>「新建分支…」的输入对话框 · 结果提示</figcaption>
+          <div class="modal sm"><header><h3>新分支名称</h3></header><div class="body"><input class="input focus mono" value="feature/antigravity-min-version"></div><footer><button class="btn ghost">取消</button><button class="btn">确认</button></footer></div>
+          <div class="row-flex" style="gap:10px"><div class="toast">${I('check')}已切换到 feature/ui-refresh</div><div class="toast">${I('check')}已同步</div></div></figure>
+      </div>
+
+      <h2>上下文用量 ContextMeter <small>输入框右下角的圆环：绿 &lt; 60% &lt; 橙 &lt; 85% &lt; 红；点开看分项组成、生成速度和压缩</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>触发器<em>窄屏只显示百分比；估算值前加 ~</em></figcaption>
+          <div class="c-trigs">${ring(43, '86.4k / 200k')}${ring(72, '144k / 200k')}${ring(91, '182k / 200k')}${ring(30, '~60k / 200k')}${ring(43, '43%')}</div></figure>
+      </div>
+      <div class="specs">
+        <figure class="spec"><figcaption>完整用量<em>回复中多一行“当前 … tokens/s（估算）”</em></figcaption>${ctxPop({ live: true, busy: true })}</figure>
+        <figure class="spec"><figcaption>空闲：可压缩</figcaption>${ctxPop({})}</figure>
+        <figure class="spec"><figcaption>模型未返回用量（估算）+ 压缩中<em>按钮变为已禁用并转圈</em></figcaption>${ctxPop({ est: true, noSpeed: true, compacting: true })}</figure>
+      </div>
+
+      <h2>工作区 WorkspacePicker <small>新对话页输入框上方；已开始的对话里只读显示（工作区不能中途换）</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>触发器 / 只读标签<em>未选择 · 已选（带路径）· 断开连接 · WorkspaceChip · PersonalChip</em></figcaption>
+          <div class="c-ctx" style="margin:0;padding:0;max-width:none;flex-wrap:wrap"><button class="w pick">${I('folderopen')}选择工作区${I('chev', 'width:11px;height:11px')}</button><button class="w" title="/Users/me/code/prometheus">${I('folderopen')}prometheus${I('chev', 'width:11px;height:11px;opacity:.6')}</button><span class="path">/Users/me/code/prometheus</span><button class="w dim" disabled title="连接已断开，恢复后才能选择工作区">${I('folderopen')}prometheus${I('chev', 'width:11px;height:11px;opacity:.6')}</button><span class="w" style="color:var(--text-3)">${I('folderopen')}prometheus</span><span class="w" style="color:var(--text-3)">${I('user', 'color:var(--accent)')}个人空间</span></div>
+          <div class="row-flex" style="margin-top:8px"><span class="tip">连接已断开，恢复后才能选择工作区</span></div></figure>
+        <figure class="spec"><figcaption>选择工作区</figcaption>
+          <div class="pop c-p w300"><div style="padding:4px 0">${wsRow('prometheus', '/Users/me/code/prometheus', true)}${wsRow('prometheus-pet', '/Users/me/code/prometheus-pet')}${wsRow('metro-agent', '/Users/me/work/metro-agent')}${wsRow('novelbot', '/Users/me/code/novelbot')}</div><button class="c-bact acc">${I('folderplus')}<span class="m">添加工作区…</span></button></div></figure>
+        <figure class="spec"><figcaption>还没有工作区</figcaption>
+          <div class="pop c-p w300"><div class="c-none" style="padding:18px 14px">还没有工作区</div><button class="c-bact acc">${I('folderplus')}<span class="m">添加工作区…</span></button></div></figure>
+      </div>
+
+      <h2>输入触发的菜单 <small>输入 / 打开命令，输入 @ 打开工作区文件；↑↓ 选择，Tab / Enter 填入，Esc 关闭 @ 菜单</small></h2>
+      <div class="specs" style="padding-top:230px">
+        <figure class="spec"><figcaption>/ 命令菜单<em>来源标签：skill / builtin / prompt / extension</em></figcaption>${stubComposer('/co', slashMenu(SLASH.slice(0, 4), 0))}</figure>
+        <figure class="spec"><figcaption>@ 文件引用菜单<em>文件名高亮，目录路径灰色；目录以 / 结尾</em></figcaption>${stubComposer('帮我看看 @Comp', mentionMenu(MENTION, 0))}</figure>
+      </div>
+
+      <h2>附件条 Attachments <small>输入框和展开输入共用同一条；图片悬停显示移除、文件常驻移除</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>文件 + 图片 + 读取中骨架</figcaption>
+          <div class="c-att">${adoc('antigravity-preset.md', '12 KB')}${adoc('gateways.json', '3.4 KB')}${aimg('', true)}${aimg('b')}<span class="c-skel"></span><span class="c-skel"></span></div></figure>
+        <figure class="spec"><figcaption>模型不支持图片的提醒</figcaption>
+          <div class="c-nv" style="max-width:460px;line-height:1.5">当前模型不支持图片，图片可能被忽略或报错，请换用带“视觉”标记的模型</div></figure>
+        <figure class="spec"><figcaption>拖入时的提示</figcaption><div class="c-dn" style="padding:0">松开即可添加文件或图片</div></figure>
+      </div>
+      <div class="specs"><figure class="spec" style="width:100%"><figcaption>添加失败的提示（toast，其余文件仍会加入）</figcaption>
+        <div class="c-errs">${etoast(false, '一条消息最多 10 个文件')}${etoast(true, '「设计稿-终版.psd」超过 20 MB，无法上传')}${etoast(true, '文件总大小不能超过 20 MB')}${etoast(true, '无法读取「会议录音.m4a」')}${etoast(false, '一条消息最多 6 张图片')}${etoast(true, '只支持 PNG、JPEG、GIF、WebP 图片')}${etoast(true, '图片超过 25 MB，请压缩后再试')}${etoast(true, '无法读取这张图片')}</div></figure></div>
+
+      <h2>语音输入 VoiceButton <small>仅在语音插件运行时出现；识别结果插入光标处</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>状态<em>空闲 · 未配置 · 录音中 · 正在识别</em></figcaption>
+          <div class="c-trigs" style="gap:22px;padding-top:34px">
+            <div class="c-vrow">${vbtn('', I('mic'), '语音输入')}</div>
+            <div class="c-vrow">${vbtn('cfg', I('mic'), '语音输入还没配置：选择一个支持语音转文字的网关和模型')}</div>
+            <div class="c-vrow"><button class="c-vt" aria-label="cancel"><span class="c-dot"></span>0:07</button>${vbtn('rec', I('sq'), '结束录音并识别')}</div>
+            <div class="c-vrow">${vbtn('wk', '<span class="c-spin"></span>', '正在识别…')}</div>
+          </div></figure>
+      </div>
+      <div class="specs"><figure class="spec" style="width:100%"><figcaption>提示与错误（toast / 悬停提示）</figcaption>
+        <div class="c-errs">${etoast(false, '语音输入还没配置：选择一个支持语音转文字的网关和模型')}${etoast(true, '浏览器只允许在 HTTPS 或 localhost 页面使用麦克风')}${etoast(true, '当前环境不支持录音')}${etoast(true, '无法使用麦克风，请在系统或浏览器设置中允许访问')}${etoast(true, '语音识别失败，请检查 设置 → 语音 中的网关和模型')}${etoast(false, '没有录到声音')}${etoast(false, '已达到单次录音上限，正在识别')}</div></figure></div>
+
+      <h2>图片缩略图与灯箱 ImageStrip / Lightbox <small>点缩略图打开；Esc、点背景或右上角“关闭”退出（只关这一层，下面的弹窗不受影响）</small></h2>
+      <div class="specs">
+        <figure class="spec"><figcaption>缩略图条<em>单张按原比例大图；多张是方块；悬停边框变橙并提示“点击放大”</em></figcaption>
+          <div class="c-strip"><span class="c-img lg" title="点击放大"></span><div style="display:flex;flex-direction:column;gap:8px"><div class="c-strip"><span class="c-img c" style="width:104px;height:104px"></span><span class="c-img b h" style="width:104px;height:104px;position:relative" title="点击放大"></span></div><span class="tip">点击放大</span></div></div></figure>
+        <figure class="spec"><figcaption>灯箱</figcaption>
+          <div class="c-lb" role="dialog" aria-label="图片"><span class="c-img"></span><button class="x" aria-label="关闭" title="关闭">${I('x')}</button></div></figure>
+      </div>`,
+  });
 })();
