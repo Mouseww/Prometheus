@@ -160,6 +160,14 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	--color-ember-300: #f88aa7;
 	--color-ember-200: #fbb6c8;
 }
+:root[data-skin="slate"] {
+	--glow: 113 113 122;
+	--color-ember-600: #52525b;
+	--color-ember-500: #71717a;
+	--color-ember-400: #8e8e96;
+	--color-ember-300: #a8a8b0;
+	--color-ember-200: #c4c4cb;
+}
 :root[data-theme="light"][data-skin] {
 	--color-ember-200: var(--color-ember-600);
 	--color-ember-300: var(--color-ember-600);

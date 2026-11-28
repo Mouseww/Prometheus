@@ -81,6 +81,7 @@ const M = defineMessages({
 		forest: "森林",
 		violet: "星云",
 		rose: "玫瑰",
+		slate: "中性",
 		language: "语言",
 		workspace: "工作区",
 		workspaceRoot: "默认根目录",
@@ -208,6 +209,7 @@ const M = defineMessages({
 		forest: "Forest",
 		violet: "Nebula",
 		rose: "Rose",
+		slate: "Neutral",
 		language: "Language",
 		workspace: "Workspace",
 		workspaceRoot: "Default root folder",
@@ -723,6 +725,7 @@ const SKIN_RAMP: Record<Skin, string[]> = {
 	forest: ["#1f9457", "#2fb36b", "#45c47e", "#72d69c", "#a3e6be"],
 	violet: ["#7444e0", "#8b5cf6", "#9d74f8", "#b89afa", "#d4c2fc"],
 	rose: ["#d92a58", "#f43f6e", "#f65c86", "#f88aa7", "#fbb6c8"],
+	slate: ["#52525b", "#71717a", "#8e8e96", "#a8a8b0", "#c4c4cb"],
 };
 
 /** A miniature window in the chosen theme (system: the two halves side by side). */
@@ -777,7 +780,7 @@ function AppearanceSettings() {
 							</div>
 						</Row>
 						<Row label={t("skin")}>
-							<div className="grid w-full max-w-xl grid-cols-2 gap-2.5 sm:grid-cols-5">
+							<div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
 								{SKINS.map((k) => (
 									<button
 										key={k.id}

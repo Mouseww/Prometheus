@@ -3,7 +3,7 @@ import { create } from "zustand";
 
 export type ThemeMode = "dark" | "light" | "system";
 export type Contrast = "normal" | "high";
-export type Skin = "ember" | "ocean" | "forest" | "violet" | "rose";
+export type Skin = "ember" | "slate" | "ocean" | "forest" | "violet" | "rose";
 export type Lang = "zh" | "en";
 /** What the send button does while the agent is replying: wait for the turn to end, or cut in after the current tool call. */
 export type SendMode = "followUp" | "steer";
@@ -14,6 +14,7 @@ export const SKINS: { id: Skin; swatch: string }[] = [
 	{ id: "forest", swatch: "#2fb36b" },
 	{ id: "violet", swatch: "#8b5cf6" },
 	{ id: "rose", swatch: "#f43f6e" },
+	{ id: "slate", swatch: "#71717a" },
 ];
 
 interface Prefs {
