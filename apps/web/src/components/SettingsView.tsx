@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
+import { ArrowUp, BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
@@ -63,6 +63,11 @@ const M = defineMessages({
 		chatTitle: "对话",
 		chatSubtitle: "会话行为、发送方式与提醒",
 		theme: "主题",
+		previewTitle: "实时预览",
+		previewTag: "仅示意",
+		previewMe: "把侧栏和输入框先改掉，工具调用折叠",
+		previewAi: "侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 styles.css。",
+		previewInput: "继续描述任务，输入 / 查看命令…",
 		dark: "深色",
 		light: "浅色",
 		system: "跟随系统",
@@ -185,6 +190,11 @@ const M = defineMessages({
 		chatTitle: "Chat",
 		chatSubtitle: "Session behaviour, sending and notifications",
 		theme: "Theme",
+		previewTitle: "Live preview",
+		previewTag: "Illustration",
+		previewMe: "Fix the sidebar and the input box first, fold tool calls",
+		previewAi: "The sidebar is now frosted glass and the input a pill; tokens live in styles.css.",
+		previewInput: "Describe the next task, type / for commands…",
 		dark: "Dark",
 		light: "Light",
 		system: "System",
@@ -706,6 +716,27 @@ function GeneralSettings() {
 
 
 
+/** The five accent ramps of styles.css (600 → 200), shown as a stripe on each skin card. */
+const SKIN_RAMP: Record<Skin, string[]> = {
+	ember: ["#e0420f", "#ff5a1f", "#ff7a2f", "#ffa055", "#ffc061"],
+	ocean: ["#1f6fe0", "#2f8cff", "#4fa0ff", "#7cb8ff", "#a9d0ff"],
+	forest: ["#1f9457", "#2fb36b", "#45c47e", "#72d69c", "#a3e6be"],
+	violet: ["#7444e0", "#8b5cf6", "#9d74f8", "#b89afa", "#d4c2fc"],
+	rose: ["#d92a58", "#f43f6e", "#f65c86", "#f88aa7", "#fbb6c8"],
+};
+
+/** A miniature window in the chosen theme (system: the two halves side by side). */
+function ThemeThumb({ mode }: { mode: ThemeMode }) {
+	const pane = (dark: boolean, className?: string) => (
+		<span className={clsx("flex h-14 flex-1 flex-col justify-center gap-1 px-2", dark ? "bg-[#1b1b1d]" : "bg-white", className)}>
+			<i className={clsx("h-1 w-3/5 rounded-full", dark ? "bg-[#55555c]" : "bg-[#c2c2c8]")} />
+			<i className={clsx("h-1 w-2/5 rounded-full", dark ? "bg-[#3c3c41]" : "bg-[#dcdce0]")} />
+			<i className="h-1 w-1/4 rounded-full bg-ember-500" />
+		</span>
+	);
+	return <span className="flex overflow-hidden rounded-lg">{mode === "system" ? <>{pane(true)}{pane(false)}</> : pane(mode === "dark")}</span>;
+}
+
 /** Settings → Appearance: how the app looks. Nothing here changes what the agent does. */
 function AppearanceSettings() {
 	const t = useT(M);
@@ -727,32 +758,45 @@ function AppearanceSettings() {
 							/>
 						</Row>
 						<Row label={t("theme")}>
-							<Segmented<ThemeMode>
-								value={prefs.theme}
-								onChange={(theme) => switchLook({ theme })}
-								options={[
-									{ value: "dark", label: t("dark"), icon: <Moon className="size-3.5" /> },
-									{ value: "light", label: t("light"), icon: <Sun className="size-3.5" /> },
-									{ value: "system", label: t("system"), icon: <Laptop className="size-3.5" /> },
-								]}
-							/>
+							<div className="grid w-full max-w-sm grid-cols-3 gap-2.5 sm:w-auto">
+								{(["dark", "light", "system"] as const).map((m) => (
+									<button
+										key={m}
+										type="button"
+										onClick={(e) => switchLook({ theme: m }, e)}
+										aria-pressed={prefs.theme === m}
+										className={clsx("group rounded-xl p-1 text-xs transition-colors", prefs.theme === m ? "bg-ember-500/10 ring-2 ring-ember-500" : "ring-1 ring-ink-700 hover:ring-ink-500")}
+									>
+										<ThemeThumb mode={m} />
+										<span className={clsx("flex items-center justify-center gap-1 py-1.5", prefs.theme === m ? "font-medium text-ink-100" : "text-ink-400")}>
+											{m === "dark" ? <Moon className="size-3" /> : m === "light" ? <Sun className="size-3" /> : <Laptop className="size-3" />}
+											{t(m)}
+										</span>
+									</button>
+								))}
+							</div>
 						</Row>
 						<Row label={t("skin")}>
-							<div className="flex flex-wrap gap-2">
-								{SKINS.map((s) => (
+							<div className="grid w-full max-w-xl grid-cols-2 gap-2.5 sm:grid-cols-5">
+								{SKINS.map((k) => (
 									<button
-										key={s.id}
+										key={k.id}
 										type="button"
-										onClick={(e) => switchLook({ skin: s.id as Skin }, e)}
-										className={clsx(
-											"flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors",
-											prefs.skin === s.id ? "border-ink-400 bg-ink-800 text-ink-100" : "border-ink-700 text-ink-400 hover:border-ink-500",
-										)}
+										onClick={(e) => switchLook({ skin: k.id as Skin }, e)}
+										aria-pressed={prefs.skin === k.id}
+										className={clsx("rounded-xl p-2 text-left text-xs transition-colors", prefs.skin === k.id ? "bg-ink-850 ring-2 ring-ember-500" : "ring-1 ring-ink-700 hover:ring-ink-500")}
 									>
-										<span className="grid size-4 place-items-center rounded-full" style={{ background: s.swatch }}>
-											{prefs.skin === s.id && <Check className="size-3 text-white" strokeWidth={3} />}
+										<span className="flex items-center gap-1.5 font-medium text-ink-100">
+											<span className="grid size-4 place-items-center rounded-full" style={{ background: k.swatch }}>
+												{prefs.skin === k.id && <Check className="size-3 text-white" strokeWidth={3} />}
+											</span>
+											{t(k.id)}
 										</span>
-										{t(s.id)}
+										<span className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+											{SKIN_RAMP[k.id].map((c) => (
+												<i key={c} className="flex-1" style={{ background: c }} />
+											))}
+										</span>
 									</button>
 								))}
 							</div>
@@ -791,6 +835,23 @@ function AppearanceSettings() {
 								</button>
 							</div>
 						</Row>
+					</Section>
+					<Section title={`${t("previewTitle")} · ${t("previewTag")}`}>
+						<div className="space-y-3 p-4">
+							<div className="ml-auto w-fit max-w-[80%] rounded-[18px] rounded-br-md bg-ink-800 px-3.5 py-2 text-[13.5px] text-ink-100">{t("previewMe")}</div>
+							<div className="flex items-start gap-2.5 text-[13.5px] text-ink-200">
+								<span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ember-500">
+									<span className="size-2 rounded-full bg-white/90" />
+								</span>
+								<span>{t("previewAi")}</span>
+							</div>
+							<div className="flex items-center gap-2 rounded-full border border-ink-700 bg-pop py-1.5 pr-1.5 pl-4 text-[13px] text-ink-500">
+								<span className="min-w-0 flex-1 truncate">{t("previewInput")}</span>
+								<span className="grid size-7 place-items-center rounded-full bg-ember-500 text-white">
+									<ArrowUp className="size-4" strokeWidth={2.5} />
+								</span>
+							</div>
+						</div>
 					</Section>
 
 				</div>
