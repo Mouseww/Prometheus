@@ -49,16 +49,25 @@
   const bind = (el, defaults) => {
     const root = el.querySelector('.page-in') || el;
     Object.assign(root.dataset, defaults);
-    const apply = () => root.querySelectorAll('[data-sa-when]').forEach((n) => {
-      const [k, vs] = n.dataset.saWhen.split(':');
-      n.classList.toggle('sa-hide', !vs.split(',').includes(root.dataset[k]));
-    });
+    const apply = () => {
+      root.querySelectorAll('[data-sa-when]').forEach((n) => {
+        const [k, vs] = n.dataset.saWhen.split(':');
+        n.classList.toggle('sa-hide', !vs.split(',').includes(root.dataset[k]));
+      });
+      root.querySelectorAll('[data-sa-tgl]').forEach((n) => n.classList.toggle('on', root.dataset[n.dataset.saTgl] === 'on'));
+      root.querySelectorAll('[data-sa-set]').forEach((n) => { const [k, v] = n.dataset.saSet.split(':'); n.classList.toggle('on', root.dataset[k] === v); });
+    };
     root.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-sa-tgl]');
+      if (g) {
+        const k = g.dataset.saTgl, cur = root.dataset[k];
+        if (cur === 'on' || cur === 'off') root.dataset[k] = cur === 'on' ? 'off' : 'on';
+        return apply();
+      }
       const b = e.target.closest('[data-sa-set]');
       if (!b) return;
       const [k, v] = b.dataset.saSet.split(':');
       root.dataset[k] = v;
-      b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
       apply();
     });
     apply();
@@ -141,10 +150,10 @@
   .sa-skin .ramp{display:flex;gap:2px}.sa-skin .ramp i{width:14px;height:6px;border-radius:2px}
   .sa-skin:not(.on) .sw svg{display:none}
   .sa-pv{background:var(--pb);color:var(--pt);border-radius:16px;box-shadow:0 0 0 var(--bw) var(--hair-2);padding:18px 0;overflow:hidden;display:flex;justify-content:center}
-  .sa-pv .col{width:var(--pw,76%);display:flex;flex-direction:column;gap:12px;transition:width .15s;font-size:var(--t2)}
-  .sa-pv .me{align-self:flex-end;background:var(--ps);color:var(--pt);padding:8px 14px;border-radius:16px 16px 4px 16px;max-width:80%}
-  .sa-pv .ai{display:flex;gap:10px;align-items:flex-start;color:var(--pt);line-height:1.6}
-  .sa-pv .av{width:24px;height:24px;border-radius:50%;background:var(--pa);color:#fff;font-size:11px;display:grid;place-items:center;flex:none;font-weight:600}
+  .sa-pv .pcol{width:var(--pw,76%);display:flex;flex-direction:column;gap:12px;transition:width .15s;font-size:var(--t2)}
+  .sa-pv .pme{align-self:flex-end;background:var(--ps);color:var(--pt);padding:8px 14px;border-radius:16px 16px 4px 16px;max-width:80%}
+  .sa-pv .pai{display:flex;gap:10px;align-items:flex-start;color:var(--pt);line-height:1.6}
+  .sa-pv .pav{width:24px;height:24px;border-radius:50%;background:var(--pa);color:#fff;font-size:11px;display:grid;place-items:center;flex:none;font-weight:600}
   .sa-pv code{background:var(--ps);padding:0 5px;border-radius:5px;font:var(--t1) var(--mono)}
   .sa-pv .cp{display:flex;align-items:center;gap:8px;border-radius:999px;box-shadow:0 0 0 var(--bw) var(--ph);padding:6px 6px 6px 16px;color:var(--pt3)}
   .sa-pv .cp span{flex:1}.sa-pv .cp b{width:26px;height:26px;border-radius:50%;background:var(--pa);display:grid;place-items:center;color:#fff}.sa-pv .cp svg{width:13px;height:13px}
@@ -166,18 +175,66 @@
         R('启动动画', '打开软件时播放“点火”开屏动画；关闭后启动期间只显示静态 Logo。', TG(true)),
         R('对话宽度', '也可以在对话页面里拖动内容两侧的边缘调整，双击边缘恢复自适应。', `<div class="sa-wd"><input type="range" min="640" max="1600" step="20" value="880" aria-label="对话宽度"><span class="v">自适应</span><button class="sa-link off" id="sa-wd-reset">自适应</button></div>`),
       ].join('')) +
-      `<div class="sa-sec"><h2>实时预览${bd('仅示意', 'line')}</h2><div class="sa-pv"><div class="col">
-        <div class="me">把侧栏和输入框先改掉，工具调用折叠</div>
-        <div class="ai"><span class="av">普</span><div>侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</div></div>
+      `<div class="sa-sec"><h2>实时预览${bd('仅示意', 'line')}</h2><div class="sa-pv"><div class="pcol">
+        <div class="pme">把侧栏和输入框先改掉，工具调用折叠</div>
+        <div class="pai"><span class="pav">普</span><div>侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</div></div>
         <div class="cp"><span>继续描述任务，输入 / 查看命令…</span><b>${ic('up')}</b></div></div></div>
         <div class="sa-note" style="margin-top:8px">主题与皮肤的切换会以点击位置为圆心扩散（关闭「界面动效」后立即切换）。</div></div>`),
     after: (el) => {
-      bind(el, { pvt: 'light', sk: 'ember' });
+      bind(el, { pvt: 'light', sk: 'ember', lang: 'zh' });
       const root = el.querySelector('.page-in') || el;
       const rg = root.querySelector('.sa-wd input'), v = root.querySelector('.sa-wd .v'), rs = root.querySelector('#sa-wd-reset'), pv = root.querySelector('.sa-pv');
       const upd = (auto) => { v.textContent = auto ? '自适应' : `${rg.value}px`; rs.classList.toggle('off', auto); pv.style.setProperty('--pw', auto ? '76%' : `${Math.round(48 + (rg.value - 640) / 960 * 52)}%`); };
       rg.addEventListener('input', () => upd(false));
       rs.addEventListener('click', () => { rg.value = 880; upd(true); });
+    },
+  });
+
+  /* =============================================================== 3. set-chat */
+  const CHAT_CSS = SA_CSS + `
+  .sa-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sa-mode{text-align:left;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 var(--bw) var(--hair);font-size:var(--t1);color:var(--text-3);line-height:1.5}
+  .sa-mode.on{box-shadow:inset 0 0 0 2px var(--accent)}
+  .sa-mode b{font-size:var(--t2);font-weight:600;color:var(--text)}
+  .sa-tl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .sa-tl i{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);font-size:11px}
+  .sa-tl i.me{background:var(--accent-soft);color:var(--accent);font-weight:600;max-width:none;padding:2px 8px;font-size:11px;border-radius:999px;align-self:auto}
+  .sa-tl s{width:10px;height:1px;background:var(--hair-2);display:block}
+  .sa-kbd{display:inline-flex;gap:6px;align-items:center;font-size:var(--t1);color:var(--text-3)}
+  `;
+  const STG = (k) => `<span class="toggle" role="switch" data-static data-sa-tgl="${k}"></span>`;
+  const MODE = (v, t, d, tl) => `<button class="sa-mode" data-sa-set="sm:${v}"><b>${t}</b><span>${d}</span><span class="sa-tl">${tl}</span></button>`;
+
+  SCREEN({
+    id: 'set-chat', group: '设置', title: '对话', desc: '会话行为、发送方式与提醒', space: 'work', layout: 'settings',
+    css: CHAT_CSS,
+    html: () => PAGE('对话', '会话行为、发送方式与提醒',
+      PREV([['自动压缩', 'cmp', [['on', '开'], ['off', '关']], 'on'], ['通知', 'nt', [['off', '关'], ['on', '开'], ['denied', '权限被拒'], ['unsupported', '不支持']], 'on']]) +
+      SEC('会话', [
+        R('自动压缩上下文', '上下文接近模型窗口上限时自动生成摘要并压缩。与 PI TUI 共享此设置。', STG('cmp')),
+        R('压缩阈值', `${W('cmp:on', '上下文填到这个比例时开始压缩。越低越早压缩、越省上下文，但也更早丢掉细节。')}${W('cmp:off', '自动压缩已关闭，此处不生效；重新开启后按此比例压缩。')}`,
+          `<div class="sa-rng" id="sa-cp"><input type="range" min="50" max="95" step="5" value="80" style="flex:1;accent-color:var(--accent)" aria-label="压缩阈值"><span class="v">80%</span><button class="sa-link off" id="sa-cp-reset">恢复默认</button></div>`),
+        R('回复中发送时', 'Agent 还在回复时发送新消息：排队是等本轮结束后再发，插队是在当前工具调用结束后立即插入。也可以在发送按钮旁的箭头上切换。', SEG('sm', [['followUp', '排队'], ['steer', '插队']], 'followUp')),
+        `<div class="row"><div class="sa-modes" style="width:100%">
+          ${MODE('followUp', '排队', '等本轮回复结束后再发送', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i>本轮结束</i><s></s><i class="me">你的消息</i>')}
+          ${MODE('steer', '插队', '当前工具调用结束后立即插入', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i class="me">你的消息</i><s></s><i>继续回复</i>')}
+        </div></div>`,
+        R('回车键发送', '开启后按回车直接发送，Shift+回车换行；关闭后回车只换行，点发送按钮发送。手机键盘默认关闭。', `<span class="sa-kbd">${W('ent:on', '<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 换行')}${W('ent:off', '<kbd>Enter</kbd> 换行 · 点发送按钮发送')}</span>${STG('ent')}`),
+      ].join('')) +
+      SEC('通知', [
+        R('任务完成时通知', `${W('nt:off,on', '每轮对话结束后，通过系统通知提醒你（Windows、macOS、Android 或浏览器）。首次开启会请求通知权限。')}${W('nt:denied', `<span class="sa-note warn">${ic('warn')}系统已拒绝通知权限。请在系统设置里允许 Prometheus 发送通知，然后重新开启。</span>`)}${W('nt:unsupported', `<span class="sa-note warn">${ic('warn')}当前环境不支持系统通知。</span>`)}`, STG('nt')),
+        R('仅在后台时通知', '窗口在前台并处于焦点时不打扰你。', TG(true), '', 'nt:on'),
+      ].join('')),
+    ),
+    after: (el) => {
+      bind(el, { cmp: 'on', sm: 'followUp', ent: 'on', nt: 'on' });
+      const root = el.querySelector('.page-in') || el;
+      const box = root.querySelector('#sa-cp'), rg = box.querySelector('input'), v = box.querySelector('.v'), rs = root.querySelector('#sa-cp-reset');
+      const upd = () => { v.textContent = `${rg.value}%`; rs.classList.toggle('off', rg.value === '80'); };
+      const dim = () => box.classList.toggle('dim', root.dataset.cmp !== 'on');
+      rg.addEventListener('input', upd);
+      rs.addEventListener('click', () => { rg.value = 80; upd(); });
+      root.addEventListener('click', dim); dim();
     },
   });
 
