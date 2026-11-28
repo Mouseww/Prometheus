@@ -297,5 +297,226 @@
       </div>`,
   });
 
+  /* ======================================================= 3. runtimes (+ job view) */
+  const RT_CSS = SB_CSS + `
+  .sb-rt{background:var(--surface);border-radius:16px;padding:16px 18px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+  .sb-rth{display:flex;align-items:flex-start;gap:12px}
+  .sb-rt h3{font:600 var(--t3)/1.4 var(--font)}
+  .sb-ra{display:flex;gap:6px;flex:none;align-items:center}
+  .sb-note.sys{font-family:var(--mono);word-break:break-all}
+  .sb-jl{display:flex;justify-content:space-between;gap:8px;font-size:var(--t1);color:var(--text-2);margin-bottom:5px}.sb-jl .n{color:var(--text-3);font-variant-numeric:tabular-nums;flex:none}
+  .sb-more{display:inline-flex;align-items:center;gap:4px;font-size:var(--t1);color:var(--text-3);padding:2px 0}.sb-more:hover{color:var(--text-2)}.sb-more svg{width:12px;height:12px}
+  .sb-notice{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(245,166,35,.12);font-size:var(--t1);line-height:1.6}
+  .sb-notice svg{color:#c27c00;margin-top:3px;flex:none}
+  .sb-float{width:320px;display:flex;flex-direction:column;gap:8px}
+  .sb-fc{background:var(--pop);border:var(--bw) solid var(--hair-2);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:8px}
+  .sb-fc.ask{border-color:var(--accent)}
+  .sb-fc .h{display:flex;align-items:center;gap:8px}.sb-fc .h b{flex:1;min-width:0;font-size:var(--t2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-fc .h a,.sb-fc .h button.t{font-size:var(--t1);color:var(--text-3)}
+  `;
+  const STG = { prepare: '准备中', download: '下载中', verify: '校验中', extract: '解压中', setup: '正在安装', apt: '安装系统组件', finish: '完成' };
+  function jobView(o = {}) {
+    const { id = 'j', stage = 'download', done = false, ok = true, pct = null, bytes = '', msg = '', error = '', logs = null, open = false, compact = false } = o;
+    const label = done ? (ok ? '安装完成' : '安装失败') : STG[stage] + (msg && !compact && stage !== 'download' ? ` · ${msg}` : '');
+    const right = done ? '' : stage === 'download' && bytes ? bytes : pct != null && stage !== 'download' ? `${pct}%` : '';
+    const cls = done ? (ok ? 'ok' : 'bad') : pct == null ? 'ind' : '';
+    const w = done ? 100 : pct;
+    return `<div><div class="sb-jl"><span class="ell">${label}</span><span class="n">${right}</span></div>
+      <div class="sb-prog ${cls}"><i${w != null ? ` style="width:${w}%"` : ''}></i></div>
+      ${done && !ok && error ? `<p class="sb-note bad" style="margin-top:6px;word-break:break-word">${error}</p>` : ''}
+      ${compact ? '' : `<div style="margin-top:6px"><button class="sb-more" data-toggle="#sb-lg-${id}">${ic('chev')}${open ? '收起' : '详情'}</button><pre class="sb-log" id="sb-lg-${id}"${open ? '' : ' hidden'}>${logs ? logs.join('\n') : '暂无日志'}</pre></div>`}</div>`;
+  }
+
+  function rtRow(o) {
+    const { id, name, icon = 'cpu', desc, installed = '', supported = true, system = '', size = 0, hint = '', notice = '', msvc = false, job = '', running = false, failed = false, offline = null } = o;
+    const state = installed ? `<span class="badge ok">${ic('check')}已安装 ${installed}</span>` : `<span class="badge">${supported ? '未安装' : '当前平台不支持自动安装'}</span>`;
+    const acts = !supported ? '' : running ? `<button class="btn ghost">${ic('x')}取消</button>`
+      : `${installed ? `<button class="btn danger">${ic('trash')}卸载</button>` : ''}<button class="btn${installed ? ' ghost' : ''}">${ic(failed ? 'refresh' : 'download')}${failed ? '重试' : installed ? '重新安装' : '安装'}</button>`;
+    return `<section class="sb-rt"><div class="sb-rth"><span class="sb-ico ${installed ? 'ok' : ''}">${ic(icon)}</span><div style="flex:1;min-width:0"><div class="row-flex wrap gap6"><h3>${name}</h3>${state}</div>
+        <p class="sb-note" style="margin-top:2px">${desc}</p>
+        ${!supported && hint ? `<p class="sb-note" style="margin-top:2px">${hint}</p>` : ''}
+        ${system && !installed ? `<p class="sb-note sys" style="margin-top:2px">系统已有：${system}</p>` : ''}
+        ${supported && !installed && size ? `<p class="sb-note" style="margin-top:2px">约 ${size} MB</p>` : ''}</div><div class="sb-ra">${acts}</div></div>
+      ${notice ? `<div class="sb-notice">${ic('warn')}<div><p>${notice}</p>${msvc && !running ? `<div class="row-flex wrap" style="gap:10px;margin-top:8px"><button class="btn ghost sm">${ic('download')}安装 VS 生成工具</button><span class="sb-note">体积数 GB，会弹出管理员授权窗口。装好后重新安装 Rust 即可改用 MSVC。</span></div>` : ''}</div></div>` : ''}
+      ${job}
+      ${supported && !running ? `<div><button class="sb-more" data-toggle="#sb-off-${id}">使用离线包</button><div id="sb-off-${id}"${offline === null ? ' hidden' : ''} style="margin-top:8px;display:flex;flex-direction:column;gap:6px"><div class="row-flex" style="gap:8px"><input class="input mono" placeholder="离线安装包的完整路径" value="${offline || ''}"><button class="btn ghost${offline ? '' : ' off'}" style="flex:none">导入</button></div><p class="sb-note">文件必须是清单里对应版本的安装包，会校验 SHA-256。</p></div></div>` : ''}</section>`;
+  }
+
+  SCREEN({
+    id: 'set-runtimes', group: '设置', title: '运行环境', desc: 'Node.js、PI Agent、Python、Go、Rust、Git 的按需安装', space: 'work', layout: 'settings', css: RT_CSS,
+    html: () => `<div class="page-h"><div><h1>运行环境</h1><p>按需安装 Node.js、PI Agent、Python、Go、Rust、Git。安装包不再内置它们，需要时在这里下载。</p></div></div>
+      <div class="banner acc">${ic('refresh')}<div style="flex:1">已安装的运行环境需要重启 Prometheus 后才会出现在 Agent 的 PATH 里。</div><button class="btn">立即重启</button></div>
+      ${rtRow({ id: 'node', name: 'Node.js', icon: 'package', desc: '后端运行环境，含 npm，供 PI Agent 与 MCP 使用。', installed: 'v22.12.0' })}
+      ${rtRow({ id: 'pi', name: 'PI Agent', icon: 'bot', desc: 'Prometheus 默认的智能体引擎，支持全部功能。', size: 70, running: true, job: jobView({ id: 'pi', stage: 'download', pct: 31, bytes: '21.4 MB / 70 MB · 3.2 MB/s · 剩余 15 秒', logs: ['[10:21:04] 准备中：解析清单 pi-agent@0.58.1', '[10:21:05] 下载 https://registry.npmjs.org/@prometheus/pi-agent', '[10:21:08] 21.4 MB / 70 MB'] }) })}
+      ${rtRow({ id: 'py', name: 'Python 3.12', icon: 'code', desc: '运行脚本、虚拟环境与数据处理。', system: 'C:\\Users\\admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe', size: 28, offline: 'D:\\offline\\python-3.12.8-embed-amd64.zip' })}
+      ${rtRow({ id: 'go', name: 'Go', icon: 'zap', desc: '编译 Go 项目。', installed: 'go1.23.4', failed: true, job: jobView({ id: 'go', done: true, ok: false, error: '校验失败：SHA-256 与清单不一致，已丢弃下载的文件', open: true, logs: ['[10:12:40] 下载 go1.23.5.windows-amd64.zip', '[10:12:52] 校验中…', '[10:12:52] 预期 3f1c…9ab2，实际 77e0…1d44'] }) })}
+      ${rtRow({ id: 'rust', name: 'Rust', icon: 'wrench', desc: 'rustup 工具链，含 cargo。', size: 260, notice: 'Windows 上 Rust 默认需要 VS 生成工具（MSVC）。未检测到时会改用 GNU 工具链。', msvc: true })}
+      ${rtRow({ id: 'git', name: 'Git', icon: 'branch', desc: '版本管理，工作区和变更视图依赖它。', supported: false, hint: '请用系统包管理器安装，例如 sudo apt install git' })}
+      ${rtRow({ id: 'msvc', name: 'VS 生成工具', icon: 'package', desc: 'MSVC 编译器与 Windows SDK，用于 Rust 的 MSVC 工具链。体积数 GB，会弹出管理员授权窗口。', running: true, job: jobView({ id: 'msvc', stage: 'apt', msg: '等待管理员授权', logs: ['[10:30:11] 已启动 vs_BuildTools.exe，等待 UAC 确认'] }) })}
+      <p class="sb-note" style="padding:6px 4px">运行环境安装到应用自己的数据目录，可随时卸载。点「详情」查看安装日志，点「使用离线包」导入本地安装包。</p>`,
+  });
+
+  /* ---- runtime-ask: ask dialog, floating progress cards, stage ladder, confirm, load error */
+  const floatCard = (name, k, job) => `<div class="sb-fc"><div class="h">${k === 'run' ? '<i class="sb-spin"></i>' : k === 'ok' ? `<span style="color:var(--good)">${ic('check')}</span>` : `<span style="color:var(--bad)">${ic('alert')}</span>`}<b>${name}</b><a data-goto="set-runtimes" style="cursor:pointer">查看</a>${k === 'run' ? '<button class="t">取消</button>' : `<button class="icon" style="width:22px;height:22px" aria-label="close">${ic('x')}</button>`}</div>${job}</div>`;
+  SCREEN({
+    id: 'runtime-ask', group: '设置', title: '运行环境：询问与进度', desc: 'Agent 需要 {name} 询问、悬浮进度卡、安装阶段、卸载确认', space: 'work', layout: 'stage', css: RT_CSS,
+    html: () => `
+      <h2>Agent 需要某个运行环境<small>右下角悬浮卡，不阻塞对话</small></h2>
+      <div class="specs">
+        ${fig('询问', 'Agent 找不到命令', `<div class="sb-float"><div class="sb-fc ask"><b style="font-size:var(--t2)">Agent 需要 Python 3.12</b><p class="sb-note">刚才的命令 <code>python3 -m venv .venv</code> 找不到。现在安装约 28 MB，装好后让 Agent 重试即可，无需重启。</p><div class="row-flex" style="justify-content:flex-end;gap:8px"><button class="btn ghost">暂不</button><button class="btn">${ic('download')}安装</button></div></div></div>`)}
+        ${fig('询问 + 进度', '同时出现', `<div class="sb-float"><div class="sb-fc ask"><b style="font-size:var(--t2)">Agent 需要 Go</b><p class="sb-note">刚才的命令 <code>go build ./...</code> 找不到。现在安装约 68 MB，装好后让 Agent 重试即可，无需重启。</p><div class="row-flex" style="justify-content:flex-end;gap:8px"><button class="btn ghost">暂不</button><button class="btn">${ic('download')}安装</button></div></div>${floatCard('Python 3.12', 'run', jobView({ stage: 'download', pct: 64, bytes: '17.9 MB / 28 MB · 4.1 MB/s · 剩余 3 秒', compact: true }))}</div>`)}
+        ${fig('进度卡', '成功 · 6 秒后自动消失', `<div class="sb-float">${floatCard('Node.js', 'ok', jobView({ done: true, ok: true, compact: true }))}</div>`)}
+        ${fig('进度卡', '失败 · 手动关闭', `<div class="sb-float">${floatCard('Go', 'bad', jobView({ done: true, ok: false, error: '校验失败：SHA-256 与清单不一致', compact: true }))}${floatCard('VS 生成工具', 'run', jobView({ stage: 'apt', compact: true }))}</div>`)}
+      </div>
+      <h2>安装阶段<small>准备中 → 下载中 → 校验中 → 解压中 → 正在安装 → 安装系统组件 → 完成</small></h2>
+      <div class="specs">
+        ${[['准备中', { stage: 'prepare', msg: '解析清单' }], ['下载中', { stage: 'download', pct: 42, bytes: '29.4 MB / 70 MB · 3.2 MB/s · 剩余 12 秒' }], ['校验中', { stage: 'verify', msg: 'SHA-256' }], ['解压中', { stage: 'extract', pct: 62 }], ['正在安装', { stage: 'setup', msg: 'npm install' }], ['安装系统组件', { stage: 'apt', msg: 'apt-get install -y python3' }], ['完成', { stage: 'finish', pct: 100 }], ['安装完成', { done: true, ok: true }], ['安装失败', { done: true, ok: false, error: '网络中断，请检查网络或代理后重试' }]].map(([n, j], i) => fig(n, '', `<div class="sb-fc" style="width:320px">${jobView({ id: 'st' + i, ...j })}</div>`)).join('')}
+      </div>
+      <h2>确认与错误<small>卸载、重启、加载失败</small></h2>
+      <div class="specs">
+        ${fig('卸载确认', '', `<div class="modal sm"><header><h3>卸载 Go</h3></header><div class="body" style="font-size:var(--t2)">卸载 Go？已装的包和缓存会被删除。</div><footer><button class="btn plain">取消</button><button class="btn" style="background:var(--bad);color:#fff">卸载</button></footer></div>`)}
+        ${fig('提示', '', `<div class="toast">${ic('check')}Go 已卸载</div>`)}
+        ${fig('加载失败', '', `<div class="banner bad" style="width:420px;flex-direction:column;align-items:stretch;gap:8px"><div class="row-flex" style="gap:10px;align-items:flex-start">${ic('alert')}<div style="word-break:break-word">无法读取运行环境清单：连接超时</div></div><div><button class="btn ghost sm">${ic('refresh')}重试</button></div></div>`)}
+        ${fig('需要重启', '', `<div class="banner acc" style="width:520px">${ic('refresh')}<div style="flex:1">已安装的运行环境需要重启 Prometheus 后才会出现在 Agent 的 PATH 里。</div><button class="btn">立即重启</button></div>`)}
+      </div>`,
+  });
+
+  /* ================================================ 4. start: connect / setup / agent */
+  const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 3c.6 3 4 4.6 4 8.7a4 4 0 0 1-8 0c0-1.6.7-2.8 1.6-3.8.2 1.4.9 2.1 1.6 2.3-.1-2.7.3-4.9.8-7.2z"/></svg>';
+  const ST_CSS = RT_CSS + `
+  .sb-wrap{display:flex;flex-wrap:wrap;gap:26px 22px;justify-content:center;align-items:flex-start;padding:10px 10px 40px;width:100%}
+  .sb-fr{width:400px;background:var(--bg);border:var(--bw) solid var(--hair-2);border-radius:22px;padding:28px 28px 26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px}
+  .sb-fr.w{width:460px}
+  .sb-brand{display:flex;align-items:center;gap:14px}
+  .sb-brand h1{font:600 28px/1.2 var(--font);letter-spacing:-.02em}.sb-brand h1.s{font-size:var(--t4)}.sb-brand p{color:var(--text-3);font-size:var(--t2);margin-top:1px}
+  .sb-flame{display:grid;place-items:center;border-radius:28%;background:linear-gradient(135deg,#ff7a2f,#e0420f);box-shadow:0 8px 24px rgba(255,90,31,.28);flex:none}
+  .sb-flame svg{width:56%;height:56%;stroke:#fff;fill:rgba(255,255,255,.2);stroke-width:1.8}
+  .sb-mode{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:16px;border-radius:18px;border:var(--bw) solid var(--hair-2);background:var(--surface)}
+  .sb-mode:hover{border-color:var(--text-3)}.sb-mode.acc{border-color:var(--accent);background:var(--accent-soft)}.sb-mode.dis{opacity:.55;pointer-events:none}
+  .sb-mode .ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--text-2);flex:none}.sb-mode.acc .ib{color:var(--accent)}
+  .sb-mode .ib svg{width:20px;height:20px}
+  .sb-mode b{display:block;font-size:var(--t3);font-weight:600}.sb-mode .d{display:block;font-size:var(--t2);color:var(--text-3);margin-top:2px;line-height:1.5}
+  .sb-hist{display:flex;gap:8px;flex-wrap:wrap}
+  .sb-hc{display:inline-flex;align-items:center;border-radius:999px;border:var(--bw) solid var(--hair-2);font-size:var(--t1);color:var(--text-2)}.sb-hc.on{border-color:var(--accent);color:var(--accent)}
+  .sb-hc span{padding:3px 4px 3px 12px;max-width:224px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb-hc i{padding:3px 10px 3px 4px;color:var(--text-3);font-style:normal;cursor:pointer}.sb-hc i:hover{color:var(--bad)}
+  .sb-li{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;border:var(--bw) solid var(--hair);background:var(--surface);width:100%;text-align:left}
+  .sb-li.on{border-color:var(--accent);background:var(--accent-soft)}.sb-li.dis{opacity:.55;pointer-events:none}
+  .sb-li .n{display:block;font-size:var(--t2);font-weight:500}.sb-li .d{display:block;font-size:var(--t1);color:var(--text-3);line-height:1.5}.sb-li .d.mono{font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sb-li .l{flex:1;min-width:0}
+  `;
+  const flame = (px) => `<span class="sb-flame" style="width:${px}px;height:${px}px">${FLAME}</span>`;
+  const brand = (sub) => `<div class="sb-brand">${flame(48)}<div><h1>Prometheus</h1><p>${sub}</p></div></div>`;
+  const brandS = (t) => `<div class="sb-brand">${flame(38)}<h1 class="s">${t}</h1></div>`;
+  const errBox = (t) => `<div class="banner bad" style="margin:0">${ic('alert')}<div style="word-break:break-word">${t}</div></div>`;
+  const frame = (inner, w) => `<div class="sb-fr${w ? ' w' : ''}">${inner}</div>`;
+
+  const chooser = ({ busy = false, err = '' } = {}) => frame(`${brand('选择运行方式')}${err ? errBox(err) : ''}
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="sb-mode acc"><span class="ib">${busy ? '<i class="sb-spin lg"></i>' : ic('monitor')}</span><span><b>本机模式</b><span class="d">${busy ? '正在启动本机服务…首次启动可能需要数十秒' : '在这台设备上自动启动 Prometheus 服务，数据保存在本地'}</span></span></button>
+      <button class="sb-mode${busy ? ' dis' : ''}"><span class="ib">${ic('globe')}</span><span><b>连接服务器</b><span class="d">连接到已部署的 Prometheus 服务器</span></span></button>
+    </div>`);
+
+  const connectForm = ({ sub = '选择运行方式', back = true, hist = false, url = 'https://agent.corp.example.com', login = '', token = '', busy = false, err = '', focusLogin = false } = {}) => frame(`${brand(sub)}${err ? errBox(err) : ''}
+    ${hist ? `<div class="sb-hist"><span class="sb-hc on"><span>agent.corp.example.com</span><i>×</i></span><span class="sb-hc"><span>192.168.1.50:8787</span><i>×</i></span><span class="sb-hc"><span>quiet-river-lamp-42.trycloudflare.com</span><i>×</i></span></div>` : ''}
+    <div class="field" style="margin:0"><label>服务器地址</label><div class="row-flex" style="gap:8px"><input class="input" value="${url}" placeholder="https://agent.example.com"><button class="btn ghost" style="flex:none;padding:7px 14px">${ic('scan')}扫码</button></div></div>
+    <div class="field" style="margin:0"><label>登录密码</label><input class="input${focusLogin ? ' focus' : ''}" type="password" value="${login}" autocomplete="current-password"><div class="hint">在运行 Prometheus 的电脑上「设置 → 网络访问」里设置的密码；留空则按访问令牌连接</div></div>
+    <div class="field" style="margin:0"><label>访问令牌</label><input class="input" type="password" value="${token}" autocomplete="off"><div class="hint">服务器端 PROMETHEUS_TOKEN 的值；仅本机访问时可留空</div></div>
+    <div class="row-flex" style="gap:8px">${back ? '<button class="btn ghost lg" data-goto="start-connect">返回</button>' : ''}<button class="btn lg${busy ? ' off' : ''}" style="flex:1">${busy ? '<i class="sb-spin" style="vertical-align:-3px;margin-right:6px"></i>正在登录…' : `${ic('server')}连接`}</button></div>`);
+
+  SCREEN({
+    id: 'start-connect', group: '启动与连接', title: '连接页', desc: '选择运行方式、本机启动、服务器连接表单的全部状态', layout: 'full', grid: true, css: ST_CSS,
+    html: () => `<div class="sb-wrap">
+      ${[
+        ['选择运行方式', '桌面端首屏', chooser()],
+        ['本机启动中', '首次启动较慢', chooser({ busy: true })],
+        ['本机启动失败', '', chooser({ err: '本机服务启动失败：端口 17871 已被占用' })],
+        ['连接服务器', '历史记录 + 扫码', connectForm({ hist: true })],
+        ['需要登录密码', '服务器开启了密码', connectForm({ err: '这台服务器需要登录密码', focusLogin: true })],
+        ['令牌无效', '', connectForm({ err: '访问令牌无效或缺失', token: 'pm_expired_0000' })],
+        ['正在登录', '按钮禁用', connectForm({ login: 'hunter2hunter2', busy: true })],
+        ['二维码无效', '扫码结果', connectForm({ err: '二维码不是有效的服务器地址' })],
+        ['地址不合法', '', connectForm({ url: 'agent corp', err: '服务器地址不合法' })],
+        ['网页端', '没有本机模式，无「返回」', connectForm({ sub: '连接到你的 Agent 服务器', back: false, url: 'https://agent.example.com' })],
+      ].map(([c, e, h]) => fig(c, e, h)).join('')}
+      <p class="sb-note" style="width:100%;text-align:center">点「扫码」进入 <a data-goto="start-qr" style="color:var(--accent);cursor:pointer">扫码全屏相机</a> · 本机缺少 Node.js 时进入 <a data-goto="start-setup" style="color:var(--accent);cursor:pointer">首次安装</a></p></div>`,
+  });
+
+  /* ---- start-setup */
+  const setupCard = ({ need = true, job = '', starting = false, running = false, failed = false } = {}) => frame(`${brandS('先装好 Node.js')}
+    <p class="sb-note" style="font-size:var(--t2)">为了让安装包保持小巧，Prometheus 不再自带 Node.js，首次使用时在这里一键安装。只需要做一次。装好后再选择要用的智能体（PI、Claude Code、Codex 等）。</p>
+    <div class="sb-li"><span style="color:${need ? 'var(--text-3)' : 'var(--good)'}">${ic(need ? 'circle' : 'check')}</span><span class="l"><span class="n">Node.js 22</span><span class="d">后端的运行环境，含 npm（约 35 MB）</span></span><span class="sb-note">${need ? '待安装' : '已就绪'}</span></div>
+    ${starting ? '' : job}
+    ${starting ? '<div class="row-flex" style="gap:10px;color:var(--text-2);font-size:var(--t2)"><i class="sb-spin"></i>安装完成，正在启动后端…</div>'
+      : `<div class="row-flex wrap gap6">${running ? `<button class="btn ghost">取消</button>` : `<button class="btn">${ic('download')}${failed ? '重试' : '一键安装'}</button>`}<button class="btn plain${running ? ' off' : ''}" data-goto="start-connect">改用远程服务端</button></div>`}
+    <p class="sb-note">需要联网。安装位置在应用自己的数据目录里，卸载时删除即可；已装有合适的 Node.js 时会直接使用。</p>`, true);
+  SCREEN({
+    id: 'start-setup', group: '启动与连接', title: '首次安装 Node.js', desc: '本机后端缺 Node.js 时的一键安装', layout: 'full', grid: true, css: ST_CSS,
+    html: () => `<div class="sb-wrap">${[
+      ['待安装', '初始', setupCard()],
+      ['下载中', '可取消，远程按钮禁用', setupCard({ running: true, job: jobView({ id: 'su1', stage: 'download', pct: 48, bytes: '16.8 MB / 35 MB · 2.9 MB/s · 剩余 6 秒' }) })],
+      ['安装失败', '重试', setupCard({ failed: true, job: jobView({ id: 'su2', done: true, ok: false, error: '下载失败：无法连接 nodejs.org（ETIMEDOUT）' }) })],
+      ['安装完成', '正在启动后端…', setupCard({ need: false, starting: true })],
+    ].map(([c, e, h]) => fig(c, e, h)).join('')}</div>`,
+  });
+
+  /* ---- start-agent */
+  const AG = [['pi', 'PI Agent', 'Prometheus 默认的智能体引擎，支持全部功能（约 70 MB，通过 npm 安装）', false], ['claude', 'Claude Code', '@anthropic-ai/claude-code', true], ['codex', 'Codex', '@openai/codex', true], ['gemini', 'Gemini CLI', '', true]];
+  const agentCard = ({ sel = 'pi', locked = false, job = '', hint = '', btn = 'install', restarting = false } = {}) => frame(`${brandS('选一个智能体开始')}
+    <p class="sb-note" style="font-size:var(--t2)">Prometheus 不再强制自带 PI Agent，它和 Claude Code、Codex 等一样，是可选的智能体引擎。现在一个都还不能用，请至少安装一个（默认选中 PI），之后随时可以在 设置 → Agent 里增减。</p>
+    <div style="display:flex;flex-direction:column;gap:8px" role="radiogroup">${AG.map(([id, n, d]) => `<button class="sb-li${id === sel ? ' on' : ''}${locked || restarting ? ' dis' : ''}" role="radio" aria-checked="${id === sel}"><span class="radio${id === sel ? ' on' : ''}"></span><span class="l"><span class="n">${n}</span>${d ? `<span class="d${id === 'pi' ? '' : ' mono'}">${d}</span>` : ''}</span></button>`).join('')}</div>
+    ${restarting ? '' : job}
+    ${hint ? `<p class="sb-note" style="font-size:var(--t2);line-height:1.6">${hint}</p>` : ''}
+    ${restarting ? '<div class="row-flex" style="gap:10px;color:var(--text-2);font-size:var(--t2)"><i class="sb-spin"></i>安装完成，正在重新启动后端…</div>'
+      : `<div class="row-flex wrap gap6"><button class="btn${btn === 'off' || btn === 'busy' ? ' off' : ''}">${btn === 'busy' ? '<i class="sb-spin" style="vertical-align:-3px;margin-right:6px"></i>正在安装…' : `${ic('download')}${btn === 'retry' ? '重试' : '安装并开始'}`}</button><button class="btn plain${btn === 'busy' ? ' off' : ''}" data-goto="chat-work">稍后再说</button></div>`}`, true);
+  SCREEN({
+    id: 'start-agent', group: '启动与连接', title: '选一个智能体开始', desc: '没有任何可用 Agent 时的引导', layout: 'full', grid: true, css: ST_CSS,
+    html: () => `<div class="sb-wrap">${[
+      ['默认', 'PI 预选', agentCard()],
+      ['安装中', '单选与按钮禁用', agentCard({ locked: true, btn: 'busy', job: jobView({ id: 'ag1', stage: 'download', pct: 55, bytes: '38.5 MB / 70 MB · 4.4 MB/s · 剩余 7 秒' }) })],
+      ['安装失败', '重试', agentCard({ btn: 'retry', job: jobView({ id: 'ag2', done: true, ok: false, error: 'npm ERR! network request to registry.npmjs.org failed' }) })],
+      ['重新启动后端', '安装完成', agentCard({ restarting: true })],
+      ['远程服务端', 'PI 无法在这里安装', agentCard({ btn: 'off', hint: '当前连接的是远程服务端，无法在这里安装 PI Agent；请在服务端所在机器安装，或选择其他智能体。' })],
+      ['找不到 npm', '选中 Claude Code', agentCard({ sel: 'claude', btn: 'off', hint: '找不到 npm，无法一键安装；请先安装 Node.js 或手动安装它的命令行工具。' })],
+      ['没有一键安装', '选中 Gemini CLI', agentCard({ sel: 'gemini', btn: 'off', hint: '没有一键安装方式，请按它自己的说明安装。' })],
+      ['选中 Codex', '可通过 npm 安装', agentCard({ sel: 'codex' })],
+    ].map(([c, e, h]) => fig(c, e, h)).join('')}</div>`,
+  });
+
+  /* ======================================================= 5. start-qr (scanner + QrCode) */
+  const QR_CSS = ST_CSS + `
+  .sb-cam{position:absolute;inset:0;background:#000;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;color:#d6d6dc}
+  .sb-cam .sbar{position:absolute;top:0;left:0;right:0;height:44px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font-size:13px;font-weight:600;color:#fff}
+  .sb-feed{position:relative;width:100%;height:440px;border-radius:20px;overflow:hidden;background:radial-gradient(120% 90% at 28% 18%,#3b4452,#171b21 68%)}
+  .sb-feed::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 70%,rgba(0,0,0,.4))}
+  .sb-vf{position:absolute;left:50%;top:50%;width:236px;height:236px;transform:translate(-50%,-50%);z-index:2}
+  .sb-vf .qrw{position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-5deg);opacity:.9}
+  .sb-br{position:absolute;width:36px;height:36px;border:3px solid #fff;border-radius:8px}
+  .sb-br.a{left:0;top:0;border-right:0;border-bottom:0}.sb-br.b{right:0;top:0;border-left:0;border-bottom:0}.sb-br.c{left:0;bottom:0;border-right:0;border-top:0}.sb-br.d{right:0;bottom:0;border-left:0;border-top:0}
+  .sb-scanline{position:absolute;left:6%;right:6%;height:2px;border-radius:2px;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:sbscan 2.4s ease-in-out infinite}
+  @keyframes sbscan{0%,100%{top:8%}50%{top:90%}}
+  .sb-chint{font-size:var(--t2);color:#c9c9d1}
+  .sb-cbtn{border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:7px 26px;font-size:var(--t2);font-weight:600}
+  .sb-cbtn:hover{background:rgba(255,255,255,.1)}
+  .sb-cerr{max-width:330px;background:rgba(210,58,66,.16);border:1px solid rgba(240,118,122,.4);color:#ff8f93;padding:10px 14px;border-radius:12px;font-size:var(--t2);line-height:1.55}
+  .sb-qrc{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px;border:var(--bw) solid var(--hair);border-radius:16px;background:var(--surface)}
+  `;
+  const camPhone = (inner) => `<div class="phone"><div class="notch"></div><div class="sb-cam"><div class="sbar"><span>9:41</span><span>5G</span></div>${inner}</div></div>`;
+  const camLive = `<div class="sb-feed"><div class="sb-vf"><div class="qrw">${qr('https://agent.corp.example.com', 168)}</div><i class="sb-br a"></i><i class="sb-br b"></i><i class="sb-br c"></i><i class="sb-br d"></i><i class="sb-scanline"></i></div></div><p class="sb-chint">把二维码对准取景框</p><button class="sb-cbtn" data-goto="start-connect">取消</button>`;
+  const camErr = (t) => `<p class="sb-cerr">${t}</p><button class="sb-cbtn" data-goto="start-connect">取消</button>`;
+  SCREEN({
+    id: 'start-qr', group: '启动与连接', title: '扫码相机', desc: 'QrScanner 全屏相机与 QrCode 组件', layout: 'full', grid: true, css: QR_CSS,
+    html: () => `<div class="phones" style="padding-top:6px">
+      ${fig('扫描中', '对准取景框·读到即自动关闭', camPhone(camLive))}
+      ${fig('没有相机权限', 'NotAllowedError', camPhone(camErr('没有相机权限。请在系统设置里允许 Prometheus 使用相机后重试')))}
+      ${fig('无法打开相机', '没有 getUserMedia 或设备不可用', camPhone(camErr('无法打开相机')))}
+    </div>
+    <div class="sb-wrap" style="padding-top:0">
+      ${fig('QrCode 组件', '黑码白底，暗色模式下手机也能读', `<div class="sb-qrc">${qr('http://192.168.1.23:8787', 176)}<span class="tag">size 176 · 局域网地址</span><span class="sb-note mono">http://192.168.1.23:8787</span></div>`)}
+      ${fig('QrCode', '144 · 网络访问里的局域网块', `<div class="sb-qrc">${qr('http://192.168.1.23:8787', 144)}<span class="tag">size 144</span></div>`)}
+      ${fig('QrCode', '112 · 公网地址块', `<div class="sb-qrc">${qr('https://quiet-river-lamp-42.trycloudflare.com', 112)}<span class="tag">size 112</span></div>`)}
+      ${fig('QrCode', '生成中 / 失败：空占位', `<div class="sb-qrc"><div style="width:112px;height:112px;border-radius:10px;border:var(--bw) dashed var(--hair-2)"></div><span class="tag">size 112</span></div>`)}
+    </div>`,
+  });
+
 /*@@END@@*/
 })();
