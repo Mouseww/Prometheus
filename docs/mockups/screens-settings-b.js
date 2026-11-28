@@ -687,5 +687,77 @@
     <p class="sb-note" style="text-align:center;padding:0 0 30px">触屏设备（hover: none）上，仅悬停才显示的控件（会话「⋯」、工作区「⋯」、消息操作条）全部常显，点击区域不小于 36 px。</p>`,
   });
 
-/*@@END@@*/
+  /* ======================================================= 7. tray-menu + panel-app */
+  const TRAY_CSS = ST_CSS + `
+  .sb-desk{position:relative;width:600px;height:340px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#8fb0dc,#c8a9e2 55%,#f4bd9a);box-shadow:var(--shadow),0 0 0 var(--bw) var(--hair-2)}
+  [data-theme=dark] .sb-desk{background:linear-gradient(135deg,#1c2640,#33264a 55%,#4a3030)}
+  .sb-desk.wide{width:760px;height:430px}
+  .sb-win{position:absolute;left:34px;top:26px;width:360px;height:210px;border-radius:12px;background:var(--bg);opacity:.55;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+  .sb-tb{position:absolute;left:0;right:0;bottom:0;height:44px;background:var(--side);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border-top:var(--bw) solid var(--hair-2);display:flex;align-items:center;padding:0 12px;gap:6px;color:var(--text)}
+  .sb-tb .app{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
+  .sb-tb .tray{margin-left:auto;display:flex;align-items:center;gap:2px}
+  .sb-tb .tray .t{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:var(--text-2);position:relative}
+  .sb-tb .tray .t svg{width:15px;height:15px}
+  .sb-tb .tray .t.on{background:var(--sel)}
+  .sb-tb .clk{font-size:11px;line-height:1.25;text-align:right;padding:0 8px 0 10px;color:var(--text-2)}
+  .sb-tb .fl{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#ff7a2f,#e0420f);display:grid;place-items:center}.sb-tb .fl svg{width:11px;height:11px;stroke:#fff;fill:rgba(255,255,255,.25);stroke-width:2}
+  .sb-tb .fl i{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--bg)}
+  .sb-mb{position:absolute;left:0;right:0;top:0;height:26px;background:var(--side);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);display:flex;align-items:center;gap:14px;padding:0 12px;font-size:12px;color:var(--text)}
+  .sb-mb .tray{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--text-2)}.sb-mb svg{width:14px;height:14px}
+  .sb-mb .fl{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#ff7a2f,#e0420f);display:grid;place-items:center}.sb-mb .fl svg{width:11px;height:11px;stroke:#fff;fill:rgba(255,255,255,.25);stroke-width:2}
+  .sb-mb .fl.on{box-shadow:0 0 0 3px var(--sel)}
+  .sb-tm{background:var(--pop);border:var(--bw) solid var(--hair-2);border-radius:12px;padding:4px;box-shadow:0 12px 40px rgba(0,0,0,.3);width:208px;font-size:var(--t2)}
+  .sb-tm button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 12px;border-radius:8px;text-align:left;color:var(--text)}
+  .sb-tm button svg{color:var(--text-3);width:16px;height:16px}
+  .sb-tm button:hover,.sb-tm button.h{background:var(--sel)}
+  .sb-tm button.dng{color:var(--bad)}.sb-tm button.dng svg{color:var(--bad)}.sb-tm button.dng:hover,.sb-tm button.dng.h{background:var(--del)}
+  .sb-tm .sp{height:var(--bw);background:var(--hair);margin:4px 8px}
+  .sb-pn{width:312px;height:380px;background:var(--bg);border:var(--bw) solid var(--hair-2);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);flex:none}
+  .sb-pn header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:var(--bw) solid var(--hair);flex:none}
+  .sb-pn header b{font-size:var(--t2);font-weight:600;letter-spacing:-.01em}
+  .sb-pn header .tt{margin-left:auto;font:10.5px var(--mono);letter-spacing:.14em;color:var(--text-3)}
+  .sb-pn .bd{flex:1;min-height:0;overflow:auto;padding:8px}
+  .sb-pn .it{display:flex;gap:10px;align-items:center;width:100%;padding:8px 12px;border-radius:10px;text-align:left}.sb-pn .it:hover{background:var(--hov)}
+  .sb-pn .it .dot{width:8px;height:8px;border-radius:50%;background:var(--good);animation:sbbreath 2s ease-in-out infinite;flex:none}
+  @keyframes sbbreath{0%,100%{opacity:1}50%{opacity:.4}}
+  .sb-pn .it .l{flex:1;min-width:0}.sb-pn .it b{display:block;font-weight:400;font-size:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+  .sb-pn .it small{display:block;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+  .sb-pn .msg{padding:60px 12px;text-align:center;color:var(--text-3);font-size:var(--t2);display:flex;justify-content:center;align-items:center;gap:8px}
+  .sb-pn footer{border-top:var(--bw) solid var(--hair);padding:8px;flex:none}
+  .sb-pn footer button{width:100%;padding:6px;border-radius:9px;font-size:var(--t1);color:var(--text-2)}.sb-pn footer button:hover{background:var(--hov);color:var(--text)}
+  `;
+  const POWER = '<svg viewBox="0 0 24 24"><path d="M12 3v8M6.6 6.8a8 8 0 1 0 10.8 0"/></svg>';
+  const miniFlame = (cls, on) => `<span class="${cls}${on ? ' on' : ''}" style="position:relative">${FLAME}</span>`;
+  const trayMenu = (h = '') => `<div class="sb-tm" role="menu"><button role="menuitem" class="${h === 'show' ? 'h' : ''}">${ic('maximize')}显示主窗口</button><button role="menuitem" class="${h === 'hide' ? 'h' : ''}">${ic('eyeoff')}隐藏主窗口</button><button role="menuitem" class="${h === 'panel' ? 'h' : ''}" data-goto="panel-app">${ic('panel')}工作面板</button><div class="sp"></div><button role="menuitem" class="dng${h === 'quit' ? ' h' : ''}">${POWER}退出 Prometheus</button></div>`;
+  const winTaskbar = (trayOn) => `<div class="sb-tb"><span class="app">${ic('home')}</span><span class="app">${ic('search')}</span><span class="app">${ic('folder')}</span><span class="app">${ic('globe')}</span><div class="tray"><span class="t">${ic('chevu')}</span><span class="t">${ic('wifi')}</span><span class="t">${ic('volume')}</span><span class="t${trayOn ? ' on' : ''}"><span class="fl">${FLAME}<i></i></span></span><span class="clk">10:42<br>2025/6/18</span></div></div>`;
+  const macBar = (trayOn) => `<div class="sb-mb"><b>Prometheus</b><span>文件</span><span>编辑</span><span>窗口</span><div class="tray">${ic('wifi')}${ic('volume')}${miniFlame('fl', trayOn)}<span>周三 10:42</span></div></div>`;
+  const panelSessions = [['优化 UI 参考 Apple 与 OpenAI', 'prometheus', '刚刚'], ['修复 ACP 思考级别刷新', 'prometheus', '2 分钟前'], ['续写第 12 章', 'novelbot', '5 分钟前'], ['新会话', 'metro-agent', '刚刚']];
+  const panelWin = (state = 'list', extra = '') => `<div class="sb-pn"${extra}><header><span class="sb-flame" style="width:22px;height:22px">${FLAME}</span><b>Prometheus</b><span class="tt">正在运行</span></header><div class="bd">${
+    state === 'failed' ? '<div class="msg">无法连接本地服务</div>'
+      : state === 'connecting' ? '<div class="msg"><i class="sb-spin"></i>正在连接…</div>'
+        : state === 'empty' ? '<div class="msg">没有正在运行的会话</div>'
+          : panelSessions.map(([n, p, t]) => `<button class="it"><span class="dot"></span><span class="l"><b>${n}</b><small>${p} · ${t}</small></span></button>`).join('')}</div><footer><button>显示主窗口</button></footer></div>`;
+
+  SCREEN({
+    id: 'tray-menu', group: '移动端与托盘', title: '托盘菜单', desc: '系统托盘图标右键菜单（无边框小窗口）', layout: 'full', grid: true, css: TRAY_CSS,
+    html: () => `<div class="sb-wrap" style="padding-top:6px">
+      ${fig('Windows · 任务栏托盘', '右键托盘图标，菜单向上展开', `<div class="sb-desk"><div class="sb-win"></div>${winTaskbar(true)}<div style="position:absolute;right:46px;bottom:52px">${trayMenu('')}</div></div>`)}
+      ${fig('macOS · 菜单栏', '菜单向下展开', `<div class="sb-desk"><div class="sb-win" style="top:60px"></div>${macBar(true)}<div style="position:absolute;right:44px;top:32px">${trayMenu('show')}</div></div>`)}
+      ${fig('点「工作面板」', '菜单关闭，打开 PanelApp 迷你窗口', `<div class="sb-desk wide"><div class="sb-win"></div>${winTaskbar(true)}<div style="position:absolute;right:46px;bottom:52px">${trayMenu('panel')}</div><div style="position:absolute;right:274px;bottom:52px">${panelWin('list')}</div></div>`)}
+      ${fig('菜单项状态', '默认 / 悬停 / 危险悬停', `<div class="row-flex" style="gap:24px;align-items:flex-start;padding:22px;border:var(--bw) solid var(--hair);border-radius:16px;background:var(--surface)">${trayMenu('')}${trayMenu('hide')}${trayMenu('quit')}</div>`)}
+      <p class="sb-note" style="width:100%;text-align:center">菜单是独立的无边框窗口，失去焦点或按 Esc 时立即隐藏 · <a data-goto="panel-app" style="color:var(--accent);cursor:pointer">查看工作面板的全部状态</a></p></div>`,
+  });
+
+  SCREEN({
+    id: 'panel-app', group: '移动端与托盘', title: '托盘工作面板', desc: 'PanelApp 迷你窗口：正在运行的会话', layout: 'full', grid: true, css: TRAY_CSS,
+    html: () => `<div class="sb-wrap" style="padding-top:6px">
+      ${fig('托盘语境', '默认弹在托盘图标上方', `<div class="sb-desk" style="width:560px;height:440px"><div class="sb-win" style="height:260px"></div>${winTaskbar(true)}<div style="position:absolute;right:50px;bottom:52px">${panelWin('list')}</div></div>`)}
+      <div style="display:flex;flex-wrap:wrap;gap:26px 22px;justify-content:center;max-width:700px">
+        ${fig('正在运行', '点击会话在主窗口打开', panelWin('list'))}
+        ${fig('没有正在运行的会话', '空状态', panelWin('empty'))}
+        ${fig('正在连接…', '加载中', panelWin('connecting'))}
+        ${fig('无法连接本地服务', '窗口获得焦点时自动重试', panelWin('failed'))}
+      </div>
+      <p class="sb-note" style="width:100%;text-align:center">窗口隐藏而不是关闭，每次重新显示时会刷新列表 · <a data-goto="tray-menu" style="color:var(--accent);cursor:pointer">返回托盘菜单</a></p></div>`,
+  });
 })();
