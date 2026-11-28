@@ -992,7 +992,7 @@
   const adoc = (n, s) => `<div class="c-ad" title="${n}">${I('filetext')}<span style="min-width:0"><span class="nm ell" style="display:block">${n}</span><small>${s}</small></span><button class="rm2" title="移除文件" aria-label="移除文件">${I('x')}</button></div>`;
   const aimg = (v, hov) => `<div class="c-ai${hov ? ' hov' : ''}"><span class="c-img ${v}"></span><button class="rm2" title="移除图片" aria-label="移除图片">${I('x')}</button></div>`;
   const vbtn = (cls, ic, tip) => `<button class="c-vb ${cls}" title="${tip}" aria-label="${tip}"${cls === 'wk' ? ' disabled' : ''}>${ic}${tip && cls !== '' ? `<span class="tip">${tip}</span>` : ''}</button>`;
-  const stubComposer = (text, menu) => `<div style="position:relative;width:560px"><div style="position:absolute;left:0;right:0;bottom:calc(100% + 8px)">${menu}</div><div class="composer" style="max-width:none;margin:0"><textarea rows="1" aria-label="消息">${text}</textarea><div class="bar"><button class="icon" aria-label="添加">${I('plus')}</button><button class="chip">${I('cpu')}Claude Sonnet 4.5</button>${gap}<button class="send off" aria-label="发送">${I('up')}</button></div></div></div>`;
+  const stubComposer = (text, menu) => `<div style="width:560px;display:flex;flex-direction:column;gap:8px">${menu}<div class="composer" style="max-width:none;margin:0"><textarea rows="1" aria-label="消息">${text}</textarea><div class="bar"><button class="icon" aria-label="添加">${I('plus')}</button><button class="chip">${I('cpu')}Claude Sonnet 4.5</button>${gap}<button class="send off" aria-label="发送">${I('up')}</button></div></div></div>`;
 
   SCREEN({
     id: 'pop-composer-b', group: '输入框与菜单', title: '输入框弹出 · Agent / 分支 / 上下文 / 工作区 / 附件 / 语音', desc: 'RuntimeMenu、BranchPicker、ContextMeter、WorkspacePicker、/ 与 @ 菜单、附件条、语音、灯箱', space: 'work', layout: 'stage', css: CSS + CSS_SH + CSS_POP + CSS_POPB,
@@ -1056,7 +1056,7 @@
       </div>
 
       <h2>输入触发的菜单 <small>输入 / 打开命令，输入 @ 打开工作区文件；↑↓ 选择，Tab / Enter 填入，Esc 关闭 @ 菜单</small></h2>
-      <div class="specs" style="padding-top:230px">
+      <div class="specs">
         <figure class="spec"><figcaption>/ 命令菜单<em>来源标签：skill / builtin / prompt / extension</em></figcaption>${stubComposer('/co', slashMenu(SLASH.slice(0, 4), 0))}</figure>
         <figure class="spec"><figcaption>@ 文件引用菜单<em>文件名高亮，目录路径灰色；目录以 / 结尾</em></figcaption>${stubComposer('帮我看看 @Comp', mentionMenu(MENTION, 0))}</figure>
       </div>
