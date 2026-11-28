@@ -173,5 +173,129 @@
     },
   });
 
+  /* ================================================ 2. platforms (list, form, sync) */
+  const PLAT_CSS = SB_CSS + `
+  .sb-form{border:var(--bw) solid var(--accent);box-shadow:0 0 0 4px var(--accent-soft);border-radius:14px;padding:16px 18px;background:var(--bg);margin-bottom:14px}
+  .sb-form .field{margin-bottom:12px}
+  .sb-form .input.bad{border-color:var(--bad);box-shadow:0 0 0 4px var(--del)}
+  .sb-sync{background:var(--surface);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+  .sb-sync h3{font:600 var(--t3)/1.4 var(--font)}
+  .sb-box{border:var(--bw) solid var(--hair-2);border-radius:12px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+  .sb-sess{display:flex;flex-direction:column;gap:2px;max-height:196px;overflow:auto}
+  .sb-sess label{display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:8px;font-size:var(--t2);cursor:pointer}
+  .sb-sess label:hover{background:var(--hov)}.sb-sess .dt{margin-left:auto;font:var(--t1) var(--mono);color:var(--text-3);flex:none}
+  .sb-dash{display:flex;align-items:center;gap:12px;padding:12px 16px;border:var(--bw) dashed var(--hair-2);border-radius:14px;font-size:var(--t2);color:var(--text-2);margin-bottom:6px}
+  .sb-dash .u{font:var(--t1) var(--mono);color:var(--text-3)}
+  .sb-sw{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:8px;font-size:var(--t2);width:100%}
+  .sb-foot{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:var(--t1);color:var(--text-2);border-top:var(--bw) solid var(--hair);width:240px}
+  `;
+
+  const SESS = [['优化 UI 参考 Apple 与 OpenAI', '2025-06-18'], ['修复 ACP 思考级别刷新', '2025-06-17'], ['Antigravity 预设版本门槛', '2025-06-16'], ['发布 v0.33.2', '2025-06-14'], ['直播字幕清晰度', '2025-06-12'], ['盾构选型表', '2025-06-09']];
+  const chk = (on, label) => `<label class="sb-chk"><span class="check${on ? ' on' : ''}"></span>${label}</label>`;
+
+  function platformForm(o = {}) {
+    const { title = '添加平台', name = '', url = 'https://', token = '', login = '', remember = true, error = '', badUrl = false, busy = false } = o;
+    return `<div class="sb-form"><div class="row-flex" style="margin-bottom:12px"><b style="font-size:var(--t3)">${title}</b></div>
+      <div class="grid2">
+        <div class="field"><label>名称</label><input class="input" value="${name}" placeholder="公司服务器"></div>
+        <div class="field"><label>服务器地址</label><input class="input mono${badUrl ? ' bad' : ''}" value="${url}" spellcheck="false">${badUrl ? '<div class="sb-note bad">服务器地址不合法，应以 http:// 或 https:// 开头</div>' : ''}</div>
+        <div class="field"><label>访问令牌</label><input class="input mono" type="password" value="${token}" autocomplete="off"><div class="hint">服务器端 PROMETHEUS_TOKEN；使用登录密码时留空</div></div>
+        <div class="field"><label>登录密码</label><input class="input" type="password" value="${login}" autocomplete="off"><div class="hint">服务器「网络访问」里设置的密码；登录后保存会话令牌</div></div>
+      </div>
+      ${chk(remember, '记住密码（切换平台时自动登录，密码明文保存在本机）')}
+      ${error ? `<div class="banner bad" style="margin:12px 0 0">${ic('alert')}<div style="word-break:break-word">${error}</div></div>` : ''}
+      <div class="row-flex" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn plain">取消</button><button class="btn ghost${busy ? ' off' : ''}">保存</button><button class="btn${busy ? ' off' : ''}">${busy ? '<i class="sb-spin" style="vertical-align:-3px;margin-right:6px"></i>正在登录…' : '保存并切换'}</button></div></div>`;
+  }
+
+  const platRow = ({ icon = 'server', name, url, active, sel, extra = '' }) => `<div class="row${active ? ' sel' : ''}"><span class="sb-ico ${active ? 'acc' : ''}">${ic(active ? 'check' : icon)}</span><div class="l"><div class="t">${name}</div><div class="d mono ell">${url}</div></div><div class="r">${active ? bd('当前', 'ok') : `<button class="btn ghost sm">${ic('swap')}切换</button>`}${extra}</div></div>`;
+  const platActs = `<button class="icon" aria-label="编辑" title="编辑">${ic('edit')}</button><button class="icon" aria-label="移除" title="移除" style="color:var(--bad)" data-goto="platform-form">${ic('trash')}</button>`;
+  const emptyPlat = `<div class="empty"><div class="ico">${ic('server')}</div><b>还没有保存的平台</b><p>添加其他设备或服务器上的 Prometheus 地址后，可以在这里和侧边栏里快速切换。</p><button class="btn" data-toggle="#sb-add">${ic('plus')}添加平台</button></div>`;
+
+  const syncCard = (o = {}) => {
+    const { peer = true, dir = 'pull', scopes = ['gateways', 'settings', 'projects', 'sessions'], overwrite = true, pick = 'none', chosen = 2, busy = false, msg = '', msgBad = false, auto = true, every = 15 } = o;
+    const head = `<div><h3>${ic('refresh', 'sb-hi')} 平台同步</h3><p class="sb-note" style="margin-top:2px">在当前连接的平台与另一个已保存的平台之间复制内容。只复制、不删除；每一项都是可选的。</p></div>`;
+    if (!peer) return `<section class="sb-sync">${head}<p class="sb-note" style="font-size:var(--t2)">先在上方添加另一个平台</p></section>`;
+    const S = [['gateways', 'AI 网关（含密钥）'], ['settings', '后台设置'], ['projects', '项目（仅本机存在的目录）'], ['sessions', '会话']];
+    const withS = scopes.includes('sessions');
+    return `<section class="sb-sync">${head}
+      <div class="grid2"><div class="field" style="margin:0"><label>对方平台</label><select class="select"><option>公司服务器</option><option>家里 NAS</option></select></div>
+        <div class="field" style="margin:0"><label>方向</label><select class="select"><option${dir === 'pull' ? ' selected' : ''}>拉取：对方 → 当前</option><option${dir === 'push' ? ' selected' : ''}>推送：当前 → 对方</option></select></div></div>
+      <div class="field" style="margin:0"><label>同步内容</label><div class="row-flex wrap" style="gap:8px 20px">${S.map(([k, t]) => chk(scopes.includes(k), t)).join('')}</div></div>
+      ${chk(overwrite, '同名网关以来源为准（关闭则保留目标已有的）')}
+      ${withS ? `<div class="sb-box"><div class="row-flex" style="gap:12px"><button class="btn ghost sm">${ic('checklist')}选择会话</button>${pick === 'loading' ? '<span class="sb-note row-flex gap6"><i class="sb-spin"></i>读取中…</span>' : pick === 'list' ? `<span class="sb-note">已选 ${chosen} 个</span>` : ''}</div>
+        ${pick === 'list' ? `<div class="sb-sess">${SESS.map(([n, d], i) => `<label><span class="check${i < chosen ? ' on' : ''}"></span><span class="ell">${n}</span><span class="dt">${d}</span></label>`).join('')}</div>` : ''}
+        <p class="sb-note">未手动选择时，手动同步最近的 20 个会话。每个会话只会复制一次，复制后是一份新的对话，可继续聊；目录不存在时放进默认目录。</p></div>` : ''}
+      <div class="row-flex" style="gap:12px;align-items:flex-start"><button class="btn${busy || !scopes.length ? ' off' : ''}">${busy ? '<i class="sb-spin" style="vertical-align:-3px;margin-right:6px"></i>同步中…' : `${ic(dir === 'pull' ? 'download' : 'upload')}立即同步`}</button>${msg ? `<span class="sb-note ${msgBad ? 'bad' : ''}" style="font-size:var(--t2);padding-top:4px;word-break:break-word">${msg}</span>` : ''}</div>
+      <div style="border-top:var(--bw) solid var(--hair);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+        <label class="sb-chk" style="font-weight:600"><span class="check${auto ? ' on' : ''}"></span>${ic('refresh')}自动同步（需主动开启）</label>
+        ${auto ? `<div class="row-flex gap6 sb-note" style="font-size:var(--t2)">间隔<select class="select sm" style="width:112px">${[5, 15, 30, 60, 180, 720].map((n) => `<option${n === every ? ' selected' : ''}>${n} 分钟</option>`).join('')}</select></div>` : ''}
+        <p class="sb-note">仅在本应用打开并已连接时运行；会话只同步上次之后有改动的，每次最多 20 个。</p></div>
+      <p class="sb-note warn">${ic('warn')}网关密钥会明文传给对方平台，请只同步你信任的平台。</p></section>`;
+  };
+
+  const PLAT_SC = [['local', '本机为当前'], ['saved', '已保存平台为当前'], ['unsaved', '当前连接未保存'], ['empty', '空状态（网页端）']];
+  const plat = { scene: 'local' };
+  function platBody() {
+    const s = plat.scene;
+    const company = { name: '公司服务器', url: 'https://agent.corp.example.com' }, nas = { name: '家里 NAS', url: 'http://192.168.1.50:8787' };
+    let rows = '';
+    if (s !== 'empty') rows += platRow({ icon: 'monitor', name: '本机', url: '这台电脑上自动启动的 Prometheus 服务', active: s === 'local' });
+    if (s === 'local' || s === 'saved') rows += platRow({ ...company, active: s === 'saved', extra: platActs }) + platRow({ ...nas, extra: platActs });
+    if (s === 'unsaved') rows += platRow({ ...company, extra: platActs });
+    const unsaved = s === 'unsaved' ? `<div class="sb-dash"><span class="sb-ico">${ic('link')}</span><span class="ell" style="flex:1;min-width:0">当前连接尚未保存 · <span class="u">http://192.168.1.77:8787</span></span><button class="btn ghost sm">${ic('save')}保存当前连接</button></div>` : '';
+    return `<div id="sb-add" hidden>${platformForm({})}</div>${unsaved}${s === 'empty' ? emptyPlat : `<div class="group">${rows}</div>`}
+      <p class="sb-note" style="padding:8px 4px 18px">平台列表和令牌只保存在当前设备的浏览器/应用中。</p>
+      ${syncCard(s === 'empty' ? { peer: false } : { msg: '网关 +2 更新 1，设置 已同步，项目 +1，会话 +5，跳过 0', pick: 'list', chosen: 2 })}`;
+  }
+
+  SCREEN({
+    id: 'set-platforms', group: '设置', title: '多平台', desc: '保存多个 Prometheus 服务，一键切换与同步', space: 'work', layout: 'settings', css: PLAT_CSS,
+    html: () => `<div class="page-h"><div><h1>多平台</h1><p>保存多个 Prometheus 服务，一键切换要连接的那一个</p></div><div class="acts"><button class="btn" data-toggle="#sb-add">${ic('plus')}添加平台</button></div></div>
+      <div class="sb-prev"><b>预览状态</b><div class="seg2 sb-scene">${PLAT_SC.map(([k, t]) => `<button data-k="${k}"${k === plat.scene ? ' class="on"' : ''}>${t}</button>`).join('')}</div><span>点「添加平台」展开表单；点垃圾桶查看移除确认</span></div>
+      <div id="sb-plat">${platBody()}</div>`,
+    after: (el) => {
+      const root = el.querySelector('.page-in');
+      if (!root) return;
+      root.addEventListener('click', (e) => {
+        const s = e.target.closest('.sb-scene button');
+        if (!s) return;
+        plat.scene = s.dataset.k;
+        root.querySelectorAll('.sb-scene button').forEach((b) => b.classList.toggle('on', b === s));
+        root.querySelector('#sb-plat').innerHTML = platBody();
+      });
+    },
+  });
+
+  /* ---- platform-form: every form / sync / switcher / confirm state on one stage */
+  const fig = (cap, em, inner, w) => `<figure class="spec"${w ? ` style="width:${w}px"` : ''}><figcaption>${cap}<em>${em || ''}</em></figcaption>${inner}</figure>`;
+  SCREEN({
+    id: 'platform-form', group: '设置', title: '平台：表单、同步与切换器', desc: '添加/编辑表单的全部状态、同步状态、侧栏切换器', space: 'work', layout: 'stage', css: PLAT_CSS,
+    html: () => `
+      <h2>添加 / 编辑平台<small>名称、服务器地址校验、访问令牌、登录密码、记住密码</small></h2>
+      <div class="specs">
+        ${fig('添加平台', '初始', platformForm({}), 560)}
+        ${fig('添加平台', '地址不合法', platformForm({ name: '公司服务器', url: 'agent.corp.example.com', badUrl: true, error: '服务器地址不合法，应以 http:// 或 https:// 开头' }), 560)}
+        ${fig('添加平台', '正在登录…', platformForm({ name: '公司服务器', url: 'https://agent.corp.example.com', login: 'hunter2hunter2', busy: true }), 560)}
+        ${fig('添加平台', '登录失败', platformForm({ name: '公司服务器', url: 'https://agent.corp.example.com', login: 'wrong-password', error: '登录密码不正确' }), 560)}
+        ${fig('编辑平台', '保存 / 保存并切换 / 取消', platformForm({ title: '编辑平台', name: '家里 NAS', url: 'http://192.168.1.50:8787', token: 'pm_9f2c71a0', remember: false }), 560)}
+      </div>
+      <h2>空状态 · 切换器 · 确认<small>侧边栏底部 PlatformSwitcher 与移除确认</small></h2>
+      <div class="specs">
+        ${fig('没有平台', '空状态', `<div class="card2" style="padding:0">${emptyPlat}</div>`, 460)}
+        ${fig('侧栏切换器', '弹出列表', `<div class="pop" style="width:264px;padding:4px"><button class="sb-sw">${ic('check')}本机</button><button class="sb-sw" style="color:var(--text)">${ic('server')}<span class="ell" style="flex:1;text-align:left">公司服务器</span></button><button class="sb-sw">${ic('server')}<span class="ell" style="flex:1;text-align:left">家里 NAS</span></button><div class="msep"></div><button class="sb-sw" style="color:var(--accent)" data-goto="set-platforms">${ic('settings')}管理平台…</button><div class="sb-foot" style="width:auto;margin-top:2px"><span class="avatar sm">普</span><span>本机</span>${ic('chevu')}</div></div>`)}
+        ${fig('侧栏切换器', '远程当前 · 没有保存', `<div class="pop" style="width:264px;padding:4px"><div class="pd" style="text-align:center;padding:14px 10px">还没有保存的平台</div><div class="msep"></div><button class="sb-sw" style="color:var(--accent)">${ic('settings')}管理平台…</button></div>`)}
+        ${fig('移除确认', '', `<div class="modal sm"><header><h3>移除平台</h3></header><div class="body" style="font-size:var(--t2)">移除平台「公司服务器」？</div><footer><button class="btn plain">取消</button><button class="btn" style="background:var(--bad);color:#fff">移除</button></footer></div>`)}
+        ${fig('提示', '', `<div class="toast">${ic('check')}已保存平台 公司服务器</div>`)}
+      </div>
+      <h2>平台同步状态<small>PlatformSync</small></h2>
+      <div class="specs">
+        ${fig('没有对方平台', '', syncCard({ peer: false }), 520)}
+        ${fig('同步中', '按钮禁用', syncCard({ busy: true, auto: false }), 520)}
+        ${fig('同步完成', '结果行', syncCard({ dir: 'push', scopes: ['gateways', 'settings'], msg: '网关 +2 更新 1，设置 已同步，项目 +0，会话 +0，跳过 0', auto: true, every: 60 }), 520)}
+        ${fig('同步失败', '读取会话中', syncCard({ pick: 'loading', msg: '同步失败：无法连接到 https://agent.corp.example.com', msgBad: true, auto: false }), 520)}
+        ${fig('未选内容', '立即同步不可用', syncCard({ scopes: [], overwrite: false, auto: false }), 520)}
+      </div>`,
+  });
+
 /*@@END@@*/
 })();
