@@ -1,207 +1,156 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>Prometheus UI Refresh - Workspace</title>
+<title>Prometheus UI Refresh - 工作区</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  --mono:"SF Mono","JetBrains Mono",ui-monospace,Consolas,monospace;
-  --bg:#fff; --side:rgba(246,246,247,.78); --surface:#f4f4f5; --surface-2:#ececee;
-  --text:#0d0d0f; --text-2:#5d5d63; --text-3:#8e8e93;
-  --hair:rgba(0,0,0,.08); --hair-2:rgba(0,0,0,.14);
-  --accent:#ff5a1f; --accent-soft:rgba(255,90,31,.10);
-  --bubble:#f4f4f5; --code:#f7f7f8; --add:#e8f6ec; --del:#fdecec;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.08); --desk:#d9dbe0;
-}
-[data-theme=dark]{
-  --bg:#171718; --side:rgba(30,30,32,.78); --surface:#232326; --surface-2:#2c2c30;
-  --text:#f2f2f4; --text-2:#a1a1a8; --text-3:#6e6e75;
-  --hair:rgba(255,255,255,.08); --hair-2:rgba(255,255,255,.16);
-  --accent-soft:rgba(255,122,47,.14); --bubble:#262629; --code:#1f1f22; --add:#16301f; --del:#3a1c1e;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.5); --desk:#0b0b0c;
-}
-*{box-sizing:border-box;margin:0}
-body{font:14px/1.55 var(--font);color:var(--text);background:var(--desk);min-height:100vh;display:grid;place-items:center;padding:32px;-webkit-font-smoothing:antialiased}
-.window{width:min(1360px,100%);height:760px;background:var(--bg);border-radius:14px;box-shadow:var(--shadow),0 0 0 1px var(--hair-2);display:grid;grid-template-columns:268px 1fr 330px;overflow:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.grow{flex:1}
-
-.side{background:var(--side);backdrop-filter:saturate(180%) blur(24px);border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:12px 10px;overflow:hidden}
-.traffic{display:flex;gap:8px;padding:4px 8px 14px}
-.traffic i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.traffic i:nth-child(2){background:#febc2e}.traffic i:nth-child(3){background:#28c840}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:9px;padding:2px;margin:0 2px 12px}
-.seg button{padding:5px 0;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--text-2)}
-.seg .on{background:var(--bg);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;text-align:left;font-size:13.5px;width:100%}
-.item:hover,.item.on{background:var(--hair)}
-.item svg{color:var(--text-2)}
-.new{background:var(--text);color:var(--bg);justify-content:center;font-weight:500;margin-bottom:6px;border-radius:10px;padding:8px}
-.new svg{color:var(--bg)}
-.label{display:flex;align-items:center;font-size:11.5px;font-weight:600;color:var(--text-3);padding:14px 10px 6px;letter-spacing:.02em}
-.label svg{width:14px;height:14px}
-.proj{font-weight:500}
-.proj .n{margin-left:auto;font-size:11.5px;color:var(--text-3);font-weight:400}
-.sub{margin:1px 0 6px 20px;padding-left:8px;border-left:1px solid var(--hair);display:flex;flex-direction:column;gap:1px}
-.sub .item{font-size:13px;color:var(--text-2);padding:5px 10px}
-.sub .item.on{color:var(--text)}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
-.run{width:10px;height:10px;border-radius:50%;border:2px solid var(--hair-2);border-top-color:var(--accent);animation:s 1s linear infinite;flex:none}
-@keyframes s{to{transform:rotate(360deg)}}
-.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--hair);margin:8px -10px -12px;padding:12px 20px}
-.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff7a2f,#e0420f);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
-.foot small{display:block;color:var(--text-3);font-size:11.5px;line-height:1.2}
-
-.main{display:flex;flex-direction:column;min-width:0;position:relative}
-.top{height:52px;display:flex;align-items:center;gap:6px;padding:0 14px 0 18px;position:absolute;inset:0 0 auto 0;z-index:2;background:linear-gradient(var(--bg) 55%,transparent)}
-.crumb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text-3)}
-.crumb b{color:var(--text);font-weight:600}
-.branch{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--surface);font:12px var(--mono);color:var(--text-2)}
-.icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text-2)}
-.icon:hover,.icon.on{background:var(--surface);color:var(--text)}
-.scroll{flex:1;overflow:hidden;padding:66px 0 150px}
-.col{max-width:640px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;gap:22px}
-.me{align-self:flex-end;max-width:80%;background:var(--bubble);padding:9px 16px;border-radius:20px}
-.ai{display:flex;gap:14px}.ai .avatar{width:26px;height:26px;margin-top:2px}
-.ai p{margin-bottom:10px}
-code{font:12.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px}
-.step{display:flex;align-items:center;gap:8px;color:var(--text-2);font-size:13px;padding:5px 10px;margin:0 0 4px -10px;border-radius:8px;width:fit-content}
-.step:hover{background:var(--surface)}.step b{font-weight:500;color:var(--text)}
-.ok{color:#2fa84f}
-.fcard{display:flex;align-items:center;gap:12px;border:1px solid var(--hair);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--code)}
-.fcard .t{font-weight:500;font-size:13.5px}.fcard small{color:var(--text-3);font-size:12px;display:block}
-.plus{color:#2fa84f;font:12px var(--mono)}.minus{color:#d23a42;font:12px var(--mono)}
-.btn{padding:5px 12px;border-radius:999px;font-size:12.5px;background:var(--text);color:var(--bg);font-weight:500}
-.btn.ghost{background:var(--surface);color:var(--text)}
-
-.dock{position:absolute;left:0;right:0;bottom:0;padding:0 24px 16px;background:linear-gradient(transparent,var(--bg) 40%)}
-.composer{max-width:640px;margin:0 auto;background:var(--bg);border:1px solid var(--hair-2);border-radius:26px;box-shadow:0 2px 14px rgba(0,0,0,.07);padding:12px 12px 10px 18px}
-.composer .in{color:var(--text-3);padding:2px 0 14px;font-size:15px}
-.bar{display:flex;align-items:center;gap:4px}
-.chip{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12.5px;color:var(--text-2)}
-.chip:hover{background:var(--surface)}
-.send{width:32px;height:32px;border-radius:50%;background:var(--text);display:grid;place-items:center}.send svg{stroke:var(--bg)}
-
-/* right inspector */
-.insp{border-left:1px solid var(--hair);display:flex;flex-direction:column;background:var(--bg);min-width:0}
-.tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--hair)}
-.tabs button{padding:8px 10px 10px;font-size:13px;color:var(--text-3);border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs .on{color:var(--text);border-color:var(--text);font-weight:500}
-.tabs sup{color:var(--accent);font-weight:600;margin-left:2px}
-.pane{padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:2px}
-.file{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13px}
-.file:hover,.file.on{background:var(--surface)}
-.file svg{color:var(--text-3)}
-.file .p{color:var(--text-3);font-size:12px;margin-left:4px}
-.file .st{margin-left:auto;font:11px var(--mono)}
-.diff{margin-top:10px;border:1px solid var(--hair);border-radius:12px;overflow:hidden;font:12px/1.7 var(--mono)}
-.diff header{padding:7px 12px;background:var(--surface);color:var(--text-2);font:12px var(--font);display:flex;justify-content:space-between}
-.diff div{padding:0 12px;white-space:pre}
-.diff .a{background:var(--add)}.diff .d{background:var(--del)}.diff .m{color:var(--text-3)}
-.acts{display:flex;gap:8px;margin-top:12px}.acts .btn{flex:1;padding:8px}
-
-.toggle{position:fixed;top:14px;right:14px}
-.toggle button{padding:6px 12px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--hair-2);font-size:12.5px}
-.note{position:fixed;left:16px;bottom:12px;font-size:12px;color:var(--text-2)}
-</style>
+<link rel="stylesheet" href="ui-refresh.css">
 </head>
-<body>
-<div class="toggle"><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark'">切换 明/暗</button></div>
-
-<div class="window">
+<body data-mode="workspace">
+<div class="window ws">
   <aside class="side">
     <div class="traffic"><i></i><i></i><i></i></div>
-    <div class="seg"><button>个人</button><button class="on">工作区</button></div>
-    <button class="item new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新任务</button>
-    <button class="item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索</button>
+    <div class="seg"><a href="ui-refresh.html">个人</a><a class="on" href="ui-refresh-workspace.html">工作区</a></div>
 
-    <div class="label">项目<span class="grow"></span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+    <button class="item new" data-do="new"><i data-i="plus"></i>新任务 <kbd>Ctrl N</kbd></button>
+    <button class="item" data-do="search"><i data-i="search"></i>搜索与命令<kbd style="margin-left:auto">Ctrl K</kbd></button>
 
-    <button class="item proj"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>prometheus<span class="n">4</span></button>
-    <div class="sub">
-      <button class="item on"><span class="run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span></button>
-      <button class="item"><span class="dot"></span><span class="ell">修复 ACP 思考级别刷新</span></button>
-      <button class="item"><span class="ell">Antigravity 预设版本门槛</span></button>
-      <button class="item"><span class="ell">发布 v0.33.2</span></button>
+    <div class="label">项目<span class="grow"></span><button aria-label="添加项目"><i data-i="plus"></i></button></div>
+    <div class="list">
+      <button class="item proj" aria-expanded="true"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">prometheus</span>
+        <span class="agg"><span class="pill ask">1</span><span class="s run"></span></span></button>
+      <div class="sub">
+        <button class="item chat on"><span class="s run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span></button>
+        <button class="item chat"><span class="s ask"></span><span class="ell">修复 ACP 思考级别刷新</span></button>
+        <button class="item chat"><span class="s new"></span><span class="ell">Antigravity 预设版本门槛</span></button>
+        <button class="item chat"><span class="s"></span><span class="ell">发布 v0.33.2</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">prometheus-pet</span><span class="agg"><span class="s run"></span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s run"></span><span class="ell">直播字幕清晰度</span></button>
+        <button class="item chat"><span class="s"></span><span class="ell">宠物动作补全</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">metro-agent</span><span class="agg"><span class="pill">3</span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s"></span><span class="ell">盾构选型表</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">novelbot</span><span class="agg"><span class="pill">1</span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s"></span><span class="ell">续写第 12 章</span></button>
+      </div>
     </div>
-
-    <button class="item proj"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>prometheus-pet<span class="n">2</span></button>
-    <button class="item proj"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>metro-agent<span class="n">3</span></button>
-    <button class="item proj"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>novelbot<span class="n">1</span></button>
 
     <div class="grow"></div>
     <div class="foot">
       <div class="avatar">普</div>
-      <div><div style="font-weight:500">普罗</div><small>3 个任务进行中</small></div>
+      <div><div style="font-weight:500;line-height:1.4">普罗</div><small>2 个运行中 · 1 个待批准</small></div>
       <span class="grow"></span>
-      <button class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+      <button class="icon" aria-label="设置"><i data-i="settings"></i></button>
     </div>
   </aside>
 
   <section class="main">
     <div class="top">
-      <div class="crumb"><span>prometheus</span>/<b>优化 UI</b></div>
-      <span class="branch"><svg viewBox="0 0 24 24" style="width:12px;height:12px"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-12 2-12 6"/></svg>main</span>
+      <div class="crumb"><span>prometheus</span><span>/</span><b>优化 UI</b></div>
+      <span class="branch"><i data-i="branch"></i>main</span>
       <span class="grow"></span>
-      <button class="icon"><svg viewBox="0 0 24 24"><path d="M5 5l4 4-4 4M11 17h8"/></svg></button>
-      <button class="icon on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M14 4v16"/></svg></button>
+      <button class="icon" aria-label="终端" data-do="insp"><i data-i="term"></i></button>
+      <button class="icon on" aria-label="检查器" data-do="insp"><i data-i="panel"></i></button>
     </div>
 
     <div class="scroll"><div class="col">
       <div class="me">把侧栏和输入框先改掉，工具调用折叠</div>
-      <div class="ai"><div class="avatar">普</div><div>
-        <button class="step"><svg class="ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><b>已读取</b> 6 个文件</button>
-        <button class="step"><svg class="ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><b>已编辑</b> 3 个文件</button>
+      <div class="ai"><div class="avatar">普</div><div style="min-width:0">
+        <button class="step"><i data-i="check" class="ok"></i><b>已读取</b> 6 个文件<i data-i="chevr" class="chev"></i></button>
+        <button class="step"><i data-i="check" class="ok"></i><b>已编辑</b> 3 个文件<i data-i="chevr" class="chev"></i></button>
         <p style="margin-top:8px">侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</p>
-        <div class="fcard">
-          <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>
-          <div><div class="t">styles.css</div><small>apps/web/src</small></div>
-          <span class="grow"></span><span class="plus">+42</span><span class="minus">-18</span>
-        </div>
-        <div class="fcard">
-          <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>
-          <div><div class="t">Composer.tsx</div><small>apps/web/src/components</small></div>
-          <span class="grow"></span><span class="plus">+27</span><span class="minus">-11</span>
-        </div>
-        <button class="step"><span class="run"></span><b>正在运行</b> pnpm typecheck</button>
+        <div class="fcard"><i data-i="file"></i><div><div class="t">styles.css</div><small>apps/web/src</small></div><span class="grow"></span><span class="plus">+42</span><span class="minus">-18</span></div>
+        <div class="fcard"><i data-i="file"></i><div><div class="t">Composer.tsx</div><small>apps/web/src/components</small></div><span class="grow"></span><span class="plus">+27</span><span class="minus">-11</span></div>
+        <button class="step"><span class="s ask"></span><b>等待批准</b> pnpm typecheck</button>
       </div></div>
     </div></div>
 
-    <div class="dock"><div class="composer">
-      <div class="in">继续描述任务，@ 引用文件…</div>
-      <div class="bar">
-        <button class="icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="chip"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>自动批准</button>
-        <button class="chip">Claude Sonnet ▾</button>
-        <span class="grow"></span>
-        <button class="send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <div class="dock">
+      <div class="empty-head">
+        <div class="avatar">普</div>
+        <h1>在 prometheus 里开始新任务</h1>
+        <p>描述目标即可，我会读代码、改文件、跑测试。</p>
       </div>
-    </div></div>
+      <div class="approve" role="alert">
+        <div class="ic"><i data-i="shield"></i></div>
+        <div class="tx ell"><b style="font-weight:600">要运行一条命令</b><small class="ell">pnpm typecheck</small></div>
+        <button class="btn plain" data-do="approve">拒绝</button>
+        <button class="btn ghost" data-do="approve">总是允许</button>
+        <button class="btn" data-do="approve">允许一次</button>
+      </div>
+      <div class="composer">
+        <textarea rows="1" placeholder="继续描述任务，输入 @ 引用文件…" aria-label="消息"></textarea>
+        <div class="bar">
+          <button class="icon" aria-label="添加"><i data-i="plus"></i></button>
+          <button class="chip"><i data-i="shield"></i>请求批准</button>
+          <button class="chip"><i data-i="bolt"></i>Claude Sonnet</button>
+          <span class="grow"></span>
+          <button class="chip" title="上下文已用 62%"><span class="meter" style="--p:62"></span>62%</button>
+          <button class="send" aria-label="发送"><i data-i="up"></i></button>
+        </div>
+      </div>
+      <div class="suggest">
+        <button><b><i data-i="spark"></i>了解项目</b>读一遍代码库，告诉我结构和入口</button>
+        <button><b><i data-i="branch"></i>修一个 bug</b>描述现象，我先复现再定位</button>
+        <button><b><i data-i="check"></i>补测试</b>为最近改动补充单元测试</button>
+      </div>
+      <div class="hint">按 Enter 发送，Shift + Enter 换行</div>
+    </div>
   </section>
 
   <aside class="insp">
     <div class="tabs"><button class="on">变更<sup>3</sup></button><button>文件</button><button>终端</button><button>预览</button></div>
-    <div class="pane">
-      <div class="file on"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>styles.css<span class="p">web/src</span><span class="st plus">M</span></div>
-      <div class="file"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>Composer.tsx<span class="p">components</span><span class="st plus">M</span></div>
-      <div class="file"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/></svg>ui-refresh.html<span class="p">docs</span><span class="st plus">A</span></div>
+
+    <div class="pane on">
+      <button class="file on"><i data-i="file"></i>styles.css<span class="p">web/src</span><span class="st plus">M</span></button>
+      <button class="file"><i data-i="file"></i>Composer.tsx<span class="p">components</span><span class="st plus">M</span></button>
+      <button class="file"><i data-i="file"></i>ui-refresh.css<span class="p">docs/mockups</span><span class="st plus">A</span></button>
       <div class="diff">
         <header><span>styles.css</span><span><span class="plus">+42</span> <span class="minus">-18</span></span></header>
         <div class="m">@@ :root</div>
         <div class="d">-  --color-ink-950: #1c1814;</div>
-        <div class="a">+  --color-ink-950: #171718;</div>
+        <div class="a">+  --color-ink-950: #1b1b1d;</div>
         <div class="d">-  --radius: 6px;</div>
         <div class="a">+  --radius-pill: 26px;</div>
         <div class="a">+  --hair: rgba(0,0,0,.08);</div>
-        <div class="m">  font-family: var(--font-sans);</div>
+        <div class="m">   font-family: var(--font-sans);</div>
       </div>
-      <div class="acts"><button class="btn ghost">撤销</button><button class="btn">提交</button></div>
+      <div class="acts"><button class="btn ghost"><i data-i="undo" style="vertical-align:-3px"></i> 撤销</button><button class="btn">提交</button></div>
+    </div>
+
+    <div class="pane">
+      <div class="tree">
+        <div class="dir"><i data-i="chev"></i>apps/web/src</div>
+        <div class="in">
+          <button class="file"><i data-i="file"></i>App.tsx</button>
+          <button class="file"><i data-i="file"></i>styles.css<span class="st plus">M</span></button>
+          <div class="dir"><i data-i="chev"></i>components</div>
+          <div class="in">
+            <button class="file"><i data-i="file"></i>Composer.tsx<span class="st plus">M</span></button>
+            <button class="file"><i data-i="file"></i>ChatView.tsx</button>
+            <button class="file"><i data-i="file"></i>MessageList.tsx</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="term"><span class="d">~/prometheus</span> <span class="g">$</span> pnpm typecheck<br><span class="d">&gt; @prometheus/web typecheck</span><br><span class="y">等待批准…</span></div>
+    </div>
+
+    <div class="pane">
+      <div style="margin:auto;text-align:center;color:var(--text-3)">启动开发服务器后，网页会显示在这里<br><button class="btn" style="margin-top:12px">运行 dev:web</button></div>
     </div>
   </aside>
 </div>
-<div class="note">工作区 Mockup · 左：项目 → 任务 · 中：对话 · 右：变更 / 文件 / 终端 / 预览</div>
+<script src="ui-refresh.js"></script>
 </body>
 </html>
