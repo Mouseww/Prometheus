@@ -518,5 +518,174 @@
     </div>`,
   });
 
+  /* ============================================================ 6. mobile-chat */
+  const MB_CSS = ST_CSS + `
+  .sb-ph-bar{display:flex;align-items:center;gap:2px;padding:2px 6px 8px;border-bottom:var(--bw) solid var(--hair);flex:none}
+  .sb-ph-bar .bt{flex:1;min-width:0;padding:0 6px}.sb-ph-bar .bt b{display:block;font-size:var(--t3);font-weight:600;line-height:1.35}.sb-ph-bar .bt small{display:block;color:var(--text-3);font:var(--t1) var(--mono)}
+  .sb-ph-bar .icon{width:40px;height:40px}
+  .sb-ph-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+  .sb-col{padding:16px 14px;display:flex;flex-direction:column;gap:16px}
+  .sb-col .ai{font-size:var(--t2)}.sb-col .me{font-size:var(--t2)}
+  .sb-ph-dock{flex:none;padding:8px 10px 0;background:var(--bg)}
+  .sb-ph-dock .composer{border-radius:22px;padding:10px 8px 8px 14px;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+  .sb-ph-dock .composer .bar .icon{width:36px;height:36px}
+  .sb-home{height:5px;width:134px;border-radius:3px;background:var(--text);opacity:.8;margin:10px auto 8px}
+  .sb-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:2}
+  .sb-drawer{position:absolute;left:0;top:0;bottom:0;width:318px;background:var(--bg);z-index:3;display:flex;flex-direction:column;padding:48px 10px 0;box-shadow:12px 0 40px rgba(0,0,0,.25)}
+  .sb-drawer .item{min-height:44px;font-size:var(--t2)}.sb-drawer .sub .item{min-height:42px;font-size:var(--t2)}
+  .sb-drawer .sub{margin-left:20px}
+  .sb-drawer .sb-dp{display:none}.sb-drawer .sb-dp.on{display:flex;flex-direction:column;flex:1;min-height:0}
+  .sb-mini{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--text-3);flex:none}.sb-mini:active{background:var(--hov)}.sb-mini svg{width:16px;height:16px}
+  .sb-drawer .item.proj{padding-right:2px}.sb-drawer .item.chat{padding-right:2px}
+  .sb-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:var(--bw) solid var(--hair);padding:6px 0 2px;flex:none}
+  .sb-tools button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:10px;font-size:10.5px;color:var(--text-2)}
+  .sb-tools button svg{width:18px;height:18px}
+  .sb-foot2{display:flex;align-items:center;gap:8px;padding:8px 4px 4px;border-top:var(--bw) solid var(--hair);flex:none}
+  .sb-foot2 small{display:block;color:var(--text-3);font-size:var(--t1);line-height:1.3}
+  .sb-sheet{position:absolute;left:0;right:0;bottom:0;top:54px;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;z-index:3;overflow:hidden}
+  .sb-grab{display:block;width:38px;height:5px;border-radius:3px;background:var(--hair-2);margin:8px auto 0;flex:none}
+  .sb-sh{display:flex;align-items:center;gap:4px;padding:2px 8px 4px;flex:none}.sb-sh b{font-size:var(--t3);margin-left:6px}.sb-sh .icon{width:40px;height:40px}
+  .sb-sheet .tabs{padding-top:4px}.sb-sheet .tabs button{padding:10px 12px 12px}
+  .sb-sheet .file{min-height:44px}.sb-sheet .pane{padding:10px}
+  .sb-cs{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+  .sb-cs.desk{width:680px;height:520px;flex:none;border:var(--bw) solid var(--hair-2);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.22);overflow:hidden}
+  .sb-cs-h{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:var(--bw) solid var(--hair);flex:none}
+  .sb-cs-h .ib{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+  .sb-cs-h b{display:block;font-size:var(--t2);font-weight:600;line-height:1.4}.sb-cs-h small{display:block;color:var(--text-3);font-size:var(--t1)}
+  .sb-cs-h .t{flex:1;min-width:0}
+  .sb-cs .clr{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;font-size:var(--t1);color:var(--text-2)}.sb-cs .clr.off{opacity:.35;pointer-events:none}
+  .sb-att{display:flex;gap:8px;padding:8px 12px;border-bottom:var(--bw) solid var(--hair);background:var(--surface);flex:none;overflow:auto}
+  .sb-ac{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:9px;background:var(--bg);box-shadow:0 0 0 var(--bw) var(--hair-2);font-size:var(--t1);white-space:nowrap}
+  .sb-ac svg{width:14px;height:14px;color:var(--text-3)}.sb-ac i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--text-3)}
+  .sb-ed{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+  .sb-ed .tx{flex:1;overflow:auto;padding:16px 18px;font-size:var(--t3);line-height:1.8;white-space:pre-wrap;color:var(--text)}.sb-ed .tx.ph{color:var(--text-3)}
+  .sb-ed .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:-.15em;margin-left:1px;animation:sbblink 1s steps(2) infinite}
+  @keyframes sbblink{50%{opacity:0}}
+  .sb-drop{position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:14px;background:var(--bg);opacity:.94;display:grid;place-items:center;color:var(--accent);font-size:var(--t2);z-index:2}
+  .sb-drop span{display:inline-flex;gap:8px;align-items:center}
+  .sb-sug{margin:0 12px 8px;flex:none}
+  .sb-opt{display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:4px 8px;border-top:var(--bw) solid var(--hair);flex:none}.sb-opt .icon{width:36px;height:36px}
+  .sb-cs-f{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:var(--bw) solid var(--hair);background:var(--surface);flex:none}
+  .sb-cs-f .st{flex:1;min-width:0;display:flex;gap:12px;font-size:var(--t1);color:var(--text-3);font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+  .sb-cs-f .min{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:10px;font-size:var(--t2);color:var(--text-2)}
+  .sb-send{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:10px;background:var(--accent);color:#fff;font-size:var(--t2);font-weight:600}
+  .sb-send.off{background:var(--surface-2);color:var(--text-3);pointer-events:none}.sb-send svg{stroke-width:2.4}
+  `;
+
+  const phoneBox = (inner) => `<div class="phone"><div class="notch"></div><div class="sb"><span>9:41</span><span class="row-flex gap6">${ic('wifi')}86%</span></div>${inner}</div>`;
+  const mini = (i, label) => `<span class="sb-mini" role="button" aria-label="${label}">${ic(i)}</span>`;
+
+  const chatBar = `<div class="sb-ph-bar"><button class="icon" aria-label="打开侧栏">${ic('menu')}</button><div class="bt"><b class="ell">优化 UI 参考 Apple 与 OpenAI</b><small class="ell">prometheus · main</small></div><button class="icon" aria-label="工作台" title="工作台">${ic('panel')}</button><button class="icon" aria-label="更多">${ic('more')}</button></div>`;
+  const chatMsgs = `<div class="sb-ph-scroll"><div class="sb-col">
+    <div class="me">把侧栏和输入框先改掉，工具调用折叠</div>
+    <div class="ai"><div class="avatar">普</div><div style="min-width:0">
+      <button class="step">${ic('check', 'ok')}<b>已读取</b> 6 个文件${ic('chevr', 'chev')}</button>
+      <button class="step">${ic('check', 'ok')}<b>已编辑</b> 3 个文件${ic('chevr', 'chev')}</button>
+      <p style="margin-top:8px">侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</p>
+      <div class="fcard">${ic('file')}<div><div class="t">styles.css</div><small>apps/web/src</small></div><span class="grow"></span><span class="plus">+42</span><span class="minus">-18</span></div>
+      <div class="msgact" style="gap:4px"><button class="icon" aria-label="复制" style="width:36px;height:36px">${ic('copy')}</button><button class="icon" aria-label="重试" style="width:36px;height:36px">${ic('refresh')}</button><button class="icon" aria-label="分支" style="width:36px;height:36px">${ic('fork')}</button></div>
+      <button class="step"><span class="s ask"></span><b>等待批准</b> pnpm typecheck</button>
+    </div></div></div></div>`;
+  const chatDock = `<div class="sb-ph-dock">
+    <div class="approve" role="alert" style="display:flex;max-width:none;margin:0 0 8px;padding:10px 12px"><div class="ic">${ic('shield')}</div><div class="tx ell"><b style="font-weight:600">要运行一条命令</b><small class="ell">pnpm typecheck</small></div>
+      <div class="row-flex" style="width:100%;gap:6px"><button class="btn plain" style="flex:1;padding:8px">拒绝</button><button class="btn ghost" style="flex:1;padding:8px">总是允许</button><button class="btn" style="flex:1;padding:8px">允许一次</button></div></div>
+    ${UI.composer({ ph: '继续描述任务，输入 / 查看命令…', chips: [['shield', '请求批准'], ['bolt', 'Sonnet']], meter: 62, extra: `<button class="icon" aria-label="撰写消息" title="撰写消息">${ic('fit')}</button>` })}
+    <div class="sb-home"></div></div>`;
+
+  const drawer = `<div class="sb-scrim"></div><div class="sb-drawer" data-tabs>
+    <div class="seg2" style="display:grid;grid-template-columns:1fr 1fr;margin:0 2px 10px"><button data-tab="pers" style="padding:9px 0">个人</button><button data-tab="work" class="on" style="padding:9px 0">工作</button></div>
+    <div class="sb-dp on" data-pane="work">
+      <button class="item new">${ic('plus')}新任务</button>
+      <div class="label">工作区<span class="grow"></span><button aria-label="收起全部工作区" title="收起全部工作区" style="width:34px;height:34px">${ic('chevu')}</button><button aria-label="打开项目目录" title="打开项目目录" style="width:34px;height:34px">${ic('plus')}</button></div>
+      <div class="list">
+        <div class="item proj" role="button" aria-expanded="true">${ic('chev', 'chev')}${ic('folderopen', '')}<span class="ell">prometheus</span><span class="agg"><span class="pill ask">1</span>${mini('more', '工作区菜单')}${mini('plus', '在此工作区新建对话')}</span></div>
+        <div class="sub">
+          <div class="item chat on"><span class="s run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span>${mini('more', '会话菜单')}</div>
+          <div style="position:relative"><div class="item chat"><span class="s ask"></span><span class="ell">修复 ACP 思考级别刷新</span><span class="badge acc">等你回答</span>${mini('more', '会话菜单')}</div>
+            <div class="pop" style="position:absolute;right:6px;top:40px;z-index:4;min-width:168px"><button class="mi">${ic('edit')}重命名</button><button class="mi">${ic('archive')}归档</button><div class="msep"></div><button class="mi dng">${ic('trash')}删除</button></div></div>
+          <div class="item chat"><span class="s new"></span><span class="ell">Antigravity 预设版本门槛</span>${mini('more', '会话菜单')}</div>
+          <div class="item chat"><span class="s"></span><span class="ell">发布 v0.33.2</span><span class="small muted">12 条</span>${mini('more', '会话菜单')}</div>
+          <button class="item" style="color:var(--text-3);font-size:var(--t1)">再显示 8 条</button>
+          <button class="item" style="color:var(--text-3);font-size:var(--t1)">${ic('chevr')}${ic('archive')}已归档 (3)</button>
+        </div>
+        <div class="item proj" role="button" aria-expanded="false">${ic('chev', 'chev')}${ic('folder')}<span class="ell">prometheus-pet</span><span class="agg"><span class="s run"></span>${mini('more', '工作区菜单')}${mini('plus', '在此工作区新建对话')}</span></div><div class="sub" hidden></div>
+        <div class="item proj" role="button" aria-expanded="false">${ic('chev', 'chev')}${ic('folder')}<span class="ell">metro-agent</span><span class="agg"><span class="pill">3</span>${mini('more', '工作区菜单')}${mini('plus', '在此工作区新建对话')}</span></div><div class="sub" hidden></div>
+        <div class="item proj" role="button" aria-expanded="false">${ic('chev', 'chev')}${ic('folder')}<span class="ell">novelbot</span><span class="agg"><span class="pill">1</span>${mini('more', '工作区菜单')}${mini('plus', '在此工作区新建对话')}</span></div><div class="sub" hidden></div>
+      </div>
+    </div>
+    <div class="sb-dp" data-pane="pers">
+      <button class="item new">${ic('plus')}新对话</button>
+      <button class="item">${ic('home')}主页</button>
+      <div class="list">
+        <div class="label">助理</div>
+        <div class="item chat" style="color:var(--text)"><span class="avatar sm">普</span><span class="ell strong">普罗</span><span class="badge acc">委派 2</span><span class="grow"></span>${mini('plus', '新对话')}</div>
+        <div class="label">对话</div>
+        <div class="item chat"><span class="s ask"></span><span class="ell">发布 v0.33.2 流程</span><span class="pill ask">1</span>${mini('more', '会话菜单')}</div>
+        <div class="label" style="padding-top:8px">今天</div>
+        <div class="item chat"><span class="s run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span>${mini('more', '会话菜单')}</div>
+        <div class="item chat"><span class="s new"></span><span class="ell">地铁智能体方案对比</span>${mini('more', '会话菜单')}</div>
+        <div class="label" style="padding-top:8px">近 7 天</div>
+        <div class="item chat"><span class="s"></span><span class="ell">盾构选型表整理</span>${mini('more', '会话菜单')}</div>
+        <div class="label" style="padding-top:8px">更早</div>
+        <div class="item chat"><span class="s"></span><span class="ell">OpenCode 接入试用</span>${mini('more', '会话菜单')}</div>
+        <button class="item" style="color:var(--text-3);font-size:var(--t1)">再显示 4 条</button>
+        <button class="item" style="color:var(--text-3);font-size:var(--t1)">${ic('chevr')}${ic('archive')}已归档 (3)</button>
+      </div>
+    </div>
+    <div class="sb-tools">${[['book', '知识库'], ['brain', '记忆'], ['clock', '自动化'], ['autolayout', '流程编排'], ['branch', 'Git']].map(([i, t]) => `<button>${ic(i)}<span>${t}</span></button>`).join('')}</div>
+    <div class="sb-foot2"><div class="avatar">普</div><div style="min-width:0;flex:1"><div style="font-weight:500;line-height:1.4">普罗</div><small>本机 · v0.33.2</small></div><button class="chip" style="background:var(--surface);padding:6px 10px">本机${ic('chevu')}</button><button class="icon" aria-label="设置" style="width:40px;height:40px" data-goto="set-general">${ic('gear')}</button></div>
+    <div class="row-flex" style="gap:16px;padding:0 6px 4px;font-size:var(--t1);color:var(--text-3)"><span>关于 / 版本</span><span class="grow"></span><span>断开连接</span></div>
+    <div class="sb-home" style="margin-top:4px"></div>
+  </div>`;
+
+  const viewerSheet = `<div class="sb-scrim"></div><div class="sb-sheet"><i class="sb-grab"></i><div class="sb-sh"><button class="icon" aria-label="关闭">${ic('x')}</button><b>工作台</b><span class="grow"></span><button class="icon" aria-label="在其他应用中打开">${ic('external')}</button></div>
+    <div data-tabs style="display:flex;flex-direction:column;min-height:0;flex:1">
+      <div class="tabs"><button class="on" data-tab="vchg">变更<sup>3</sup></button><button data-tab="vfil">文件</button><button data-tab="vtrm">终端</button><button data-tab="vweb">预览</button></div>
+      <div class="pane on" data-pane="vchg">
+        <button class="file on"><i data-i="file"></i>styles.css<span class="p">web/src</span><span class="st plus">M</span></button>
+        <button class="file"><i data-i="file"></i>Composer.tsx<span class="p">components</span><span class="st plus">M</span></button>
+        <button class="file"><i data-i="file"></i>ComposerSheet.tsx<span class="p">components</span><span class="st plus">A</span></button>
+        <div class="diff"><header><span>styles.css</span><span><span class="plus">+42</span> <span class="minus">-18</span></span></header><div class="m">@@ :root</div><div class="d">-  --radius: 6px;</div><div class="a">+  --radius-pill: 26px;</div><div class="a">+  --hair: rgba(0,0,0,.08);</div></div>
+        <div class="acts"><button class="btn ghost" style="padding:10px">${ic('undo')}撤销</button><button class="btn" style="padding:10px">提交</button></div>
+      </div>
+      <div class="pane" data-pane="vfil"><div class="tree"><div class="dir">${ic('chev')}apps/web/src</div><div class="in"><button class="file"><i data-i="file"></i>App.tsx</button><button class="file"><i data-i="file"></i>styles.css<span class="st plus">M</span></button><div class="dir">${ic('chev')}components</div><div class="in"><button class="file"><i data-i="file"></i>Composer.tsx<span class="st plus">M</span></button><button class="file"><i data-i="file"></i>ChatView.tsx</button></div></div></div></div>
+      <div class="pane" data-pane="vtrm"><div class="term"><span class="d">~/prometheus</span> <span class="g">$</span> pnpm typecheck<br><span class="d">&gt; @prometheus/web typecheck</span><br><span class="y">等待批准…</span></div></div>
+      <div class="pane" data-pane="vweb"><div class="empty"><div class="ico">${ic('globe')}</div><b>还没有预览</b><p>启动开发服务器后，网页会显示在这里。</p><button class="btn">运行 dev:web</button></div></div>
+    </div><div class="sb-home" style="margin-top:4px"></div></div>`;
+
+  const SETROWS = [['基础', [['settings', '通用'], ['palette', '外观'], ['message', '对话'], ['bot', 'Agent'], ['server', 'AI 网关'], ['mic', '语音输入'], ['messages', 'IM 通道']]], ['能力', [['layers', '模式'], ['fork', '子代理'], ['spark', '技能'], ['plug', 'MCP'], ['link', '连接器'], ['terminal', 'SSH']]], ['扩展', [['store', 'PI 插件市场'], ['puzzle', 'Prometheus 插件'], ['cpu', '运行环境', 'set-runtimes']]], ['网络与隐私', [['wifi', '网络访问', 'set-network'], ['shieldcheck', '隐私面罩'], ['monitor', '多平台', 'set-platforms']]], ['其他', [['chart', '用量统计'], ['bug', '错误日志'], ['info', '关于']]]];
+  const settingsPhone = `<div class="sb-ph-bar"><button class="icon" aria-label="返回">${ic('chevl')}</button><div class="bt"><b>设置</b></div></div>
+    <div class="sb-ph-scroll" style="padding:12px 14px 6px;background:var(--bg)">${SETROWS.map(([g, rows]) => `<div class="label" style="padding:10px 6px 6px">${g}</div><div class="group">${rows.map(([i, t, go]) => `<div class="row link"${go ? ` data-goto="${go}"` : ''} style="min-height:52px"><span class="ic">${ic(i)}</span><div class="l"><div class="t">${t}</div></div><div class="r">${ic('chevr')}</div></div>`).join('')}</div>`).join('')}<p class="sb-note" style="padding:14px 6px">Prometheus v0.33.2 · 本机</p></div><div class="sb-home"></div>`;
+
+  /* ComposerSheet: phone full-height sheet and desktop centred card */
+  const SHEET_TEXT = '把 Composer 里的权限选择、模型选择和思考级别整理成一个统一的选项栏，要求：\n1. 手机上展开成全屏编辑器，底部保留发送\n2. 桌面端是居中的卡片，最大 896px\n3. 拖入图片或文件时有虚线提示\n参考 @apps/web/src/components/ComposerSheet.tsx';
+  function composerSheet({ desk = false, text = SHEET_TEXT, drag = false, streaming = false, att = true, sug = true } = {}) {
+    const lines = text ? text.split('\n').length : 0;
+    const hint = streaming ? 'Esc 收起' : 'Ctrl+Enter 发送 · Esc 收起';
+    return `<div class="sb-cs${desk ? ' desk' : ''}">
+      <div class="sb-cs-h"><span class="ib">${ic('pen')}</span><div class="t"><b>撰写消息</b>${desk ? '<small>适合长文本、粘贴大段内容或整理需求</small>' : ''}</div><button class="clr${text ? '' : ' off'}" title="清空">${ic('refresh')}${desk ? '清空' : ''}</button><button class="icon" aria-label="收起" title="收起" style="width:36px;height:36px">${ic('x')}</button></div>
+      ${att ? `<div class="sb-att"><span class="sb-ac">${ic('image')}screenshot-0618.png<i>${ic('x')}</i></span><span class="sb-ac">${ic('filetext')}metro-requirements.md<i>${ic('x')}</i></span></div>` : ''}
+      <div class="sb-ed">${text ? `<div class="tx">${text}<span class="caret"></span></div>` : '<div class="tx ph">继续描述任务，输入 / 查看命令，@ 引用文件…</div>'}${drag ? `<div class="sb-drop"><span>${ic('paperclip')}松开即可添加文件或图片</span></div>` : ''}</div>
+      ${sug ? `<div class="pop sb-sug" style="min-width:0"><button class="mi sel">${ic('file')}<span class="l">ComposerSheet.tsx<small>apps/web/src/components</small></span></button><button class="mi">${ic('file')}<span class="l">Composer.tsx<small>apps/web/src/components</small></span></button></div>` : ''}
+      <div class="sb-opt"><button class="icon" aria-label="添加图片或文件" title="添加图片或文件">${ic('paperclip')}</button><button class="icon" aria-label="语音">${ic('mic')}</button><button class="chip">${ic('shield')}请求批准</button><button class="chip">${ic('bolt')}Claude Sonnet</button><button class="chip">${ic('brain')}思考 中</button><button class="chip">${ic('bot')}Claude Code</button></div>
+      <div class="sb-cs-f"><div class="st"><span>${text.length} 字</span>${desk ? `<span>${lines} 行</span><span class="ell">${hint}</span>` : ''}</div><button class="min">${ic('minimize')}收起</button><button class="sb-send${text ? '' : ' off'}">${ic('up')}发送</button></div></div>`;
+  }
+
+  SCREEN({
+    id: 'mobile-chat', group: '移动端与托盘', title: '手机端', desc: '对话、侧栏抽屉、工作台 sheet、设置列表、撰写消息', layout: 'full', grid: true, css: MB_CSS,
+    html: () => `<div class="phones" style="padding-top:6px">
+      ${fig('对话', '权限条 + 撰写触发器（右侧「展开」图标）', phoneBox(chatBar + chatMsgs + chatDock))}
+      ${fig('侧栏·左抽屉', '工作 / 个人可切换 · 触屏下「⋯」「+」常显', phoneBox(chatBar + chatMsgs + drawer))}
+      ${fig('工作台 viewer', '全屏 sheet：变更 / 文件 / 终端 / 预览', phoneBox(chatBar + chatMsgs + viewerSheet))}
+      ${fig('设置列表', '点「网络访问 / 运行环境 / 多平台」跳转', phoneBox(settingsPhone))}
+      ${fig('撰写消息', 'ComposerSheet · 手机全高 sheet', phoneBox(composerSheet({})))}
+    </div>
+    <div class="sb-wrap" style="padding-top:6px">
+      ${fig('撰写消息', '桌面：居中卡片 · 拖入文件', composerSheet({ desk: true, drag: true, sug: false }))}
+      ${fig('撰写消息', '桌面：空草稿（清空与发送禁用）· 流式中提示 Esc 收起', composerSheet({ desk: true, text: '', att: false, sug: false, streaming: true }))}
+    </div>
+    <p class="sb-note" style="text-align:center;padding:0 0 30px">触屏设备（hover: none）上，仅悬停才显示的控件（会话「⋯」、工作区「⋯」、消息操作条）全部常显，点击区域不小于 36 px。</p>`,
+  });
+
 /*@@END@@*/
 })();
