@@ -160,7 +160,7 @@
     ['ConnectorsView · 删除连接', '删除连接「GitHub」？已保存的凭据将被清除。', 1],
     ['PluginsView · 删除插件', '删除插件「git-helper」？它的文件会被移除，无法恢复。', 1],
     ['RuntimesSettings · 卸载运行环境', '卸载 Python 3.12？已装的包和缓存会被删除。', 1],
-    ['SubagentsView · 删除 / 恢复', '删除子代理「reviewer」？文件会被移除。', 1],
+    ['SubagentsView · 删除子代理', '删除子代理「reviewer」？文件会被移除。', 1],
     ['SubagentsView · 恢复内置定义', '恢复为内置定义？你对它做的修改会丢失。', 0],
     ['ModesView · 恢复内置内容', '恢复内置内容？你改过的部分会丢失。', 0],
     ['MemoryView · 批量删除', '删除所选 3 条记忆？', 1],
@@ -190,7 +190,7 @@
       <div class="specs">
         ${fig('请确认', '普通确认 · 取消 / 确定（主色按钮）', cdlg({ msg: '有未保存的修改，确定离开？' }))}
         ${fig('请确认', '破坏性确认 · 警告图标 + 红色确定键', cdlg({ danger: 1, msg: '永久删除会话「优化 UI」？此操作不可撤销。' }))}
-        ${fig('自定义标题 + 按钮文案', 'confirmLabel：“丢弃”替代“确定”', cdlg({ danger: 1, ok: '丢弃', msg: '丢弃这个对话的工作树？\n4 个文件的改动和分支 feat/ui-refresh 会被删除，项目文件夹不受影响。对话记录保留为只读历史。' }))}
+        ${fig('请确认', '自定义按钮文案 · confirmLabel“丢弃”替代“确定”；还可通过 title 改标题', cdlg({ danger: 1, ok: '丢弃', msg: '丢弃这个对话的工作树？\n4 个文件的改动和分支 feat/ui-refresh 会被删除，项目文件夹不受影响。对话记录保留为只读历史。' }))}
         ${fig('请输入', '输入 · 重命名工作区，预填当前名称', cdlg({ prompt: 1, msg: '重命名工作区', value: 'prometheus' }))}
         ${fig('请输入', '输入 · 新建分支（空值时确定仍可点，空内容视为取消）', cdlg({ prompt: 1, msg: '新分支名称' }))}
         ${fig('请输入', '输入 · 复制子代理', cdlg({ prompt: 1, msg: '子代理名称（小写字母、数字、- _ .）', value: 'reviewer-copy' }))}
@@ -285,7 +285,6 @@
       </div>
       <p class="d-note">手机上弹窗铺满屏：位置栏变为横向滚动的胶囊，子目录单列，底部按钮等宽。</p>`,
   });
-  /*@@FP*/
   /* ---- dlg-workspace-folders */
   const CSS_WF = `
     .d-w{width:520px}
@@ -307,6 +306,7 @@
     .d-w .emp{padding:22px 12px;text-align:center;font-size:var(--t2);color:var(--text-3)}
     .d-w footer{padding:14px 20px}
   `;
+  const CSS_SPIN = '.d-spin{display:inline-block;width:14px;height:14px;border:2px solid var(--hair-2);border-top-color:var(--text-2);border-radius:50%;animation:d-sp .8s linear infinite;vertical-align:-2px}@keyframes d-sp{to{transform:rotate(360deg)}}';
   const wfRow = (p, i, edit, show) => {
     const leaf = p.split(/[\\/]/).pop();
     return `<div class="fr">${I('folder')}<span class="n"><b>${leaf}</b><small title="${p}">${p}</small></span>
@@ -325,6 +325,22 @@
     </div>`;
   };
   const P1 = 'C:\\Users\\Administrator\\Projects\\prometheus', P2 = 'C:\\Users\\Administrator\\Projects\\shared-ui', P3 = 'D:\\data\\design-assets';
-  /*@@WF*/
-  /*@@END*/
+  SCREEN({
+    id: 'dlg-workspace-folders', group: '弹窗与提示', title: '添加 / 管理工作区文件夹', desc: 'WorkspaceFolders：主要文件夹 + 附属文件夹，创建与编辑两种模式',
+    space: 'work', layout: 'stage', css: CSS_WF + CSS_SPIN,
+    html: () => `
+      <h2>添加工作区 <small>第一个文件夹即主要文件夹，创建前可以换；“添加文件夹”打开文件夹选择器，已有的路径不会重复添加</small></h2>
+      <div class="specs">
+        ${fig('空状态', '还没有文件夹，先添加一个 · “创建工作区”禁用', wf([], false))}
+        ${fig('一个文件夹', '主要徽标 + 可移除', wf([P1], false))}
+        ${fig('多个文件夹', '悬停附属行显示“设为主要”和移除', wf([P1, P2, P3], false, { hover: 1 }))}
+        ${fig('创建中', '按钮禁用直到请求返回', wf([P1, P2], false, { busy: 1 }))}
+      </div>
+      <h2>管理工作区文件夹 <small>已有工作区只能改附属文件夹：主要路径是项目的标识，不能移除，也不能换主要</small></h2>
+      <div class="specs">
+        ${fig('管理模式', '主要行无移除 / 设为主要 · 保存', wf([P1, P2, P3], true))}
+        ${fig('管理模式 · 没有附属', '只有主要文件夹', wf([P1], true))}
+        ${fig('管理模式 · 保存中', '按钮禁用', wf([P1, P2], true, { busy: 1 }))}
+      </div>`,
+  });
 })();

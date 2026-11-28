@@ -198,7 +198,7 @@
   .sa-mode b{font-size:var(--t2);font-weight:600;color:var(--text)}
   .sa-tl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
   .sa-tl i{font-style:normal;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);font-size:11px}
-  .sa-tl i.me{background:var(--accent-soft);color:var(--accent);font-weight:600;max-width:none;padding:2px 8px;font-size:11px;border-radius:999px;align-self:auto}
+  .sa-tl i.you{background:var(--accent-soft);color:var(--accent);font-weight:600}
   .sa-tl s{width:10px;height:1px;background:var(--hair-2);display:block}
   .sa-kbd{display:inline-flex;gap:6px;align-items:center;font-size:var(--t1);color:var(--text-3)}
   `;
@@ -216,8 +216,8 @@
           `<div class="sa-rng" id="sa-cp"><input type="range" min="50" max="95" step="5" value="80" style="flex:1;accent-color:var(--accent)" aria-label="压缩阈值"><span class="v">80%</span><button class="sa-link off" id="sa-cp-reset">恢复默认</button></div>`),
         R('回复中发送时', 'Agent 还在回复时发送新消息：排队是等本轮结束后再发，插队是在当前工具调用结束后立即插入。也可以在发送按钮旁的箭头上切换。', SEG('sm', [['followUp', '排队'], ['steer', '插队']], 'followUp')),
         `<div class="row"><div class="sa-modes" style="width:100%">
-          ${MODE('followUp', '排队', '等本轮回复结束后再发送', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i>本轮结束</i><s></s><i class="me">你的消息</i>')}
-          ${MODE('steer', '插队', '当前工具调用结束后立即插入', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i class="me">你的消息</i><s></s><i>继续回复</i>')}
+          ${MODE('followUp', '排队', '等本轮回复结束后再发送', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i>本轮结束</i><s></s><i class="you">你的消息</i>')}
+          ${MODE('steer', '插队', '当前工具调用结束后立即插入', '<i>正在回复</i><s></s><i>工具调用</i><s></s><i class="you">你的消息</i><s></s><i>继续回复</i>')}
         </div></div>`,
         R('回车键发送', '开启后按回车直接发送，Shift+回车换行；关闭后回车只换行，点发送按钮发送。手机键盘默认关闭。', `<span class="sa-kbd">${W('ent:on', '<kbd>Enter</kbd> 发送 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 换行')}${W('ent:off', '<kbd>Enter</kbd> 换行 · 点发送按钮发送')}</span>${STG('ent')}`),
       ].join('')) +
@@ -238,5 +238,74 @@
     },
   });
 
-/*@@NEXT@@*/
+  /* ============================================================== 4. set-voice */
+  const VGW = [['', '选择网关'], ['gw-openai', 'OpenAI 官方'], ['gw-gemini', 'Gemini'], ['gw-proxy', '公司代理 (OpenAI 兼容)']];
+  const voiceForm = () => {
+    const fld = (t, d, c) => R(t, d, c);
+    return `<div class="group">
+      ${R('网关', W('vs:anth', '<span class="sa-note bad">' + ic('alert') + 'Anthropic 协议的网关不支持语音转文字</span>'), `${W('vs:ready', SEL(VGW, 'gw-openai'), 'span')}${W('vs:anth', SEL([['gw-claude', 'Claude 官方 (Anthropic)']], 'gw-claude'), 'span')}`)}
+      ${fld('识别模型', 'OpenAI 兼容网关填 whisper-1、gpt-4o-transcribe 等；Gemini 网关填 gemini-2.0-flash 等支持音频的模型', `<input class="input mono sa-sel" value="${'whisper-1'}" placeholder="whisper-1" spellcheck="false">`)}
+      ${fld('语言', '留空则自动识别。填 zh、en、ja 等可提高准确率', '<input class="input" style="width:120px" value="zh" placeholder="zh">')}
+    </div>
+    <div class="row-flex" style="margin:14px 0 18px"><button class="btn" data-sa-set="sv:done">保存</button>${W('sv:done', `<span class="toast" style="padding:5px 12px">${ic('check')}已保存</span>`)}</div>
+    <div class="banner">${ic('mic')}<div><p style="margin:0 0 4px">使用方法：在输入框右下角点击麦克风开始说话，再点一次结束，识别结果会插入光标处。单次最长约 2 分钟。</p><p class="muted" style="margin:0">录音会发送到你选择的网关进行识别，不会保存在本机。</p></div></div>`;
+  };
+
+  SCREEN({
+    id: 'set-voice', group: '设置', title: '语音输入', desc: '网关、识别模型、语言', space: 'work', layout: 'settings',
+    css: SA_CSS,
+    html: () => PAGE('语音输入', '把说的话转成文字填进输入框。需要一个支持语音转文字的网关',
+      PREV([['状态', 'vs', [['ready', '正常'], ['anth', 'Anthropic 网关'], ['nogw', '没有网关'], ['off', '插件停用']], 'ready']]) +
+      W('vs:ready,anth', voiceForm(), 'div') +
+      W('vs:nogw', `<div class="empty"><div class="ico">${ic('mic')}</div><b>还没有可用的网关</b><button class="btn" data-goto="set-gateways">去添加 AI 网关</button></div>`, 'div') +
+      W('vs:off', `<div class="empty"><div class="ico">${ic('mic')}</div><b>语音插件已停用。到「Prometheus 插件」里重新启用后即可使用</b><button class="btn ghost" data-goto="set-plugins">Prometheus 插件</button></div>`, 'div')),
+    after: (el) => bind(el, { vs: 'ready', sv: 'idle' }),
+  });
+
+  /* ============================================================ 5. set-channels */
+  const CH_CSS = SA_CSS + `
+  .sa-ch{margin-bottom:14px;padding:16px 18px}
+  .sa-ch .h{margin-bottom:12px}
+  .sa-ch .h .ci{width:28px;height:28px;border-radius:8px;background:var(--surface);display:grid;place-items:center;color:var(--text-2)}.sa-ch .h .ci svg{width:15px;height:15px}
+  .sa-ch .h label{display:flex;align-items:center;gap:8px;font-size:var(--t1);color:var(--text-2)}
+  .sa-ch .stt{font-size:var(--t1);color:var(--text-3);display:flex;align-items:center;gap:6px}
+  .sa-ch .field{margin-bottom:12px}
+  .sa-ch .field>label em{font-style:normal;font-weight:400;color:var(--text-3)}
+  .sa-cb{display:flex;align-items:center;gap:8px;background:var(--code);border-radius:9px;padding:6px 6px 6px 12px;font:var(--t1) var(--mono);color:var(--text-2)}
+  .sa-cb span{flex:1;min-width:0;word-break:break-all}
+  .sa-ch .sft{display:flex;align-items:center;gap:10px;margin-top:4px}
+  `;
+  const CHS = [
+    { n: 'Telegram', i: 'send', on: true, st: ['running', 'ok'], f: [['Bot token', 1, '7301846255:AAF9xQ2mL0cV8pTz'], ], allow: '100245871, 100317644' },
+    { n: '飞书 / Feishu', i: 'message', on: false, st: ['off', 'line'], f: [['App ID', 0, 'cli_a6f2c91d3b78d00e'], ['App Secret', 1, 'k3J9fPq0WmTz1xYc'], ['Verification Token', 1, 'vt_2Yq8LsA1'], ['Encrypt Key', 1, '', 1]], allow: '', cb: '/plugins/assistant/hook/feishu' },
+    { n: 'QQ', i: 'users', on: true, st: ['error: 401 invalid secret', 'bad'], f: [['App ID', 0, '102841736'], ['App Secret', 1, 'qq_Z8s1PaN0c2Rb']], allow: '5520193847' },
+    { n: '企业微信 / WeCom', i: 'mail', on: false, st: ['off', 'line'], f: [['Corp ID', 0, ''], ['Agent ID', 0, ''], ['Secret', 1, ''], ['Token', 1, ''], ['EncodingAESKey', 1, '']], allow: '', cb: '/plugins/assistant/hook/wecom' },
+  ];
+  const chCard = (c) => `<div class="card2 sa-ch">
+    <div class="h"><span class="ci">${ic(c.i)}</span><b style="font-size:var(--t3)">${c.n}</b><span style="flex:1"></span>
+      <label>启用${UI.toggle(c.on)}</label></div>
+    <div class="stt">状态：${bd(c.st[0], c.st[1])}</div>
+    <div class="grid2" style="margin-top:12px">${c.f.map(([l, sec, v, opt]) => `<div class="field"><label>${l}${opt ? ' <em>(optional)</em>' : ''}</label><input class="input${sec ? '' : ' mono'}" type="${sec ? 'password' : 'text'}" value="${v}" autocomplete="off"></div>`).join('')}</div>
+    <div class="field"><label>允许的发送者 ID</label><input class="input mono" value="${c.allow}"><div class="hint">逗号或空格分隔。不在名单里的人只会收到自己的 ID，可以让对方先发一条消息拿到它</div></div>
+    ${c.cb ? `<div class="field"><label>回调地址（把 &lt;公网地址&gt; 换成本服务器可被访问的地址）</label><div class="sa-cb"><span>https://&lt;public-host&gt;${c.cb}</span><button class="btn plain sm">${ic('copy')}复制</button></div></div>` : ''}
+    <div class="sft"><button class="btn off" data-save>保存</button><span class="toast sa-hide" style="padding:5px 12px">${ic('check')}已保存</span></div></div>`;
+
+  SCREEN({
+    id: 'set-channels', group: '设置', title: 'IM 通道', desc: 'Telegram、飞书、QQ、企业微信直达个人助理', space: 'work', layout: 'settings',
+    css: CH_CSS,
+    html: () => PAGE('IM 通道', '让 Telegram、飞书、QQ、企业微信里的消息直达个人助理（只读）。每个发消息的人有自己的对话',
+      PREV([['个人助理插件', 'pl', [['on', '已启用'], ['off', '未启用']], 'on']]) +
+      W('pl:on', `<p class="sa-note" style="margin-bottom:12px">已保存的密钥显示为圆点，不改就保持原值</p>${CHS.map(chCard).join('')}<p class="sa-note">个人微信没有官方接口，未内置。可用第三方桥接工具把消息转到 <code>POST /plugins/assistant/inbound</code>。</p>`, 'div') +
+      W('pl:off', `<div class="empty"><div class="ico">${ic('messages')}</div><b>个人助理插件未启用</b><button class="btn ghost" data-goto="set-plugins">Prometheus 插件</button></div>`, 'div')),
+    after: (el) => {
+      bind(el, { pl: 'on' });
+      el.querySelectorAll('.sa-ch').forEach((c) => {
+        const b = c.querySelector('[data-save]'), t = c.querySelector('.toast');
+        const dirty = () => { b.classList.remove('off'); t.classList.add('sa-hide'); };
+        c.addEventListener('input', dirty);
+        c.querySelector('.toggle').addEventListener('click', dirty);
+        b.addEventListener('click', () => { b.classList.add('off'); t.classList.remove('sa-hide'); });
+      });
+    },
+  });
 })();
