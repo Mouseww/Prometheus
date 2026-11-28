@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1c1814" />
+    <meta name="theme-color" content="#1b1b1d" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Prometheus</title>
     <script>
@@ -14,7 +14,7 @@
           if (shown || document.getElementById("root") && document.getElementById("root").childNodes.length) return;
           shown = true;
           var d = document.createElement("pre");
-          d.style.cssText = "position:fixed;inset:0;margin:0;padding:24px;overflow:auto;white-space:pre-wrap;background:#1c1814;color:#f2c9a0;font:13px/1.5 ui-monospace,Menlo,monospace;z-index:99999";
+          d.style.cssText = "position:fixed;inset:0;margin:0;padding:24px;overflow:auto;white-space:pre-wrap;background:#1b1b1d;color:#f2c9a0;font:13px/1.5 ui-monospace,Menlo,monospace;z-index:99999";
           d.textContent = ["Prometheus failed to start", msg, navigator.userAgent].join(String.fromCharCode(10, 10));
           (document.body || document.documentElement).appendChild(d);
         }
@@ -33,9 +33,9 @@
     </script>
     <style>
       /* Dark from the very first frame, before any stylesheet arrives. */
-      html, body { background: #1c1814; }
+      html, body { background: #1b1b1d; }
       /* Ignition splash: plain HTML/CSS so it paints before the bundle loads; lib/splash.ts plays it out. */
-      #splash { --sp-a: #e0420f; --sp-b: #ff5a1f; --sp-c: #ffa055; --sp-d: #ffc061; --sp-bg: #1c1814; --sp-fg: #e9e0d5; --sp-glow: 255 90 31;
+      #splash { --sp-a: #e0420f; --sp-b: #ff5a1f; --sp-c: #ffa055; --sp-d: #ffc061; --sp-bg: #1b1b1d; --sp-fg: #f3f3f5; --sp-glow: 255 90 31;
         position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; overflow: hidden;
         background: radial-gradient(600px 380px at 50% 58%, rgb(var(--sp-glow) / 0.16), transparent 70%), var(--sp-bg);
         transition: opacity 0.52s ease, visibility 0.52s; }
@@ -132,7 +132,7 @@
         var s = skins[p.skin], st = el.style;
         if (s) { st.setProperty("--sp-a", s[0]); st.setProperty("--sp-b", s[1]); st.setProperty("--sp-c", s[2]); st.setProperty("--sp-d", s[3]); st.setProperty("--sp-glow", s[4]); }
         var light = p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
-        if (light) { st.setProperty("--sp-bg", "#faf8f5"); st.setProperty("--sp-fg", "#1a1613"); document.documentElement.style.background = "#faf8f5"; }
+        if (light) { st.setProperty("--sp-bg", "#ffffff"); st.setProperty("--sp-fg", "#0d0d0f"); document.documentElement.style.background = "#ffffff"; }
         // Android: the status bar follows the app theme, not the phone's system theme (the two can differ).
         try { if (window.PrometheusHost && window.PrometheusHost.theme) window.PrometheusHost.theme(!light); } catch (e) {}
         reveal();

@@ -266,10 +266,10 @@ export function App() {
 			<TitleBar onToggleSidebar={() => setSidebar((v) => !v)} />
 			<ConnectionBanner recovery={recovery} />
 			<div className="relative flex min-h-0 flex-1">
-				{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-ink-950/60 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
+				{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
 				{sidebar && (
 					<div
-						className={isMobile ? "absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in shadow-2xl shadow-black/60" : "relative flex shrink-0 animate-slide-in"}
+						className={isMobile ? "absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in sheen" : "relative flex shrink-0 animate-slide-in"}
 						style={isMobile ? undefined : { width: sb.width ?? 288 }}
 					>
 						<Sidebar target={target} onDisconnect={() => setTarget(null)} />

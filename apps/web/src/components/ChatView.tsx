@@ -1,4 +1,4 @@
-import { Bug, FileCode2, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
+import { Bug, Flame as FlameIcon, FileCode2, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -7,7 +7,6 @@ import { ChatWidthControls } from "./ChatWidthControls.tsx";
 import { Composer } from "./Composer.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
-import { Flame } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -59,7 +58,7 @@ function Widgets({ placement }: { placement: string }) {
 	return (
 		<div className="chat-col mx-auto mb-2 w-full space-y-1.5 px-5">
 			{list.map(([key, w]) => (
-				<pre key={key} className="overflow-x-auto rounded-lg border border-ink-800 bg-ink-900/70 px-3 py-2 font-mono text-xs text-ink-300">
+				<pre key={key} className="overflow-x-auto rounded-lg border hairline bg-ink-900/70 px-3 py-2 font-mono text-xs text-ink-300">
 					{w.lines.join("\n")}
 				</pre>
 			))}
@@ -188,7 +187,7 @@ function ChatBody() {
 			>
 				{session.preview && (
 					<div className="sticky top-0 z-10 flex h-0 justify-center">
-						<span className="mt-2 flex h-6 items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/90 px-2.5 text-[11px] text-ink-400 shadow-lg backdrop-blur">
+						<span className="mt-2 flex h-6 items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/90 px-2.5 text-[11px] text-ink-400 sheen">
 							<LoaderCircle className="size-3 animate-spin" /> {t("syncing")}
 						</span>
 					</div>
@@ -251,27 +250,27 @@ function NewChat() {
 	return (
 		<>
 			<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-4 py-6 text-center md:px-6">
-				<div className="hero-flame relative animate-pop">
-					<Flame className="relative size-16 drop-shadow-[0_0_30px_rgb(var(--glow)/0.45)]" />
+				<div className="relative grid size-12 animate-pop place-items-center rounded-full bg-ember-500">
+					<FlameIcon className="size-6 fill-white text-white" strokeWidth={1.6} />
 				</div>
-				<p className="animate-rise text-xs font-medium tracking-[0.25em] text-ember-300/80 uppercase [animation-delay:60ms]">{t(greeting)}</p>
-				<h2 className="-mt-2 animate-rise font-display text-3xl font-semibold tracking-tight [animation-delay:120ms] md:text-4xl">
+				<p className="animate-rise text-xs font-medium text-ink-500 [animation-delay:60ms]">{t(greeting)}</p>
+				<h2 className="-mt-2 animate-rise font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] [animation-delay:120ms] md:text-[32px]">
 					{t("headline1")}
-					<span className="ember-text">{t("headline2")}</span>
+					{t("headline2")}
 				</h2>
-				<p className="max-w-md animate-rise text-sm text-ink-400 [animation-delay:180ms]">{t("tagline")}</p>
-				<div className="mt-3 grid w-full max-w-2xl grid-cols-2 gap-2.5 md:grid-cols-4">
+				<p className="max-w-md animate-rise text-[13.5px] text-ink-400 [animation-delay:180ms]">{t("tagline")}</p>
+				<div className="mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-2">
 					{SUGGESTIONS.map((s, i) => (
 						<button
 							key={s.title}
 							type="button"
 							onClick={() => useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } })}
 							style={{ animationDelay: `${240 + i * 60}ms` }}
-							className="suggest-card group flex animate-rise flex-col items-start gap-2 rounded-xl border border-ink-800 bg-ink-900/50 p-3 text-left backdrop-blur-sm"
+							title={t(s.text)}
+							className="suggest-card group flex animate-rise items-center gap-1.5 rounded-full border border-ink-700 px-3.5 py-1.5 text-left max-md:min-h-11"
 						>
-							<s.icon className="size-4 text-ember-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
+							<s.icon className="size-3.5 text-ink-400" />
 							<span className="text-[13px] font-medium text-ink-200">{t(s.title)}</span>
-							<span className="line-clamp-2 text-xs text-ink-500">{t(s.text)}</span>
 						</button>
 					))}
 				</div>

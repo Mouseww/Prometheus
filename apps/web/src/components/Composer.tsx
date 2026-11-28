@@ -195,7 +195,7 @@ function Attachments({
 				</div>
 			))}
 			{Array.from({ length: reading }, (_, i) => (
-				<div key={`r${i}`} className="size-16 animate-pulse rounded-lg border border-ink-800 bg-ink-850" />
+				<div key={`r${i}`} className="size-16 animate-pulse rounded-lg border hairline bg-ink-850" />
 			))}
 		</div>
 	);
@@ -252,8 +252,8 @@ ${current.provider}/${current.id}` : undefined}
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-[26rem] animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
-					<div className="flex items-center gap-2 border-b border-ink-800 px-3">
+				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-[26rem] animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
+					<div className="flex items-center gap-2 border-b hairline px-3">
 						<Search className="size-3.5 text-ink-500" />
 						<input autoFocus={!isTouchPrimary()} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchModel")} className="w-full bg-transparent py-2.5 text-sm focus:outline-none" />
 					</div>
@@ -275,7 +275,7 @@ ${current.provider}/${current.id}` : undefined}
 						)}
 						{groups.map(([provider, list]) => (
 							<div key={provider}>
-								<div className="sticky top-0 z-10 bg-ink-900/97 px-3.5 pt-2.5 pb-1 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase backdrop-blur">{groupName(provider)}</div>
+								<div className="sticky top-0 z-10 bg-pop px-3.5 pt-2.5 pb-1 text-xs font-semibold tracking-wide text-ink-500 backdrop-blur">{groupName(provider)}</div>
 								{list.map((m) => {
 									const active = current?.provider === m.provider && current.id === m.id;
 									const key = aliasKey(m.provider, m.id);
@@ -370,7 +370,7 @@ function SendModePicker() {
 			<button
 				type="button"
 				onClick={() => setOpen(!open)}
-				className="grid h-8 w-5 place-items-center rounded-r-lg border-l border-ink-950/25 bg-ember-500 text-white transition hover:bg-ember-400"
+				className="grid h-8 w-5 place-items-center rounded-r-full border-l border-white/25 bg-ink-100 text-ink-950 transition hover:opacity-85 max-md:h-10"
 				title={t("sendModeTitle", { mode: t(mode) })}
 				aria-label={t("sendMode")}
 				aria-expanded={open}
@@ -378,7 +378,7 @@ function SendModePicker() {
 				<ChevronDown className="size-3" />
 			</button>
 			{open && (
-				<div className="absolute right-3 bottom-full left-3 z-40 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur md:right-0 md:left-auto md:w-72">
+				<div className="absolute right-3 bottom-full left-3 z-40 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-0 md:left-auto md:w-72">
 					<div className="px-3.5 pt-3 pb-1.5 text-sm font-medium text-ink-100">{t("sendMode")}</div>
 					<div className="pb-1.5">
 						{options.map(({ value, icon: Icon }) => (
@@ -446,7 +446,7 @@ function EffortPicker() {
 				<span className="@max-[28rem]:hidden">{t(level)}</span>
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-ink-900/97 px-4 pt-3.5 pb-3 shadow-2xl shadow-black/40 backdrop-blur">
+				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop px-4 pt-3.5 pb-3 sheen">
 					<div className="flex items-baseline justify-between">
 						<span className="text-sm font-medium text-ink-100">{t("effort")}</span>
 						<span className="font-mono text-xs text-ember-300">{t(level)}</span>
@@ -859,13 +859,13 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			}}
 		>
 			{showMention && (
-				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-ink-900/95 shadow-2xl shadow-black/40 backdrop-blur md:right-5 md:left-5">
+				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
 					<Mentions items={mentionItems} cursor={mentionCursor} onPick={pickMention} onHover={setMentionCursor} />
 				</div>
 			)}
 
 			{showCommands && (
-				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-ink-900/95 shadow-2xl shadow-black/40 backdrop-blur md:right-5 md:left-5">
+				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
 					<SlashCommands items={matches} cursor={cursor} onPick={pickSlash} />
 				</div>
 			)}
@@ -910,8 +910,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 
 			<div
 				className={clsx(
-					"@container rounded-2xl border bg-ink-900/85 shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur transition-colors",
-					streaming ? "border-ember-500/35" : "border-ink-700 focus-within:border-ink-500",
+					"@container rounded-[22px] border bg-pop shadow-[0_2px_12px_rgb(0_0_0/0.08)] transition-[border-color,box-shadow]",
+					streaming ? "border-ember-500/40" : "border-ink-700 focus-within:border-ink-500 focus-within:shadow-[0_0_0_4px_rgb(var(--hair)/0.06)]",
 					dragging && "border-ember-400 ring-2 ring-ember-500/30",
 				)}
 			>
@@ -995,8 +995,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 								disabled={!canSend}
 								title={session ? (streaming ? t("sendAs", { mode: t(sendMode) }) : undefined) : t("needWorkspace")}
 								className={clsx(
-									"grid h-8 place-items-center bg-ember-500 text-white transition hover:bg-ember-400 disabled:bg-ink-800 disabled:text-ink-600",
-									streaming ? "w-8 rounded-l-lg" : "w-8 rounded-lg",
+									"grid h-8 place-items-center bg-ink-100 text-ink-950 transition hover:opacity-85 disabled:bg-ink-800 disabled:text-ink-600 max-md:h-10",
+									streaming ? "w-8 rounded-l-full max-md:w-10" : "w-8 rounded-full max-md:w-10",
 								)}
 								aria-label={t("send")}
 							>
@@ -1006,7 +1006,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						</div>
 					</div>
 				</div>
-				<div className="flex flex-wrap items-center gap-x-1 border-t border-ink-800/70 px-2 py-1">
+				<div className="flex flex-wrap items-center gap-x-1 px-2 pb-1.5 pt-0.5">
 					{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
 					<PermissionPicker />
 					<ModePicker />
@@ -1043,11 +1043,11 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					}
 					suggestions={
 						showMention ? (
-							<div className="max-h-56 shrink-0 overflow-y-auto border-t border-ink-800">
+							<div className="max-h-56 shrink-0 overflow-y-auto border-t hairline">
 								<Mentions items={mentionItems} cursor={mentionCursor} onPick={pickMention} onHover={setMentionCursor} />
 							</div>
 						) : showCommands ? (
-							<div className="max-h-56 shrink-0 overflow-y-auto border-t border-ink-800">
+							<div className="max-h-56 shrink-0 overflow-y-auto border-t hairline">
 								<SlashCommands items={matches} cursor={cursor} onPick={pickSlash} />
 							</div>
 						) : undefined

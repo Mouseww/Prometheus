@@ -125,7 +125,7 @@ export function SshView() {
 									key={h.id}
 									type="button"
 									onClick={() => setEditing({ ...h })}
-									className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4 text-left transition-colors hover:border-ink-600", editing?.id === h.id ? "border-ember-500/50" : "border-ink-800")}
+									className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4 text-left transition-colors hover:border-ink-600", editing?.id === h.id ? "border-ember-500/50" : "hairline")}
 								>
 									<div className="font-display font-semibold">{h.name}</div>
 									<div className="mt-1 truncate font-mono text-xs text-ink-500">

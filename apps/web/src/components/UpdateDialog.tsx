@@ -6,6 +6,8 @@ import { Button } from "./ui.tsx";
 const M = defineMessages({
 	zh: {
 		heading: "发现新版本",
+		preview: "预览",
+		previewHint: "这是预览版，可能还有未发现的问题。想只接收正式版，可在 设置 › 通用 里关闭「接收预览版」。",
 		title: "Prometheus {v} 可用",
 		hint: "更新会重启应用，并同时更新、重启本机服务端；进行中的任务将被中断。",
 		remoteHint: "仅更新本客户端并重启应用；当前连接的远程服务器不会被更新，需由其管理员自行升级。",
@@ -21,6 +23,8 @@ const M = defineMessages({
 	},
 	en: {
 		heading: "Update available",
+		preview: "Preview",
+		previewHint: "This is a preview build and may have undiscovered issues. To receive stable releases only, turn off \"Get preview builds\" in Settings › General.",
 		title: "Prometheus {v} is available",
 		hint: "Updating restarts the app and updates and restarts the local server; running tasks will be interrupted.",
 		remoteHint: "Only this client is updated and restarted; the connected remote server is not updated and must be upgraded by its administrator.",
@@ -39,7 +43,7 @@ const M = defineMessages({
 /** Startup prompt shown when a newer desktop build is published; the bundled local server ships inside it. */
 export function UpdateDialog({ remote = false }: { remote?: boolean }) {
 	const t = useT(M);
-	const { phase, version, notes, error, dismissed, received, total, downloaded } = useUpdater();
+	const { phase, version, notes, error, dismissed, received, total, downloaded, preview } = useUpdater();
 	const open = (phase === "available" || phase === "installing" || (phase === "error" && version)) && !dismissed;
 	if (!open) return null;
 	const installing = phase === "installing";
@@ -47,10 +51,14 @@ export function UpdateDialog({ remote = false }: { remote?: boolean }) {
 	const mb = (n: number) => (n / 1048576).toFixed(1);
 
 	return (
-		<div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 backdrop-blur-sm md:items-center md:p-4" role="dialog" aria-modal>
-			<div className="max-h-[88dvh] w-full max-w-md animate-rise overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-2xl shadow-black/60 max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-				<div className="mb-1 font-mono text-[10.5px] tracking-widest text-ember-400 uppercase">{t("heading")}</div>
-				<h2 className="font-display text-lg font-semibold">{t("title", { v: version ?? "" })}</h2>
+		<div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35 backdrop-blur-sm md:items-center md:p-4" role="dialog" aria-modal>
+			<div className="max-h-[88dvh] w-full max-w-md animate-rise overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 sheen max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				<div className="mb-1 text-xs font-semibold tracking-wide text-ember-400">{t("heading")}</div>
+				<h2 className="font-display text-lg font-semibold">
+					{t("title", { v: version ?? "" })}
+					{preview && <span className="ml-2 rounded-full bg-ember-500/12 px-2 py-0.5 align-middle text-[11.5px] font-medium text-ember-400">{t("preview")}</span>}
+				</h2>
+				{preview && <p className="mt-1 text-xs text-ink-400">{t("previewHint")}</p>}
 				{notes && <p className="mt-2 max-h-40 overflow-y-auto text-sm whitespace-pre-wrap text-ink-300">{notes}</p>}
 				<p className="mt-3 text-xs text-ink-500">{t(isAndroid() ? "androidHint" : remote ? "remoteHint" : "hint")}</p>
 				{phase === "error" && error && <p className="mt-3 text-xs break-words text-rose-400">{t("failed") + error}</p>}

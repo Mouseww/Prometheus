@@ -46,7 +46,7 @@ export function SessionChanges() {
 	const totals = files.reduce((a, f) => ({ added: a.added + f.added, deleted: a.deleted + f.deleted }), { added: 0, deleted: 0 });
 
 	return (
-		<div className="mb-2 overflow-hidden rounded-xl border border-ink-800 bg-ink-900/60">
+		<div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/60">
 			<div className="flex items-center">
 				<button
 					type="button"
@@ -64,7 +64,7 @@ export function SessionChanges() {
 				</button>
 			</div>
 			<Collapse open={open}>
-				<ul className="max-h-48 overflow-y-auto border-t border-ink-800 p-1">
+				<ul className="max-h-48 overflow-y-auto border-t hairline p-1">
 					{files.map((f) => {
 						const slash = Math.max(f.path.lastIndexOf("/"), f.path.lastIndexOf("\\"));
 						return (

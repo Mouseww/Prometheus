@@ -933,7 +933,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 										key={n.id}
 										onPointerDown={(e) => dragNode(e, n)}
 										className={clsx(
-											"absolute cursor-grab touch-none rounded-xl border bg-ink-900 px-3 py-2 shadow-lg shadow-black/30 transition-[border-color,box-shadow,opacity] select-none active:cursor-grabbing",
+											"absolute cursor-grab touch-none rounded-xl border bg-pop px-3 py-2 sheen transition-[border-color,box-shadow,opacity] select-none active:cursor-grabbing",
 											st && st !== "pending" ? STATUS_RING[st] : showIssues && problems ? "border-rose-400 shadow-[0_0_0_3px_rgba(240,118,122,0.18)]" : n.kind === "subflow" ? "border-dashed border-ink-500" : "border-ink-700",
 											picked && "ring-2 ring-ember-400/70",
 										)}
@@ -978,7 +978,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 				<p className="pointer-events-none absolute bottom-2 left-3 hidden text-[11px] text-ink-600 lg:block">{t("dragHint")}</p>
 
 				{showIssues && issues.length > 0 && (
-					<div className="absolute bottom-3 left-3 z-10 max-h-48 w-[min(26rem,calc(100%-1.5rem))] overflow-auto rounded-xl border border-rose-400/50 bg-ink-900/95 p-2 shadow-xl backdrop-blur max-md:hidden">
+					<div className="absolute bottom-3 left-3 z-10 max-h-48 w-[min(26rem,calc(100%-1.5rem))] overflow-auto rounded-xl border border-rose-400/50 bg-pop p-2 sheen max-md:hidden">
 						<div className="mb-1 flex items-center gap-1.5 px-1 text-xs font-medium text-rose-400">
 							<CircleAlert className="size-3.5" /> {t("issues", { n: issues.length })}
 						</div>
@@ -1010,7 +1010,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 				)}
 
 				{panel && (
-					<aside className="absolute z-10 overflow-y-auto rounded-xl border border-ink-700 bg-ink-900/95 p-4 shadow-2xl backdrop-blur max-md:inset-x-2 max-md:bottom-2 max-md:max-h-[55%] md:top-3 md:right-3 md:bottom-3 md:w-72">
+					<aside className="absolute z-10 overflow-y-auto rounded-xl border border-ink-700 bg-pop p-4 sheen max-md:inset-x-2 max-md:bottom-2 max-md:max-h-[55%] md:top-3 md:right-3 md:bottom-3 md:w-72">
 						<div className="mb-3 flex items-center justify-between">
 							<h3 className="text-xs font-medium tracking-wide text-ink-300">{t("inspector")}</h3>
 							<button type="button" aria-label={t("cancel")} onClick={() => setSel(null)} className="rounded-md p-0.5 text-ink-500 hover:bg-ink-800 hover:text-ink-100">

@@ -118,7 +118,7 @@ function GoalMarker({ turn, maxTurns, objective }: { turn: number; maxTurns: num
 					<div className="flex items-center gap-1.5 font-mono text-[11px] text-ember-300">
 						<Target className="size-3.5" /> /goal
 					</div>
-					<div className="rounded-2xl rounded-br-md border border-ember-500/30 bg-gradient-to-b from-ink-800 to-ink-850 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{objective}</div>
+					<div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{objective}</div>
 				</div>
 			</div>
 		);
@@ -164,7 +164,7 @@ function UserBubble({ text, images, files = [], skill }: { text: string; images:
 			{skill && <div className="rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1 font-mono text-xs text-ember-300">/skill:{skill}</div>}
 			<ImageStrip images={images} align="end" />
 			<FileChips files={files} />
-			{text && <div className="rounded-2xl rounded-br-md border border-ember-500/20 bg-gradient-to-b from-ink-800 to-ink-850 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{text}</div>}
+			{text && <div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{text}</div>}
 		</div>
 	);
 }
@@ -196,13 +196,13 @@ function UserEditor({ index, initial, files, skillRaw = "", onClose }: { index: 
 						void send();
 					}
 				}}
-				className="w-full resize-none rounded-2xl border border-ember-500/40 bg-ink-900 px-4 py-2.5 text-[15px] text-ink-100 outline-none focus:border-ember-400"
+				className="w-full resize-none rounded-[18px] border border-ink-700 bg-ink-950 px-4 py-2.5 text-[15px] text-ink-100 outline-none focus:border-ember-500 focus:ring-4 focus:ring-ember-500/15"
 			/>
 			<div className="flex gap-2 text-xs">
 				<button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
 					{t("cancel")}
 				</button>
-				<button type="button" disabled={busy || (!value.trim() && !files.length)} onClick={() => void send()} className="rounded-md bg-ember-500 px-3 py-1.5 font-medium text-ink-950 hover:bg-ember-400 disabled:opacity-40">
+				<button type="button" disabled={busy || (!value.trim() && !files.length)} onClick={() => void send()} className="rounded-lg bg-ink-100 px-3 py-1.5 font-medium text-ink-950 hover:opacity-85 disabled:opacity-40">
 					{t("resend")}
 				</button>
 			</div>
@@ -230,7 +230,7 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 	const t = useT(M);
 	const [open, setOpen] = useState(false);
 	return (
-		<div className="rounded-xl border border-ink-800 bg-ink-900/50">
+		<div className="rounded-xl bg-ink-850">
 			<button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-xs text-ink-400 hover:text-ink-200">
 				<Brain className={clsx("size-3.5", live && "animate-pulse text-ember-300")} />
 				<span>{live ? t("thinkingLive") : t("thinking")}</span>
@@ -238,7 +238,7 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 				{open ? <ChevronDown className="ml-auto size-3.5" /> : <ChevronRight className="ml-auto size-3.5" />}
 			</button>
 			<Collapse open={open}>
-				<div className="border-t border-ink-800 px-3.5 py-3 text-[13px] leading-relaxed whitespace-pre-wrap text-ink-400 italic">{text}</div>
+				<div className="border-t hairline px-3.5 py-3 text-[13px] leading-relaxed whitespace-pre-wrap text-ink-400 italic">{text}</div>
 			</Collapse>
 		</div>
 	);
@@ -257,8 +257,8 @@ function Pondering() {
 
 function Avatar() {
 	return (
-		<div className="avatar-core mt-1 grid size-6 shrink-0 place-items-center rounded-md bg-ember-500/12">
-			<span className="size-2 rounded-full bg-ember-400 shadow-[0_0_10px_2px_rgb(var(--glow)/0.6)]" />
+		<div className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-ember-500">
+			<span className="size-2 rounded-full bg-white/90" />
 		</div>
 	);
 }
@@ -276,7 +276,7 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	const cwd = useStore((s) => s.session?.cwd ?? "");
 	const filePath = ["read", "write", "edit"].includes(call.name) && typeof call.arguments?.path === "string" ? call.arguments.path : undefined;
 	return (
-		<div className={clsx("overflow-hidden rounded-xl border bg-ink-900/70 transition-colors duration-500", status === "error" ? "border-rose-400/25" : status === "running" ? "tool-running border-ember-500/30" : "border-ink-800")}>
+		<div className={clsx("overflow-hidden rounded-xl border bg-ink-900/50 transition-colors duration-500", status === "error" ? "border-rose-400/30" : status === "running" ? "tool-running border-ember-500/30" : "hairline")}>
 			<button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left">
 				<span
 					className={clsx(
@@ -310,7 +310,7 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 				{open ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
 			</button>
 			<Collapse open={open}>
-				<div className="space-y-2 border-t border-ink-800 px-3 py-3">
+				<div className="space-y-2 border-t hairline px-3 py-3">
 					<pre className="max-h-[35dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-[11.5px] text-ink-300 md:max-h-48">{JSON.stringify(call.arguments, null, 2)}</pre>
 					{output && <pre className="max-h-[45dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-[11.5px] break-words whitespace-pre-wrap text-ink-300 md:max-h-80">{output}</pre>}
 					{cut > 0 && (
@@ -549,7 +549,7 @@ function TurnBody({
 					type="button"
 					onClick={() => setOpen(!open)}
 					aria-expanded={open}
-					className="flex w-full items-center gap-2 rounded-xl border border-ink-800 bg-ink-900/50 px-3.5 py-2 text-left text-xs text-ink-400 transition-colors hover:text-ink-200"
+					className="flex w-full items-center gap-2 rounded-xl border hairline bg-ink-900/50 px-3.5 py-2 text-left text-xs text-ink-400 transition-colors hover:text-ink-200"
 				>
 					<Check className="size-3.5 text-moss-400" />
 					<span>{t("stepsDone", { n: steps })}</span>

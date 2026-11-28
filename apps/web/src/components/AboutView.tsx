@@ -107,7 +107,7 @@ export function AboutView() {
 					</section>
 
 					{/* One compact table, like the rows on the General tab: label left, value right. */}
-					<dl className="divide-y divide-ink-800 overflow-hidden rounded-xl border border-ink-800 bg-ink-900/60 text-[13px]">
+					<dl className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] overflow-hidden rounded-xl border hairline bg-ink-900/60 text-[13px]">
 						<Row label={t("version")}>
 							<span className="font-mono text-ink-100">v{client}</span>
 						</Row>

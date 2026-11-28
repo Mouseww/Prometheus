@@ -8,7 +8,7 @@ import { requestNotifyPermission } from "../lib/notify.ts";
 import { switchLook } from "../lib/look.ts";
 import { spaceOf } from "../lib/spaces.ts";
 import { initRuntimes } from "../lib/runtimes.ts";
-import { type Lang, SKINS, type SendMode, type Skin, setPrefs, type ThemeMode, usePrefs } from "../lib/prefs.ts";
+import { type Contrast, type Lang, SKINS, type SendMode, type Skin, setPrefs, type ThemeMode, usePrefs } from "../lib/prefs.ts";
 import { openSettings, pluginActive, type SettingsTab, setWorkspaceWorktree, updateHostSettings, useStore } from "../lib/store.ts";
 import { checkForUpdate, showUpdate, updaterSupported, useUpdater } from "../lib/updater.ts";
 import { GatewaysView } from "./GatewaysView.tsx";
@@ -67,6 +67,10 @@ const M = defineMessages({
 		light: "浅色",
 		system: "跟随系统",
 		skin: "皮肤",
+		contrast: "对比度",
+		contrastHint: "高对比会加深分隔线和次要文字，适合投影、直播或视频压缩后仍要看清的场景。",
+		contrastNormal: "标准",
+		contrastHigh: "高对比",
 		ember: "余烬",
 		ocean: "深海",
 		forest: "森林",
@@ -107,6 +111,8 @@ const M = defineMessages({
 		notifyDenied: "系统已拒绝通知权限。请在系统设置里允许 Prometheus 发送通知，然后重新开启。",
 		notifyUnsupported: "当前环境不支持系统通知。",
 		window: "窗口",
+		previewChannel: "接收预览版",
+		previewChannelHint: "开启后，检查更新时也会识别并提示预览版（带「预览」标记）。预览版先于正式版发布，可能还有未发现的问题；关闭后只接收正式版，已装的预览版会在下一个正式版出来时更新回去。",
 		idleUpdate: "闲时自动更新",
 		idleUpdateHint: "没有 Agent 在运行（且持续两分钟）时，自动下载并安装新版本，然后重启 Prometheus。运行中的任务不会被打断。仅桌面版。",
 		closeToTray: "关闭时最小化到托盘",
@@ -183,6 +189,10 @@ const M = defineMessages({
 		light: "Light",
 		system: "System",
 		skin: "Skin",
+		contrast: "Contrast",
+		contrastHint: "High contrast strengthens dividers and secondary text for projectors, streaming and compressed video.",
+		contrastNormal: "Standard",
+		contrastHigh: "High",
 		ember: "Ember",
 		ocean: "Ocean",
 		forest: "Forest",
@@ -223,6 +233,8 @@ const M = defineMessages({
 		notifyDenied: "The system denied notification permission. Allow notifications for Prometheus in system settings, then turn this on again.",
 		notifyUnsupported: "System notifications are not supported here.",
 		window: "Window",
+		previewChannel: "Get preview builds",
+		previewChannelHint: "When on, update checks also find and offer preview builds (marked as Preview). They ship before stable releases and may have undiscovered issues. Turn it off to receive stable releases only; an installed preview moves back to stable with the next stable release.",
 		idleUpdate: "Update when idle",
 		idleUpdateHint: "When no agent has been running for two minutes, download and install new versions automatically, then restart Prometheus. Running tasks are never interrupted. Desktop only.",
 		closeToTray: "Minimize to tray on close",
@@ -272,8 +284,8 @@ const M = defineMessages({
 function Section({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<section className="space-y-3">
-			<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{title}</h2>
-			<div className="divide-y divide-ink-800 rounded-xl border border-ink-800 bg-ink-900/50">{children}</div>
+			<h2 className="text-xs font-semibold tracking-wide text-ink-500">{title}</h2>
+			<div className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] rounded-xl border hairline bg-ink-900/50">{children}</div>
 		</section>
 	);
 }
@@ -679,6 +691,9 @@ function GeneralSettings() {
 					{canUpdate && (
 						<Section title={t("updates")}>
 							<UpdateRow />
+							<Row label={t("previewChannel")} hint={t("previewChannelHint")}>
+								<Toggle checked={prefs.previewChannel} onChange={(previewChannel) => setPrefs({ previewChannel })} />
+							</Row>
 						</Section>
 					)}
 
@@ -741,6 +756,16 @@ function AppearanceSettings() {
 									</button>
 								))}
 							</div>
+						</Row>
+						<Row label={t("contrast")} hint={t("contrastHint")}>
+							<Segmented<Contrast>
+								value={prefs.contrast}
+								onChange={(contrast) => setPrefs({ contrast })}
+								options={[
+									{ value: "normal", label: t("contrastNormal") },
+									{ value: "high", label: t("contrastHigh") },
+								]}
+							/>
 						</Row>
 						<Row label={t("motion")} hint={t("motionHint")}>
 							<Toggle checked={prefs.motion} onChange={(motion) => setPrefs({ motion })} />

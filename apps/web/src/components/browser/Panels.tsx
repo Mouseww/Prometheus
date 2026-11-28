@@ -179,7 +179,7 @@ export function StatusScreen({ state, startError, onStart, onSaveSettings }: { s
 		return (
 			<Center>
 				<div className="w-full max-w-md space-y-4 text-center">
-					<div className="mx-auto grid size-12 place-items-center rounded-2xl border border-ink-700 bg-ink-900 text-ember-400">
+					<div className="mx-auto grid size-12 place-items-center rounded-2xl border border-ink-700 bg-pop text-ember-400">
 						<Globe className="size-6" />
 					</div>
 					<h3 className="font-display text-lg font-semibold">{t("missing")}</h3>
@@ -294,7 +294,7 @@ export function CrashedPage({ onReload }: { onReload: () => void }) {
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
 		<div className="absolute inset-0 z-20 grid animate-backdrop place-items-center bg-ink-950/50 p-4 backdrop-blur-[1px]">
-			<div role="dialog" aria-label={title} className="w-full max-w-sm animate-pop space-y-3 rounded-xl border border-ink-700 bg-ink-900 p-4 shadow-2xl shadow-black/50">
+			<div role="dialog" aria-label={title} className="w-full max-w-sm animate-pop space-y-3 rounded-xl border border-ink-700 bg-pop p-4 sheen">
 				<h3 className="text-sm font-semibold text-ink-100">{title}</h3>
 				{children}
 			</div>
@@ -422,7 +422,7 @@ export function StartPage({ onGo }: { onGo: (input: string) => void }) {
 						e.preventDefault();
 						if (q.trim()) onGo(q.trim());
 					}}
-					className={clsx("flex items-center gap-2 rounded-full border border-ink-700 bg-ink-900 px-4 py-2.5 shadow-lg shadow-black/20 focus-within:border-ember-500/70")}
+					className={clsx("flex items-center gap-2 rounded-full border border-ink-700 bg-pop px-4 py-2.5 sheen focus-within:border-ember-500/70")}
 				>
 					<Search className="size-4 shrink-0 text-ink-500" />
 					<input

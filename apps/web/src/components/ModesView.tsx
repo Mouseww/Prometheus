@@ -371,7 +371,7 @@ function ModeEditor({ mode, isCurrent, onChanged, onToggleDefault }: { mode: Mod
 							<Plus className="size-4" />
 						</Button>
 					</div>
-					<div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-lg border border-ink-800 p-2">
+					<div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto rounded-lg border hairline p-2">
 						{shown.map((name) => {
 							const on = draft?.tools.includes(name) ?? false;
 							return (

@@ -1,9 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
 @import "highlight.js/styles/github-dark.css";
 
 /* Touch screens have no hover, so controls that only appear on hover must stay visible there. */
@@ -22,21 +18,31 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 
 /* Brand tokens: fork these to re-skin Prometheus. */
 @theme {
-	--font-display: "Bricolage Grotesque Variable", "IBM Plex Sans", sans-serif;
-	--font-sans: "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-	--font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+	/* Apple / OpenAI language: the system UI font everywhere (no webfont), SF Mono-style code. */
+	--font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--font-mono: "SF Mono", "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
 
-	--color-ink-950: #1c1814;
-	--color-ink-900: #242019;
-	--color-ink-850: #2b261f;
-	--color-ink-800: #342e27;
-	--color-ink-700: #443c34;
-	--color-ink-600: #574d43;
-	--color-ink-500: #7a6d62;
-	--color-ink-400: #a09387;
-	--color-ink-300: #c0b4a7;
-	--color-ink-200: #d7ccbf;
-	--color-ink-100: #e9e0d5;
+	/* Continuous, slightly rounder corners. */
+	--radius-md: 0.5rem;
+	--radius-lg: 0.625rem;
+	--radius-xl: 0.875rem;
+	--radius-2xl: 1.125rem;
+
+	/* Neutral canvas: 950 canvas, 900 panel, 850 surface, 800 chip/hover, 700 border; 500..100 text steps. */
+	--color-ink-950: #1b1b1d;
+	--color-ink-900: #212124;
+	--color-ink-850: #252528;
+	--color-ink-800: #2e2e32;
+	--color-ink-700: #3c3c41;
+	--color-ink-600: #56565d;
+	--color-ink-500: #74747c;
+	--color-ink-400: #a6a6ae;
+	--color-ink-300: #c3c3ca;
+	--color-ink-200: #dedee3;
+	--color-ink-100: #f3f3f5;
+	/* Floating layers (menus, dialogs, popovers) sit one step above the canvas. */
+	--color-pop: #2a2a2d;
 
 	--color-ember-600: #e0420f;
 	--color-ember-500: #ff5a1f;
@@ -93,7 +99,8 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	--safe-top: env(safe-area-inset-top, 0px);
 	color-scheme: dark;
 	--glow: 255 90 31;
-	--hair: 242 233 223;
+	--hair: 255 255 255;
+	--hair-a: 0.08;
 	background: var(--color-ink-950);
 	color: var(--color-ink-100);
 	font-family: var(--font-sans);
@@ -102,18 +109,19 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 
 /* Light theme: invert the ink ramp; utilities read the variables so every view follows. */
 :root[data-theme="light"] {
-	--hair: 30 24 20;
-	--color-ink-950: #faf8f5;
-	--color-ink-900: #ffffff;
-	--color-ink-850: #f3efea;
-	--color-ink-800: #ebe5de;
-	--color-ink-700: #ddd5cc;
-	--color-ink-600: #c4b9ad;
-	--color-ink-500: #8e8278;
-	--color-ink-400: #6b6058;
-	--color-ink-300: #4d443d;
-	--color-ink-200: #2f2924;
-	--color-ink-100: #1a1613;
+	--hair: 0 0 0;
+	--color-ink-950: #ffffff;
+	--color-ink-900: #f7f7f8;
+	--color-ink-850: #f4f4f5;
+	--color-ink-800: #ececef;
+	--color-ink-700: #dcdce0;
+	--color-ink-600: #c2c2c8;
+	--color-ink-500: #8e8e93;
+	--color-ink-400: #5d5d63;
+	--color-ink-300: #46464b;
+	--color-ink-200: #2a2a2e;
+	--color-ink-100: #0d0d0f;
+	--color-pop: #ffffff;
 	--color-moss-400: #3f8a2b;
 	--color-sky-400: #2c6fa3;
 	--color-rose-400: #d23a42;
@@ -157,6 +165,10 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	--color-ember-300: var(--color-ember-600);
 }
 
+/* High contrast (Settings > Appearance): hairlines and secondary text get stronger, for projectors and compressed video. */
+:root[data-contrast="high"] { --hair-a: 0.26; --color-ink-700: #5a5a62; --color-ink-500: #a0a0a8; --color-ink-400: #cfcfd6; }
+:root[data-theme="light"][data-contrast="high"] { --hair-a: 0.26; --color-ink-700: #a8a8b0; --color-ink-500: #5c5c63; --color-ink-400: #3c3c42; }
+
 html, body, #root { height: 100%; }
 /* dvh follows the mobile browser's collapsing address bar; the line above is the fallback. */
 @supports (height: 100dvh) {
@@ -171,25 +183,8 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 	input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px; }
 }
 
-/* Accent glow + film grain: the signature backdrop. */
-.forge-bg {
-	background:
-		radial-gradient(1200px 500px at 70% 115%, rgb(var(--glow) / 0.13), transparent 60%),
-		radial-gradient(700px 400px at -10% -10%, rgb(var(--glow) / 0.05), transparent 60%),
-		var(--color-ink-950);
-	position: relative;
-	isolation: isolate;
-}
-:root[data-theme="light"] .forge-bg::after { opacity: 0.025; }
-.forge-bg::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	z-index: -1;
-	opacity: 0.06;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+/* Canvas: flat and quiet (Apple / OpenAI). The class name is kept so every view that uses it follows. */
+.forge-bg { background: var(--color-ink-950); position: relative; isolation: isolate; }
 
 .ember-text {
 	background: linear-gradient(180deg, var(--color-ember-200), var(--color-ember-500));
@@ -198,7 +193,8 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 	color: transparent;
 }
 
-.hairline { border-color: rgb(var(--hair) / 0.08); }
+.select-chev { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; }
+.hairline { border-color: rgb(var(--hair) / var(--hair-a, 0.08)); }
 
 ::selection { background: rgb(var(--glow) / 0.35); }
 
@@ -230,19 +226,19 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 .prose-forge h1 { font-size: 1.4rem; }
 .prose-forge h2 { font-size: 1.2rem; }
 .prose-forge h3 { font-size: 1.05rem; }
-.prose-forge a { color: var(--color-ember-300); text-decoration: underline; text-underline-offset: 3px; }
+.prose-forge a { color: var(--color-ember-400); text-decoration: underline; text-underline-offset: 3px; }
 .prose-forge ul { list-style: disc; padding-left: 1.4em; }
 .prose-forge ol { list-style: decimal; padding-left: 1.4em; }
 .prose-forge li + li { margin-top: 0.25em; }
-.prose-forge blockquote { border-left: 2px solid var(--color-ember-500); padding-left: 1em; color: var(--color-ink-300); }
-.prose-forge :not(pre) > code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-ink-800); padding: 0.1em 0.4em; border-radius: 5px; color: var(--color-ember-200); }
-.prose-forge pre { font-family: var(--font-mono); font-size: 0.82rem; background: var(--color-ink-900) !important; border: 1px solid rgb(var(--hair) / 0.08); border-radius: 12px; padding: 1em 1.1em; overflow-x: auto; max-width: 100%; }
+.prose-forge blockquote { border-left: 2px solid rgb(var(--hair) / 0.2); padding-left: 1em; color: var(--color-ink-300); }
+.prose-forge :not(pre) > code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-ink-800); padding: 0.1em 0.4em; border-radius: 6px; color: var(--color-ink-100); }
+.prose-forge pre { font-family: var(--font-mono); font-size: 0.82rem; background: var(--color-ink-900) !important; border: 1px solid rgb(var(--hair) / var(--hair-a, 0.08)); border-radius: 14px; padding: 1em 1.1em; overflow-x: auto; max-width: 100%; }
 .prose-forge pre code.hljs { background: transparent; padding: 0; }
 /* highlight.js theme is dark-only; keep code blocks dark in the light theme. */
-:root[data-theme="light"] .prose-forge pre { background: #1f1b18 !important; color: #f2e9df; border-color: transparent; }
+:root[data-theme="light"] .prose-forge pre { background: #1b1b1d !important; color: #f3f3f5; border-color: transparent; }
 /* Side file viewer: highlight.js colours on the panel's own background. The theme is dark-only, so the light theme keeps code dark. */
 .code-view.hljs { background: transparent; color: var(--color-ink-200); padding: 0; }
-:root[data-theme="light"] .code-view.hljs { background: #1f1b18; color: #f2e9df; }
+:root[data-theme="light"] .code-view.hljs { background: #1b1b1d; color: #f3f3f5; }
 .prose-forge table { border-collapse: collapse; font-size: 0.88rem; display: block; overflow-x: auto; max-width: 100%; }
 .prose-forge th, .prose-forge td { border: 1px solid var(--color-ink-700); padding: 0.4em 0.8em; }
 .prose-forge th { background: var(--color-ink-850); font-weight: 600; }
@@ -304,14 +300,14 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	to { opacity: 1; transform: none; }
 }
 
-/* Soft top highlight that gives floating panels an edge of light. */
-.sheen { box-shadow: inset 0 1px 0 rgb(var(--hair) / 0.07), 0 25px 50px -12px rgb(0 0 0 / 0.55); }
-:root[data-theme="light"] .sheen { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 25px 50px -12px rgb(0 0 0 / 0.18); }
+/* Floating layers: one soft diffuse shadow, no inner highlight. */
+.sheen { box-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 40px rgb(0 0 0 / 0.55); }
+:root[data-theme="light"] .sheen { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 40px rgb(0 0 0 / 0.1); }
+.glass { background: color-mix(in srgb, var(--color-ink-950) 80%, transparent); backdrop-filter: saturate(180%) blur(28px); -webkit-backdrop-filter: saturate(180%) blur(28px); }
 
-/* Primary buttons glow in the accent colour. */
-.btn-glow { box-shadow: 0 1px 0 rgb(255 255 255 / 0.18) inset, 0 4px 14px -4px rgb(var(--glow) / 0.45); transition: background-color 0.15s, box-shadow 0.25s, transform 0.15s; }
-.btn-glow:hover:not(:disabled) { box-shadow: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 6px 22px -4px rgb(var(--glow) / 0.65); }
-.btn-glow:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+/* Primary buttons: inverted neutral (OpenAI), pressed state only. */
+.btn-glow { transition: background-color 0.15s, opacity 0.15s, transform 0.15s; }
+.btn-glow:active:not(:disabled) { transform: scale(0.98); }
 
 /* Status icons land with a small spring; errors give a short shake. */
 .icon-pop { animation: icon-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -393,10 +389,8 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 
 .suggest-card { transition: border-color 0.2s, background-color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s; }
 .suggest-card:hover {
-	border-color: rgb(var(--glow) / 0.35);
-	background-color: rgb(var(--glow) / 0.06);
-	transform: translateY(-2px);
-	box-shadow: 0 10px 24px -12px rgb(var(--glow) / 0.45);
+	border-color: rgb(var(--hair) / 0.16);
+	background-color: var(--color-ink-850);
 }
 
 /* Title-bar flame: brighter while the agent works, one flare when a turn ends. */
@@ -512,4 +506,12 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	.flow-node-running {
 		animation: none;
 	}
+}
+
+/* Touch: every tappable control reaches ~40px; switches and checkboxes grow an invisible hit area instead of changing size. */
+@media (pointer: coarse) {
+	button:not([role="switch"]):not([role="checkbox"]):not([role="tab"]), [role="button"], select { min-height: 40px; }
+	button:not([role="switch"]):not([role="checkbox"]) { min-width: 40px; }
+	[role="switch"], input[type="checkbox"], input[type="radio"] { position: relative; }
+	[role="switch"]::after { content: ""; position: absolute; inset: -9px -4px; }
 }

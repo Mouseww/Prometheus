@@ -93,7 +93,7 @@ function SubagentToggle() {
 			type="button"
 			onClick={toggleSubagentPanel}
 			aria-pressed={open}
-			className={clsx("relative rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("relative rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("subagents")}
 			aria-label={t("subagents")}
 		>
@@ -115,7 +115,7 @@ function WorkbenchFold() {
 			type="button"
 			onClick={toggleWorkbenchPanel}
 			aria-pressed={!collapsed}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", collapsed ? "text-ink-400 hover:text-ink-100" : "bg-ink-800 text-ember-300")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", collapsed ? "text-ink-400 hover:text-ink-100" : "bg-ember-500/12 text-ember-400")}
 			title={collapsed ? t("foldOpen") : t("foldClose")}
 			aria-label={collapsed ? t("foldOpen") : t("foldClose")}
 		>
@@ -135,7 +135,7 @@ function TerminalToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("terminal", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("terminal")}
 			aria-label={t("terminal")}
 		>
@@ -155,7 +155,7 @@ function BrowserToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("browser", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("browser")}
 			aria-label={t("browser")}
 		>
@@ -175,7 +175,7 @@ function FolderToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("folder", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("folder")}
 			aria-label={t("folder")}
 		>
@@ -204,8 +204,8 @@ function OpenInMenu() {
 				<ExternalLink className="size-4" />
 			</button>
 			{open && (
-				<div className="absolute top-full right-0 z-40 mt-2 w-52 animate-rise rounded-xl border border-ink-700 bg-ink-900/97 p-1.5 shadow-2xl shadow-black/40 backdrop-blur">
-					<div className="px-2.5 pt-1 pb-1.5 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">{t("openIn")}</div>
+				<div className="absolute top-full right-0 z-40 mt-2 w-52 animate-rise sheen rounded-xl border border-ink-700 bg-pop p-1.5">
+					<div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold tracking-wide text-ink-500">{t("openIn")}</div>
 					{apps.map((a) => (
 						<button
 							key={a.id}
@@ -216,7 +216,7 @@ function OpenInMenu() {
 							}}
 							className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink-200 hover:bg-ink-800"
 						>
-							{a.id === "files" ? <FolderOpen className="size-4 text-ember-400" /> : <Code className="size-4 text-sky-400" />}
+							{a.id === "files" ? <FolderOpen className="size-4 text-ink-400" /> : <Code className="size-4 text-ink-400" />}
 							{localizeError(a.label)}
 						</button>
 					))}
@@ -287,8 +287,8 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 		heading = (
 			<span className="flex min-w-0 items-center gap-2" data-tauri-drag-region>
 				{ws && (
-					<span className="flex shrink-0 items-center gap-1.5 rounded-md bg-ink-850 px-2 py-0.5 text-xs text-ink-300 max-sm:hidden" title={ws.path} data-tauri-drag-region>
-						<FolderOpen className="size-3.5 text-ember-400" />
+					<span className="flex shrink-0 items-center gap-1.5 rounded-md bg-ink-800 px-2 py-0.5 text-xs text-ink-300 max-sm:hidden" title={ws.path} data-tauri-drag-region>
+						<FolderOpen className="size-3.5 text-ink-400" />
 						{ws.name}
 					</span>
 				)}
@@ -300,7 +300,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	}
 
 	return (
-		<header className="titlebar relative z-30 flex min-h-11 shrink-0 items-center gap-2 border-b hairline bg-ink-950/70 pl-2 backdrop-blur" data-tauri-drag-region>
+		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
 			{onToggleSidebar && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
@@ -310,7 +310,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 				<BrandFlame live={Boolean(session?.isStreaming)} />
 				<span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>
 			</span>
-			{!bare && <span className="h-4 w-px bg-ink-700" />}
+			{!bare && <span className="h-4 w-px bg-ink-700/70" />}
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}
 			</div>

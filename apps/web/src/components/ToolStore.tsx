@@ -67,7 +67,7 @@ function StoreRow({ id, name, desc, packages, sizeMb, installed, busy }: { id: s
 		await uninstallApt(id, name, packages);
 	};
 	return (
-		<div className="space-y-2 rounded-xl border border-ink-800 bg-ink-900/40 p-3.5">
+		<div className="space-y-2 rounded-xl border hairline bg-ink-900/40 p-3.5">
 			<div className="flex items-start gap-3">
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-x-2 gap-y-1">

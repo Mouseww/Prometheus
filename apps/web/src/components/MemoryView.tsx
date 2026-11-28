@@ -304,7 +304,7 @@ function MemoryCard({
 	};
 
 	return (
-		<div className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4 transition-colors", picked ? "border-ember-500/50" : e.pinned ? "border-ember-500/25" : "border-ink-800")}>
+		<div className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4 transition-colors", picked ? "border-ember-500/50" : e.pinned ? "border-ember-500/25" : "hairline")}>
 			<div className="flex gap-3">
 				<input type="checkbox" checked={picked} onChange={onPick} className="mt-1 accent-ember-500" aria-label={t("select")} />
 				<div className="min-w-0 flex-1">

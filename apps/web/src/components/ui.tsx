@@ -15,8 +15,8 @@ export function Modal({ onClose, children, floatingClose }: { onClose: () => voi
 	}, [onClose, dialogOpen]);
 
 	return (
-		<div className="absolute inset-0 z-20 grid animate-backdrop place-items-center bg-ink-950/60 backdrop-blur-sm md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div role="dialog" aria-modal className="@container relative flex h-full w-full max-w-6xl animate-pop flex-col sheen overflow-hidden border-ink-700 bg-ink-900 shadow-2xl shadow-black/60 md:max-h-[52rem] md:rounded-2xl md:border">
+		<div className="absolute inset-0 z-20 grid animate-backdrop place-items-center bg-black/35 backdrop-blur-sm md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+			<div role="dialog" aria-modal className="@container relative flex h-full w-full max-w-6xl animate-pop flex-col sheen overflow-hidden border-ink-700 bg-pop md:max-h-[52rem] md:rounded-2xl md:border">
 				{floatingClose && <CloseButton onClose={onClose} className="absolute top-2.5 right-2.5 z-10" />}
 				<ModalClose.Provider value={onClose}>{children}</ModalClose.Provider>
 			</div>
@@ -37,10 +37,11 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 	}, [onClose]);
 
 	return (
-		<div className="absolute inset-0 z-30 m-0 flex animate-backdrop items-end justify-center bg-ink-950/60 backdrop-blur-[2px] md:items-center md:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div role="dialog" aria-modal aria-label={title} className="max-h-full w-full max-w-lg animate-pop sheen space-y-4 overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-2xl shadow-black/60 max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+		<div className="absolute inset-0 z-30 m-0 flex animate-backdrop items-end justify-center bg-black/35 backdrop-blur-[2px] md:items-center md:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+			<div role="dialog" aria-modal aria-label={title} className="max-h-full w-full max-w-lg animate-pop sheen space-y-4 overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 max-md:rounded-b-none max-md:rounded-t-[22px] max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				<i className="mx-auto -mt-2 mb-1 hidden h-1 w-9 rounded-full bg-ink-600 max-md:block" aria-hidden />
 				<div className="flex items-center justify-between gap-3">
-					<h2 className="font-display text-lg font-semibold">{title}</h2>
+					<h2 className="font-display text-[15px] font-semibold tracking-tight">{title}</h2>
 					<CloseButton onClose={onClose} className="-mr-1.5" />
 				</div>
 				{children}
@@ -51,25 +52,26 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 function CloseButton({ onClose, className }: { onClose: () => void; className?: string }) {
 	return (
-		<button type="button" onClick={onClose} aria-label="Close" className={clsx("shrink-0 rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5", className)}>
+		<button type="button" onClick={onClose} aria-label="Close" className={clsx("shrink-0 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100 max-md:p-3", className)}>
 			<X className="size-4" />
 		</button>
 	);
 }
 
-export function Button({ variant = "ghost", className, ...props }: ComponentProps<"button"> & { variant?: "primary" | "ghost" | "danger" | "outline" | "destructive" }) {
+export function Button({ variant = "ghost", className, ...props }: ComponentProps<"button"> & { variant?: "primary" | "accent" | "ghost" | "danger" | "outline" | "destructive" }) {
 	return (
 		<button
 			type="button"
 			{...props}
 			className={clsx(
-				"inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+				"inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-11",
 				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
-				variant === "primary" && "btn-glow bg-ember-500 text-ink-950 hover:bg-ember-400",
+				variant === "primary" && "btn-glow bg-ink-100 text-ink-950 hover:opacity-85",
+				variant === "accent" && "btn-glow bg-ember-500 text-white hover:bg-ember-400",
 				variant === "ghost" && "text-ink-300 hover:bg-ink-800 hover:text-ink-100",
-				variant === "outline" && "border border-ink-700 text-ink-200 hover:border-ink-500 hover:bg-ink-850",
+				variant === "outline" && "border border-ink-700 text-ink-200 hover:bg-ink-850",
 				variant === "danger" && "text-rose-400 hover:bg-rose-400/10",
-				variant === "destructive" && "bg-rose-400 text-ink-950 hover:bg-rose-400/85",
+				variant === "destructive" && "bg-rose-400 text-white hover:bg-rose-400/85",
 				className,
 			)}
 		/>
@@ -77,7 +79,7 @@ export function Button({ variant = "ghost", className, ...props }: ComponentProp
 }
 
 const fieldClass =
-	"w-full rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 transition-colors focus:border-ember-500/70 focus:outline-none focus:ring-2 focus:ring-ember-500/15";
+	"w-full rounded-[10px] border border-ink-700 bg-ink-950 px-3 py-2 text-[13.5px] text-ink-100 placeholder:text-ink-500 transition-colors focus:border-ember-500 focus:outline-none focus:ring-4 focus:ring-ember-500/15 max-md:min-h-11";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
 	return <input {...props} className={clsx(fieldClass, className)} />;
@@ -88,13 +90,13 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 }
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-	return <select {...props} className={clsx(fieldClass, "appearance-none pr-8", className)} />;
+	return <select {...props} className={clsx(fieldClass, "select-chev appearance-none pr-8", className)} />;
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
 	return (
 		<label className="block space-y-1.5">
-			<span className="text-xs font-medium tracking-wide text-ink-300">{label}</span>
+			<span className="text-xs font-semibold text-ink-300">{label}</span>
 			{children}
 			{hint && <span className="block text-xs text-ink-500">{hint}</span>}
 		</label>
@@ -104,9 +106,9 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
 	const onClose = useContext(ModalClose);
 	return (
-		<header className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b hairline px-4 pt-4 pb-3 @3xl:px-8 @3xl:pt-6 @3xl:pb-4">
+		<header className="flex flex-wrap items-end gap-x-4 gap-y-2 px-4 pt-5 pb-3 @3xl:px-8 @3xl:pt-8 @3xl:pb-4">
 			<div className="order-1 min-w-[min(100%,15rem)] flex-1">
-				<h1 className="font-display text-xl font-semibold tracking-tight @3xl:text-2xl">{title}</h1>
+				<h1 className="font-display text-xl font-semibold tracking-[-0.012em] @3xl:text-2xl">{title}</h1>
 				{subtitle && <p className="mt-1 text-sm text-ink-400">{subtitle}</p>}
 			</div>
 			{actions && <div className="order-2 flex items-center gap-2 @max-3xl:order-3 @max-3xl:w-full @max-3xl:justify-end">{actions}</div>}
@@ -119,9 +121,9 @@ export function Badge({ children, tone = "muted" }: { children: ReactNode; tone?
 	return (
 		<span
 			className={clsx(
-				"inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-medium tracking-wide uppercase",
+				"inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-medium",
 				tone === "muted" && "bg-ink-800 text-ink-300",
-				tone === "ember" && "bg-ember-500/12 text-ember-300",
+				tone === "ember" && "bg-ember-500/12 text-ember-400",
 				tone === "moss" && "bg-moss-400/12 text-moss-400",
 				tone === "rose" && "bg-rose-400/12 text-rose-400",
 				tone === "sky" && "bg-sky-400/12 text-sky-400",
@@ -135,8 +137,8 @@ export function Badge({ children, tone = "muted" }: { children: ReactNode; tone?
 export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
 	return (
 		<div className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">
-			<div className="grid size-12 place-items-center rounded-2xl border border-ink-700 bg-ink-900 text-ember-400">{icon}</div>
-			<h3 className="font-display text-lg font-semibold">{title}</h3>
+			<div className="grid size-11 place-items-center rounded-[14px] bg-ink-850 text-ink-400">{icon}</div>
+			<h3 className="font-display text-[15px] font-semibold">{title}</h3>
 			{children && <div className="max-w-sm text-sm text-ink-400">{children}</div>}
 		</div>
 	);

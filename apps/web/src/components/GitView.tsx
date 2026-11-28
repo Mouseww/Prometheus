@@ -392,7 +392,7 @@ export function GitView() {
 							{files.length === 0 && <p className="px-3 py-6 text-center text-sm text-ink-500">{t("clean")}</p>}
 							{staged.length > 0 && (
 								<section className="mb-3">
-									<h3 className="px-2 pb-1 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">
+									<h3 className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">
 										{t("staged")} · {staged.length}
 									</h3>
 									<ul>{staged.map((f) => row(f, true))}</ul>
@@ -400,7 +400,7 @@ export function GitView() {
 							)}
 							{unstaged.length > 0 && (
 								<section className="mb-3">
-									<h3 className="flex items-center justify-between px-2 pb-1 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">
+									<h3 className="flex items-center justify-between px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">
 										<span>
 											{t("changes")} · {unstaged.length}
 										</span>
@@ -412,7 +412,7 @@ export function GitView() {
 								</section>
 							)}
 							<section>
-								<h3 className="px-2 pb-1 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">{t("history")}</h3>
+								<h3 className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">{t("history")}</h3>
 								{commits.length === 0 ? (
 									<p className="px-2 py-2 text-xs text-ink-600">{t("noCommits")}</p>
 								) : (

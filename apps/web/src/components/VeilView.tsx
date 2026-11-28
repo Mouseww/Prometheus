@@ -358,7 +358,7 @@ export function VeilView() {
 					<p className="text-sm text-ink-500">{t("refresh")}…</p>
 				) : tab === "privacy" ? (
 					<div className="max-w-3xl space-y-4">
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<label className="flex items-start justify-between gap-4">
 								<span className="min-w-0">
 									<span className="block text-sm text-ink-100">{t("redaction")}</span>
@@ -397,7 +397,7 @@ export function VeilView() {
 							</div>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("tryIt")}</h2>
 							<p className="text-xs text-ink-500">{t("tryHint")}</p>
 							<Textarea rows={3} value={testInput} placeholder={t("tryPlaceholder")} onChange={(e) => setTestInput(e.target.value)} />
@@ -423,12 +423,12 @@ export function VeilView() {
 											</ul>
 										</>
 									)}
-									<pre className="overflow-x-auto rounded-lg border border-ink-800 bg-ink-950 p-3 font-mono text-xs whitespace-pre-wrap text-ink-200">{test.preview}</pre>
+									<pre className="overflow-x-auto rounded-lg border hairline bg-ink-950 p-3 font-mono text-xs whitespace-pre-wrap text-ink-200">{test.preview}</pre>
 								</div>
 							)}
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<div className="flex items-center justify-between gap-2">
 								<h2 className="font-display text-sm font-semibold">{t("mappings")}</h2>
 								<span className="text-xs text-ink-500">{t("mappingsTotal", { n: mappings?.total ?? state.stats.mappings })}</span>
@@ -482,7 +482,7 @@ export function VeilView() {
 					</div>
 				) : tab === "proxy" ? (
 					<div className="max-w-3xl space-y-4">
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<label className="flex items-start justify-between gap-4">
 								<span className="min-w-0">
 									<span className="block text-sm text-ink-100">{t("relayOn")}</span>
@@ -513,7 +513,7 @@ export function VeilView() {
 							</div>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("proxyServer")}</h2>
 							<Field label={t("proxyServer")} hint={state.config.proxyAuth ? t("proxyAuthSaved") : t("proxyAuthNone")}>
 								<Input value={proxyUrl} placeholder={t("proxyPlaceholder")} onChange={(e) => setProxyUrl(e.target.value)} />
@@ -529,7 +529,7 @@ export function VeilView() {
 							</div>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("relayPort")}</h2>
 							<div className="grid gap-3 md:grid-cols-2">
 								<Field label={t("relayPort")} hint={t("relayPortHint")}>
@@ -549,7 +549,7 @@ export function VeilView() {
 							</div>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("recentHits")}</h2>
 							{hits?.length === 0 ? (
 								<p className="text-xs text-ink-500">{t("hitsEmpty")}</p>
@@ -599,7 +599,7 @@ export function VeilView() {
 					</div>
 				) : (
 					<div className="max-w-3xl space-y-4">
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("packs")}</h2>
 							<label className="flex items-start justify-between gap-4">
 								<span className="min-w-0">
@@ -629,10 +629,10 @@ export function VeilView() {
 							</label>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("ruleList")}</h2>
 							<p className="text-xs text-ink-500">{t("hintRules")}</p>
-							<ul className="divide-y divide-ink-800">
+							<ul className="divide-y divide-[rgb(var(--hair)/var(--hair-a))]">
 								{sortedRules.map((rule) => (
 									<li key={rule.id} className="py-2">
 										<div className="flex flex-wrap items-center gap-2">
@@ -666,7 +666,7 @@ export function VeilView() {
 							</ul>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("newRule")}</h2>
 							<div className="grid gap-3 md:grid-cols-2">
 								<Field label={t("idLabel")}>
@@ -697,7 +697,7 @@ export function VeilView() {
 							</div>
 						</section>
 
-						<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+						<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 							<h2 className="font-display text-sm font-semibold">{t("allowlist")}</h2>
 							<p className="text-xs text-ink-500">{t("allowlistHint")}</p>
 							<Textarea rows={5} className="font-mono text-xs" value={allowlist} onChange={(e) => setAllowlist(e.target.value)} />

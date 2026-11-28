@@ -153,7 +153,7 @@ export function McpView() {
 									onClick={() => setEditing({ info: structuredClone(s), isNew: false })}
 									className={clsx(
 										"group animate-rise rounded-xl border bg-ink-900/60 p-4 text-left transition-colors hover:border-ink-600",
-										editing && !editing.isNew && editing.info.name === s.name && editing.info.source === s.source ? "border-ember-500/50" : "border-ink-800",
+										editing && !editing.isNew && editing.info.name === s.name && editing.info.source === s.source ? "border-ember-500/50" : "hairline",
 									)}
 								>
 									<div className="flex items-center gap-2">

@@ -64,8 +64,8 @@ export function WorkspaceFolders({ existing, onClose, onDone }: { existing?: Wor
 	};
 
 	return createPortal(
-		<div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" role="dialog" aria-modal onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div className="flex max-h-[88vh] w-[min(520px,94vw)] animate-rise flex-col overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
+		<div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4 backdrop-blur-sm" role="dialog" aria-modal onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+			<div className="flex max-h-[88vh] w-[min(520px,94vw)] animate-rise flex-col overflow-hidden rounded-2xl border border-ink-700 bg-pop sheen">
 				<div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
 					<div className="min-w-0">
 						<h2 className="font-display text-lg font-semibold">{existing ? t("titleEdit") : t("titleNew")}</h2>
@@ -76,7 +76,7 @@ export function WorkspaceFolders({ existing, onClose, onDone }: { existing?: Wor
 					</button>
 				</div>
 				<div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">
-					<p className="pb-1.5 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">
+					<p className="pb-1.5 text-xs font-semibold tracking-wide text-ink-500">
 						{t("folders")} {folders.length}
 					</p>
 					<div className="overflow-hidden rounded-xl bg-ink-850">
@@ -106,7 +106,7 @@ export function WorkspaceFolders({ existing, onClose, onDone }: { existing?: Wor
 								)}
 							</div>
 						))}
-						<button type="button" onClick={() => setPicking(true)} className="flex w-full items-center gap-2.5 border-t border-ink-800 px-3 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800">
+						<button type="button" onClick={() => setPicking(true)} className="flex w-full items-center gap-2.5 border-t hairline px-3 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800">
 							<FolderPlus className="size-4" /> {t("add")}
 						</button>
 					</div>

@@ -42,7 +42,7 @@ export function TrayMenuApp() {
 
 	return (
 		<div className="h-full p-2" onContextMenu={(e) => e.preventDefault()}>
-			<div role="menu" className="animate-rise rounded-xl border border-ink-700 bg-ink-900 p-1 text-sm shadow-2xl shadow-black/50">
+			<div role="menu" className="animate-rise rounded-xl border border-ink-700 bg-pop p-1 text-sm sheen">
 				{ITEMS.map((it) => (
 					<div key={it.id}>
 						{it.id === "quit" && <div className="my-1 h-px bg-ink-700/70" />}

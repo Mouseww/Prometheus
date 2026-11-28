@@ -186,7 +186,7 @@ function Row({ item }: { item: RuntimeItem }) {
 	};
 
 	return (
-		<section className="space-y-3 rounded-2xl border border-ink-800 bg-ink-900/40 p-5">
+		<section className="space-y-3 rounded-2xl border hairline bg-ink-900/40 p-5">
 			<div className="flex flex-wrap items-start gap-3">
 				<div className="min-w-0 flex-1">
 					<div className="flex items-center gap-2">
@@ -340,7 +340,7 @@ export function RuntimeProgressCard() {
 				const item = items.find((i) => i.id === req.id);
 				if (!item) return null;
 				return (
-					<div key={`ask-${req.id}`} className="pointer-events-auto space-y-2 rounded-2xl border border-ember-400/50 bg-ink-900 p-4 shadow-xl">
+					<div key={`ask-${req.id}`} className="pointer-events-auto space-y-2 rounded-2xl border border-ember-400/50 bg-pop p-4 sheen">
 						<p className="text-sm font-medium text-ink-100">{t("askTitle", { name: item.name })}</p>
 						<p className="text-xs leading-relaxed text-ink-400">{t("askBody", { cmd: req.command, n: item.sizeMb })}</p>
 						<div className="flex justify-end gap-2">
@@ -358,7 +358,7 @@ export function RuntimeProgressCard() {
 			{shown.map((job) => {
 				const name = job.id === "msvc" ? t("msvcName") : (items.find((i) => i.id === job.id)?.name ?? jobLabel(job.id) ?? job.id);
 				return (
-					<div key={job.id} className="pointer-events-auto space-y-2 rounded-2xl border border-ink-700 bg-ink-900 p-4 shadow-xl">
+					<div key={job.id} className="pointer-events-auto space-y-2 rounded-2xl border border-ink-700 bg-pop p-4 sheen">
 						<div className="flex items-center gap-2">
 							{!job.finished ? (
 								<LoaderCircle className="size-4 shrink-0 animate-spin text-ember-400" />

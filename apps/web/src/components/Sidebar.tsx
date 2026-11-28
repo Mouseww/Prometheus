@@ -182,7 +182,7 @@ function FloatingMenu({ anchor, width, onClose, children }: { anchor: RefObject<
 			ref={box}
 			data-floating-menu
 			style={{ position: "fixed", left: pos?.left ?? 0, top: pos?.top ?? 0, width: Math.min(width, window.innerWidth - 16), visibility: pos ? "visible" : "hidden" }}
-			className="z-[200] animate-rise rounded-lg border border-ink-700 bg-ink-900 p-1 shadow-xl shadow-black/40"
+			className="sheen z-[200] animate-rise rounded-xl border border-ink-700 bg-pop p-1"
 			onClick={(e) => e.stopPropagation()}
 		>
 			{children}
@@ -291,13 +291,12 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 			onFocus={() => !active && prefetchSession(s.id)}
 			onDoubleClick={startRename}
 			className={clsx(
-				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 transition-colors",
-				active ? "bg-ink-800" : "hover:bg-ink-850",
+				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 transition-colors max-md:min-h-11",
+				active ? "bg-[rgb(var(--hair)/0.08)]" : "hover:bg-[rgb(var(--hair)/0.05)]",
 				s.archived && "opacity-60",
 			)}
 		>
-			{active && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-ember-500" />}
-			<div className="min-w-0 flex-1">
+						<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5 truncate text-[13px] text-ink-200">
 					{delegated && <span className="shrink-0 rounded bg-ember-500/15 px-1 text-[10px] leading-4 text-ember-300">{t("delegated")}</span>}
 					{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-[10px] leading-4 text-amber-300">{t("asking")}</span>}
@@ -405,10 +404,10 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 
 	return (
 		<div className="mb-1">
-			<div className="group flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-ink-850">
+			<div className="group flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-[rgb(var(--hair)/0.05)] max-md:min-h-11">
 				<button type="button" onClick={() => open.toggle()} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" title={w.path}>
 					{open.isOpen ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
-					<FolderOpen className={clsx("size-4 shrink-0", current ? "text-ember-400" : "text-ink-400")} />
+					<FolderOpen className={clsx("size-4 shrink-0", current ? "text-ink-100" : "text-ink-400")} />
 					<span className="truncate text-[13px] font-medium text-ink-200">{w.name}</span>
 					{live.length > 0 && <span className="ml-1 font-mono text-[10px] text-ink-600">{live.length}</span>}
 				</button>
@@ -472,7 +471,7 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 				{foldersOf && <WorkspaceFolders existing={foldersOf} onClose={() => setFoldersOf(null)} />}
 			</div>
 			<Collapse open={open.isOpen}>
-				<div className="mt-0.5 ml-3 space-y-0.5 border-l border-ink-800 pl-1.5">
+				<div className="mt-0.5 ml-3 space-y-0.5 border-l hairline pl-1.5">
 					{live.length === 0 && <div className="px-3 py-1.5 text-xs text-ink-600">{t("empty")}</div>}
 					{shown.map((s) => (
 						<SessionRow key={s.id} s={s} active={s.id === activeId} />
@@ -529,7 +528,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 			{groups.length === 0 && archived.length === 0 && <div className="px-3 py-3 text-xs text-ink-600">{t("noConversations")}</div>}
 			{groups.map((g) => (
 				<div key={g.key} className="mt-2">
-					<div className="px-2 pb-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t(AGE_LABEL[g.key])}</div>
+					<div className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">{t(AGE_LABEL[g.key])}</div>
 					<div className="space-y-0.5">
 						{g.items.map((s) => (
 							<SessionRow key={s.id} s={s} active={s.id === activeId} />
@@ -588,7 +587,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 		{ view: "memory" as const, label: t("memory"), icon: Brain },
 	];
 	const navClass = (on: boolean) =>
-		clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors", on ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100");
+		clsx("flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors max-md:min-h-11", on ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-200 hover:bg-[rgb(var(--hair)/0.05)]");
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
 	const tools = [
 		...(space === "personal" ? [{ view: "home" as const, label: t("home"), icon: Home }] : []),
@@ -598,7 +597,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	];
 
 	return (
-		<aside className="flex w-full min-w-0 shrink-0 flex-col border-r hairline bg-ink-950/60 backdrop-blur max-md:w-full max-md:bg-ink-950">
+		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full max-md:bg-ink-950">
 			<div className="px-2 pt-3">
 				{assistant && (
 					<div className="mb-2">
@@ -608,15 +607,15 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				<button
 					type="button"
 					onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())}
-					className="flex w-full items-center gap-2 rounded-lg border border-ink-700 px-3 py-2 text-sm font-medium text-ink-100 transition-colors hover:border-ember-500/50 hover:bg-ink-850"
+					className="flex min-h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-ink-100 px-3 py-2 text-[13.5px] font-medium text-ink-950 transition-opacity hover:opacity-85 max-md:min-h-11"
 				>
-					<Plus className="size-4 text-ember-400" /> {t("startChat")}
+					<Plus className="size-4" /> {t("startChat")}
 				</button>
 				{tools.length > 0 && (
 					<div className="mt-1 space-y-0.5">
 						{tools.map((n) => (
 							<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-								<n.icon className={clsx("size-4", view === n.view && "text-ember-400")} />
+								<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
 								{n.label}
 							</button>
 						))}
@@ -625,13 +624,13 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 			</div>
 			{space === "personal" ? (
 				<>
-					<div className="px-4 pt-3 pb-1.5 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("conversations")}</div>
+					<div className="px-4 pt-3 pb-1.5 text-xs font-semibold tracking-wide text-ink-500">{t("conversations")}</div>
 					<PersonalList sessions={personal} mainId={assistant?.mainId ?? null} activeId={openingId ?? active?.id} />
 				</>
 			) : (
 				<>
 			<div className="flex items-center justify-between px-3 pt-3 pb-1.5">
-				<span className="px-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("workspaces")}</span>
+				<span className="px-1 text-xs font-semibold tracking-wide text-ink-500">{t("workspaces")}</span>
 				<div className="flex items-center gap-0.5">
 					{workspaces.length > 1 && (
 						<button type="button" onClick={() => collapseAllWorkspaces()} className="rounded-md p-1 text-ink-500 hover:bg-ink-800 hover:text-ink-200" title={t("collapseEvery")}>
@@ -648,9 +647,9 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					<button
 						type="button"
 						onClick={() => setPicking(true)}
-						className="mt-2 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-ink-700 px-4 py-6 text-sm text-ink-400 hover:border-ember-500/50 hover:text-ink-200"
+						className="mt-2 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-ink-700 px-4 py-6 text-sm text-ink-400 hover:border-ink-500 hover:text-ink-200"
 					>
-						<FolderPlus className="size-5 text-ember-400" />
+						<FolderPlus className="size-5 text-ink-400" />
 						{t("noWorkspace")}
 					</button>
 				)}
@@ -664,7 +663,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 			<nav className="space-y-0.5 border-t hairline px-2 py-2">
 				{nav.map((n) => (
 					<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-						<n.icon className={clsx("size-4", view === n.view && "text-ember-400")} />
+						<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
 						{n.label}
 					</button>
 				))}
@@ -672,13 +671,13 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					const on = typeof view === "object" && view.panel === p.url;
 					return (
 						<button key={`${p.plugin}:${p.id}`} type="button" onClick={() => setView({ panel: p.url })} className={navClass(on)}>
-							<PuzzleIcon className={clsx("size-4", on && "text-ember-400")} />
+							<PuzzleIcon className={clsx("size-4", on ? "text-ink-100" : "text-ink-400")} />
 							{p.title}
 						</button>
 					);
 				})}
 				<button type="button" onClick={() => openSettings()} className={navClass(view === "settings")}>
-					<Settings className={clsx("size-4", view === "settings" && "text-ember-400")} />
+					<Settings className={clsx("size-4", view === "settings" ? "text-ink-100" : "text-ink-400")} />
 					{t("settings")}
 				</button>
 			</nav>

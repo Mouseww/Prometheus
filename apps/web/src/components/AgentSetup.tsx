@@ -111,7 +111,7 @@ export function AgentSetup({ local, onRestartBackend, onSkip }: { local: boolean
 
 	return (
 		<div className="flex h-full items-center justify-center overflow-y-auto px-4 py-8">
-			<div className="w-full max-w-lg space-y-5 rounded-2xl border border-ink-800 bg-ink-900/80 p-6 shadow-2xl shadow-black/40 backdrop-blur">
+			<div className="w-full max-w-lg space-y-5 rounded-2xl border hairline bg-pop p-6 sheen">
 				<div className="flex items-center gap-3">
 					<Flame className="size-9" />
 					<h1 className="font-display text-xl font-semibold text-ink-100">{t("title")}</h1>
@@ -128,7 +128,7 @@ export function AgentSetup({ local, onRestartBackend, onSkip }: { local: boolean
 									aria-checked={on}
 									disabled={busy || piJobRunning || restarting}
 									onClick={() => setSelected(r.id)}
-									className={clsx("flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left", on ? "border-ember-500/50 bg-ember-500/10" : "border-ink-800 bg-ink-950/50 hover:bg-ink-800/60")}
+									className={clsx("flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left", on ? "border-ember-500/50 bg-ember-500/10" : "hairline bg-ink-950/50 hover:bg-ink-800/60")}
 								>
 									<span className={clsx("flex size-4 shrink-0 items-center justify-center rounded-full border", on ? "border-ember-400 text-ember-300" : "border-ink-600")}>{on && <Check className="size-3" />}</span>
 									<span className="min-w-0 flex-1">

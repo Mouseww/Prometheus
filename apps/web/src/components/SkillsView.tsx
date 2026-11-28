@@ -222,7 +222,7 @@ function ReadOnlySkill({ skill, onChanged }: { skill: SkillInfo; onChanged: () =
 			</div>
 			<p className="text-sm whitespace-pre-wrap text-ink-300">{skill.description || t("noDescription")}</p>
 			<Field label={t("path")}>
-				<div className="rounded-lg border border-ink-800 bg-ink-900/60 px-3 py-2 font-mono text-xs break-all text-ink-400">{skill.path}</div>
+				<div className="rounded-lg border hairline bg-ink-900/60 px-3 py-2 font-mono text-xs break-all text-ink-400">{skill.path}</div>
 			</Field>
 			<p className="text-xs text-ink-500">{t(builtin ? "builtinHint" : "readOnlyHint")}</p>
 		</div>

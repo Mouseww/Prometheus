@@ -287,7 +287,7 @@ export function GatewaysView() {
 									}}
 									className={clsx(
 										"group animate-rise rounded-xl border bg-ink-900/60 p-4 text-left transition-colors hover:border-ink-600",
-										editing?.gateway.id === g.id ? "border-ember-500/50" : "border-ink-800",
+										editing?.gateway.id === g.id ? "border-ember-500/50" : "hairline",
 									)}
 								>
 									<div className="flex items-center gap-2">
@@ -380,7 +380,7 @@ function PiImport({ onClose, onDone }: { onClose: () => void; onDone: () => Prom
 						</Button>
 						<div className="space-y-2">
 							{list.map((g) => (
-								<div key={g.id} className="flex items-center gap-3 rounded-xl border border-ink-800 bg-ink-900/60 p-3">
+								<div key={g.id} className="flex items-center gap-3 rounded-xl border hairline bg-ink-900/60 p-3">
 									<div className="min-w-0 flex-1">
 										<div className="flex items-center gap-2">
 											<span className="font-display font-semibold">{g.name}</span>
@@ -428,7 +428,7 @@ function PresetPicker({ existing, onPick, onClose }: { existing: GatewayConfig[]
 							type="button"
 							disabled={taken.has(p.id)}
 							onClick={() => onPick(p)}
-							className="rounded-xl border border-ink-800 bg-ink-900/60 p-4 text-left transition-colors hover:border-ember-500/50 disabled:cursor-not-allowed disabled:opacity-50"
+							className="rounded-xl border hairline bg-ink-900/60 p-4 text-left transition-colors hover:border-ink-500 disabled:cursor-not-allowed disabled:opacity-50"
 						>
 							<div className="flex items-center gap-2">
 								<span className="font-display font-semibold">{p.name}</span>
@@ -438,7 +438,7 @@ function PresetPicker({ existing, onPick, onClose }: { existing: GatewayConfig[]
 							<div className="mt-1 text-xs text-ink-500">{p.description[lang]}</div>
 						</button>
 					))}
-					<button type="button" onClick={() => onPick(null)} className="rounded-xl border border-dashed border-ink-700 p-4 text-left transition-colors hover:border-ember-500/50">
+					<button type="button" onClick={() => onPick(null)} className="rounded-xl border border-dashed border-ink-700 p-4 text-left transition-colors hover:border-ink-500">
 						<div className="flex items-center gap-2 font-display font-semibold">
 							<Plus className="size-4" /> {t("customTitle")}
 						</div>
@@ -687,7 +687,7 @@ function GatewayEditor({ initial, isNew, preset, onClose, onSaved }: { initial: 
 				<Field label={t("models")}>
 					<div className="space-y-2">
 						{g.models.map((m, i) => (
-							<div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-ink-800 p-2">
+							<div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border hairline p-2">
 								<Input value={m.id} placeholder={t("modelId")} onChange={(e) => patchModel(i, { id: e.target.value })} className="min-w-[10rem] flex-1 basis-40 font-mono" />
 								<Input
 									type="number"
@@ -787,7 +787,7 @@ function ModelCatalogue({ list, selected, onToggle, onClose }: { list: GatewayMo
 	const filtered = list.filter((m) => `${m.id} ${m.name ?? ""}`.toLowerCase().includes(q.toLowerCase()));
 	return (
 		<div className="mt-2 overflow-hidden rounded-xl border border-ink-700 bg-ink-950/50">
-			<div className="flex items-center gap-2 border-b border-ink-800 px-3">
+			<div className="flex items-center gap-2 border-b hairline px-3">
 				<Search className="size-3.5 text-ink-500" />
 				<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchModels", { n: list.length })} className="w-full bg-transparent py-2 text-sm focus:outline-none" />
 				<span className="font-mono text-[11px] whitespace-nowrap text-ink-500">{t("selected", { n: selected.filter((m) => m.id.trim()).length })}</span>

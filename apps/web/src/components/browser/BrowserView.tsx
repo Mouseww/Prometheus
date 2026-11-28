@@ -205,7 +205,7 @@ export function BrowserView() {
 					{active?.loading ? <X className="size-4" /> : <RotateCw className="size-3.5" />}
 				</button>
 				<form
-					className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-full border border-ink-800 bg-ink-950 px-3 py-1 focus-within:border-ember-500/60"
+					className="mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-full border hairline bg-ink-950 px-3 py-1 focus-within:border-ember-500/60"
 					onSubmit={(e) => {
 						e.preventDefault();
 						if (address?.trim()) navigate(address.trim());
@@ -273,7 +273,7 @@ export function BrowserView() {
 
 				{running && (agentBusy || state?.takeover) && (
 					<div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3">
-						<div className="pointer-events-auto flex max-w-full animate-rise items-center gap-2 rounded-full border border-ink-700 bg-ink-900/95 py-1 pr-1 pl-3 text-xs shadow-xl shadow-black/40 backdrop-blur">
+						<div className="pointer-events-auto flex max-w-full animate-rise items-center gap-2 rounded-full border border-ink-700 bg-pop py-1 pr-1 pl-3 text-xs sheen">
 							{agentBusy ? (
 								<>
 									<Bot className="size-3.5 shrink-0 animate-pulse text-ember-400" />

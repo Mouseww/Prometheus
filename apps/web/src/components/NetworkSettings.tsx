@@ -137,7 +137,7 @@ function nginxSample(port: number, host: string): string {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
 	return (
-		<section className="space-y-3 rounded-2xl border border-ink-800 bg-ink-900/40 p-5">
+		<section className="space-y-3 rounded-2xl border hairline bg-ink-900/40 p-5">
 			<div>
 				<h3 className="text-sm font-medium text-ink-100">{title}</h3>
 				{hint && <p className="mt-1 text-xs leading-relaxed text-ink-400">{hint}</p>}
@@ -381,7 +381,7 @@ export function NetworkSettings() {
 						</Section>
 					)}
 
-					<p className="flex items-start gap-2 rounded-xl border border-ink-800 bg-ink-900/40 px-4 py-3 text-xs leading-relaxed text-ink-400">
+					<p className="flex items-start gap-2 rounded-xl border hairline bg-ink-900/40 px-4 py-3 text-xs leading-relaxed text-ink-400">
 						<ShieldAlert className="mt-0.5 size-4 shrink-0 text-ember-400" />
 						{t("exposeWarn")}
 					</p>

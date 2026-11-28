@@ -373,7 +373,7 @@ export function AgentsSettings() {
 			<div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @3xl:px-8">
 				<div className="mx-auto max-w-3xl space-y-3">
 					{!supported && <p className="rounded-lg bg-ember-500/10 px-3 py-2.5 text-sm text-ember-200">{t("oldServer")}</p>}
-					<div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+					<div className="rounded-xl border hairline bg-ink-900/60 p-4">
 						<div className="flex flex-wrap items-center gap-2">
 							<span className="text-sm font-medium text-ink-100">PI</span>
 							<Badge tone="ember">PI</Badge>
@@ -390,7 +390,7 @@ export function AgentsSettings() {
 					{agents.map((a) => {
 						const info = health(a.id);
 						return (
-							<div key={a.id} className="rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+							<div key={a.id} className="rounded-xl border hairline bg-ink-900/60 p-4">
 								<div className="flex flex-wrap items-center gap-2">
 									<span className="text-sm font-medium text-ink-100">{a.name}</span>
 									<Badge tone="ember">{t(KIND_LABEL[a.kind])}</Badge>

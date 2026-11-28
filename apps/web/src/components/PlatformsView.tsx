@@ -177,7 +177,7 @@ export function PlatformsView() {
 
 function Row({ icon, title, subtitle, active, children }: { icon: React.ReactNode; title: string; subtitle: string; active: boolean; children: React.ReactNode }) {
 	return (
-		<div className={clsx("flex items-center gap-3 rounded-xl border bg-ink-900/60 p-3", active ? "border-ember-500/50" : "border-ink-800")}>
+		<div className={clsx("flex items-center gap-3 rounded-xl border bg-ink-900/60 p-3", active ? "border-ember-500/50" : "hairline")}>
 			<span className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink-800 text-ember-400">{active ? <Check className="size-4" /> : icon}</span>
 			<div className="min-w-0 flex-1">
 				<div className="truncate font-display font-semibold">{title}</div>

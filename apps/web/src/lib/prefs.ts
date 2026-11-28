@@ -2,6 +2,7 @@ import type { SyncScope } from "@prometheus/protocol";
 import { create } from "zustand";
 
 export type ThemeMode = "dark" | "light" | "system";
+export type Contrast = "normal" | "high";
 export type Skin = "ember" | "ocean" | "forest" | "violet" | "rose";
 export type Lang = "zh" | "en";
 /** What the send button does while the agent is replying: wait for the turn to end, or cut in after the current tool call. */
@@ -18,6 +19,8 @@ export const SKINS: { id: Skin; swatch: string }[] = [
 interface Prefs {
 	theme: ThemeMode;
 	skin: Skin;
+	/** High contrast: stronger hairlines and secondary text (projectors, compressed video). */
+	contrast: Contrast;
 	lang: Lang;
 	/** Desktop: closing the window hides it to the tray instead of quitting. */
 	closeToTray: boolean;
@@ -36,6 +39,8 @@ interface Prefs {
 	enterToSend: boolean;
 	/** Desktop: download and install updates by itself while no agent is running. */
 	idleUpdate: boolean;
+	/** Also look for and offer preview (pre-release) builds. Off: only stable releases. */
+	previewChannel: boolean;
 	/** Display names the user gave models, keyed by `provider/id`. Only changes what is shown. */
 	modelAliases: Record<string, string>;
 	/** Platform sync. Nothing syncs by itself until `auto` is switched on. */
@@ -71,6 +76,7 @@ function load(): Prefs {
 	const fallback: Prefs = {
 		theme: "dark",
 		skin: "ember",
+		contrast: "normal",
 		lang: navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en",
 		closeToTray: true,
 		sendMode: "followUp",
@@ -81,6 +87,7 @@ function load(): Prefs {
 		splash: true,
 		enterToSend: !touchFirst,
 		idleUpdate: true,
+		previewChannel: false,
 		modelAliases: {},
 		sync: DEFAULT_SYNC,
 	};
@@ -102,6 +109,7 @@ function apply(p: Prefs): void {
 	const light = p.theme === "light" || (p.theme === "system" && media.matches);
 	root.dataset.theme = light ? "light" : "dark";
 	root.dataset.skin = p.skin;
+	root.dataset.contrast = p.contrast;
 	root.dataset.motion = p.motion ? "on" : "off";
 	root.lang = p.lang === "zh" ? ["zh", "CN"].join("-") : "en";
 	root.style.colorScheme = light ? "light" : "dark";
@@ -114,7 +122,7 @@ function apply(p: Prefs): void {
 		meta.name = "theme-color";
 		document.head.appendChild(meta);
 	}
-	meta.content = light ? "#faf8f5" : "#1c1814";
+	meta.content = light ? "#ffffff" : "#1b1b1d";
 }
 
 apply(usePrefs.getState());

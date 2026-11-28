@@ -24,7 +24,7 @@ export function SlashCommands({ items, cursor, onPick }: { items: CommandInfo[];
 				>
 					<span className="font-mono text-sm text-ember-300">/{c.name}</span>
 					<span className="min-w-0 flex-1 truncate text-xs text-ink-400">{c.description}</span>
-					<span className="font-mono text-[10px] text-ink-600 uppercase">{c.source}</span>
+					<span className="text-[11px] font-semibold text-ink-600">{c.source}</span>
 				</button>
 			))}
 		</>
@@ -66,5 +66,5 @@ export function Mentions({ items, cursor, onPick, onHover }: { items: { path: st
 
 /** The floating panel both menus sit in. */
 export function SuggestionPanel({ children }: { children: React.ReactNode }) {
-	return <div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-ink-900/95 shadow-2xl shadow-black/40 backdrop-blur md:right-5 md:left-5">{children}</div>;
+	return <div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">{children}</div>;
 }
