@@ -522,7 +522,7 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	[role="switch"]::after { content: ""; position: absolute; inset: -9px -4px; }
 }
 
-/* Phones: the glass effect would show the chat through the drawer; use a solid surface there. */
+/* Phones keep the frosted look, but a denser tint so the chat behind a drawer never competes with its text. */
 @media (max-width: 767px) {
-	.glass { background: var(--color-ink-950); backdrop-filter: none; -webkit-backdrop-filter: none; }
+	.glass { background: color-mix(in srgb, var(--color-ink-950) 90%, transparent); }
 }

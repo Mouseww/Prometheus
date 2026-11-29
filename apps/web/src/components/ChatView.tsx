@@ -1,10 +1,11 @@
-import { Bug, Flame as FlameIcon, FileCode2, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
+import { Bug, FileCode2, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { loadEarlier, useStore } from "../lib/store.ts";
 import { ChatWidthControls } from "./ChatWidthControls.tsx";
 import { Composer } from "./Composer.tsx";
+import { Flame } from "./ui.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
 
@@ -249,9 +250,7 @@ function NewChat() {
 		<>
 			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
 			<div className="flex flex-col items-center gap-4 px-4 pt-6 pb-5 text-center md:px-6">
-				<div className="relative grid size-12 animate-pop place-items-center rounded-full bg-ember-500">
-					<FlameIcon className="size-6 fill-white text-white" strokeWidth={1.6} />
-				</div>
+				<Flame className="size-14 animate-pop" />
 								<h2 className="animate-rise font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] [animation-delay:120ms] md:text-[32px]">{t("headlineAsk", { hi: t(greeting) })}</h2>
 				<p className="max-w-md animate-rise text-[13.5px] text-ink-400 [animation-delay:180ms]">{t("tagline")}</p>
 				<div className="mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-2">
