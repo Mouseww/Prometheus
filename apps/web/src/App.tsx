@@ -21,6 +21,7 @@ import { SubagentPanel } from "./components/SubagentPanel.tsx";
 import { TitleBar } from "./components/TitleBar.tsx";
 import { WorkbenchPanel } from "./components/WorkbenchPanel.tsx";
 import { RuntimeProgressCard } from "./components/RuntimesSettings.tsx";
+import { CommandPalette } from "./components/CommandPalette.tsx";
 import { Toasts } from "./components/Toasts.tsx";
 import { Modal } from "./components/ui.tsx";
 import { UpdateDialog } from "./components/UpdateDialog.tsx";
@@ -277,15 +278,14 @@ export function App() {
 					</div>
 				)}
 				<main className="relative flex min-w-0 flex-1 flex-col">
-					{view === "home" ? <PersonalHome /> : <ChatView />}
-					{view !== "chat" && view !== "home" && (
+					{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : <ChatView />}
+					{view !== "chat" && view !== "home" && view !== "settings" && (
 						<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
 							{view === "knowledge" && <KnowledgeView />}
 							{view === "memory" && <MemoryView />}
 							{view === "automations" && <AutomationsView />}
 							{view === "flows" && <FlowsView />}
 							{view === "git" && <GitView />}
-							{view === "settings" && <SettingsView />}
 							{typeof view === "object" && <PanelFrame target={target} url={view.panel} />}
 						</Modal>
 					)}
@@ -297,6 +297,7 @@ export function App() {
 			<AppDialogHost />
 			<ContextMenuHost />
 			<UpdateDialog remote={target.label !== "local"} />
+			<CommandPalette />
 			<Toasts />
 			<RuntimeProgressCard />
 		</div>

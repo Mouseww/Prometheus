@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Code, ExternalLink, FolderOpen, FolderTree, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, ExternalLink, FolderOpen, FolderTree, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { isDesktopShell, isLoopbackHost } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
@@ -284,17 +284,28 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	if (bare) {
 		heading = null;
 	} else {
+		const branch = session?.worktree?.branch;
 		heading = (
-			<span className="flex min-w-0 items-center gap-2" data-tauri-drag-region>
+			<span className="flex min-w-0 items-center gap-1.5 text-[13.5px]" data-tauri-drag-region>
 				{ws && (
-					<span className="flex shrink-0 items-center gap-1.5 rounded-md bg-ink-800 px-2 py-0.5 text-xs text-ink-300 max-sm:hidden" title={ws.path} data-tauri-drag-region>
-						<FolderOpen className="size-3.5 text-ink-400" />
-						{ws.name}
-					</span>
+					<>
+						<span className="shrink-0 text-ink-400 max-sm:hidden" title={ws.path} data-tauri-drag-region>
+							{ws.name}
+						</span>
+						<span className="shrink-0 text-ink-600 max-sm:hidden" data-tauri-drag-region>
+							/
+						</span>
+					</>
 				)}
-				<span className="truncate text-sm text-ink-200" title={name} data-tauri-drag-region>
+				<span className="truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
+				{branch && (
+					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-[11px] text-ink-400 max-sm:hidden" data-tauri-drag-region>
+						<GitBranch className="size-3" />
+						{branch}
+					</span>
+				)}
 			</span>
 		);
 	}
@@ -308,10 +319,9 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 			)}
 			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
 				<BrandFlame live={Boolean(session?.isStreaming)} />
-				<span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>
+				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>}
 			</span>
-			{!bare && <span className="h-4 w-px bg-ink-700/70" />}
-			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
+						<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}
 			</div>
 			{!bare && <SessionTools />}

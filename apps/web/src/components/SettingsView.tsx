@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowUp, BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
+import { ArrowUp, BarChart3, ChevronLeft, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
@@ -9,7 +9,7 @@ import { switchLook } from "../lib/look.ts";
 import { spaceOf } from "../lib/spaces.ts";
 import { initRuntimes } from "../lib/runtimes.ts";
 import { type Contrast, type Lang, SKINS, type SendMode, type Skin, setPrefs, type ThemeMode, usePrefs } from "../lib/prefs.ts";
-import { openSettings, pluginActive, type SettingsTab, setWorkspaceWorktree, updateHostSettings, useStore } from "../lib/store.ts";
+import { openSettings, pluginActive, type SettingsTab, setView, setWorkspaceWorktree, updateHostSettings, useStore } from "../lib/store.ts";
 import { checkForUpdate, showUpdate, updaterSupported, useUpdater } from "../lib/updater.ts";
 import { GatewaysView } from "./GatewaysView.tsx";
 import { FolderPicker } from "./FolderPicker.tsx";
@@ -71,6 +71,13 @@ const M = defineMessages({
 		dark: "深色",
 		light: "浅色",
 		system: "跟随系统",
+		groupBase: "基础",
+		groupCaps: "能力",
+		groupExt: "扩展",
+		groupNet: "网络与隐私",
+		groupOther: "其他",
+		backToChat: "返回对话",
+		settings: "设置",
 		skin: "皮肤",
 		contrast: "对比度",
 		contrastHint: "高对比会加深分隔线和次要文字，适合投影、直播或视频压缩后仍要看清的场景。",
@@ -199,6 +206,13 @@ const M = defineMessages({
 		dark: "Dark",
 		light: "Light",
 		system: "System",
+		groupBase: "Basics",
+		groupCaps: "Capabilities",
+		groupExt: "Extensions",
+		groupNet: "Network & privacy",
+		groupOther: "Other",
+		backToChat: "Back to chat",
+		settings: "Settings",
 		skin: "Skin",
 		contrast: "Contrast",
 		contrastHint: "High contrast strengthens dividers and secondary text for projectors, streaming and compressed video.",
@@ -973,23 +987,39 @@ export function SettingsView() {
 	useEffect(() => {
 		void initRuntimes();
 	}, []);
-	const groups = TAB_GROUPS.map((g) => g.filter((x) => (!x.plugin || pluginActive(plugins, x.plugin)) && (!x.local || localShell))).filter((g) => g.length > 0);
+	const GROUP_TITLES = ["groupBase", "groupCaps", "groupExt", "groupNet", "groupOther"] as const;
+	const groups = TAB_GROUPS.map((g, gi) => ({ gi, items: g.filter((x) => (!x.plugin || pluginActive(plugins, x.plugin)) && (!x.local || localShell)) })).filter((g) => g.items.length > 0);
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => e.key === "Escape" && !useStore.getState().uiQueue.length && setView("chat");
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
 	return (
-		<div className="@container flex min-h-0 flex-1 flex-col overflow-hidden @2xl:flex-row">
-			<nav className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 @2xl:block @2xl:min-h-0 @2xl:w-44 @2xl:space-y-0.5 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
+		<div className="@container flex min-h-0 flex-1 flex-col overflow-hidden bg-ink-950">
+			<div className="flex shrink-0 items-center gap-2 border-b hairline px-3 py-2 text-[13.5px]">
+				<button type="button" onClick={() => setView("chat")} className="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 max-md:size-10" aria-label={t("backToChat")} title={t("backToChat")}>
+					<ChevronLeft className="size-4" />
+				</button>
+				<span className="text-ink-400">{t("settings")}</span>
+				<span className="text-ink-600">/</span>
+				<b className="font-semibold text-ink-100">{t(tab)}</b>
+			</div>
+			<div className="flex min-h-0 flex-1 flex-col @2xl:flex-row">
+			<nav className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 @2xl:block @2xl:min-h-0 @2xl:w-60 @2xl:space-y-0 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
 				{groups.map((group, i) => (
-					<div key={group[0]?.id} className={clsx("flex shrink-0 gap-1 @2xl:block @2xl:space-y-0.5", i > 0 && "border-l hairline pl-1 @2xl:mt-2 @2xl:border-t @2xl:border-l-0 @2xl:pt-2 @2xl:pl-0")}>
-						{group.map(({ id, icon: Icon }) => (
+					<div key={group.items[0]?.id} className={clsx("flex shrink-0 gap-1 @2xl:block @2xl:space-y-0.5", i > 0 && "border-l hairline pl-1 @2xl:mt-3 @2xl:border-l-0 @2xl:pl-0")}>
+						<div className="hidden px-2.5 pt-1 pb-1.5 text-xs font-semibold text-ink-500 @2xl:block">{t(GROUP_TITLES[group.gi] ?? "groupOther")}</div>
+						{group.items.map(({ id, icon: Icon }) => (
 							<button
 								key={id}
 								type="button"
 								onClick={() => openSettings(id)}
 								className={clsx(
-									"flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-colors @2xl:w-full",
-									tab === id ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100",
+									"flex min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] whitespace-nowrap transition-colors max-md:min-h-11 @2xl:w-full",
+									tab === id ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100",
 								)}
 							>
-								<Icon className={clsx("size-4 shrink-0", tab === id && "text-ember-400")} />
+								<Icon className={clsx("size-4 shrink-0", tab === id ? "text-ink-100" : "text-ink-400")} />
 								<span className="min-w-0 truncate">{t(id)}</span>
 							</button>
 						))}
@@ -1019,6 +1049,7 @@ export function SettingsView() {
 				{tab === "usage" && <UsageView />}
 				{tab === "logs" && <LogsView />}
 				{tab === "about" && <AboutView />}
+			</div>
 			</div>
 		</div>
 	);

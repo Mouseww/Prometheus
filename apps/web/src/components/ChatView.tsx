@@ -249,7 +249,8 @@ function NewChat() {
 	const [greeting] = useState(greetingKey);
 	return (
 		<>
-			<div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-4 py-6 text-center md:px-6">
+			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
+			<div className="flex flex-col items-center gap-4 px-4 pt-6 pb-5 text-center md:px-6">
 				<div className="relative grid size-12 animate-pop place-items-center rounded-full bg-ember-500">
 					<FlameIcon className="size-6 fill-white text-white" strokeWidth={1.6} />
 				</div>
@@ -276,6 +277,7 @@ function NewChat() {
 				</div>
 			</div>
 			<Composer newChat />
+			</div>
 		</>
 	);
 }

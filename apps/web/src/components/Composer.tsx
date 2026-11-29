@@ -953,7 +953,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					className="block max-h-64 w-full resize-none bg-transparent py-3.5 pr-9 pb-2 pl-4 text-[15px] text-ink-100 placeholder:text-ink-500 focus:outline-none"
 				/>
 				</div>
-				<div className="flex items-center gap-1 px-2 pb-2">
+				<div className="flex items-end gap-1 px-2 pb-2">
 					<label
 						className={clsx(
 							"relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg text-ink-400 transition-colors",
@@ -977,11 +977,15 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						/>
 						<Paperclip className="pointer-events-none size-4" />
 					</label>
-					<div className="flex min-w-0 flex-1 items-center gap-1">
+					<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1">
+						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
+						<PermissionPicker />
+						<ModePicker />
 						<ModelPicker />
 						<EffortPicker />
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
+						<ContextMeter />
 						<VoiceButton onText={insertDictation} />
 						{streaming && (
 							<button type="button" onClick={() => void abortRun()} className="grid size-8 place-items-center rounded-lg bg-ink-800 text-ink-200 hover:bg-ink-700" aria-label={t("abort")} title={t("abort")}>
@@ -1005,13 +1009,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 							{streaming && <SendModePicker />}
 						</div>
 					</div>
-				</div>
-				<div className="flex flex-wrap items-center gap-x-1 px-2 pb-1.5 pt-0.5">
-					{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
-					<PermissionPicker />
-					<ModePicker />
-					<div className="flex-1" />
-					<ContextMeter />
 				</div>
 			</div>
 

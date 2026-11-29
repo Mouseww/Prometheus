@@ -23,6 +23,7 @@ import {
 	Pencil,
 	Plus,
 	PuzzleIcon,
+	Search,
 	Settings,
 	Trash2,
 	X,
@@ -54,6 +55,7 @@ import {
 	startNewChat,
 	useStore,
 } from "../lib/store.ts";
+import { openPalette } from "./CommandPalette.tsx";
 import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
 import { usePopover } from "./TitleBar.tsx";
 
@@ -65,6 +67,7 @@ const M = defineMessages({
 		flows: "流程编排",
 		git: "Git",
 		settings: "设置",
+		searchCommands: "搜索与命令",
 		workspaces: "工作区",
 		collapseEvery: "收起全部工作区",
 		showMore: "再显示 {n} 条",
@@ -109,6 +112,7 @@ const M = defineMessages({
 		flows: "Flows",
 		git: "Git",
 		settings: "Settings",
+		searchCommands: "Search & commands",
 		workspaces: "Workspaces",
 		collapseEvery: "Collapse every workspace",
 		showMore: "Show {n} more",
@@ -582,10 +586,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	}, [sessions]);
 	const personal = useMemo(() => (assistant ? sessions.filter((s) => sessionSpace(s, assistant.home) === "personal") : []), [sessions, assistant]);
 
-	const nav = [
-		{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen },
-		{ view: "memory" as const, label: t("memory"), icon: Brain },
-	];
+	const mod = /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘" : "Ctrl";
 	const navClass = (on: boolean) =>
 		clsx("flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors max-md:min-h-11", on ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-200 hover:bg-[rgb(var(--hair)/0.05)]");
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
@@ -595,6 +596,9 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 		...(pluginActive(plugins, "flows") ? [{ view: "flows" as const, label: t("flows"), icon: Workflow }] : []),
 		...(space === "work" && pluginActive(plugins, "git") ? [{ view: "git" as const, label: t("git"), icon: GitBranch }] : []),
 	];
+
+	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }, ...tools.filter((x) => x.view !== "home")];
+	const home = tools.find((x) => x.view === "home");
 
 	return (
 		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full max-md:bg-ink-950">
@@ -610,16 +614,18 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					className="flex min-h-9 w-full items-center justify-center gap-2 rounded-[10px] bg-ink-100 px-3 py-2 text-[13.5px] font-medium text-ink-950 transition-opacity hover:opacity-85 max-md:min-h-11"
 				>
 					<Plus className="size-4" /> {t("startChat")}
+					<kbd className="ml-1 rounded bg-ink-950/15 px-1.5 font-mono text-[11px] font-normal max-md:hidden">{mod} N</kbd>
 				</button>
-				{tools.length > 0 && (
-					<div className="mt-1 space-y-0.5">
-						{tools.map((n) => (
-							<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-								<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
-								{n.label}
-							</button>
-						))}
-					</div>
+				<button type="button" onClick={() => openPalette()} className={clsx(navClass(false), "mt-1")}>
+					<Search className="size-4 text-ink-400" />
+					<span className="flex-1 text-left">{t("searchCommands")}</span>
+					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-[11px] text-ink-500 max-md:hidden">{mod} K</kbd>
+				</button>
+				{home && (
+					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
+						<home.icon className={clsx("size-4", view === "home" ? "text-ink-100" : "text-ink-400")} />
+						{home.label}
+					</button>
 				)}
 			</div>
 			{space === "personal" ? (
@@ -676,20 +682,22 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 						</button>
 					);
 				})}
-				<button type="button" onClick={() => openSettings()} className={navClass(view === "settings")}>
-					<Settings className={clsx("size-4", view === "settings" ? "text-ink-100" : "text-ink-400")} />
-					{t("settings")}
-				</button>
 			</nav>
 
-			<div className="flex items-center justify-between border-t hairline px-4 py-2.5 text-xs text-ink-500">
-				<span className="flex min-w-0 items-center gap-1.5" title={target.httpBase}>
-					<span className={clsx("size-1.5 shrink-0 rounded-full", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
+			<div className="flex items-center gap-2.5 border-t hairline px-3 py-2.5 text-xs text-ink-500">
+				<span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-ember-500 text-[13px] font-semibold text-white" aria-hidden>
+					普
+					<span className={clsx("absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-ink-950", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
+				</span>
+				<span className="flex min-w-0 flex-1 flex-col leading-tight" title={target.httpBase}>
 					<PlatformSwitcher target={target} />
-					<button type="button" onClick={() => openSettings("general")} className="shrink-0 font-mono text-[11px] text-ink-600 hover:text-ink-300" title={t("about")}>
+					<button type="button" onClick={() => openSettings("general")} className="w-fit font-mono text-[11px] text-ink-500 hover:text-ink-300" title={t("about")}>
 						v{__APP_VERSION__}
 					</button>
 				</span>
+				<button type="button" onClick={() => openSettings()} className={clsx("rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5", view === "settings" ? "bg-ink-800 text-ink-100" : "")} title={t("settings")} aria-label={t("settings")}>
+					<Settings className="size-4" />
+				</button>
 				<button
 					type="button"
 					onClick={() => {
@@ -698,10 +706,11 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 						clearSession(target);
 						onDisconnect();
 					}}
-					className="rounded p-1 hover:bg-ink-800 hover:text-ink-200"
+					className="rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5"
 					title={t("disconnect")}
+					aria-label={t("disconnect")}
 				>
-					<LogOut className="size-3.5" />
+					<LogOut className="size-4" />
 				</button>
 			</div>
 
