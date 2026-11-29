@@ -255,10 +255,19 @@ function Pondering() {
 	);
 }
 
+/** The assistant's mark: just the flame, in the current accent ramp (no badge behind it). */
 function Avatar() {
 	return (
-		<div className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-ember-500">
-			<span className="size-2 rounded-full bg-white/90" />
+		<div className="mt-0.5 grid size-6 shrink-0 place-items-center" aria-hidden>
+			<svg viewBox="7 2 18 24" className="h-5 w-4">
+				<defs>
+					<linearGradient id="msg-flame" x1="0" y1="1" x2="0" y2="0">
+						<stop offset="0" style={{ stopColor: "var(--color-ember-500)" }} />
+						<stop offset="1" style={{ stopColor: "var(--flame-tip, var(--color-ember-200))" }} />
+					</linearGradient>
+				</defs>
+				<path d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" fill="url(#msg-flame)" />
+			</svg>
 		</div>
 	);
 }
