@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>AI 头像候选</title>
+<style>
+:root{--bg:#1b1b1d;--s:#252528;--t:#f3f3f5;--t3:#8a8a92;--a:#ff7a2f;--a2:#ff5a1f;--h:rgba(255,255,255,.1)}
+body.l{--bg:#fff;--s:#f4f4f5;--t:#0d0d0f;--t3:#6b6b72;--h:rgba(0,0,0,.1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:28px}
+h1{font-size:18px;margin:0 0 4px}p.s{color:var(--t3);margin:0 0 20px}
+button.tg{background:var(--s);color:var(--t);border:1px solid var(--h);border-radius:8px;padding:4px 12px;cursor:pointer;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{background:var(--s);border-radius:16px;padding:16px}
+.card h3{margin:0 0 2px;font-size:13px}.card small{color:var(--t3);display:block;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:flex-start}
+.me{background:var(--bg);border-radius:16px 16px 4px 16px;padding:6px 12px;margin:0 0 12px auto;width:fit-content;max-width:80%}
+.big{display:flex;gap:10px;margin-top:12px;align-items:center}
+.av{width:24px;height:24px;flex:none;margin-top:2px;display:grid;place-items:center}
+svg{display:block}
+/* A */ .a1{border-radius:50%;background:var(--a2)}
+/* B */ .a2{border-radius:7px;background:linear-gradient(160deg,#ff8a3d,#ff4d12)}
+/* C */ .a3{border-radius:7px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--h)}
+/* D */ .a4{}
+/* E */ .a5{border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px var(--h)}
+/* F */ .a6{border-radius:8px;background:color-mix(in srgb,var(--a) 16%,transparent)}
+.big .av{width:40px;height:40px}.big .av svg{transform:scale(1.6)}
+</style></head><body>
+<h1>AI 头像候选</h1><p class="s">当前是 A（纯橙色圆里一个白点）。下面 6 种，每种同时显示对话里的小尺寸和放大样子。</p>
+<button class="tg" onclick="document.body.classList.toggle('l')">切换浅色 / 深色</button>
+<div class="grid" id="g"></div>
+<script>
+const flame=(c,w)=>`<svg width="${w}" height="${w}" viewBox="7 2 18 24"><path d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" fill="${c}"/></svg>`;
+const grad=`<svg width="0" height="0"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffc061"/></linearGradient></defs></svg>`;
+const gf=w=>`<svg width="${w}" height="${w}" viewBox="7 2 18 24"><path d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" fill="url(#fg)"/></svg>`;
+const opts=[
+ ['A · 现在的样子','橙圆 + 白点',`<span class="av a1"><i style="width:8px;height:8px;border-radius:50%;background:#fffd"></i></span>`],
+ ['B · 橙色圆角方块 + 白火焰','和应用图标最接近，辨识度高',`<span class="av a2">${flame('#fff',14)}</span>`],
+ ['C · 描边圆角方块 + 橙火焰','最克制，像 Apple 的系统图标',`<span class="av a3">${gf(14)}</span>`],
+ ['D · 无底，只有渐变火焰','最轻，不占视觉重量（ChatGPT 风格）',`<span class="av a4">${gf(20)}</span>`],
+ ['E · 描边圆 + 橙火焰','保持圆形，但比实心橙圆柔和',`<span class="av a5">${gf(13)}</span>`],
+ ['F · 浅橙底圆角方块 + 橙火焰','柔和有色彩，深浅色都协调',`<span class="av a6">${gf(14)}</span>`],
+];
+document.getElementById('g').innerHTML=grad+opts.map(([t,d,a])=>`<div class="card"><h3>${t}</h3><small>${d}</small>
+<div class="me">把侧栏和输入框先改掉</div>
+<div class="row">${a}<div>侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</div></div>
+<div class="big">${a.replace('class="av','class="av').replace(/<span class="av/,'<span class="av')}<span style="color:var(--t3);font-size:12px">放大样子</span></div></div>`).join('');
+</script></body></html>

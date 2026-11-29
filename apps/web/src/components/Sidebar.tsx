@@ -598,6 +598,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	];
 
 	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }, ...tools.filter((x) => x.view !== "home")];
+	const tab = "max-md:min-h-0 max-md:flex-col max-md:gap-1 max-md:px-0 max-md:py-2 max-md:text-[10.5px]";
 	const home = tools.find((x) => x.view === "home");
 
 	return (
@@ -666,9 +667,9 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				</>
 			)}
 
-			<nav className="space-y-0.5 border-t hairline px-2 py-2">
+			<nav className="grid grid-cols-5 gap-0.5 border-t hairline px-2 py-2 md:block md:space-y-0.5">
 				{nav.map((n) => (
-					<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
+					<button key={n.view} type="button" onClick={() => setView(n.view)} className={clsx(navClass(view === n.view), tab)}>
 						<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
 						{n.label}
 					</button>
@@ -676,7 +677,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				{panels.map((p) => {
 					const on = typeof view === "object" && view.panel === p.url;
 					return (
-						<button key={`${p.plugin}:${p.id}`} type="button" onClick={() => setView({ panel: p.url })} className={navClass(on)}>
+						<button key={`${p.plugin}:${p.id}`} type="button" onClick={() => setView({ panel: p.url })} className={clsx(navClass(on), tab)}>
 							<PuzzleIcon className={clsx("size-4", on ? "text-ink-100" : "text-ink-400")} />
 							{p.title}
 						</button>
