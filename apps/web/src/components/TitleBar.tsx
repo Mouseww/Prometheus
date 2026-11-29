@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Code, ExternalLink, FolderOpen, FolderTree, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { isDesktopShell, isLoopbackHost } from "../lib/backend.ts";
+import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
@@ -246,6 +246,29 @@ function SessionTools() {
 	);
 }
 
+/** macOS: red / yellow / green dots on the left; their glyphs appear while the pointer is over the group. */
+function TrafficLights() {
+	const t = useT(M);
+	const act = async (op: "minimize" | "toggleMaximize" | "close") => {
+		const { getCurrentWindow } = await import("@tauri-apps/api/window");
+		await getCurrentWindow()[op]();
+	};
+	const dot = "grid size-3 place-items-center rounded-full text-black/60 [&>svg]:size-2 [&>svg]:opacity-0 group-hover/tl:[&>svg]:opacity-100";
+	return (
+		<div className="group/tl mr-1 ml-2 flex items-center gap-2 px-1" data-no-drag>
+			<button type="button" className={clsx(dot, "bg-[#ff5f57]")} onClick={() => void act("close")} aria-label={t("close")} title={t("close")}>
+				<X strokeWidth={3.5} />
+			</button>
+			<button type="button" className={clsx(dot, "bg-[#febc2e]")} onClick={() => void act("minimize")} aria-label={t("minimize")} title={t("minimize")}>
+				<Minus strokeWidth={3.5} />
+			</button>
+			<button type="button" className={clsx(dot, "bg-[#28c840]")} onClick={() => void act("toggleMaximize")} aria-label={t("maximize")} title={t("maximize")}>
+				<Square strokeWidth={3.5} />
+			</button>
+		</div>
+	);
+}
+
 function WindowControls() {
 	const t = useT(M);
 	const act = async (op: "minimize" | "toggleMaximize" | "close") => {
@@ -275,6 +298,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	const title = useStore((s) => s.title);
 	const summary = useStore((s) => s.sessions.find((x) => x.id === s.session?.id));
 	const desktop = isDesktopShell();
+	const mac = isMac();
 	const ws = workspaces.find((w) => w.id === session?.workspaceId);
 	const firstUser = session?.messages.find((m) => m.role === "user");
 	const firstText = firstUser ? (typeof firstUser.content === "string" ? firstUser.content : firstUser.content.map((c) => (c.type === "text" ? c.text : "")).join("")).replace(/^<skill name="([^"]*)"[^>]*>[\s\S]*?<\/skill>\s*/, "/skill:$1 ") : "";
@@ -312,6 +336,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 
 	return (
 		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
+			{mac && <TrafficLights />}
 			{onToggleSidebar && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
@@ -321,11 +346,11 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 				<BrandFlame live={Boolean(session?.isStreaming)} />
 				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>}
 			</span>
-						<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
+			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}
 			</div>
 			{!bare && <SessionTools />}
-			{desktop ? <WindowControls /> : <span className="w-2" />}
+			{desktop && !mac ? <WindowControls /> : <span className="w-2" />}
 		</header>
 	);
 }

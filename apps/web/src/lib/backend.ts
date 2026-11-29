@@ -46,6 +46,11 @@ export function isTouchPrimary(): boolean {
 }
 
 /** The Tauri desktop shell: frameless window, tray and self-updater exist only here. */
+/** macOS desktop shell: window controls follow the system convention (traffic lights on the left). */
+export function isMac(): boolean {
+	return isDesktopShell() && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+}
+
 export function isDesktopShell(): boolean {
 	return isTauri() && !isAndroid();
 }
