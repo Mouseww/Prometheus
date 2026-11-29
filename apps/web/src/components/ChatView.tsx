@@ -12,8 +12,7 @@ const M = defineMessages({
 	zh: {
 		opening: "正在打开会话…",
 		syncing: "正在同步最新内容…",
-		headline1: "想做什么，",
-		headline2: "直接告诉我",
+		headlineAsk: "{hi}，想做点什么？",
 		tagline: "我是 Prometheus，你的 AI 助手。可以帮你读写文件、执行命令、查资料、写代码，先想清楚再动手。",
 		night: "夜深了",
 		morning: "早上好",
@@ -32,8 +31,7 @@ const M = defineMessages({
 	en: {
 		opening: "Opening conversation…",
 		syncing: "Syncing the latest…",
-		headline1: "What do you want to do? ",
-		headline2: "Just tell me",
+		headlineAsk: "{hi}. What shall we do?",
 		tagline: "I'm Prometheus, your AI assistant. I can read and write files, run commands, look things up and write code, thinking first before acting.",
 		night: "Burning the midnight oil",
 		morning: "Good morning",
@@ -254,11 +252,7 @@ function NewChat() {
 				<div className="relative grid size-12 animate-pop place-items-center rounded-full bg-ember-500">
 					<FlameIcon className="size-6 fill-white text-white" strokeWidth={1.6} />
 				</div>
-				<p className="animate-rise text-xs font-medium text-ink-500 [animation-delay:60ms]">{t(greeting)}</p>
-				<h2 className="-mt-2 animate-rise font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] [animation-delay:120ms] md:text-[32px]">
-					{t("headline1")}
-					{t("headline2")}
-				</h2>
+								<h2 className="animate-rise font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] [animation-delay:120ms] md:text-[32px]">{t("headlineAsk", { hi: t(greeting) })}</h2>
 				<p className="max-w-md animate-rise text-[13.5px] text-ink-400 [animation-delay:180ms]">{t("tagline")}</p>
 				<div className="mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-2">
 					{SUGGESTIONS.map((s, i) => (
