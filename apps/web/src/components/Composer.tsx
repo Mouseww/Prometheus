@@ -981,7 +981,9 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
 						<PermissionPicker />
 						<ModePicker />
-						<ModelPicker />
+						<div className="flex shrink-0 items-center max-md:order-first">
+							<ModelPicker />
+						</div>
 						<EffortPicker />
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
