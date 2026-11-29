@@ -977,17 +977,12 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						/>
 						<Paperclip className="pointer-events-none size-4" />
 					</label>
-					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-1 overflow-x-auto md:flex-wrap md:overflow-visible">
+					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
 						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
-						<PermissionPicker />
-						<ModePicker />
-						<div className="flex shrink-0 items-center max-md:order-first">
-							<ModelPicker />
-						</div>
+						<ModelPicker />
 						<EffortPicker />
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
-						<ContextMeter />
 						<VoiceButton onText={insertDictation} />
 						{streaming && (
 							<button type="button" onClick={() => void abortRun()} className="grid size-8 place-items-center rounded-lg bg-ink-800 text-ink-200 hover:bg-ink-700" aria-label={t("abort")} title={t("abort")}>
@@ -1012,6 +1007,15 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						</div>
 					</div>
 				</div>
+			</div>
+
+			{/* Quiet status line under the box: how much the agent may do on its own, and how full the context is. */}
+			<div className="mt-1 flex items-center gap-1 px-2">
+				<div className="rail-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:overflow-visible">
+					<PermissionPicker />
+					<ModePicker />
+				</div>
+				<ContextMeter />
 			</div>
 
 			{/* The expanded editor owns only layout; the draft, suggestions and actions stay here so both boxes agree. It
