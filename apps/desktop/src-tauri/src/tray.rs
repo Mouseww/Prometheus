@@ -48,6 +48,9 @@ pub fn reveal_main(app: &AppHandle) {
     }
     if let Some(w) = app.get_webview_window(MAIN) {
         let _ = w.show();
+        // Again after the first show: the window is created hidden and the frame attributes may not survive that.
+        #[cfg(windows)]
+        crate::win_frame::soften(&w);
         let _ = w.set_focus();
     }
 }
@@ -236,6 +239,9 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
             *app.state::<TrayState>().menu_blurred_at.lock().unwrap() = Some(Instant::now());
             let _ = window.hide();
         }
+        // Windows 10 rounds the main window with a region, which must follow the size (and go away when maximized).
+        #[cfg(windows)]
+        WindowEvent::Resized(_) if window.label() == MAIN => crate::win_frame::on_resized(window),
         _ => {}
     }
 }

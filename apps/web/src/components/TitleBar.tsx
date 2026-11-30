@@ -252,7 +252,7 @@ function ChangesToggle() {
 			className="relative rounded-lg p-1.5 text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 disabled:opacity-40 disabled:hover:bg-transparent max-md:p-2.5"
 		>
 			<FileDiff className="size-4" />
-			{n > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-ember-500 px-1 text-[10px] leading-4 font-medium text-white">{n}</span>}
+			{n > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-ember-500 px-1 text-xs leading-4 font-medium text-white">{n}</span>}
 		</button>
 	);
 }
@@ -263,7 +263,7 @@ function SessionTools() {
 	return (
 		<div className="flex items-center gap-1">
 			{Object.entries(session.statuses).map(([k, v]) => (
-				<span key={k} className="hidden rounded-md bg-ink-850 px-2 py-0.5 font-mono text-[11px] text-ink-400 md:inline">
+				<span key={k} className="hidden rounded-md bg-ink-850 px-2 py-0.5 font-mono text-xs text-ink-400 md:inline">
 					{v}
 				</span>
 			))}
@@ -274,29 +274,6 @@ function SessionTools() {
 			<BrowserToggle />
 			<WorkbenchFold />
 			<SubagentToggle />
-		</div>
-	);
-}
-
-/** macOS: red / yellow / green dots on the left; their glyphs appear while the pointer is over the group. */
-function TrafficLights() {
-	const t = useT(M);
-	const act = async (op: "minimize" | "toggleMaximize" | "close") => {
-		const { getCurrentWindow } = await import("@tauri-apps/api/window");
-		await getCurrentWindow()[op]();
-	};
-	const dot = "grid size-3 place-items-center rounded-full text-black/60 [&>svg]:size-2 [&>svg]:opacity-0 group-hover/tl:[&>svg]:opacity-100";
-	return (
-		<div className="group/tl mr-1 ml-2 flex items-center gap-2 px-1" data-no-drag>
-			<button type="button" className={clsx(dot, "bg-[#ff5f57]")} onClick={() => void act("close")} aria-label={t("close")} title={t("close")}>
-				<X strokeWidth={3.5} />
-			</button>
-			<button type="button" className={clsx(dot, "bg-[#febc2e]")} onClick={() => void act("minimize")} aria-label={t("minimize")} title={t("minimize")}>
-				<Minus strokeWidth={3.5} />
-			</button>
-			<button type="button" className={clsx(dot, "bg-[#28c840]")} onClick={() => void act("toggleMaximize")} aria-label={t("maximize")} title={t("maximize")}>
-				<Square strokeWidth={3.5} />
-			</button>
 		</div>
 	);
 }
@@ -344,7 +321,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 		const branch = session?.worktree?.branch;
 		const plain = Boolean(ws) && !session?.worktree;
 		heading = (
-			<span className="flex min-w-0 items-center gap-1.5 text-[13.5px]" data-tauri-drag-region>
+			<span className="flex min-w-0 items-center gap-1.5 text-sm" data-tauri-drag-region>
 				{ws && (
 					<>
 						<span className="shrink-0 text-ink-400 max-sm:hidden" title={ws.path} data-tauri-drag-region>
@@ -360,7 +337,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 				</span>
 				{plain && <BranchPicker down />}
 				{branch && (
-					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-[11px] text-ink-400 max-sm:hidden" data-tauri-drag-region>
+					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-xs text-ink-400 max-sm:hidden" data-tauri-drag-region>
 						<GitBranch className="size-3" />
 						{branch}
 					</span>
@@ -371,7 +348,8 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 
 	return (
 		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
-			{mac && <TrafficLights />}
+			{/* macOS draws its own traffic lights over this bar (titleBarStyle Overlay); leave them room. */}
+			{mac && <span className="w-[68px] shrink-0" data-tauri-drag-region />}
 			{onToggleSidebar && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
