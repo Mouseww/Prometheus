@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { GitChangedFile, GitDiff } from "@prometheus/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { DiffText } from "./DiffText.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -159,8 +160,17 @@ export function DiffReview({
 					<div className="flex min-h-0 min-w-0 flex-col">
 						{picked ? (
 							<>
-								<div className="truncate border-b hairline px-4 py-2 font-mono text-xs text-ink-300">{picked}</div>
-								<DiffView diff={diff} />
+								<div className="flex items-center gap-2 border-b hairline px-4 py-2 text-sm">
+									<span className="min-w-0 flex-1 truncate" title={picked}>
+										<span className="text-ink-500">{picked.slice(0, picked.lastIndexOf("/") + 1)}</span>
+										<span className="font-semibold text-ink-100">{picked.slice(picked.lastIndexOf("/") + 1)}</span>
+									</span>
+									{(() => {
+										const f = files?.find((x) => x.path === picked);
+										return f ? <LineCounts added={f.added} deleted={f.deleted} binary={f.binary} /> : null;
+									})()}
+								</div>
+								<DiffText diff={diff} path={picked} />
 							</>
 						) : (
 							<div className="grid flex-1 place-items-center text-sm text-ink-500">{t("pickFile")}</div>

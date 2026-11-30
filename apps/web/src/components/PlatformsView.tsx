@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
-import { Check, LoaderCircle, Monitor, Plus, Repeat, Server, Trash2 } from "lucide-react";
+import { Check, LoaderCircle, Monitor, Pencil, Plus, Repeat, Server, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { isTauri, localSupported, passwordLogin } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -39,6 +39,8 @@ const M = defineMessages({
 		confirmDelete: "移除平台「{name}」？",
 		signingIn: "正在登录…",
 		saved: "已保存平台 {name}",
+		edit: "编辑",
+		keepHint: "留空则保留已保存的密码",
 		storedLocally: "平台列表和令牌只保存在当前设备的浏览器/应用中。",
 	},
 	en: {
@@ -68,6 +70,8 @@ const M = defineMessages({
 		confirmDelete: "Remove platform \"{name}\"?",
 		signingIn: "Signing in…",
 		saved: "Saved platform {name}",
+		edit: "Edit",
+		keepHint: "Leave empty to keep the saved password",
 		storedLocally: "The list and tokens are stored only in this device's browser/app.",
 	},
 });
@@ -79,6 +83,7 @@ export function PlatformsView() {
 	const isLocal = client?.target.label === "local";
 	const [list, setList] = useState<Platform[]>(loadPlatforms);
 	const [adding, setAdding] = useState(false);
+	const [editing, setEditing] = useState<string | null>(null);
 	const [canLocal, setCanLocal] = useState(false);
 
 	useEffect(() => {
@@ -147,8 +152,23 @@ export function PlatformsView() {
 					)}
 
 					{list.map((p) => {
-						const active = !isLocal && samePlatform(p.url, currentUrl);
-						return (
+							const active = !isLocal && samePlatform(p.url, currentUrl);
+							if (editing === p.id)
+								return (
+									<PlatformForm
+										key={p.id}
+										initial={p}
+										onCancel={() => setEditing(null)}
+										onSave={(np, andSwitch) => {
+											update(list.map((x) => (x.id === p.id ? np : x)));
+											setEditing(null);
+											toast(t("saved", { name: np.name }));
+											const changed = !samePlatform(np.url, p.url) || np.token !== p.token;
+											if (andSwitch || (active && changed)) switchPlatform(np);
+										}}
+									/>
+								);
+							return (
 							<Row key={p.id} icon={<Server className="size-4" />} title={p.name} subtitle={p.url} active={active}>
 								{active ? (
 									<Badge tone="moss">{t("current")}</Badge>
@@ -157,8 +177,11 @@ export function PlatformsView() {
 										<Repeat className="size-3.5" /> {t("switchTo")}
 									</Button>
 								)}
-								<Button
-									variant="danger"
+									<Button variant="outline" aria-label={t("edit")} title={t("edit")} onClick={() => { setAdding(false); setEditing(p.id); }}>
+										<Pencil className="size-4" />
+									</Button>
+									<Button
+										variant="danger"
 									aria-label="remove"
 									onClick={() => void confirmDialog(t("confirmDelete", { name: p.name })).then((ok) => { if (ok) void update(list.filter((x) => x.id !== p.id)); })}
 								>
@@ -188,11 +211,11 @@ function Row({ icon, title, subtitle, active, children }: { icon: React.ReactNod
 	);
 }
 
-function PlatformForm({ onSave, onCancel }: { onSave: (p: Platform, andSwitch: boolean) => void; onCancel: () => void }) {
+function PlatformForm({ onSave, onCancel, initial }: { onSave: (p: Platform, andSwitch: boolean) => void; onCancel: () => void; initial?: Platform }) {
 	const t = useT(M);
-	const [name, setName] = useState("");
-	const [url, setUrl] = useState("https://");
-	const [token, setToken] = useState("");
+	const [name, setName] = useState(initial?.name ?? "");
+	const [url, setUrl] = useState(initial?.url ?? "https://");
+	const [token, setToken] = useState(initial?.token ?? "");
 	const [login, setLogin] = useState("");
 	const [remember, setRemember] = useState(true);
 	const [busy, setBusy] = useState(false);
@@ -218,7 +241,8 @@ function PlatformForm({ onSave, onCancel }: { onSave: (p: Platform, andSwitch: b
 			}
 			secret = r.token;
 		}
-		onSave({ id: uuid().slice(0, 8), name: name.trim() || new URL(origin).host, url: origin, token: secret || undefined, ...(login && remember ? { password: login } : {}) }, andSwitch);
+		const password = login ? (remember ? login : undefined) : remember ? initial?.password : undefined;
+		onSave({ id: initial?.id ?? uuid().slice(0, 8), name: name.trim() || new URL(origin).host, url: origin, token: secret || undefined, ...(password ? { password } : {}) }, andSwitch);
 	};
 
 	return (
@@ -239,7 +263,7 @@ function PlatformForm({ onSave, onCancel }: { onSave: (p: Platform, andSwitch: b
 				<Field label={t("token")} hint={t("tokenHint")}>
 					<Input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} className="font-mono" />
 				</Field>
-				<Field label={t("loginPassword")} hint={t("loginHint")}>
+				<Field label={t("loginPassword")} hint={initial?.password ? t("keepHint") : t("loginHint")}>
 					<Input type="password" autoComplete="off" value={login} onChange={(e) => setLogin(e.target.value)} />
 				</Field>
 			</div>

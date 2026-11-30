@@ -74,7 +74,7 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 			>
 				<Icon className="size-3.5 shrink-0" />
 				<span className="min-w-0 truncate">{label}</span>
-				{runtime && <span className="hidden shrink-0 text-ink-500 sm:inline">· {runtime.name}</span>}
+				{runtime && <span className="min-w-0 shrink-[2] truncate text-ink-500 @max-[40rem]:hidden">· {runtime.name}</span>}
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (

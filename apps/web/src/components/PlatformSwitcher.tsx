@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { isTauri, localSupported } from "../lib/backend.ts";
 import type { BackendTarget } from "../lib/client.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import { loadPlatforms, samePlatform, switchLocal, switchPlatform } from "../lib/platforms.ts";
+import { loadPlatforms, samePlatform, switchLocal, switchPlatform , platformName } from "../lib/platforms.ts";
 import { openSettings } from "../lib/store.ts";
 import { usePopover } from "./TitleBar.tsx";
 
@@ -29,7 +29,7 @@ export function PlatformSwitcher({ target }: { target: BackendTarget }) {
 	return (
 		<div ref={ref} className="relative min-w-0">
 			<button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 items-center gap-1 rounded px-1 py-0.5 hover:bg-ink-800 hover:text-ink-200" title={target.httpBase}>
-				<span className="truncate">{isLocal ? t("local") : target.label}</span>
+				<span className="truncate">{isLocal ? t("local") : platformName(target.httpBase, target.label)}</span>
 				<ChevronUp className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (

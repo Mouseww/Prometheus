@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prometheus · 顶栏与侧栏 mockup</title>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --bg:#ffffff; --side:#f7f7f8; --raise:#f0f0f2; --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.14);
+  --fg:#1d1d1f; --fg2:#5f5f66; --fg3:#9a9aa1; --hover:rgba(0,0,0,.045); --sel:rgba(0,0,0,.07);
+  --acc:#ff5a1f; --ok:#34a853;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { font:14px/1.5 var(--font); color:var(--fg); background:#e9e9ec; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+/* mockup chrome */
+.mk { display:flex; align-items:center; gap:10px; padding:10px 18px; background:#1d1d1f; color:#ddd; font-size:13px; }
+.mk b { color:#fff; }
+.mk .sp { flex:1; }
+.seg { display:inline-flex; background:#2c2c30; border-radius:8px; padding:2px; }
+.seg button { padding:4px 14px; border-radius:6px; color:#bbb; }
+.seg button.on { background:#fff; color:#111; }
+.stage { flex:1; display:flex; gap:18px; padding:18px; min-height:0; }
+.win { flex:1; min-width:0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; background:var(--bg); box-shadow:0 18px 50px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.08); position:relative; }
+.notes { width:300px; flex:none; overflow:auto; font-size:13px; color:#333; }
+.notes h2 { margin:0 0 4px; font-size:15px; }
+.notes p.lead { margin:0 0 14px; color:#777; }
+.note { display:grid; grid-template-columns:22px 1fr; gap:8px; padding:8px; border-radius:9px; }
+.note:hover { background:#fff; }
+.note b { display:block; font-weight:600; }
+.note span { color:#6b6b72; font-size:12.5px; }
+.num { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#3b82f6; color:#fff; font-size:11px; font-weight:700; }
+.pin { position:absolute; z-index:5; }
+body[data-view="now"] .pin, body[data-view="now"] .notes .note { display:none; }
+body[data-view="now"] .notes .nowtext { display:block; }
+.notes .nowtext { display:none; color:#666; }
+
+/* shell */
+.app { flex:1; display:flex; min-height:0; }
+.side { width:272px; flex:none; background:var(--side); border-right:1px solid var(--line); display:flex; flex-direction:column; }
+.main { flex:1; min-width:0; display:flex; flex-direction:column; }
+.title { height:48px; flex:none; display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid transparent; }
+.ib { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; color:var(--fg2); }
+.ib:hover { background:var(--hover); color:var(--fg); }
+.chat { flex:1; overflow:hidden; padding:20px 0; }
+.col { width:640px; max-width:calc(100% - 40px); margin:0 auto; }
+.steps { color:var(--fg3); font-size:13px; margin:8px 0 10px; }
+.para { color:var(--fg); font-size:14px; margin:0 0 10px; }
+.bubble { margin:16px 0 16px auto; width:max-content; max-width:70%; background:var(--raise); padding:8px 14px; border-radius:18px; }
+.composer { margin:0 auto 6px; border:1px solid var(--line2); border-radius:22px; padding:6px 8px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.composer .ph { flex:1; color:var(--fg3); font-size:15px; }
+.below { display:flex; justify-content:space-between; color:var(--fg2); font-size:12.5px; padding:0 10px 14px; }
+
+/* NOW: title bar */
+.now .crumb { font-size:13px; color:var(--fg2); display:flex; align-items:center; gap:6px; min-width:0; }
+.now .crumb b { font-weight:600; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:360px; }
+.now .branch { font-size:12px; color:var(--fg2); display:flex; align-items:center; gap:4px; }
+/* NEW: title bar */
+.new .title { border-bottom-color:var(--line); background:rgba(255,255,255,.82); backdrop-filter:blur(12px); }
+.new .name { display:flex; align-items:center; gap:8px; min-width:0; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 4px rgba(255,90,31,.15); flex:none; }
+.new .ws { color:var(--fg3); font-size:13px; }
+.new .nm { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:340px; }
+.pill { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:999px; background:var(--raise); color:var(--fg2); font-size:12px; font-family:var(--mono); }
+.tools { display:flex; align-items:center; gap:2px; padding:2px; border-radius:10px; background:var(--raise); }
+.tools .ib { width:28px; height:28px; }
+.tools i { width:1px; height:16px; background:var(--line2); margin:0 2px; }
+.view { display:inline-flex; padding:2px; border-radius:9px; background:var(--raise); font-size:12.5px; }
+.view span { padding:3px 10px; border-radius:7px; color:var(--fg2); }
+.view span.on { background:#fff; color:var(--fg); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.share { padding:5px 12px; border-radius:9px; border:1px solid var(--line2); font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; }
+.share:hover { background:var(--hover); }
+
+/* NOW: sidebar */
+.now .switch { margin:8px 8px 6px; display:flex; gap:6px; }
+.now .switch .tabs { flex:1; display:flex; background:var(--raise); border-radius:10px; padding:3px; }
+.now .switch .tabs span { flex:1; text-align:center; padding:5px; border-radius:8px; font-size:13px; color:var(--fg2); }
+.now .switch .tabs span.on { background:#fff; color:var(--fg); }
+.now .search { margin:0 8px 8px; border:1px solid var(--line2); border-radius:10px; padding:6px 10px; display:flex; gap:8px; align-items:center; color:var(--fg2); font-size:13px; background:#fff; }
+.now .search kbd { margin-left:auto; font:11px var(--mono); color:var(--fg3); }
+.sec { padding:10px 16px 4px; font-size:12px; color:var(--fg3); display:flex; justify-content:space-between; }
+.row { display:flex; align-items:center; gap:8px; margin:1px 8px; padding:6px 10px; border-radius:8px; font-size:13.5px; color:var(--fg); }
+.row:hover { background:var(--hover); }
+.row.on { background:var(--sel); }
+.row .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.row small { color:var(--fg3); font-size:12px; }
+.list { flex:1; overflow:hidden; }
+.now .foot { border-top:1px solid var(--line); padding:6px 0; }
+.now .acct { border-top:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:10px 12px; font:11.5px var(--mono); color:var(--fg2); }
+.av { width:30px; height:30px; border-radius:50%; background:var(--acc); color:#fff; display:grid; place-items:center; font:600 13px var(--font); position:relative; flex:none; }
+.av .on { position:absolute; right:-1px; bottom:-1px; width:9px; height:9px; border-radius:50%; background:var(--ok); border:2px solid var(--side); }
+/* NEW: sidebar */
+.new .brand { height:48px; display:flex; align-items:center; gap:8px; padding:0 10px 0 16px; }
+.new .brand b { font-weight:650; letter-spacing:-.01em; }
+.flame { width:18px; height:18px; color:var(--acc); }
+.nav { padding:2px 0 6px; }
+.nav .row kbd { font:11px var(--mono); color:var(--fg3); }
+.wsdrop { display:inline-flex; align-items:center; gap:3px; color:var(--fg2); font-size:12px; padding:1px 6px; border-radius:6px; }
+.wsdrop:hover { background:var(--hover); }
+.new .acct2 { margin:6px 8px 8px; padding:8px 10px; border-radius:10px; display:flex; align-items:center; gap:10px; }
+.new .acct2:hover { background:var(--hover); }
+.new .acct2 .who { flex:1; min-width:0; line-height:1.25; }
+.new .acct2 .who b { display:block; font-size:13.5px; font-weight:600; }
+.new .acct2 .who span { font-size:12px; color:var(--fg3); }
+.menu { position:absolute; left:10px; bottom:62px; width:262px; background:#fff; border:1px solid var(--line2); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.14); padding:6px; font-size:13.5px; z-index:4; }
+.menu .row { margin:0; }
+.menu hr { border:0; border-top:1px solid var(--line); margin:5px 4px; }
+.menu .meta { padding:4px 10px 6px; font:11.5px var(--mono); color:var(--fg3); }
+
+.hidden { display:none !important; }
+</style>
+</head>
+<body data-view="new">
+<div class="mk">
+  <b>顶栏与侧栏</b><span>· 对照你截图里的现状</span>
+  <span class="sp"></span>
+  <div class="seg"><button data-v="now">现在</button><button data-v="new" class="on">建议</button></div>
+</div>
+
+<div class="stage">
+  <!-- ===== NOW ===== -->
+  <div class="win now" id="now">
+    <div class="app">
+      <aside class="side">
+        <div class="switch">
+          <div class="tabs"><span>👤 个人</span><span class="on">💼 工作</span></div>
+          <button class="ib" style="border:1px solid var(--line2);background:#fff"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        </div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>搜索与命令<kbd>Ctrl K</kbd></div>
+        <div class="sec"><span>工作区</span><span>⤫ ⊕</span></div>
+        <div class="list">
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="t"><b style="font-weight:500">Prometheus</b> <small>9</small></span></div>
+          <div class="row on" style="margin-left:22px"><span class="t">Make Prometheus UI feel like …</span><small>现在</small></div>
+          <div class="row" style="margin-left:22px"><span class="t">续接的会话</span><small>3小时前</small></div>
+          <div class="row" style="margin-left:22px"><span class="t">按照你的判断做产品级别最优解</span><small>前天</small></div>
+          <div class="row" style="margin-left:22px"><span class="t">重启内网Prometheus的hub服务</span><small>3天前</small></div>
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="t">agentplatform <small>2</small></span></div>
+        </div>
+        <div class="foot">
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/></svg><span class="t">知识库</span></div>
+          <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg><span class="t">记忆</span></div>
+          <div class="row"><span style="width:16px">⋯</span><span class="t">更多</span></div>
+        </div>
+        <div class="acct"><div class="av">普<span class="on"></span></div><div style="flex:1">127.0.0.1:7466<br>v0.34.0-10</div><span>⚙</span><span>⇥</span></div>
+      </aside>
+      <div class="main">
+        <div class="title">
+          <span class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></span>
+          <span class="crumb">Prometheus /<b>Make Prometheus UI feel like OpenAI/Apple products while kee</b></span>
+          <span class="branch">⑂ feat/calm-ui ⌄</span>
+          <span style="flex:1"></span>
+          <span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span>
+          <span class="ib"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/></svg></span>
+          <span class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2"/></svg></span>
+          <span class="ib">⋯</span>
+        </div>
+        <div class="chat"><div class="col">
+          <div class="bubble">现在详细视图似乎只是用来展开步骤了。。</div>
+          <div class="steps">› 已完成 5 个步骤</div>
+          <p class="para">这次我在 SDK 层面确认了原因，也确认了修复有效……</p>
+        </div></div>
+        <div class="col"><div class="composer"><span class="ib">＋</span><span class="ph">向 Agent 下达任务，输入 / 查看命令</span><span class="ib">⤢</span><span class="ib">🎙</span></div>
+        <div class="below"><span>🗀 Prometheus · Claude Code ⌄</span><span>Claude Sonnet ▮▮▯ ⌄ &nbsp; Auto ⌄ &nbsp; ◔ 238.1k / 400k</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NEW ===== -->
+  <div class="win new hidden" id="new">
+    <div class="app" style="position:relative">
+      <aside class="side" style="position:relative">
+        <div class="brand">
+          <svg class="flame" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-8.5Z"/></svg>
+          <b>Prometheus</b><span style="flex:1"></span>
+          <span class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></span>
+        </div>
+        <div class="nav">
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="t">新对话</span><kbd>Ctrl N</kbd></div>
+          <div class="row"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="t">搜索</span><kbd>Ctrl K</kbd></div>
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/></svg><span class="t">知识库</span></div>
+          <div class="row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15c2 1.5 4 1.5 6 0"/></svg><span class="t">记忆</span></div>
+          <div class="row"><span style="width:16px;text-align:center">⋯</span><span class="t">更多</span><small>⌄</small></div>
+        </div>
+        <div class="sec"><span class="wsdrop">工作 ⌄ <span class="dot" style="width:6px;height:6px;box-shadow:none"></span></span><span>⊕</span></div>
+        <div class="list">
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="t">Prometheus <small>9</small></span></div>
+          <div class="row on" style="margin-left:22px"><span class="t">Make Prometheus UI feel like …</span><span class="dot" style="width:6px;height:6px;box-shadow:none"></span></div>
+          <div class="row" style="margin-left:22px"><span class="t">续接的会话</span><small>3小时前</small></div>
+          <div class="row" style="margin-left:22px"><span class="t">按照你的判断做产品级别最优解</span><small>前天</small></div>
+          <div class="row" style="margin-left:22px"><span class="t">重启内网Prometheus的hub服务</span><small>3天前</small></div>
+          <div class="row"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span class="t">agentplatform <small>2</small></span></div>
+        </div>
+        <div class="acct2"><div class="av">普<span class="on"></span></div><div class="who"><b>本机</b><span>已连接</span></div><span style="color:var(--fg3)">⇅</span></div>
+        <div class="menu">
+          <div class="row"><svg viewBox="0 0 24 24" style="color:var(--fg3)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="t">设置</span><kbd style="font:11px var(--mono);color:var(--fg3)">Ctrl ,</kbd></div>
+          <div class="row"><svg viewBox="0 0 24 24" style="color:var(--fg3)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span class="t">服务器</span><small>本机 ⌃</small></div>
+          <div class="row"><svg viewBox="0 0 24 24" style="color:var(--fg3)"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span class="t">关于 Prometheus</span><small style="font-family:var(--mono)">v0.34.0-10</small></div>
+          <hr>
+          <div class="row"><svg viewBox="0 0 24 24" style="color:var(--fg3)"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="t">断开连接</span></div>
+        </div>
+      </aside>
+      <div class="main">
+        <div class="title">
+          <div class="name"><span class="dot" title="运行中"></span><span class="ws">Prometheus /</span><span class="nm">Make Prometheus UI feel like OpenAI/Apple products</span><span class="pill">⑂ feat/calm-ui</span></div>
+          <span style="flex:1"></span>
+          <div class="view"><span>简洁</span><span class="on">详细</span></div>
+          <div class="tools">
+            <span class="ib" title="文件变更"><svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 13h6M12 10v6"/></svg></span><i></i>
+            <span class="ib" title="终端"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2"/></svg></span><i></i>
+            <span class="ib" title="更多">⋯</span>
+          </div>
+          <button class="share"><svg viewBox="0 0 24 24"><path d="M4 12v7h16v-7M12 3v12M7 8l5-5 5 5"/></svg>分享</button>
+        </div>
+        <div class="chat"><div class="col">
+          <div class="bubble">现在详细视图似乎只是用来展开步骤了。。</div>
+          <div class="steps">› 已完成 5 个步骤</div>
+          <p class="para">这次我在 SDK 层面确认了原因，也确认了修复有效……</p>
+        </div></div>
+        <div class="col"><div class="composer"><span class="ib">＋</span><span class="ph">向 Agent 下达任务，输入 / 查看命令</span><span class="ib">⤢</span><span class="ib">🎙</span></div>
+        <div class="below"><span>🗀 Prometheus · Claude Code ⌄</span><span>Claude Sonnet ▮▮▯ ⌄ &nbsp; Auto ⌄ &nbsp; ◔ 238.1k / 400k</span></div></div>
+      </div>
+      <!-- pins -->
+      <span class="pin num" style="left:120px;top:14px">1</span>
+      <span class="pin num" style="left:250px;top:62px">2</span>
+      <span class="pin num" style="left:88px;top:198px">3</span>
+      <span class="pin num" style="left:250px;bottom:24px">4</span>
+      <span class="pin num" style="left:282px;top:24px">5</span>
+      <span class="pin num" style="right:300px;top:4px">6</span>
+      <span class="pin num" style="right:200px;top:4px">7</span>
+      <span class="pin num" style="right:70px;top:4px">8</span>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>改了什么</h2>
+    <p class="lead">切到“建议”看效果；蓝色数字对应下面每一条。</p>
+    <p class="nowtext">这是你截图里的样子：顶栏一行小灰字加 4 个同样分量的小图标；侧栏顶部三行（个人/工作、新对话、搜索框），底部三行入口加一行 IP 和版本号。</p>
+    <div class="note"><span class="num">1</span><div><b>左上角放品牌</b><span>火焰标志 + Prometheus，和顶栏同高，收起侧栏的按钮挪到这里。</span></div></div>
+    <div class="note"><span class="num">2</span><div><b>常用入口排成一组</b><span>新对话、搜索、知识库、记忆、更多，同一种样式，带快捷键提示。知识库、记忆、更多从底部挪上来。</span></div></div>
+    <div class="note"><span class="num">3</span><div><b>个人 / 工作 变成小下拉</b><span>放在会话列表标题上，不再占最显眼的一整行；另一边有待看的事时旁边一个小橙点。</span></div></div>
+    <div class="note"><span class="num">4</span><div><b>底部只留账号</b><span>头像、服务器名、连接状态。点开是一个干净的菜单：设置、服务器（可切换平台）、关于和版本、断开连接，全部灰色线条图标，不用彩色表情。</span></div></div>
+    <div class="note"><span class="num">5</span><div><b>标题有状态</b><span>运行中前面一个橙色点；标题加粗变深，工作区变小灰字，分支成浅底胶囊。点击标题可重命名。</span></div></div>
+    <div class="note"><span class="num">6</span><div><b>简洁 / 详细 开关</b><span>代替看不懂的大脑图标，一眼知道现在是哪种视图。</span></div></div>
+    <div class="note"><span class="num">7</span><div><b>工具收进一个胶囊</b><span>文件变更、终端、更多放在同一个浅底容器里，中间细线分隔。</span></div></div>
+    <div class="note"><span class="num">8</span><div><b>分享 作为主按钮</b><span>描边按钮给顶栏一个视觉重心；对话滚到顶栏下面时，顶栏变半透明并出现细线。</span></div></div>
+  </div>
+</div>
+
+<script>
+const set = (v) => {
+  document.body.dataset.view = v;
+  document.getElementById("now").classList.toggle("hidden", v !== "now");
+  document.getElementById("new").classList.toggle("hidden", v !== "new");
+  document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+};
+document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => set(b.dataset.v)));
+set("new");
+</script>
+</body>
+</html>

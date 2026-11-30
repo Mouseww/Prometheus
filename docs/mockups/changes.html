@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prometheus · 文件变更 mockup</title>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --bg:#fff; --side:#f7f7f8; --raise:#f0f0f2; --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.14);
+  --fg:#1d1d1f; --fg2:#5f5f66; --fg3:#9a9aa1; --hover:rgba(0,0,0,.045); --sel:rgba(0,0,0,.07);
+  --add:#e9f6ec; --addg:#d3eeda; --addt:#1a7f37; --del:#fdecec; --delg:#f8d4d4; --delt:#c62828; --acc:#ff5a1f;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { font:14px/1.5 var(--font); color:var(--fg); background:#e9e9ec; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+svg { width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.mk { display:flex; align-items:center; gap:10px; padding:10px 18px; background:#1d1d1f; color:#ddd; font-size:13px; }
+.mk b { color:#fff; } .mk .sp { flex:1; }
+.seg { display:inline-flex; background:#2c2c30; border-radius:8px; padding:2px; }
+.seg button { padding:4px 14px; border-radius:6px; color:#bbb; } .seg button.on { background:#fff; color:#111; }
+.stage { flex:1; display:flex; gap:18px; padding:18px; min-height:0; }
+.notes { width:300px; flex:none; overflow:auto; font-size:13px; color:#333; }
+.notes h2 { margin:0 0 4px; font-size:15px; } .notes p.lead { margin:0 0 14px; color:#777; }
+.note { display:grid; grid-template-columns:22px 1fr; gap:8px; padding:8px; border-radius:9px; }
+.note b { display:block; font-weight:600; } .note span { color:#6b6b72; font-size:12.5px; }
+.num { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#3b82f6; color:#fff; font-size:11px; font-weight:700; }
+.pin { position:absolute; z-index:5; }
+
+.dlg { flex:1; min-width:0; background:var(--bg); border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.08); display:flex; flex-direction:column; overflow:hidden; position:relative; }
+.head { display:flex; align-items:center; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+.head h1 { margin:0; font-size:16px; font-weight:650; }
+.head .sub { color:var(--fg3); font-size:12.5px; }
+.stat { font:12px var(--mono); } .plus { color:var(--addt); } .minus { color:var(--delt); }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:9px; border:1px solid var(--line2); font-size:13px; }
+.btn:hover { background:var(--hover); }
+.btn.pri { background:#1d1d1f; color:#fff; border-color:#1d1d1f; }
+.tog { display:inline-flex; padding:2px; border-radius:9px; background:var(--raise); font-size:12.5px; }
+.tog span { padding:3px 10px; border-radius:7px; color:var(--fg2); } .tog span.on { background:#fff; color:var(--fg); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.ib { display:grid; place-items:center; width:30px; height:30px; border-radius:8px; color:var(--fg2); } .ib:hover { background:var(--hover); }
+.body { flex:1; display:flex; min-height:0; }
+.files { width:270px; flex:none; border-right:1px solid var(--line); background:var(--side); padding:8px; overflow:auto; }
+.ftitle { font-size:12px; color:var(--fg3); padding:6px 8px; display:flex; justify-content:space-between; }
+.f { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; font-size:13px; }
+.f:hover { background:var(--hover); } .f.on { background:var(--sel); }
+.f .n { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.f .n small { color:var(--fg3); margin-left:4px; }
+.badge { font:600 10.5px var(--mono); width:16px; height:16px; border-radius:4px; display:grid; place-items:center; flex:none; }
+.b-a { background:var(--addg); color:var(--addt); } .b-m { background:#fff2d6; color:#a15c00; } .b-d { background:var(--delg); color:var(--delt); }
+.mini { display:flex; gap:1px; } .mini i { width:5px; height:8px; border-radius:1px; background:var(--line2); } .mini i.a { background:#5bb974; } .mini i.d { background:#e57373; }
+.view { flex:1; min-width:0; display:flex; flex-direction:column; }
+.fbar { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); }
+.fbar .path { font-size:13.5px; font-weight:600; } .fbar .path span { color:var(--fg3); font-weight:400; }
+.code { flex:1; overflow:auto; font:12.5px/20px var(--mono); }
+.hunk { display:flex; align-items:center; gap:8px; padding:4px 16px; background:#f4f6fb; color:#5a6b8c; font:12px var(--font); border-block:1px solid var(--line); }
+.ln { display:grid; grid-template-columns:44px 44px 18px 1fr; }
+.ln .g { color:var(--fg3); text-align:right; padding-right:8px; user-select:none; }
+.ln .s { color:var(--fg3); text-align:center; }
+.ln .c { white-space:pre; padding-right:16px; }
+.ln.a { background:var(--add); } .ln.a .g { background:var(--addg); color:var(--addt); } .ln.a .s { color:var(--addt); }
+.ln.d { background:var(--del); } .ln.d .g { background:var(--delg); color:var(--delt); } .ln.d .s { color:var(--delt); }
+.ln.a .c mark { background:#a8dfb5; color:inherit; border-radius:2px; } .ln.d .c mark { background:#f3b4b4; color:inherit; border-radius:2px; }
+.k { color:#a626a4; } .s1 { color:#50a14f; } .t1 { color:#986801; } .cm { color:#a0a1a7; font-style:italic; }
+.fold { display:flex; align-items:center; gap:8px; padding:5px 16px; color:#5a6b8c; font:12px var(--font); background:#fafbfd; border-block:1px solid var(--line); }
+.fold:hover { background:#f0f3fa; }
+.newfile { margin:18px 16px; border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; align-items:center; gap:12px; background:var(--side); }
+.newfile b { display:block; } .newfile span { color:var(--fg3); font-size:12.5px; }
+.foot { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--line); background:var(--side); }
+.foot .sp { flex:1; }
+.hidden { display:none !important; }
+#v-mod.hidden, #v-new.hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="mk"><b>文件变更</b><span>· 对照你截图里的现状</span><span class="sp"></span>
+  <div class="seg"><button data-v="mod" class="on">改动的文件</button><button data-v="new">新文件</button></div></div>
+<div class="stage">
+  <div class="dlg">
+    <div class="head">
+      <div><h1>本对话改了 3 个文件</h1><div class="sub">相对上次提交 · <span class="stat plus">+312</span> <span class="stat minus">−41</span></div></div>
+      <span style="flex:1"></span>
+      <div class="tog"><span class="on">合并</span><span>左右对照</span></div>
+      <span class="ib" title="自动换行"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h15a3 3 0 0 1 0 6h-4m0 0 2-2m-2 2 2 2M3 18h7"/></svg></span>
+      <span class="ib" title="关闭">✕</span>
+    </div>
+    <div class="body">
+      <aside class="files">
+        <div class="ftitle"><span>3 个文件</span><span>按目录 ⌄</span></div>
+        <div class="f on" data-f="mod"><span class="badge b-m">M</span><span class="n">TitleBar.tsx<small>components</small></span><span class="mini"><i class="a"></i><i class="a"></i><i class="a"></i><i class="d"></i><i></i></span></div>
+        <div class="f" data-f="new"><span class="badge b-a">A</span><span class="n">chrome.html<small>docs/mockups</small></span><span class="mini"><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i></span></div>
+        <div class="f"><span class="badge b-d">D</span><span class="n">SpaceSwitcher.old.tsx<small>components</small></span><span class="mini"><i class="d"></i><i class="d"></i><i></i><i></i><i></i></span></div>
+      </aside>
+      <section class="view">
+        <!-- modified file -->
+        <div id="v-mod" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="fbar"><span class="badge b-m">M</span><span class="path"><span>apps/web/src/components/</span>TitleBar.tsx</span><span class="stat plus">+28</span><span class="stat minus">−6</span><span style="flex:1"></span><button class="btn">在编辑器中打开</button><button class="btn">还原此文件</button></div>
+          <div class="code">
+            <div class="fold">⌃ 展开上方 260 行</div>
+            <div class="hunk">function SessionTools()</div>
+            <div class="ln"><span class="g">261</span><span class="g">261</span><span class="s"></span><span class="c">	<span class="k">const</span> session = useStore((s) =&gt; s.session);</span></div>
+            <div class="ln"><span class="g">262</span><span class="g">262</span><span class="s"></span><span class="c">	<span class="k">if</span> (!session) <span class="k">return</span> <span class="k">null</span>;</span></div>
+            <div class="ln d"><span class="g">263</span><span class="g"></span><span class="s">−</span><span class="c">		&lt;div className=<span class="s1">"flex items-center <mark>gap-1</mark>"</span>&gt;</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">263</span><span class="s">+</span><span class="c">		&lt;div className=<span class="s1">"flex items-center <mark>gap-2</mark>"</span>&gt;</span></div>
+            <div class="ln d"><span class="g">270</span><span class="g"></span><span class="s">−</span><span class="c">			&lt;ChangesToggle /&gt;</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">270</span><span class="s">+</span><span class="c">			&lt;ViewSwitch /&gt;</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">271</span><span class="s">+</span><span class="c">			<span class="cm">{/* The tools as one capsule */}</span></span></div>
+            <div class="ln a"><span class="g"></span><span class="g">272</span><span class="s">+</span><span class="c">			&lt;div className=<span class="s1">"flex items-center gap-0.5 rounded-[10px] bg-ink-850"</span>&gt;</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">273</span><span class="s">+</span><span class="c">				&lt;ChangesToggle /&gt;</span></div>
+            <div class="ln"><span class="g">271</span><span class="g">274</span><span class="s"></span><span class="c">			&lt;TerminalToggle /&gt;</span></div>
+            <div class="fold">⌄ 展开 48 行未改动的代码</div>
+            <div class="hunk">export function TitleBar()</div>
+            <div class="ln"><span class="g">330</span><span class="g">356</span><span class="s"></span><span class="c">		<span class="k">const</span> plain = Boolean(ws) &amp;&amp; !session?.worktree;</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">357</span><span class="s">+</span><span class="c">		{session?.isStreaming &amp;&amp; &lt;span className=<span class="s1">"size-2 animate-breathe rounded-full"</span> /&gt;}</span></div>
+            <div class="ln"><span class="g">331</span><span class="g">358</span><span class="s"></span><span class="c">		&lt;span className=<span class="s1">"truncate font-semibold"</span>&gt;</span></div>
+            <div class="fold">⌄ 展开下方 52 行</div>
+          </div>
+        </div>
+        <!-- new file -->
+        <div id="v-new" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+          <div class="fbar"><span class="badge b-a">A</span><span class="path"><span>docs/mockups/</span>chrome.html</span><span class="stat plus">+265</span><span style="flex:1"></span><button class="btn">在浏览器中预览</button><button class="btn">在编辑器中打开</button><button class="btn">删除此文件</button></div>
+          <div class="newfile"><svg viewBox="0 0 24 24" style="width:22px;height:22px;color:var(--addt)"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg><div><b>新文件 · 265 行 · HTML</b><span>整个文件都是新加的，下面按普通代码显示，不再整片标绿。</span></div></div>
+          <div class="code">
+            <div class="ln"><span class="g"></span><span class="g">1</span><span class="s"></span><span class="c">&lt;!doctype html&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">2</span><span class="s"></span><span class="c">&lt;<span class="k">html</span> <span class="t1">lang</span>=<span class="s1">"zh-CN"</span>&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">3</span><span class="s"></span><span class="c">&lt;<span class="k">head</span>&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">4</span><span class="s"></span><span class="c">&lt;<span class="k">meta</span> <span class="t1">charset</span>=<span class="s1">"UTF-8"</span> /&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">5</span><span class="s"></span><span class="c">&lt;<span class="k">title</span>&gt;Prometheus · 顶栏与侧栏 mockup&lt;/<span class="k">title</span>&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">6</span><span class="s"></span><span class="c">&lt;<span class="k">style</span>&gt;</span></div>
+            <div class="ln"><span class="g"></span><span class="g">7</span><span class="s"></span><span class="c"><span class="t1">:root</span> {</span></div>
+            <div class="ln"><span class="g"></span><span class="g">8</span><span class="s"></span><span class="c">  <span class="t1">--font</span>: -apple-system, BlinkMacSystemFont, <span class="s1">"Segoe UI"</span>, …;</span></div>
+            <div class="fold">⌄ 显示其余 257 行</div>
+          </div>
+        </div>
+        <div class="foot"><span style="color:var(--fg3);font-size:12.5px">↑ ↓ 切换文件 · 改动来自本对话</span><span class="sp"></span><button class="btn">全部还原</button><button class="btn pri">提交这些改动…</button></div>
+      </section>
+    </div>
+    <span class="pin num" style="left:18px;top:6px">1</span>
+    <span class="pin num" style="left:auto;right:110px;top:6px">2</span>
+    <span class="pin num" style="left:200px;top:96px">3</span>
+    <span class="pin num" style="left:290px;top:124px">4</span>
+    <span class="pin num" style="left:290px;top:160px">5</span>
+    <span class="pin num" style="left:290px;top:250px">6</span>
+    <span class="pin num" style="right:250px;top:124px">7</span>
+    <span class="pin num" style="right:110px;bottom:12px">8</span>
+  </div>
+  <div class="notes">
+    <h2>改了什么</h2>
+    <p class="lead">右上角切换“改动的文件”和“新文件”两种情况。</p>
+    <div class="note"><span class="num">1</span><div><b>标题说人话</b><span>“本对话改了 3 个文件”，下面是“相对上次提交”和总增删，不再写 HEAD。</span></div></div>
+    <div class="note"><span class="num">2</span><div><b>合并 / 左右对照、自动换行</b><span>长行不再被截断看不到；需要时可以左右对照着看。</span></div></div>
+    <div class="note"><span class="num">3</span><div><b>文件列表一眼看出变化</b><span>新增 A、修改 M、删除 D 用彩色小标；右边一条小色块表示增删比例。</span></div></div>
+    <div class="note"><span class="num">4</span><div><b>去掉 git 原始信息</b><span>diff --git、index、---/+++ 这些行不再显示；顶部只留路径和增删数。</span></div></div>
+    <div class="note"><span class="num">5</span><div><b>行号 + 所在函数</b><span>左边两列行号（改前 / 改后）；每段改动前写出它在哪个函数里，代替 @@ -0,0 +1,265 @@。</span></div></div>
+    <div class="note"><span class="num">6</span><div><b>未改动的代码折起来</b><span>“展开 48 行未改动的代码”，需要时点开；改动行里具体变了的字会再加深标出。</span></div></div>
+    <div class="note"><span class="num">7</span><div><b>每个文件能直接处理</b><span>在编辑器中打开、还原此文件；新文件是在浏览器中预览、删除此文件。</span></div></div>
+    <div class="note"><span class="num">8</span><div><b>新文件不再整片标绿</b><span>新文件顶上一张说明卡（新文件 · 265 行 · HTML），下面按普通带高亮的代码显示，长文件只先显示开头。底部有全部还原和提交。</span></div></div>
+  </div>
+</div>
+<script>
+const set = (v) => {
+  document.getElementById("v-mod").classList.toggle("hidden", v !== "mod");
+  document.getElementById("v-new").classList.toggle("hidden", v !== "new");
+  document.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".f[data-f]").forEach((f) => f.classList.toggle("on", f.dataset.f === v));
+};
+document.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => set(b.dataset.v)));
+document.querySelectorAll(".f[data-f]").forEach((f) => (f.onclick = () => set(f.dataset.f)));
+</script>
+</body>
+</html>

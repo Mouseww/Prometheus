@@ -112,7 +112,8 @@ export function ContextMeter() {
 	const [starting, setStarting] = useState(false);
 	const { summary, live } = useSpeed();
 	const stats = session?.stats;
-	if (!session || !stats) return null;
+	// A fresh conversation has nothing to show yet: an empty ring is noise.
+	if (!session || !stats || !(stats.contextTokens > 0)) return null;
 
 	const window_ = stats.contextWindow;
 	const used = stats.contextTokens;

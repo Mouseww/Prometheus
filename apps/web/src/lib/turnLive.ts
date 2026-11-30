@@ -34,7 +34,7 @@ export type AssistantMessageLike = { stopReason?: string; content: AssistantBloc
  * closing answer stays. History pages often end on a tool call (no trailing text on
  * the last message); those must still fold, or lazy-loaded turns explode open.
  */
-export function turnPresentation(group: AssistantMessageLike[], live: boolean): {
+export function turnPresentation(group: AssistantMessageLike[], live: boolean, countThinking = true): {
 	fold: boolean;
 	/** `group` index of the message that holds the visible answer. */
 	finalMessage: number;
@@ -62,7 +62,7 @@ export function turnPresentation(group: AssistantMessageLike[], live: boolean): 
 	group.forEach((msg, gi) => {
 		msg.content.forEach((b, i) => {
 			if (!b || (gi === finalMessage && i === finalAt)) return;
-			if (b.type === "toolCall" || (b.type === "thinking" && b.thinking?.trim()) || (b.type === "text" && b.text?.trim())) steps++;
+			if (b.type === "toolCall" || (countThinking && b.type === "thinking" && b.thinking?.trim()) || (b.type === "text" && b.text?.trim())) steps++;
 		});
 	});
 	return { fold: !live && !failed && steps > 0, finalMessage, finalAt, steps };

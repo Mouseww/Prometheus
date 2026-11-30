@@ -3,15 +3,16 @@ import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Brain, Check, Eye, ChevronDown, ChevronRight, CircleAlert, Copy, GitBranch, LoaderCircle, Pencil, RotateCcw, Target, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDirective, type SavedAttachment, splitAttachmentNote, stripGoalStatus, type ToolCallContent, type ToolResultMessage, type UserMessage, withAttachmentNote } from "@prometheus/protocol";
 import { FileText } from "lucide-react";
 import { DownloadButton } from "./FileDownloadButton.tsx";
 import { formatSize } from "../lib/attachments.ts";
-import { cacheRate, fmtPercent, fmtTokens } from "../lib/format.ts";
+import { cacheRate, fmtClock, fmtPercent, fmtTokens } from "../lib/format.ts";
 import { speedTracker } from "../lib/speed.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { imagesOf } from "../lib/images.ts";
+import { usePrefs } from "../lib/prefs.ts";
 import { deleteMessage, editMessage, fetchToolResult, forkMessage, openFile, pluginActive, retryMessage, type ToolRun, toast, useStore } from "../lib/store.ts";
 import { assistantTurnLive, turnPresentation } from "../lib/turnLive.ts";
 import { ImageStrip } from "./ImageStrip.tsx";
@@ -42,9 +43,39 @@ const M = defineMessages({
 		statOut: "输出 {n}",
 		statCache: "缓存命中 {r}",
 		statTtft: "首字 {v}",
+		statDone: "完成于 {v}",
 		statTitle: "这一轮回答的用量（含工具调用产生的多次模型请求）；速度从第一个字出来开始计，只统计流式输出",
 		thinking: "思考过程",
 		stepsDone: "已完成 {n} 个步骤",
+		toolsRan: "已运行 {n} 个命令",
+		toolsRunning: "正在运行 {n} 个命令",
+		toolsFailed: "，{n} 个失败",
+		toolRead: "读取 {x}",
+		toolWrite: "写入 {x}",
+		toolEdit: "修改 {x}",
+		toolSearch: "搜索 {x}",
+		toolFind: "查找 {x}",
+		toolFetch: "访问 {x}",
+		toolRun: "运行 {x}",
+		toolRunBare: "运行命令",
+		cmdView: "查看 {x}",
+		cmdSearch: "搜索 {x}",
+		cmdList: "查看目录 {x}",
+		cmdGit: "Git：{x}",
+		cmdTypecheck: "检查类型",
+		cmdTest: "运行测试",
+		cmdBuild: "构建项目",
+		cmdLint: "检查代码规范",
+		cmdInstall: "安装依赖",
+		cmdScriptEdit: "修改 {x}",
+		cmdScript: "运行脚本处理文件",
+		cmdDelete: "删除 {x}",
+		cmdMove: "移动 {x}",
+		cmdCopy: "复制 {x}",
+		cmdMkdir: "创建目录 {x}",
+		cmdFetch: "请求 {x}",
+		toolTodo: "更新任务清单",
+		toolOther: "使用 {x}",
 		chars: "{n} 字",
 		aborted: "— 已中断",
 		compacted: "上下文已压缩",
@@ -71,9 +102,39 @@ const M = defineMessages({
 		statOut: "out {n}",
 		statCache: "cache hit {r}",
 		statTtft: "first token {v}",
+		statDone: "Done {v}",
 		statTitle: "Usage of this answer (all model calls it made, tool rounds included). Speed is timed from the first token and only for streamed replies",
 		thinking: "Thoughts",
 		stepsDone: "{n} steps completed",
+		toolsRan: "Ran {n} commands",
+		toolsRunning: "Running {n} commands",
+		toolsFailed: ", {n} failed",
+		toolRead: "Read {x}",
+		toolWrite: "Wrote {x}",
+		toolEdit: "Edited {x}",
+		toolSearch: "Searched {x}",
+		toolFind: "Found {x}",
+		toolFetch: "Fetched {x}",
+		toolRun: "Ran {x}",
+		toolRunBare: "Ran a command",
+		cmdView: "Looked at {x}",
+		cmdSearch: "Searched for {x}",
+		cmdList: "Listed {x}",
+		cmdGit: "Git: {x}",
+		cmdTypecheck: "Checked types",
+		cmdTest: "Ran the tests",
+		cmdBuild: "Built the project",
+		cmdLint: "Linted the code",
+		cmdInstall: "Installed dependencies",
+		cmdScriptEdit: "Edited {x}",
+		cmdScript: "Ran a script on the files",
+		cmdDelete: "Deleted {x}",
+		cmdMove: "Moved {x}",
+		cmdCopy: "Copied {x}",
+		cmdMkdir: "Created folder {x}",
+		cmdFetch: "Requested {x}",
+		toolTodo: "Updated the task list",
+		toolOther: "Used {x}",
 		chars: "{n} chars",
 		aborted: "— Stopped",
 		compacted: "Context compacted",
@@ -226,9 +287,95 @@ function argSummary(name: string, args: Record<string, unknown> | undefined): st
 	return raw.length > 90 ? `${raw.slice(0, 90)}…` : raw;
 }
 
+const trim = (v: string, n = 80) => {
+	const one = v.replace(/\s+/g, " ").trim();
+	return one.length > n ? `${one.slice(0, n)}…` : one;
+};
+/** Messages that draw nothing of their own (tool results, hook notes, shell echoes): they must not split one turn into several. */
+const quiet = (role: string | undefined) => role === "toolResult" || role === "custom" || role === "bashExecution" || role === "branchSummary";
+const baseName = (p: string) => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
+
+type Say = (k: "toolRun" | "cmdView" | "cmdSearch" | "cmdList" | "cmdGit" | "cmdTypecheck" | "cmdTest" | "cmdBuild" | "cmdLint" | "cmdInstall" | "cmdScriptEdit" | "cmdScript" | "cmdDelete" | "cmdMove" | "cmdCopy" | "cmdMkdir" | "cmdFetch", v: Record<string, string | number>) => string;
+
+/** A shell command in words: what it does to which file, instead of the command line itself. Falls back to "Ran …". */
+function describeCommand(t: Say, command: string): string {
+	// Setup steps (`cd dir &&`, `export X=1;`) say nothing about the purpose; look at the real work.
+	const steps = command.split(/\s*(?:&&|;|\n)\s*/).map((x) => x.trim()).filter(Boolean);
+	const real = steps.filter((x) => !/^(cd|export|set|source|pushd|popd)\b/.test(x));
+	const main = (real[0] ?? steps[0] ?? command).split(/\s*\|\s*/)[0] ?? command;
+	const words = main.match(/"[^"]*"|'[^']*'|\S+/g)?.map((w) => w.replace(/^['"]|['"]$/g, "")) ?? [];
+	const prog = (words[0] ?? "").replace(/^.*[\/]/, "").replace(/\.exe$/i, "");
+	const rest = words.slice(1);
+	const operands = rest.filter((w) => !w.startsWith("-"));
+	const lastFile = [...operands].reverse().find((w) => /[\/.]/.test(w) && !/^\d+(,\d+)?p?$/.test(w));
+	const file = lastFile ? baseName(lastFile) : "";
+	if (["cat", "head", "tail", "less", "type", "bat"].includes(prog) && file) return t("cmdView", { x: file });
+	if (prog === "sed" && file && rest.includes("-n")) return t("cmdView", { x: file });
+	if (["grep", "rg", "ag", "findstr"].includes(prog)) {
+		const pattern = operands[0];
+		if (pattern) return t("cmdSearch", { x: trim(pattern, 40) });
+	}
+	if (["ls", "dir", "tree", "find", "fd"].includes(prog)) return t("cmdList", { x: file || trim(operands[0] ?? ".", 40) });
+	if (prog === "git") {
+		const sub = rest.find((w) => !w.startsWith("-")) ?? "";
+		const named: Record<string, string> = { status: "status", diff: "diff", log: "log", show: "show", add: "add", commit: "commit", push: "push", pull: "pull", checkout: "checkout", switch: "switch", branch: "branch", stash: "stash", merge: "merge", rebase: "rebase", tag: "tag" };
+		if (named[sub]) return t("cmdGit", { x: named[sub] });
+	}
+	const script = rest.join(" ");
+	if (["pnpm", "npm", "yarn", "bun", "npx", "pnpx"].includes(prog)) {
+		if (/\b(typecheck|tsc|type-check)\b/.test(script)) return t("cmdTypecheck", {});
+		if (/\b(vitest|jest|test)\b/.test(script)) return t("cmdTest", {});
+		if (/\b(build|bundle)\b/.test(script)) return t("cmdBuild", {});
+		if (/\b(lint|eslint|biome|prettier)\b/.test(script)) return t("cmdLint", {});
+		if (/\b(install|add|i)\b/.test(rest[0] ?? "")) return t("cmdInstall", {});
+	}
+	if (["tsc"].includes(prog)) return t("cmdTypecheck", {});
+	if (["vitest", "jest", "pytest"].includes(prog)) return t("cmdTest", {});
+	if (["rm", "del", "rmdir"].includes(prog) && file) return t("cmdDelete", { x: file });
+	if (["mv", "move", "ren"].includes(prog) && file) return t("cmdMove", { x: file });
+	if (["cp", "copy"].includes(prog) && file) return t("cmdCopy", { x: file });
+	if (prog === "mkdir" && operands[0]) return t("cmdMkdir", { x: baseName(operands[0]) });
+	if (["curl", "wget"].includes(prog)) {
+		const url = operands.find((w) => /^https?:/.test(w));
+		if (url) return t("cmdFetch", { x: trim(url, 50) });
+	}
+	if (["python", "python3", "py", "node", "perl", "ruby"].includes(prog)) {
+		// An inline script (heredoc or -c) that names a file is an edit of that file.
+		const named = /['"]([^'"\s]+\.[a-z]{1,5})['"]/i.exec(command);
+		if (named?.[1]) return t("cmdScriptEdit", { x: baseName(named[1]) });
+		if (/<<|\s-c\s|\s-e\s/.test(command)) return t("cmdScript", {});
+	}
+	return t("toolRun", { x: trim(main, 70) });
+}
+
+/** One readable line for a tool call: the model's own description when it gave one, else built from the tool and its arguments. */
+function describeTool(t: (k: "toolRead" | "toolWrite" | "toolEdit" | "toolSearch" | "toolFind" | "toolFetch" | "toolRun" | "toolRunBare" | "toolTodo" | "toolOther" | "cmdView" | "cmdSearch" | "cmdList" | "cmdGit" | "cmdTypecheck" | "cmdTest" | "cmdBuild" | "cmdLint" | "cmdInstall" | "cmdScriptEdit" | "cmdScript" | "cmdDelete" | "cmdMove" | "cmdCopy" | "cmdMkdir" | "cmdFetch", v: Record<string, string | number>) => string, name: string, args: Record<string, unknown> | undefined): string {
+	const str = (k: string) => (typeof args?.[k] === "string" ? (args[k] as string) : "");
+	const own = str("description");
+	if (own) return trim(own, 100);
+	const path = str("path") || str("file_path");
+	const n = name.toLowerCase();
+	if (n === "read" && path) return t("toolRead", { x: baseName(path) });
+	if (n === "write" && path) return t("toolWrite", { x: baseName(path) });
+	if ((n === "edit" || n === "multiedit") && path) return t("toolEdit", { x: baseName(path) });
+	if ((n === "grep" || n === "search") && (str("pattern") || str("query"))) return t("toolSearch", { x: trim(str("pattern") || str("query"), 50) });
+	if ((n === "find" || n === "glob" || n === "ls") && (str("pattern") || path)) return t("toolFind", { x: trim(str("pattern") || path, 50) });
+	if (n === "web_search" && str("query")) return t("toolSearch", { x: trim(str("query"), 50) });
+	if ((n === "webfetch" || n === "web_fetch" || n === "fetch") && str("url")) return t("toolFetch", { x: trim(str("url"), 60) });
+	if ((n === "bash" || n === "shell") && str("command")) return describeCommand(t, str("command"));
+	if (n === "bash" || n === "shell") return t("toolRunBare", {});
+	if (n === "todo_write" || n === "todowrite" || n === "update_plan") return t("toolTodo", {});
+	// Never show raw arguments here; they open underneath the row.
+	const mcp = /^mcp__(.+?)__(.+)$/.exec(name);
+	return t("toolOther", { x: (mcp ? `${mcp[1]} · ${mcp[2]}` : name).replace(/[_-]+/g, " ") });
+}
+
 function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 	const t = useT(M);
-	const [open, setOpen] = useState(false);
+	const detailed = usePrefs((p) => p.showThinking);
+	const [open, setOpen] = useState(detailed);
+	// Flipping the view mode applies to blocks already on screen too.
+	useEffect(() => setOpen(detailed), [detailed]);
 	return (
 		<div className="rounded-xl bg-ink-850">
 			<button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-3 py-2 text-xs text-ink-400 hover:text-ink-200">
@@ -244,6 +391,27 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 	);
 }
 
+/**
+ * Shows the "thinking" line only once it has been wanted for a moment, and keeps it a moment after it is not: between
+ * two tool rounds the state flips within milliseconds, and the line popping in and out made the page jump.
+ */
+function PonderingGate({ show }: { show: boolean }) {
+	const [shown, setShown] = useState(false);
+	useEffect(() => {
+		const id = setTimeout(() => setShown(show), show ? 350 : 500);
+		return () => clearTimeout(id);
+	}, [show]);
+	// Always mounted and out of the flow: hiding only fades the text, and whatever arrives next is laid out over this row
+	// instead of the row being added and removed (which moved the page up and down).
+	return (
+		<div className="relative h-0" aria-hidden={!shown}>
+			<div className={clsx("absolute top-0 left-0 transition-opacity duration-200", shown ? "opacity-100" : "pointer-events-none opacity-0")}>
+				<Pondering />
+			</div>
+		</div>
+	);
+}
+
 /** Shown from the moment a prompt is sent until the first token arrives, so the UI never looks idle. */
 function Pondering() {
 	const t = useT(M);
@@ -251,23 +419,6 @@ function Pondering() {
 		<div role="status" className="flex items-center gap-2 text-sm">
 			<LoaderCircle className="size-3.5 animate-spin text-ember-400" />
 			<span className="thinking-shimmer">{t("thinkingLive")}</span>
-		</div>
-	);
-}
-
-/** The assistant's mark: just the flame, in the current accent ramp (no badge behind it). */
-function Avatar() {
-	return (
-		<div className="mt-0.5 grid size-6 shrink-0 place-items-center" aria-hidden>
-			<svg viewBox="7 2 18 24" className="h-5 w-4">
-				<defs>
-					<linearGradient id="msg-flame" x1="0" y1="1" x2="0" y2="0">
-						<stop offset="0" style={{ stopColor: "var(--color-ember-500)" }} />
-						<stop offset="1" style={{ stopColor: "var(--flame-tip, var(--color-ember-200))" }} />
-					</linearGradient>
-				</defs>
-				<path d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" fill="url(#msg-flame)" />
-			</svg>
 		</div>
 	);
 }
@@ -285,14 +436,13 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	const cwd = useStore((s) => s.session?.cwd ?? "");
 	const filePath = ["read", "write", "edit"].includes(call.name) && typeof call.arguments?.path === "string" ? call.arguments.path : undefined;
 	return (
-		// A step is one quiet line (status, tool, argument); its input and output open underneath on demand.
-		<div className={clsx("tool-step min-w-0 rounded-lg transition-colors [.tool-step+&]:-mt-2.5", open && "bg-ink-900/60")}>
-			<button type="button" onClick={() => setOpen(!open)} className="group/step flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-ink-900/60">
+		// A row of the tool list: status and a readable description; the raw call opens underneath on demand.
+		<div className="min-w-0">
+			<button type="button" onClick={() => setOpen(!open)} title={`${call.name || run?.toolName}  ${argSummary(call.name, call.arguments)}`} className="group/step flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2 text-left transition-colors hover:bg-ink-900/60">
 				<span className={clsx("grid size-4 shrink-0 place-items-center", status === "running" ? "text-ink-300" : status === "error" ? "text-rose-400" : "text-ink-500")}>
 					{status === "running" ? <LoaderCircle className="size-3.5 animate-spin" /> : status === "error" ? <CircleAlert className="icon-pop size-3.5" /> : <Check className="icon-pop size-3.5" />}
 				</span>
-				<span className={clsx("shrink-0 font-mono text-xs", status === "error" ? "text-rose-400" : "text-ink-300")}>{call.name || run?.toolName}</span>
-				<span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-500">{argSummary(call.name, call.arguments)}</span>
+				<span className={clsx("min-w-0 flex-1 truncate text-sm", status === "error" ? "text-rose-400" : "text-ink-400")}>{describeTool(t, call.name || run?.toolName || "", call.arguments)}</span>
 				{filePath && status === "done" && <DownloadButton path={filePath} />}
 				{viewer && filePath && (
 					<span
@@ -310,10 +460,10 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 					</span>
 				)}
 				{run?.durationMs !== undefined && <span className="shrink-0 font-mono text-xs text-ink-600">{(run.durationMs / 1000).toFixed(1)}s</span>}
-				<ChevronRight className={clsx("size-3.5 shrink-0 text-ink-600 opacity-0 transition group-hover/step:opacity-100", open && "rotate-90 opacity-100")} />
+				<ChevronRight className={clsx("size-3.5 shrink-0 text-ink-500 transition-transform", open && "rotate-90")} />
 			</button>
 			<Collapse open={open}>
-				<div className="space-y-2 px-2 pt-1 pb-2">
+				<div className="space-y-2 px-3.5 pt-1 pb-3">
 					<pre className="max-h-[35dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-xs text-ink-300 md:max-h-48">{JSON.stringify(call.arguments, null, 2)}</pre>
 					{output && <pre className="max-h-[45dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-xs break-words whitespace-pre-wrap text-ink-300 md:max-h-80">{output}</pre>}
 					{cut > 0 && (
@@ -341,6 +491,32 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	);
 }
 
+/** A run of tool calls as one bordered list under a one-line summary, like a checklist of what the agent did. */
+function ToolGroup({ rows, calls, tools, results, headless = false, followed = false }: { rows: React.ReactNode[]; calls: ToolCallContent[]; tools: Record<string, ToolRun>; results: Map<string, ToolResultMessage>; headless?: boolean; followed?: boolean }) {
+	const t = useT(M);
+	// Open while the agent is still working; once it moves on to say something, the list folds away.
+	const [open, setOpen] = useState(!followed);
+	useEffect(() => {
+		if (followed) setOpen(false);
+	}, [followed]);
+	const states = calls.map((c) => tools[c.id]?.status ?? (results.get(c.id) ? (results.get(c.id)?.isError ? "error" : "done") : "running"));
+	const running = states.includes("running");
+	const failed = states.filter((x) => x === "error").length;
+	const list = <div className="divide-y divide-ink-800/80 overflow-hidden rounded-xl border hairline">{rows}</div>;
+	// Inside the folded "steps completed" row a second summary line would only repeat it.
+	if (headless) return list;
+	return (
+		<div className="min-w-0">
+			<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mb-1.5 flex items-center gap-1.5 py-0.5 text-left text-sm text-ink-400 transition-colors hover:text-ink-100">
+				{running && <LoaderCircle className="size-3.5 animate-spin" />}
+				<span>{running ? t("toolsRunning", { n: calls.length }) : t("toolsRan", { n: calls.length })}{failed > 0 && t("toolsFailed", { n: failed })}</span>
+				<ChevronDown className={clsx("size-3.5 transition-transform", !open && "-rotate-90")} />
+			</button>
+			<Collapse open={open}>{list}</Collapse>
+		</div>
+	);
+}
+
 type BlockMode = "all" | "steps" | "final";
 
 function AssistantBlock({
@@ -359,26 +535,64 @@ function AssistantBlock({
 	finalAt?: number;
 }) {
 	const t = useT(M);
+	const detailed = usePrefs((p) => p.showThinking);
 	const last = message.content.length - 1;
+	// Consecutive plain tool calls form one list; thinking, text, subagents and delegations break it.
+	const renderBlocks = () => {
+		const out: React.ReactNode[] = [];
+		let run: { call: ToolCallContent; key: string | number }[] = [];
+		// Thinking of the current stretch (up to the next text the agent writes): shown together, ahead of that stretch's tool list.
+		let held: React.ReactNode[] = [];
+		const flush = () => {
+			out.push(...held);
+			held = [];
+			if (run.length === 0) return;
+			const rows = run;
+			run = [];
+			out.push(<ToolGroup key={`g${rows[0]?.key}`} rows={rows.map((r) => <ToolCard key={r.key} call={r.call} run={tools[r.call.id]} result={results.get(r.call.id)} />)} calls={rows.map((r) => r.call)} tools={tools} results={results} headless={mode === "steps"} />);
+		};
+		message.content.forEach((block, i) => {
+			if (!block) return;
+			if (mode === "steps" && i === finalAt) return;
+			if (mode === "final" && i !== finalAt) return;
+			if (block.type === "toolCall") {
+				const card = <ToolCard key={block.id || i} call={block} run={tools[block.id]} result={results.get(block.id)} />;
+				if (block.name === "subagent") {
+					flush();
+					out.push(<SubagentCard key={block.id || i} callId={block.id} fallback={card} />);
+					return;
+				}
+				const delegation = block.name === "assistant_delegate" ? delegationOf(results.get(block.id)) : undefined;
+				if (delegation) {
+					flush();
+					out.push(<DelegationCard key={block.id || i} card={delegation} fallback={card} />);
+					return;
+				}
+				run.push({ call: block, key: block.id || i });
+				return;
+			}
+			// Empty thinking or text renders nothing, so it must not split a run of tool calls either.
+			if (block.type === "thinking" ? !block.thinking.trim() : !stripGoalStatus(block.text).trim()) return;
+			if (block.type === "thinking") {
+				// The calm view leaves thinking out. The detailed one gathers it: thinking 1, command, thinking 2, command reads as
+				// thinking 1, thinking 2, then one list of both commands; text written in between still starts a new stretch.
+				if (detailed) held.push(<ThinkingBlock key={i} text={block.thinking} live={live && i === last} />);
+				return;
+			}
+			flush();
+			out.push(
+				<div key={i} className={clsx(live && i === last && "caret")}>
+					<Markdown text={stripGoalStatus(block.text)} />
+				</div>,
+			);
+		});
+		flush();
+		// A list of tool calls folds as soon as anything follows it (the agent has moved on to say or do something else).
+		return out.map((node, i) => (isValidElement(node) && node.type === ToolGroup && i < out.length - 1 ? cloneElement(node as React.ReactElement<{ followed?: boolean }>, { followed: true }) : node));
+	};
 	return (
 		<div className="space-y-3">
-			{message.content.map((block, i) => {
-				if (!block) return null;
-				if (mode === "steps" && i === finalAt) return null;
-				if (mode === "final" && i !== finalAt) return null;
-				if (block.type === "thinking") return block.thinking.trim() ? <ThinkingBlock key={i} text={block.thinking} live={live && i === last} /> : null;
-				if (block.type === "toolCall") {
-					const card = <ToolCard key={block.id || i} call={block} run={tools[block.id]} result={results.get(block.id)} />;
-					if (block.name === "subagent") return <SubagentCard key={block.id || i} callId={block.id} fallback={card} />;
-					const delegation = block.name === "assistant_delegate" ? delegationOf(results.get(block.id)) : undefined;
-					return delegation ? <DelegationCard key={block.id || i} card={delegation} fallback={card} /> : card;
-				}
-				return (
-					<div key={i} className={clsx(live && i === last && "caret")}>
-						<Markdown text={stripGoalStatus(block.text)} />
-					</div>
-				);
-			})}
+			{renderBlocks()}
 			{live && message.content.length === 0 && <Pondering />}
 			{mode !== "steps" && message.stopReason === "error" && message.errorMessage && (
 				<div className="rounded-lg border border-rose-400/25 bg-rose-400/8 px-3 py-2 min-w-0 text-sm break-words whitespace-pre-wrap text-rose-400 [overflow-wrap:anywhere]">{message.errorMessage}</div>
@@ -438,7 +652,9 @@ function TurnStats({ group, sessionId }: { group: { message: AssistantMessage; i
 	}
 	if (input + output + reasoning + cacheRead + cacheWrite === 0) return null;
 	const hit = cacheRate({ input, cacheRead, cacheWrite });
+	const finishedAt = group[group.length - 1]?.message.timestamp;
 	const parts = [
+		...(finishedAt ? [t("statDone", { v: fmtClock(finishedAt) })] : []),
 		// `input` alone is newly billed prompt tokens; the cached prefix is billed separately and shows up as the hit
 		// rate. Merging the two under one "input" label made a long conversation look like it burned that many fresh
 		// tokens, which is why the numbers read as far too high.
@@ -451,8 +667,11 @@ function TurnStats({ group, sessionId }: { group: { message: AssistantMessage; i
 	];
 	return (
 		<div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-ink-500" title={t("statTitle")}>
-			{parts.map((p) => (
-				<span key={p}>{p}</span>
+			{/* Only the finish time stays visible; the numbers appear while the pointer is over this reply (always on touch screens). */}
+			{parts.map((p, i) => (
+				<span key={p} className={clsx(finishedAt && i > 0 && "hidden group-hover/msg:inline nohover:inline")}>
+					{p}
+				</span>
 			))}
 		</div>
 	);
@@ -518,8 +737,10 @@ function TurnBody({
 	results: Map<string, ToolResultMessage>;
 }) {
 	const t = useT(M);
-	const [open, setOpen] = useState(false);
-	const view = turnPresentation(group.map((g) => g.message), live);
+	const detailed = usePrefs((p) => p.showThinking);
+	const [open, setOpen] = useState(detailed);
+	useEffect(() => setOpen(detailed), [detailed]);
+	const view = turnPresentation(group.map((g) => g.message), live, detailed);
 	const { fold, finalMessage, finalAt, steps } = view;
 	const render = (mode: BlockMode) =>
 		// In "final" mode only the message that holds the answer is shown; the others would be empty boxes that each add a flex gap.
@@ -540,8 +761,9 @@ function TurnBody({
 	if (!fold) {
 		return (
 			<div className="flex flex-col gap-3">
-				{render("all")}
-				{live && awaitingNext && <Pondering />}
+				{/* One message per model round would split the tool calls into separate lists; show the turn as one flow. */}
+				<AssistantBlock message={{ ...group[group.length - 1]!.message, content: group.flatMap((g) => g.message.content) }} live={live} tools={tools} results={results} />
+				<PonderingGate show={live && awaitingNext} />
 			</div>
 		);
 	}
@@ -558,7 +780,16 @@ function TurnBody({
 					<span>{t("stepsDone", { n: steps })}</span>
 				</button>
 				<Collapse open={open}>
-					<div className="flex flex-col gap-3 pt-3">{render("steps")}</div>
+					<div className="pt-3">
+						{/* One message per model round would give every tool call its own box; show them as one list. */}
+						<AssistantBlock
+							message={{ ...group[0]!.message, content: group.flatMap((g, gi) => g.message.content.filter((_, i) => !(gi === finalMessage && i === finalAt))) }}
+							live={false}
+							tools={tools}
+							results={results}
+							mode="steps"
+						/>
+					</div>
 				</Collapse>
 			</div>
 			{finalAt >= 0 && render("final")}
@@ -604,7 +835,7 @@ export function MessageList({
 	for (let i = 0; i < messages.length; i++) {
 		roleBefore[i] = seen;
 		const role = messages[i]?.role;
-		if (role !== "toolResult") {
+		if (!quiet(role)) {
 			seen = role;
 			lastNonResult = i;
 		}
@@ -795,7 +1026,7 @@ export function MessageList({
 					for (let j = i; j < messages.length; j++) {
 						const g = messages[j];
 						if (g?.role === "assistant") group.push({ message: g, index: j });
-						else if (g?.role !== "toolResult") break;
+						else if (!quiet(g?.role)) break;
 					}
 					const lastInGroup = group[group.length - 1]?.index ?? i;
 					// Tool results after the last assistant message mean the next model call is still pending.
@@ -810,7 +1041,6 @@ export function MessageList({
 					});
 					return (
 						<div key={i + offset} className={clsx("group/msg flex animate-rise gap-3", far(i) && "msg-far")}>
-							<Avatar />
 							<div className="min-w-0 flex-1">
 								<TurnBody group={group} live={live} awaitingNext={awaitingNext} lastIndex={lastIndex} tools={tools} results={results} />
 								{!live && <TurnStats group={group} sessionId={sessionId} />}
@@ -846,7 +1076,6 @@ export function MessageList({
 			)}
 			{waitingOnReply && (
 				<div className="flex gap-3">
-					<Avatar />
 					<div className="min-w-0 flex-1 pt-0.5">
 						<Pondering />
 					</div>

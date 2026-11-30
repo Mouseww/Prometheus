@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prometheus · 细节优化 mockup</title>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px;
+}
+[data-theme="dark"] { --bg:#1b1b1d; --side:#1b1b1d; --raise:#2a2a2d; --raise2:#2e2e32; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.13); --fg:#f3f3f5; --fg2:#a6a6ae; --fg3:#74747c; --hover:rgba(255,255,255,.05); --sel:rgba(255,255,255,.09); --acc:#ff5a1f; --ok:#9bc77a; }
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; }
+body { font: var(--t-md)/1.5 var(--font); color:#ddd; background:#0d0d0e; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+/* mockup chrome */
+.mk { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid #222; font-size:13px; }
+.mk b { color:#fff; font-weight:600; }
+.mk .sp { flex:1; }
+.mk button { padding:4px 12px; border-radius:7px; background:#26262a; color:#ddd; }
+.mk button:hover { background:#34343a; }
+.stage { flex:1; display:flex; gap:16px; padding:16px; min-height:0; }
+.win { flex:1; min-width:0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); }
+.panel { width:290px; flex:none; overflow:auto; font-size:13px; }
+.panel h2 { margin:2px 0 4px; font-size:15px; color:#fff; font-weight:600; }
+.panel .lead { margin:0 0 12px; color:#8b8b93; }
+.opt { display:grid; grid-template-columns:22px 1fr; gap:8px; padding:8px 8px; border-radius:9px; cursor:pointer; }
+.opt:hover { background:#17171a; }
+.opt input { margin:3px 0 0; accent-color:#3b82f6; }
+.opt b { display:block; color:#eee; font-weight:500; }
+.opt span { color:#8b8b93; font-size:12px; }
+.grp { margin:14px 0 4px; font-size:12px; color:#6c6c75; }
+
+/* app shell */
+.title { height:44px; flex:none; display:flex; align-items:center; gap:6px; padding:0 0 0 10px; border-bottom:1px solid var(--line); }
+.ib { width:28px; height:28px; display:inline-grid; place-items:center; border-radius:6px; color:var(--fg2); }
+.ib:hover { background:var(--hover); color:var(--fg); }
+.crumb { display:flex; align-items:center; gap:8px; font-size:var(--t-sm); color:var(--fg2); min-width:0; flex:1; margin-left:8px; }
+.crumb strong { color:var(--fg); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.crumb .br { display:inline-flex; gap:6px; align-items:center; color:var(--fg2); white-space:nowrap; }
+.crumb .br svg { color:#f08a52; }
+.tools { display:flex; gap:2px; padding-right:8px; }
+.wc { display:flex; height:100%; }
+.wc span { width:46px; display:grid; place-items:center; color:var(--fg2); }
+.wc svg { width:14px; height:14px; stroke-width:1.3; }
+.body { flex:1; display:flex; min-height:0; }
+
+.side { width:288px; flex:none; border-right:1px solid var(--line); display:flex; flex-direction:column; padding:8px; min-height:0; }
+.seg { display:grid; grid-template-columns:1fr 1fr 36px; gap:6px; margin-bottom:8px; }
+.seg .tabs { grid-column:1 / 3; display:grid; grid-template-columns:1fr 1fr; padding:3px; background:#2a2a2d; border-radius:10px; }
+.seg .tabs button { padding:5px 0; border-radius:8px; font-size:var(--t-sm); color:var(--fg2); }
+.seg .tabs button.on { background:#1b1b1d; color:var(--fg); }
+.seg .new { border:1px solid var(--line2); border-radius:10px; display:grid; place-items:center; }
+.search { display:flex; align-items:center; gap:8px; height:34px; padding:0 10px; border:1px solid var(--line2); border-radius:10px; color:var(--fg2); font-size:var(--t-sm); margin-bottom:8px; }
+.search kbd { margin-left:auto; font:11px var(--mono); color:var(--fg3); }
+.sec { font-size:var(--t-xs); color:var(--fg3); padding:10px 8px 4px; }
+.list { flex:1; overflow:auto; min-height:0; margin:0 -8px; padding:0 8px; }
+.proj { display:flex; align-items:center; gap:8px; height:32px; padding:0 8px; font-size:var(--t-md); font-weight:600; }
+.proj svg { color:var(--fg3); }
+.proj i { font-style:normal; font-weight:400; font-size:var(--t-xs); color:var(--fg3); }
+.ses { display:block; padding:7px 10px 7px 28px; border-radius:8px; margin:1px 0; }
+.ses .t { font-size:var(--t-md); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ses .m { font-size:var(--t-xs); color:var(--fg3); }
+.ses .m2 { display:none; font-size:var(--t-xs); color:var(--fg3); }
+.ses.on { background:var(--sel); }
+.nav { display:flex; align-items:center; gap:10px; height:34px; padding:0 8px; font-size:var(--t-md); }
+.nav svg { color:var(--fg2); }
+.acct { display:flex; align-items:center; gap:10px; padding:8px; border-top:1px solid var(--line); margin-top:6px; }
+.av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#ff8a4c,#e0420f); display:grid; place-items:center; color:#fff; font-size:12px; font-weight:600; }
+.acct small { display:block; color:var(--fg3); font:11px var(--mono); }
+
+.main { flex:1; min-width:0; display:flex; flex-direction:column; position:relative; }
+.scroll { flex:1; overflow-y:scroll; min-height:0; }
+.col { max-width:1000px; margin:0 auto; padding:24px 28px 16px; }
+.u { display:flex; justify-content:flex-end; margin:0 0 28px; }
+.u div { background:var(--raise2); padding:10px 16px; border-radius:18px; }
+.a { display:grid; grid-template-columns:28px 1fr; gap:6px; margin-bottom:28px; }
+.flame { color:var(--acc); padding-top:2px; }
+.a .c p { margin:0 0 12px; }
+.fold { display:flex; align-items:center; gap:6px; color:var(--fg3); font-size:var(--t-sm); margin-bottom:12px; }
+.step { display:none; border:1px solid var(--line2); border-radius:12px; margin:0 0 12px; }
+.step div { display:flex; align-items:center; gap:10px; padding:8px 14px; font-size:var(--t-sm); color:var(--fg2); }
+.stats { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px 14px; font:var(--t-xs) var(--mono); color:var(--fg3); }
+.stats .done { display:none; }
+.acts { display:none; gap:6px; margin-top:6px; color:var(--fg3); }
+
+.dock { padding:0 28px 8px; }
+.comp { max-width:1000px; margin:0 auto; border:1px solid var(--line2); border-radius:22px; background:#2a2a2d; padding:12px 12px 10px 18px; }
+.comp .ph { color:var(--fg3); font-size:var(--t-lg); padding:2px 0 10px; }
+.cbar { display:flex; align-items:center; gap:4px; margin-left:-8px; font-size:var(--t-sm); color:var(--fg2); }
+.chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border-radius:999px; }
+.chip em { font-style:normal; color:var(--fg3); }
+.chip .tag { background:#38383d; padding:0 6px; border-radius:5px; font-size:var(--t-xs); }
+.send { width:32px; height:32px; border-radius:50%; background:#38383d; color:var(--fg3); display:grid; place-items:center; }
+.meter { max-width:1000px; margin:4px auto 0; display:flex; justify-content:flex-end; padding-right:12px; font:var(--t-xs) var(--mono); color:var(--fg3); gap:8px; align-items:center; }
+.ring { width:14px; height:14px; border-radius:50%; border:2px solid #3a3a3f; }
+
+/* ---- "now" scrollbar: heavy, with arrows ---- */
+.scroll::-webkit-scrollbar, .list::-webkit-scrollbar { width:17px; }
+.scroll::-webkit-scrollbar-track, .list::-webkit-scrollbar-track { background:#2b2b2f; }
+.scroll::-webkit-scrollbar-thumb, .list::-webkit-scrollbar-thumb { background:#5a5a60; border:3px solid #2b2b2f; }
+.scroll::-webkit-scrollbar-button, .list::-webkit-scrollbar-button { display:block; height:17px; background:#2b2b2f; }
+
+/* ---- suggestions, switched on by body classes ---- */
+.s1 .flame { visibility:hidden; }
+.s1 .a { grid-template-columns:0 1fr; gap:0; }
+.s2 .fold.one { display:none; }
+.s2 .step { display:block; }
+.s3 .meter { display:none; }
+.s4 .ses { padding:0 10px 0 28px; height:32px; display:flex; align-items:center; gap:8px; }
+.s4 .ses .t { flex:1; min-width:0; }
+.s4 .ses .m { display:none; }
+.s4 .ses .m2 { display:block; }
+.s5 .scroll::-webkit-scrollbar, .s5 .list::-webkit-scrollbar { width:10px; }
+.s5 .scroll::-webkit-scrollbar-track, .s5 .list::-webkit-scrollbar-track { background:transparent; }
+.s5 .scroll::-webkit-scrollbar-thumb, .s5 .list::-webkit-scrollbar-thumb { background:rgba(255,255,255,.14); border:3px solid transparent; background-clip:padding-box; border-radius:8px; }
+.s5 .scroll::-webkit-scrollbar-button, .s5 .list::-webkit-scrollbar-button { display:none; height:0; }
+.s6 .long { display:none; }
+.short { display:none; }
+.s6 .short { display:inline; }
+.s7 .col, .s7 .comp, .s7 .meter { max-width:740px; }
+.s8 .stats span:not(.done) { display:none; }
+.s8 .stats .done { display:inline; }
+.s8 .a:hover .stats span { display:inline; }
+.more { display:none; }
+.s9 .t5 { display:none; }
+.s9 .more { display:inline-grid; }
+.s9 .t2 { display:inline-grid; }
+.t2 { display:none; }
+.pin { display:none; }
+</style>
+</head>
+<body class="">
+<div class="mk">
+  <b>细节优化</b>
+  <span>右侧勾选每一项，窗口里立刻看到改后的样子；全不勾就是"现在"</span>
+  <span class="sp"></span>
+  <button id="all">全部应用</button>
+  <button id="none">全部还原</button>
+</div>
+<div class="stage">
+  <div class="win" id="win"></div>
+  <aside class="panel" id="panel"></aside>
+</div>
+<script>
+const I = {
+  side:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>', chevr:'<path d="m9 6 6 6-6 6"/>', book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/>',
+  brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1ZM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  check:'<path d="m5 12 5 5 9-10"/>', file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',
+  branch:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11 6"/>',
+  term:'<path d="m4 17 6-5-6-5M12 19h8"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  tree:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v4a3 3 0 0 0 3 3H14"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/>',
+  flame:'<path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2 0-3-1-5 1-8Z" fill="currentColor" stroke="none"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>', min:'<path d="M5 12h14"/>', max:'<rect x="5" y="5" width="14" height="14" rx="1"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', up:'<path d="M12 19V5M5 12l7-7 7 7"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>', cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+};
+const ic = (n) => `<svg viewBox="0 0 24 24">${I[n]}</svg>`;
+const sessions = [
+  ['UI 不够像大厂产品', '现在', '649 条', true],
+  ['This session is being continued from a previous conversation', '1 小时前', '41 条'],
+  ['按照你的判断做产品级别最优解', '前天', '58 条'],
+  ['重启内网 Prometheus 的 hub 服务', '前天', '3 条'],
+  ['团队删除问题修复', '3 天前', '99 条'],
+  ['本地启动当前项目', '5 天前', '105 条'],
+  ['通用 Agent 方案扩展需求', '6 天前', '0 条'],
+  ['Claude credentials expired in WSL', '6 天前', '0 条'],
+];
+document.getElementById('win').innerHTML = `
+<div class="title">
+  <button class="ib">${ic('side')}</button>
+  <div class="crumb">
+    <span>Prometheus</span><span style="color:var(--fg3)">/</span>
+    <strong><span class="long">我还是觉得当前的 UI 不够像大厂的产品，比如 openai、apple 等，mockup 里的设计看起来也不错，但可能是因为设计</span><span class="short">UI 优化建议</span></strong>
+    <span class="br">${ic('branch')}feat/calm-ui ${ic('chev')}</span>
+  </div>
+  <div class="tools">
+    <button class="ib t5">${ic('doc')}</button><button class="ib t5">${ic('ext')}</button><button class="ib t5">${ic('tree')}</button><button class="ib t5">${ic('term')}</button><button class="ib t5">${ic('globe')}</button>
+    <button class="ib t2">${ic('tree')}</button><button class="ib t2">${ic('term')}</button><button class="ib more">${ic('more')}</button>
+  </div>
+  <div class="wc"><span>${ic('min')}</span><span>${ic('max')}</span><span>${ic('x')}</span></div>
+</div>
+<div class="body">
+  <nav class="side">
+    <div class="seg"><div class="tabs"><button>个人</button><button class="on">工作</button></div><button class="new">${ic('edit')}</button></div>
+    <div class="search">${ic('search')}搜索与命令<kbd>Ctrl K</kbd></div>
+    <div class="sec">工作区</div>
+    <div class="list">
+      <div class="proj">${ic('chev')}${ic('folder')}Prometheus <i>9</i></div>
+      ${sessions.map(([t, when, n, on]) => `<div class="ses ${on ? 'on' : ''}"><div class="t">${t}</div><div class="m">${when} · ${n}</div><div class="m2">${when}</div></div>`).join('')}
+      <div class="proj">${ic('chevr')}${ic('folder')}agentplatform <i>2</i></div>
+      <div class="proj">${ic('chevr')}${ic('folder')}AMS Research Core <i>1</i></div>
+      <div class="proj">${ic('chevr')}${ic('folder')}rsp.certs.integration <i>3</i></div>
+      <div class="sec">共享给我的</div>
+    </div>
+    <div class="nav">${ic('book')}知识库</div>
+    <div class="nav">${ic('brain')}记忆</div>
+    <div class="nav">${ic('more')}更多</div>
+    <div class="acct"><span class="av">普</span><span>127.0.0.1:7466<small>v0.34.0-10</small></span></div>
+  </nav>
+  <main class="main">
+    <div class="scroll"><div class="col">
+      <div class="u"><div>展开已完成步骤，里面的工具调用描述怎么间隔这么大</div></div>
+
+      <div class="a"><span class="flame">${ic('flame')}</span><div class="c">
+        <div class="fold one">${ic('chevr')}已完成 1 个步骤</div>
+        <div class="step"><div>${ic('check')}Read TurnStats and message timestamp field<span style="margin-left:auto">${ic('chevr')}</span></div></div>
+        <p>展开"已完成 N 个步骤"后，所有工具调用现在合成一个圆角列表，行与行之间只有一条细线，不再是一个个带大间隔的独立胶囊。</p>
+        <p>改法：展开已完成步骤时，把这一段回复里所有消息的内容合并，再统一分组，这样跨消息的连续工具调用也落进同一个列表。</p>
+        <div class="stats"><span class="done">完成于 13:07:06</span><span>完成于 13:07:06</span><span>输入 6</span><span>上下文 977.3k</span><span>输出 1.4k</span><span>缓存命中 99.5%</span></div>
+      </div></div>
+
+      <div class="u"><div>我很确定是新版的，我用的源码直接运行的</div></div>
+
+      <div class="a"><span class="flame">${ic('flame')}</span><div class="c">
+        <div class="fold">${ic('chevr')}已完成 3 个步骤</div>
+        <p>抱歉，上一轮我误判成没刷新了。真正的原因是合并后的内容里，各轮工具调用之间夹着空的"思考"或空文本块，我的分组逻辑碰到它们就把列表断开。</p>
+        <p>空的思考块和空文本块现在直接跳过，不再打断连续的工具调用。</p>
+        <div class="stats"><span class="done">完成于 13:07:53</span><span>完成于 13:07:53</span><span>输入 12</span><span>上下文 2m</span><span>输出 2.6k</span><span>缓存命中 99.7%</span></div>
+      </div></div>
+    </div></div>
+    <div class="dock">
+      <div class="comp">
+        <div class="ph">向 Agent 下达任务，输入 / 查看命令</div>
+        <div class="cbar">
+          <span class="chip">${ic('plus')}</span>
+          <span class="chip">${ic('folder')}Prometheus <em>· Claude Code</em> ${ic('chev')}</span>
+          <span class="chip">Auto ${ic('chev')}</span>
+          <span style="flex:1"></span>
+          <span class="chip">${ic('cpu')}<span class="tag">自带登录</span>Claude Sonnet ${ic('chev')}</span>
+          <span class="chip">${ic('mic')}</span>
+          <span class="send">${ic('up')}</span>
+        </div>
+      </div>
+      <div class="meter"><span class="ring"></span>~0 / 200k</div>
+    </div>
+  </main>
+</div>`;
+
+const items = [
+  ['s1', '去掉每条回复的橙色火焰头像', '整屏三个橙色火焰抢视觉；回复靠留白区分就够'],
+  ['s2', '只有 1 个步骤时不折叠', '直接显示那一行，少点一次'],
+  ['s3', '没有用量时隐藏 ~0 / 200k', '有数据后再出现'],
+  ['s4', '侧栏会话改单行', '时间放右侧，去掉条数；同样高度多看一倍会话'],
+  ['s5', '细滚动条', '去掉粗轨道和上下箭头，悬停才明显'],
+  ['s6', '标题栏用短标题', '长句标题把分支和图标挤到边上'],
+  ['s7', '正文收窄到 740px', '一行字数少，眼睛不用来回跳；输入框同宽'],
+  ['s8', '统计行只显示完成时间', '鼠标移到这条回复上才展开全部数字'],
+  ['s9', '右上角 5 个图标收成 3 个', '常用 2 个 + 更多菜单'],
+];
+const panel = document.getElementById('panel');
+panel.innerHTML = `<h2>建议逐项看</h2><p class="lead">勾上就应用到左边的窗口。</p>` + items.map(([k, t, d], i) => `<label class="opt"><input type="checkbox" data-k="${k}"><div><b>${i + 1}. ${t}</b><span>${d}</span></div></label>`).join('');
+const sync = () => { document.body.className = [...panel.querySelectorAll('input:checked')].map((x) => x.dataset.k).join(' '); };
+panel.addEventListener('change', sync);
+document.getElementById('all').onclick = () => { panel.querySelectorAll('input').forEach((x) => (x.checked = true)); sync(); };
+document.getElementById('none').onclick = () => { panel.querySelectorAll('input').forEach((x) => (x.checked = false)); sync(); };
+</script>
+</body>
+</html>

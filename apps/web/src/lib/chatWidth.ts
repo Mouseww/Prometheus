@@ -1,14 +1,15 @@
 /** Chat column width: one CSS variable, set on the chat container and read by the message list, composer and panels. */
 export const CHAT_WIDTH_VAR = "--chat-width";
 export const CHAT_WIDTH_MIN = 640;
-export const CHAT_WIDTH_ADAPTIVE_MIN = 768;
-export const CHAT_WIDTH_ADAPTIVE_MAX = 1040;
+export const CHAT_WIDTH_ADAPTIVE_MIN = 640;
+/** A readable line length (about 70 CJK characters at 14px), the width ChatGPT and Claude settle on. */
+export const CHAT_WIDTH_ADAPTIVE_MAX = 740;
 /** Room kept free on both sides for the drag handles. */
 export const CHAT_WIDTH_EDGE = 96;
 
 /**
  * Width to show for the available column width. No saved preference adapts to the window
- * (clamp 768..1040, 72%), so a big or high-DPI window gets a wider column automatically.
+ * (clamp 640..740, 72%): wider windows keep a comfortable line length instead of stretching the text.
  * A saved preference is only clamped for display, never overwritten, so it returns when the window grows back.
  */
 export function resolveChatWidth(column: number, preference: number | null): number {

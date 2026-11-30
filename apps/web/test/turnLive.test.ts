@@ -167,3 +167,11 @@ describe("turnPresentation", () => {
 		).toBe(false);
 	});
 });
+
+describe("turnPresentation without thinking", () => {
+	it("does not count thinking as a step when the calm view hides it", () => {
+		const group = [{ stopReason: "stop", content: [{ type: "thinking", thinking: "hmm" }, { type: "text", text: "answer" }] }];
+		expect(turnPresentation(group, false).steps).toBe(1);
+		expect(turnPresentation(group, false, false)).toMatchObject({ steps: 0, fold: false });
+	});
+});

@@ -86,6 +86,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private pendingError: string | undefined;
 	/** Settles when the `/compact` turn started by `compact()` ends; `undefined` while no manual compaction runs. */
 	/** Context fill reported by Claude Code itself after the latest turn. */
+	/** Messages sent "after the current task": held here, not given to Claude Code until the run has finished. */
+	private followUps: UserInput[] = [];
 	private contextUsage: { tokens: number; max: number } | undefined;
 	private compactDone: ((error?: string) => void) | undefined;
 	private pendingContext: string | undefined;
@@ -190,6 +192,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 			cwd: this.cwd,
 			model: this.model.id,
 			includePartialMessages: true,
+			// Newer models return their thinking only as a signature unless asked for a summary, which left the thinking block empty in the chat.
+			...(!/haiku/i.test(this.model.id) ? { thinking: { type: "adaptive", display: "summarized" } as const } : {}),
 			permissionMode: this.gate.mode === "plan" ? "plan" : "default",
 			tools: NATIVE_TOOLS,
 			disallowedTools: ["Task", "Agent"],
@@ -250,7 +254,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 				const m = msg as any;
 				if (m.type === "system" && m.subtype === "init" && typeof m.model === "string") this.mapper.model = m.model;
 				if (m.type === "assistant" || m.type === "result") this.persisted = true;
-				if (m.type === "result") this.onResult(m);
+				if (m.type === "result") await this.onResult(m);
 			}
 		} catch (err) {
 			if (!this.closed) {
@@ -270,7 +274,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 		}
 	}
 
-	private onResult(m: any): void {
+	/** Waits for Claude Code's own context figure before reporting the turn as finished, so the usage the UI reads at that moment already has the real window. */
+	private async onResult(m: any): Promise<void> {
 		const aborted = this.abortRequested;
 		this.abortRequested = false;
 		let error: string | undefined;
@@ -283,19 +288,24 @@ export class ClaudeCodeSession implements RuntimeSession {
 		if (compactDone) {
 			// A manual compaction is a turn of its own that shows no messages: report it as compaction events only.
 			this.compactDone = undefined;
+			await this.refreshContext();
 			compactDone(aborted ? "aborted" : error);
-			void this.refreshContext();
 			return;
 		}
 		this.pendingError = error;
+		await this.refreshContext();
 		this.mapper.finish(aborted, error);
-		void this.refreshContext();
+		// The run is over: now the queued messages get their turn, one after another. A stopped or failed run drops them.
+		const next = aborted || error ? undefined : this.followUps.shift();
+		if (aborted || error) this.followUps = [];
+		this.emitQueue();
+		if (next) void this.prompt(next, "send").catch((err) => this.services.log.warn(`[claude-code ${this.id}] queued message: ${err instanceof Error ? err.message : String(err)}`));
 	}
 
 	/** Asks Claude Code how full the context is (it knows its own window and system prompt); the estimate below covers until it answers. */
 	private async refreshContext(): Promise<void> {
 		try {
-			const u = await this.q?.getContextUsage({ detail: "summary" });
+			const u = await Promise.race([this.q?.getContextUsage({ detail: "summary" }), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000).unref?.())]);
 			if (u && u.maxTokens > 0) this.contextUsage = { tokens: u.totalTokens, max: u.maxTokens };
 		} catch {
 			/* keeps the previous value */
@@ -359,6 +369,12 @@ export class ClaudeCodeSession implements RuntimeSession {
 	async prompt(input: UserInput, delivery: PromptDelivery): Promise<PromptDisposition> {
 		if (this.closed) throw new AppError("sessionNotFound", { id: this.id });
 		const wasRunning = this.mapper.running;
+		// "Queue" means after the current task. Claude Code would otherwise pick a message sent mid-run up at the next step, which is what steering is for.
+		if (wasRunning && delivery === "followUp") {
+			this.followUps.push(input);
+			this.emitQueue();
+			return "queued";
+		}
 		await this.start();
 		if (input.context && !wasRunning) this.pendingContext = input.context;
 		const content: any[] = [];
@@ -368,8 +384,21 @@ export class ClaudeCodeSession implements RuntimeSession {
 		else this.mapper.user(input.text);
 		this.inbox.push({ type: "user", message: { role: "user", content: content.length === 1 && content[0].type === "text" ? content[0].text : content }, parent_tool_use_id: null } as SDKUserMessage);
 		this.wake?.();
-		void delivery;
 		return wasRunning ? "queued" : "started";
+	}
+
+	/** The waiting list as the composer shows it (with edit and withdraw). */
+	private emitQueue(): void {
+		this.emit({ type: "queue_update", steering: [], followUp: this.followUps.map((u) => u.text) });
+	}
+
+	/** Takes a waiting message back out (to withdraw it, or to edit it in the composer). Only queued messages wait; steering went in already. */
+	unqueue(kind: "steer" | "followUp", index: number, text: string): UserInput {
+		const item = kind === "followUp" ? this.followUps[index] : undefined;
+		if (!item || item.text !== text) throw new AppError("messageChanged");
+		this.followUps.splice(index, 1);
+		this.emitQueue();
+		return item;
 	}
 
 	/** Claude Code compacts through its `/compact` command; the result of that turn ends the compaction. */
@@ -486,7 +515,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 			thinkingLevel: this.effort ?? "medium",
 			availableThinkingLevels: CC_CAPABILITIES.thinkingLevels,
 			isStreaming: this.isStreaming,
-			queue: { steering: [], followUp: [] },
+			queue: { steering: [], followUp: this.followUps.map((u) => u.text) },
 		} as RuntimeSnapshot;
 	}
 	/** Claude Code's own list: built-in commands plus user / project commands and skills (needs the process, so it starts it). */

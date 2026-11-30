@@ -34,8 +34,21 @@ export function checkImages(images: readonly ImageContent[] | undefined): void {
 	if (total > MAX_TOTAL_IMAGE_CHARS) throw new AppError("imagesTotalTooLarge");
 }
 
+const CONTINUED = /^This session is being continued from a previous conversation/i;
+
+/** Title for a conversation that starts from a carried-over summary: its stated request when the text reaches that far, else a generic label. */
+export function continuedTitle(firstMessage: string): string | null {
+	if (!CONTINUED.test(firstMessage.trimStart())) return null;
+	const asked = /Primary Request and Intent:\s*(?:-\s*)?([^\n]{6,})/.exec(firstMessage);
+	const line = asked?.[1]?.replace(/^[\s\-*]+/, "").trim();
+	return line ? line.slice(0, 80) : "i18n:continuedTitle";
+}
+
 /** A conversation's title when its first message carried files: the words typed, else the first file's name, never the note about paths. */
 export function titleWithoutNote(firstMessage: string): string {
+	// A conversation continued from a compacted one opens with a generated summary; that is not a name.
+	const continued = continuedTitle(firstMessage);
+	if (continued !== null) return continued;
 	// A conversation that began with /goal is named after its objective, not the instructions around it.
 	const goal = goalTitle(firstMessage);
 	if (goal !== null) return goal;

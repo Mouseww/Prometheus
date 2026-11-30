@@ -1,16 +1,18 @@
-import { LoaderCircle, RotateCcw } from "lucide-react";
+import { ArrowDown, LoaderCircle, RotateCcw } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { loadEarlier, useStore } from "../lib/store.ts";
 import { ChatWidthControls } from "./ChatWidthControls.tsx";
 import { Composer } from "./Composer.tsx";
+import { PermissionBar } from "./PermissionBar.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
 
 const M = defineMessages({
 	zh: {
 		opening: "正在打开会话…",
+		toBottom: "回到最新",
 		syncing: "正在同步最新内容…",
 		headlineAsk: "{hi}，想做点什么？",
 		tagline: "我是 Prometheus，你的 AI 助手。可以帮你读写文件、执行命令、查资料、写代码，先想清楚再动手。",
@@ -30,6 +32,7 @@ const M = defineMessages({
 	},
 	en: {
 		opening: "Opening conversation…",
+		toBottom: "Jump to latest",
 		syncing: "Syncing the latest…",
 		headlineAsk: "{hi}. What shall we do?",
 		tagline: "I'm Prometheus, your AI assistant. I can read and write files, run commands, look things up and write code, thinking first before acting.",
@@ -81,6 +84,7 @@ function ChatBody() {
 	const opening = useStore((s) => s.opening);
 	const scroller = useRef<HTMLDivElement | null>(null);
 	const pinned = useRef(true);
+	const [away, setAway] = useState(false);
 	// The scroll container is unmounted whenever the view swaps to the placeholder / new-chat page (e.g. a messages reset)
 	// and comes back at scrollTop 0. A fresh container always starts at the end, otherwise the chat appears to jump to the top.
 	// Right after a conversation opens, its content keeps growing for a moment (images, highlighting, size estimates of
@@ -131,6 +135,15 @@ function ChatBody() {
 		if (el && pinned.current) el.scrollTop = el.scrollHeight;
 	});
 
+	// The user just sent something: bring the end into view, wherever the reading position was.
+	const sentMarks = (session?.pending ? 1 : 0) + (session?.queue.followUp.length ?? 0) + (session?.queue.steering.length ?? 0);
+	useLayoutEffect(() => {
+		if (sentMarks === 0) return;
+		pinned.current = true;
+		const el = scroller.current;
+		if (el) el.scrollTop = el.scrollHeight;
+	}, [sentMarks]);
+
 	if (!session && !booted) {
 		return (
 			<div className="grid flex-1 place-items-center text-ink-500">
@@ -180,6 +193,7 @@ function ChatBody() {
 					// instead of waiting for the 80px threshold (inside it, re-pinning fought the drag and made the view tremble).
 					if (dragging.current && gap > 2) pinned.current = false;
 					else pinned.current = gap < 80;
+					setAway(gap > 240);
 				}}
 				className="relative min-h-0 flex-1 overflow-y-auto"
 			>
@@ -194,8 +208,28 @@ function ChatBody() {
 					<MessageList key={session.id} messages={session.messages} offset={session.messageOffset} onLoadEarlier={loadEarlier} tools={session.tools} streaming={session.isStreaming} pending={session.pending} />
 				</div>
 			</div>
+			{/* Floats just above the composer while the view is away from the end. */}
+			<div className="relative z-10 h-0">
+				{away && (
+					<button
+						type="button"
+						onClick={() => {
+							const el = scroller.current;
+							if (!el) return;
+							pinned.current = true;
+							el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+						}}
+						className="absolute bottom-3 left-1/2 grid size-9 -translate-x-1/2 animate-rise place-items-center rounded-full border border-ink-700 bg-pop text-ink-200 shadow-[0_2px_12px_rgb(0_0_0/0.18)] transition hover:bg-ink-800 hover:text-ink-50"
+						title={t("toBottom")}
+						aria-label={t("toBottom")}
+					>
+						<ArrowDown className="size-4" />
+					</button>
+				)}
+			</div>
 			<Widgets placement="aboveEditor" />
 			<TaskPanel />
+			<PermissionBar />
 			<Composer />
 			<Widgets placement="belowEditor" />
 		</>

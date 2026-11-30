@@ -68,6 +68,7 @@ export const ERROR_PARAMS = {
 	fileBadBase64: ["name"],
 	fileNotFound: ["path"],
 	imageOnlyTitle: [],
+	continuedTitle: [],
 
 	// 网关
 	gatewayNotFound: ["id"],

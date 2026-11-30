@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Prometheus · 个人信息 mockup</title>
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+--bg:#1b1b1d;--raise:#2a2a2d;--line:rgba(255,255,255,.09);--fg:#f3f3f5;--fg2:#a1a1a8;--fg3:#6c6c75;--ember:#e8622c}
+*{box-sizing:border-box}body{margin:0;background:#0d0d0e;color:#ddd;font:14px/1.5 var(--font);padding:24px}
+h1{font-size:15px;color:#fff;margin:0 0 4px}p.lead{margin:0 0 20px;color:#8b8b93;font-size:13px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px}.cap{font-size:12px;color:#8b8b93}
+.win{background:var(--bg);color:var(--fg);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+.av{display:grid;place-items:center;border-radius:50%;background:var(--ember);color:#fff;font-weight:600}
+input[type=text]{width:100%;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--raise);color:var(--fg);padding:0 12px;font:inherit}
+.btn{height:36px;padding:0 16px;border-radius:9px;border:0;background:var(--raise);color:var(--fg);font:inherit}
+.btn.p{background:var(--fg);color:#111;font-weight:500}
+.sw{display:flex;gap:8px}.sw i{width:24px;height:24px;border-radius:50%;display:block}.sw i.on{outline:2px solid var(--fg);outline-offset:2px}
+/* 1 first run */
+.first{width:420px;padding:36px 32px;text-align:center}
+.first .av{width:64px;height:64px;font-size:26px;margin:0 auto 16px}
+.first h2{margin:0 0 4px;font-size:22px;font-weight:600}.first p{margin:0 0 20px;color:var(--fg2);font-size:13px}
+.first .act{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.skip{color:var(--fg3);font-size:13px;background:none;border:0}
+/* 2 menu */
+.menu{width:260px}
+.foot{padding:8px;border-top:1px solid var(--line)}
+.pop{margin:8px;padding:4px;border-radius:12px;border:1px solid var(--line);background:#252528}
+.it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;font-size:14px}
+.it:hover{background:rgba(255,255,255,.06)}.it.sel{background:rgba(255,255,255,.06)}
+.it span.k{margin-left:auto;color:var(--fg3);font-size:12px}
+.hr{height:1px;background:var(--line);margin:4px 8px}
+.acc{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}
+.acc .av{width:32px;height:32px;font-size:14px}.acc b{display:block;font-size:14px;font-weight:500}.acc small{color:var(--fg3);font-size:12px}
+/* 3 dialog */
+.dlg{width:420px;padding:24px}
+.dlg h2{margin:0 0 16px;font-size:16px;font-weight:600}
+.dlg .top{display:flex;align-items:center;gap:16px;margin-bottom:20px}.dlg .av{width:56px;height:56px;font-size:22px}
+label{display:block;font-size:12px;color:var(--fg2);margin:0 0 6px}.hint{font-size:12px;color:var(--fg3);margin-top:6px}
+.fld{margin-bottom:16px}.act2{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+</style></head><body>
+<h1>个人信息：首次设置与后续修改</h1>
+<p class="lead">三处：首次打开时问名字；左下角账号菜单多一项「个人资料」；点开可改名字和头像颜色。名字只保存在本机。</p>
+<div class="row">
+ <div class="col"><div class="cap">① 首次打开应用（只出现一次，可跳过）</div>
+  <div class="win first">
+   <div class="av">?</div>
+   <h2>怎么称呼你？</h2>
+   <p>名字会显示在左下角，也让 Agent 知道怎么叫你。之后可以在「个人资料」里修改。</p>
+   <input type="text" placeholder="你的名字" value="Webber">
+   <div class="act"><button class="skip">先跳过</button><button class="btn p">开始使用</button></div>
+  </div></div>
+
+ <div class="col"><div class="cap">② 账号菜单多一项「个人资料」</div>
+  <div class="win menu">
+   <div style="height:60px"></div>
+   <div class="pop">
+     <div class="it">个人资料<span class="k"></span></div>
+     <div class="it">设置<span class="k">Ctrl ,</span></div>
+     <div class="it">服务器<span class="k">公司服务器 ⌃</span></div>
+     <div class="it">关于 Prometheus<span class="k">v0.34.0</span></div>
+     <div class="hr"></div><div class="it">断开连接</div>
+   </div>
+   <div class="foot"><div class="acc"><span class="av">W</span><span><b>Webber</b><small>公司服务器 · 已连接</small></span></div></div>
+  </div></div>
+
+ <div class="col"><div class="cap">③ 个人资料（改名字、头像颜色）</div>
+  <div class="win dlg">
+   <h2>个人资料</h2>
+   <div class="top"><span class="av">W</span>
+     <div><div class="sw"><i style="background:#e8622c" class=on></i><i style="background:#3b82f6"></i><i style="background:#16a34a"></i><i style="background:#9333ea"></i><i style="background:#64748b"></i></div><div class="hint">头像颜色，字母取名字的第一个字</div></div></div>
+   <div class="fld"><label>名字</label><input type="text" value="Webber"></div>
+   <div class="hint" style="margin:-8px 0 16px">只保存在这台设备上，不会上传。</div>
+   <div class="act2"><button class="btn">取消</button><button class="btn p">保存</button></div>
+  </div></div>
+</div>
+</body></html>

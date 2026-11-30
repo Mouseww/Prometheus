@@ -52,7 +52,10 @@ const M = defineMessages({
 
 /** Renders blocking extension UI requests (select / confirm / input / editor / permission) as modal dialogs. */
 export function DialogHost() {
-	const head = useStore((s) => s.uiQueue[0]);
+	const openId = useStore((s) => s.session?.id);
+	// Permission questions (not plans) are asked inside the conversation they belong to, in PermissionBar; they never pop up over the app.
+	const head = useStore((s) => s.uiQueue.find((q) => !(q.request.method === "permission" && (q.request as PermissionPrompt).kind !== "plan")));
+	void openId;
 	if (!head) return null;
 	if (head.request.method === "permission") return <PermissionDialog key={head.request.id} sessionId={head.sessionId} id={head.request.id} prompt={head.request} />;
 	return <Dialog key={head.request.id} sessionId={head.sessionId} request={head.request} />;

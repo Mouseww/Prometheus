@@ -234,7 +234,9 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 	background: linear-gradient(90deg, rgb(var(--glow) / 0.15), rgb(var(--glow) / 0.9));
 }
 
-* { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
+/* Thin scrollbars that only show a thumb while the area is hovered. */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: var(--color-ink-600) transparent; }
 
 /* A single-line rail that scrolls sideways without showing a scrollbar (the cut-off pill is the affordance).
    Needs !important: the `*` rule above is the same specificity and would win on source order.
@@ -554,3 +556,12 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 @media (max-width: 767px) {
 	.glass { background: color-mix(in srgb, var(--color-ink-950) 90%, transparent); }
 }
+
+/* Code in the diff review. The highlight.js theme above is dark-only, so on the light theme the tokens get readable colours. */
+:root[data-theme="light"] .diff-code .hljs-keyword, :root[data-theme="light"] .diff-code .hljs-selector-tag, :root[data-theme="light"] .diff-code .hljs-literal, :root[data-theme="light"] .diff-code .hljs-doctag, :root[data-theme="light"] .diff-code .hljs-meta .hljs-keyword { color: #cf222e; }
+:root[data-theme="light"] .diff-code .hljs-string, :root[data-theme="light"] .diff-code .hljs-regexp, :root[data-theme="light"] .diff-code .hljs-meta .hljs-string { color: #0a3069; }
+:root[data-theme="light"] .diff-code .hljs-number, :root[data-theme="light"] .diff-code .hljs-symbol, :root[data-theme="light"] .diff-code .hljs-bullet, :root[data-theme="light"] .diff-code .hljs-link, :root[data-theme="light"] .diff-code .hljs-attr, :root[data-theme="light"] .diff-code .hljs-variable, :root[data-theme="light"] .diff-code .hljs-template-variable { color: #0550ae; }
+:root[data-theme="light"] .diff-code .hljs-title, :root[data-theme="light"] .diff-code .hljs-section, :root[data-theme="light"] .diff-code .hljs-name { color: #8250df; }
+:root[data-theme="light"] .diff-code .hljs-built_in, :root[data-theme="light"] .diff-code .hljs-type, :root[data-theme="light"] .diff-code .hljs-attribute, :root[data-theme="light"] .diff-code .hljs-selector-class, :root[data-theme="light"] .diff-code .hljs-selector-id { color: #953800; }
+:root[data-theme="light"] .diff-code .hljs-comment, :root[data-theme="light"] .diff-code .hljs-quote { color: #6e7781; font-style: italic; }
+:root[data-theme="light"] .diff-code .hljs-addition, :root[data-theme="light"] .diff-code .hljs-deletion { background: transparent; }

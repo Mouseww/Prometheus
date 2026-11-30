@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Code, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BranchPicker } from "./BranchPicker.tsx";
 import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
@@ -8,6 +8,8 @@ import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
 import { Flame } from "./ui.tsx";
+import { ShareDialog } from "./share/ShareDialog.tsx";
+import { setPrefs, usePrefs } from "../lib/prefs.ts";
 
 /** The brand flame burns brighter while the agent works and flares once when a turn finishes. */
 function BrandFlame({ live }: { live: boolean }) {
@@ -44,6 +46,13 @@ const M = defineMessages({
 		memory: "记忆",
 		settings: "设置",
 		openIn: "在其他应用中打开",
+		more: "更多",
+		calm: "简洁",
+		detailed: "详细",
+		share: "分享",
+		running: "运行中",
+		thinkingOn: "详细视图：正在显示思考和全部步骤（点击切回简洁）",
+		thinkingOff: "切换到详细视图，查看思考过程和全部步骤",
 	},
 	en: {
 		changes: "File changes",
@@ -64,6 +73,13 @@ const M = defineMessages({
 		memory: "Memory",
 		settings: "Settings",
 		openIn: "Open in…",
+		more: "More",
+		calm: "Calm",
+		detailed: "Detailed",
+		share: "Share",
+		running: "Running",
+		thinkingOn: "Detailed view: showing thinking and every step (click for the calm view)",
+		thinkingOff: "Switch to the detailed view to see thinking and every step",
 	},
 });
 
@@ -252,8 +268,70 @@ function ChangesToggle() {
 			className="relative rounded-lg p-1.5 text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 disabled:opacity-40 disabled:hover:bg-transparent max-md:p-2.5"
 		>
 			<FileDiff className="size-4" />
-			{n > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-ember-500 px-1 text-xs leading-4 font-medium text-white">{n}</span>}
+			{n > 0 && <span className="absolute top-0 right-0 grid min-w-3.5 place-items-center rounded-full bg-ember-500 px-1 text-xs leading-4 font-medium text-white">{n}</span>}
 		</button>
+	);
+}
+
+/** The less common tools sit behind one button so the bar stays quiet. */
+function MoreTools() {
+	const t = useT(M);
+	const { open, setOpen, ref } = usePopover();
+	return (
+		<div ref={ref} className="relative">
+			<button
+				type="button"
+				onClick={() => setOpen(!open)}
+				aria-expanded={open}
+				title={t("more")}
+				aria-label={t("more")}
+				className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:text-ink-100")}
+			>
+				<Ellipsis className="size-4" />
+			</button>
+			{open && (
+				<div className="absolute top-full right-0 z-40 mt-2 flex animate-rise items-center gap-1 rounded-xl border border-ink-700 bg-pop p-1.5 sheen">
+					<OpenInMenu />
+					<FolderToggle />
+					<BrowserToggle />
+				</div>
+			)}
+		</div>
+	);
+}
+
+/** Calm or detailed: whether thinking and every step of a finished turn are shown. Words, not an icon, so it reads at a glance. */
+function ViewSwitch() {
+	const t = useT(M);
+	const detailed = usePrefs((p) => p.showThinking);
+	const seg = (on: boolean) => clsx("h-7 rounded-md px-3 text-xs transition-colors", on ? "bg-pop text-ink-100 shadow-[0_1px_2px_rgb(0_0_0/0.1)]" : "text-ink-400 hover:text-ink-100");
+	return (
+		<div role="radiogroup" className="flex h-8 items-center rounded-[10px] bg-ink-850 p-0.5 max-sm:hidden" title={detailed ? t("thinkingOn") : t("thinkingOff")}>
+			<button type="button" role="radio" aria-checked={!detailed} onClick={() => setPrefs({ showThinking: false })} className={seg(!detailed)}>
+				{t("calm")}
+			</button>
+			<button type="button" role="radio" aria-checked={detailed} onClick={() => setPrefs({ showThinking: true })} className={seg(detailed)}>
+				{t("detailed")}
+			</button>
+		</div>
+	);
+}
+
+/** The open chat shared from the title bar; only where sharing is managed (on the machine itself). */
+function ShareButton() {
+	const t = useT(M);
+	const session = useStore((s) => s.session);
+	const canShare = useStore((s) => s.client?.local ?? false);
+	const [open, setOpen] = useState(false);
+	if (!session || !canShare || session.messages.length === 0) return null;
+	return (
+		<>
+			<button type="button" onClick={() => setOpen(true)} className="flex h-8 items-center gap-1.5 rounded-[10px] border border-ink-700 px-3 text-sm font-medium text-ink-100 transition-colors hover:bg-ink-800 max-md:hidden">
+				<Share2 className="size-3.5" />
+				{t("share")}
+			</button>
+			{open && <ShareDialog scope={{ kind: "session", sessionId: session.id }} name={session.name || t("newChat")} onClose={() => setOpen(false)} />}
+		</>
 	);
 }
 
@@ -261,19 +339,22 @@ function SessionTools() {
 	const session = useStore((s) => s.session);
 	if (!session) return null;
 	return (
-		<div className="flex items-center gap-1">
+		<div className="flex items-center gap-2">
 			{Object.entries(session.statuses).map(([k, v]) => (
 				<span key={k} className="hidden rounded-md bg-ink-850 px-2 py-0.5 font-mono text-xs text-ink-400 md:inline">
 					{v}
 				</span>
 			))}
-			<ChangesToggle />
-			<OpenInMenu />
-			<FolderToggle />
-			<TerminalToggle />
-			<BrowserToggle />
-			<WorkbenchFold />
-			<SubagentToggle />
+			<ViewSwitch />
+			{/* The tools as one capsule, so they read as a toolbar rather than loose icons. */}
+			<div className="flex h-8 items-center gap-0.5 rounded-[10px] bg-ink-850 p-0.5">
+				<ChangesToggle />
+				<TerminalToggle />
+				<WorkbenchFold />
+				<SubagentToggle />
+				<MoreTools />
+			</div>
+			<ShareButton />
 		</div>
 	);
 }
@@ -300,7 +381,24 @@ function WindowControls() {
 	);
 }
 
-export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => void; bare?: boolean }) {
+/** The top of the sidebar: brand and the fold button, level with the title bar beside it. Holds the macOS traffic lights' room. */
+export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
+	const t = useT(M);
+	return (
+		<div className="titlebar glass flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
+			{isMac() && <span className="w-[56px] shrink-0" data-tauri-drag-region />}
+			<span className="flex min-w-0 flex-1 items-center gap-2" data-tauri-drag-region>
+				<Flame className="size-[18px] shrink-0 text-ember-500" />
+				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight">Prometheus</span>
+			</span>
+			<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("toggleSidebar")} title={t("toggleSidebar")}>
+				<PanelLeft className="size-4" />
+			</button>
+		</div>
+	);
+}
+
+export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onToggleSidebar?: () => void; bare?: boolean; /** The sidebar has its own header with the fold button (and the traffic-lights room), so this bar skips both. */ sidebarShown?: boolean }) {
 	const t = useT(M);
 	const session = useStore((s) => s.session);
 	const workspaces = useStore((s) => s.workspaces);
@@ -332,7 +430,8 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 						</span>
 					</>
 				)}
-				<span className="truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
+				{session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(255_90_31/0.15)]" title={t("running")} data-tauri-drag-region />}
+				<span className="max-w-[min(26rem,40vw)] truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
 				{plain && <BranchPicker down />}
@@ -349,8 +448,8 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	return (
 		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
 			{/* macOS draws its own traffic lights over this bar (titleBarStyle Overlay); leave them room. */}
-			{mac && <span className="w-[68px] shrink-0" data-tauri-drag-region />}
-			{onToggleSidebar && (
+			{mac && !sidebarShown && <span className="w-[68px] shrink-0" data-tauri-drag-region />}
+			{onToggleSidebar && !sidebarShown && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
 				</button>

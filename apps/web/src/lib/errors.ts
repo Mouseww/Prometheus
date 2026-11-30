@@ -67,6 +67,7 @@ const M = defineMessages({
 		fileBadBase64: "文件「{name}」的数据无效",
 		fileNotFound: "找不到文件：{path}",
 		imageOnlyTitle: "[图片]",
+		continuedTitle: "续接的会话",
 
 		gatewayNotFound: "网关不存在：{id}",
 		gatewayNotRegistered: "网关未注册或模型不存在",
@@ -247,6 +248,7 @@ const M = defineMessages({
 		fileBadBase64: "The data of \"{name}\" is not valid",
 		fileNotFound: "File not found: {path}",
 		imageOnlyTitle: "[Image]",
+		continuedTitle: "Continued conversation",
 
 		gatewayNotFound: "Gateway not found: {id}",
 		gatewayNotRegistered: "The gateway is not registered or the model does not exist",

@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { sessionSpace } from "../lib/spaces.ts";
-import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, Cpu, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Pencil, Plus, Search, Square, X } from "lucide-react";
+import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Pencil, Plus, Search, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CommandInfo, ImageContent, ThinkingLevel } from "@prometheus/protocol";
 import { isTouchPrimary } from "../lib/backend.ts";
@@ -244,6 +244,12 @@ function ModelPicker() {
 	const info = current && models.find((m) => m.provider === current.provider && m.id === current.id);
 	const label = current ? ((current && aliases[aliasKey(current.provider, current.id)]) || info?.name || current.id) : t("pickModel");
 	const channel = current ? groupName(current.provider) : "";
+	// Thinking effort lives in this popover; the bars on the button show the current level.
+	const effortLevels = useStore((s) => s.session?.availableThinkingLevels ?? NO_LEVELS);
+	const effortLevel = useStore((s) => s.session?.thinkingLevel ?? "off");
+	const effortList = effortLevels.filter((l) => l !== "off");
+	const effortSteps = effortLevels.length > 1 ? effortList.length : 0;
+	const effortLit = (effortList as ThinkingLevel[]).indexOf(effortLevel) + 1;
 
 	return (
 		<div ref={ref} className="min-w-0 max-w-full md:relative md:max-w-80">
@@ -258,10 +264,8 @@ function ModelPicker() {
 				title={locked ? t("sharedLocked") : current ? `${channel} / ${info?.name ?? current.id}
 ${current.provider}/${current.id}` : undefined}
 			>
-				<Cpu className="size-3.5 shrink-0" />
-				{/* The channel first and kept short, so a long model name cannot push it out of sight. */}
-				{current && <span className="max-w-24 shrink-0 truncate rounded bg-ink-800 px-1 py-px text-xs text-ink-400 @max-[28rem]:hidden">{channel}</span>}
 				<span className="min-w-0 truncate">{label}</span>
+				{effortSteps > 0 && <EffortBars value={effortLit} total={effortSteps} />}
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
@@ -363,6 +367,9 @@ ${m.provider}/${m.id}`}
 							</div>
 						))}
 					</div>
+					<div className="border-t hairline px-4 pt-3 pb-3.5">
+						<EffortSlider />
+					</div>
 				</div>
 			)}
 		</div>
@@ -413,7 +420,7 @@ function SendModePicker() {
 			<button
 				type="button"
 				onClick={() => setOpen(!open)}
-				className="grid h-8 w-5 place-items-center rounded-r-full border-l border-white/25 bg-ink-100 text-ink-950 transition hover:opacity-85 max-md:h-10"
+				className="grid h-8 w-5 place-items-center rounded-r-full border-l border-ink-950/15 bg-ink-100 text-ink-950 transition hover:opacity-85 max-md:h-10"
 				title={t("sendModeTitle", { mode: t(mode) })}
 				aria-label={t("sendMode")}
 				aria-expanded={open}
@@ -464,6 +471,56 @@ function EffortBars({ value, total }: { value: number; total: number }) {
 // Selectors must return a stable reference: a fresh [] per call makes zustand re-render forever.
 const NO_LEVELS: ThinkingLevel[] = [];
 
+/** The thinking-effort slider; shown inside the model popover and in the expanded editor's effort popover. */
+function EffortSlider() {
+	const t = useT(M);
+	const levels = useStore((s) => s.session?.availableThinkingLevels ?? NO_LEVELS);
+	const level = useStore((s) => s.session?.thinkingLevel ?? "off");
+	if (levels.length <= 1) return null;
+	const index = Math.max(levels.indexOf(level), 0);
+	const pos = (i: number) => (levels.length > 1 ? (i / (levels.length - 1)) * 100 : 0);
+	return (
+		<div>
+			<div className="flex items-baseline justify-between">
+				<span className="text-sm font-medium text-ink-100">{t("effort")}</span>
+				<span className="font-mono text-xs text-ember-300">{t(level)}</span>
+			</div>
+			<p className="mt-0.5 text-xs text-ink-500">{t("effortHint")}</p>
+			<div className="mx-3 mt-5">
+				<div className="relative h-1.5 rounded-full bg-ink-800">
+					<div className="effort-track absolute inset-y-0 left-0 rounded-full transition-all duration-300" style={{ width: `${pos(index)}%` }} />
+					{levels.map((l, i) => (
+						<button
+							key={l}
+							type="button"
+							onClick={() => void setThinking(l)}
+							style={{ left: `${pos(i)}%` }}
+							className={clsx(
+								"absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-transform hover:scale-125",
+								l === level ? "scale-125 border-ember-300 bg-ember-500 shadow-[0_0_0_4px_rgb(var(--glow)/0.2)]" : i <= index ? "border-ember-500 bg-ink-900" : "border-ink-600 bg-ink-900",
+							)}
+							aria-label={t(l)}
+						/>
+					))}
+				</div>
+				<div className="relative mt-2.5 h-4">
+					{levels.map((l, i) => (
+						<button
+							key={l}
+							type="button"
+							onClick={() => void setThinking(l)}
+							style={{ left: `${pos(i)}%` }}
+							className={clsx("absolute -translate-x-1/2 text-xs whitespace-nowrap", l === level ? "font-medium text-ember-300" : "text-ink-500 hover:text-ink-200")}
+						>
+							{t(l)}
+						</button>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
 function EffortPicker() {
 	const t = useT(M);
 	const levels = useStore((s) => s.session?.availableThinkingLevels ?? NO_LEVELS);
@@ -474,8 +531,6 @@ function EffortPicker() {
 
 	const steps: ThinkingLevel[] = levels.filter((l) => l !== "off");
 	const lit = steps.indexOf(level) + 1;
-	const index = Math.max(levels.indexOf(level), 0);
-	const pos = (i: number) => (levels.length > 1 ? (i / (levels.length - 1)) * 100 : 0);
 
 	return (
 		<div ref={ref} className="shrink-0 md:relative">
@@ -488,46 +543,11 @@ function EffortPicker() {
 			>
 				<Brain className="size-3.5" />
 				<EffortBars value={lit} total={steps.length} />
-				<span className="@max-[28rem]:hidden">{t(level)}</span>
+				<span className="@max-[40rem]:hidden">{t(level)}</span>
 			</button>
 			{open && (
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop px-4 pt-3.5 pb-3 sheen">
-					<div className="flex items-baseline justify-between">
-						<span className="text-sm font-medium text-ink-100">{t("effort")}</span>
-						<span className="font-mono text-xs text-ember-300">{t(level)}</span>
-					</div>
-					<p className="mt-0.5 text-xs text-ink-500">{t("effortHint")}</p>
-					<div className="mx-3 mt-5">
-						<div className="relative h-1.5 rounded-full bg-ink-800">
-							<div className="effort-track absolute inset-y-0 left-0 rounded-full transition-all duration-300" style={{ width: `${pos(index)}%` }} />
-							{levels.map((l, i) => (
-								<button
-									key={l}
-									type="button"
-									onClick={() => void setThinking(l)}
-									style={{ left: `${pos(i)}%` }}
-									className={clsx(
-										"absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-transform hover:scale-125",
-										l === level ? "scale-125 border-ember-300 bg-ember-500 shadow-[0_0_0_4px_rgb(var(--glow)/0.2)]" : i <= index ? "border-ember-500 bg-ink-900" : "border-ink-600 bg-ink-900",
-									)}
-									aria-label={t(l)}
-								/>
-							))}
-						</div>
-						<div className="relative mt-2.5 h-4">
-							{levels.map((l, i) => (
-								<button
-									key={l}
-									type="button"
-									onClick={() => void setThinking(l)}
-									style={{ left: `${pos(i)}%` }}
-									className={clsx("absolute -translate-x-1/2 text-xs whitespace-nowrap", l === level ? "font-medium text-ember-300" : "text-ink-500 hover:text-ink-200")}
-								>
-									{t(l)}
-								</button>
-							))}
-						</div>
-					</div>
+					<EffortSlider />
 				</div>
 			)}
 		</div>
@@ -961,34 +981,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					/>
 				)}
 				{lacksVision && <div className="px-4 pt-2 text-xs text-ember-300">{t("noVision")}</div>}
-				<div className="group/ta relative">
-				<button
-					type="button"
-					onClick={() => setExpanded(true)}
-					className="absolute top-2 right-2 z-10 grid size-6 place-items-center rounded-md text-ink-500 opacity-60 transition hover:bg-ink-800 hover:text-ink-100 hover:opacity-100 group-focus-within/ta:opacity-100"
-					title={t("expand")}
-					aria-label={t("expand")}
-				>
-					<Maximize2 className="size-3.5" />
-				</button>
-				<textarea
-					ref={ref}
-					autoFocus={!isTouchPrimary()}
-					value={text}
-					onChange={(e) => {
-						setText(e.target.value);
-						setCaret(e.target.selectionStart);
-					}}
-					onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-					onKeyDown={onKeyDown}
-					onPaste={onPaste}
-					rows={1}
-					disabled={mirrored}
-					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
-					className="block max-h-64 w-full resize-none bg-transparent py-3.5 pr-9 pb-2 pl-4 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
-				/>
-				</div>
-				<div className="flex items-center gap-1 px-2 pb-2">
+				<div className="flex items-end gap-1 px-2 py-1.5">
+					<div className="flex h-12 items-center">
 					<AddMenu full={images.length + reading >= MAX_IMAGES && docs.length + reading >= MAX_FILES} onPickFiles={() => files.current?.click()} onAddFolder={() => setFoldersOpen(true)} canFolder={!!workspaceInfo || !newChat}>
 						<input
 							ref={files}
@@ -1003,31 +997,47 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 							}}
 						/>
 					</AddMenu>
-					{/* One row: where and who on the left, model and send on the right; everything else opens from a chip. */}
-					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
-						{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}
-						<PermissionPicker />
 					</div>
-					<div className="flex min-w-0 shrink items-center justify-end gap-x-0.5">
-						<ModelPicker />
-						<EffortPicker />
-						<ContextMeter />
+					<div className="min-w-0 flex-1">
+				<div className="group/ta relative">
+								<textarea
+					ref={ref}
+					autoFocus={!isTouchPrimary()}
+					value={text}
+					onChange={(e) => {
+						setText(e.target.value);
+						setCaret(e.target.selectionStart);
+					}}
+					onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
+					onKeyDown={onKeyDown}
+					onPaste={onPaste}
+					rows={1}
+					disabled={mirrored}
+					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
+					className="block max-h-64 w-full resize-none bg-transparent py-2.5 pr-1 pl-1 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
+				/>
+				</div>
 					</div>
+					<div className="flex h-12 items-center">
 					<div className="flex shrink-0 items-center gap-1">
+						<button type="button" onClick={() => setExpanded(true)} className="grid size-8 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-800 hover:text-ink-100 max-md:size-10" title={t("expand")} aria-label={t("expand")}>
+							<Maximize2 className="size-4" />
+						</button>
 						<VoiceButton onText={insertDictation} />
 						{streaming && (
 							<button type="button" onClick={() => void abortRun()} className="grid size-8 place-items-center rounded-lg bg-ink-800 text-ink-200 hover:bg-ink-700" aria-label={t("abort")} title={t("abort")}>
 								<Square className="size-3.5 fill-current" />
 							</button>
 						)}
+							{canSend && (
 						<div className="flex items-stretch">
 							<button
 								type="button"
 								onClick={() => void submit()}
-								disabled={!canSend}
 								title={session ? (streaming ? t("sendAs", { mode: t(sendMode) }) : undefined) : t("needWorkspace")}
 								className={clsx(
-									"grid h-8 place-items-center bg-ember-500 text-white transition hover:bg-ember-400 disabled:bg-ink-800 disabled:text-ink-600 max-md:h-10",
+									"grid h-8 place-items-center transition max-md:h-10",
+									streaming ? "bg-ink-100 text-ink-950 hover:opacity-85" : "bg-ember-500 text-white hover:bg-ember-400",
 									streaming ? "w-8 rounded-l-full max-md:w-10" : "w-8 rounded-full max-md:w-10",
 								)}
 								aria-label={t("send")}
@@ -1036,9 +1046,20 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 							</button>
 							{streaming && <SendModePicker />}
 						</div>
+							)}
+					</div>
 					</div>
 				</div>
 			</div>
+				{/* Settings and status live under the box, so the box itself stays a plain writing area. */}
+				<div className="@container mt-1.5 flex min-w-0 items-center gap-1 px-2">
+					<div className="min-w-0 flex-1">{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}</div>
+					<div className="flex shrink-0 items-center gap-x-0.5">
+						<ModelPicker />
+						<PermissionPicker />
+						<ContextMeter />
+					</div>
+				</div>
 
 			{foldersOpen && workspaceInfo && <WorkspaceFolders existing={workspaceInfo} onClose={() => setFoldersOpen(false)} />}
 

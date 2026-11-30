@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { Check, ChevronDown, ChevronUp, ListChecks, LoaderCircle } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { latestTodos } from "@prometheus/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginActive, useStore } from "../lib/store.ts";
@@ -11,14 +11,32 @@ const M = defineMessages({
 	en: { title: "Tasks", progress: "{done}/{total} done", allDone: "All done", expand: "Expand", collapse: "Collapse" },
 });
 
-/** The agent's live checklist, shown above the input. Hidden when the todos plugin is off or no list exists. */
+/** The agent's checklist above the input: while it works, and while it waits on the user with items left. Gone once everything is done or the agent moved on. */
 export function TaskPanel() {
 	const t = useT(M);
 	const messages = useStore((s) => s.session?.messages);
 	const enabled = useStore((s) => pluginActive(s.plugins, "todos"));
 	const sessionId = useStore((s) => s.session?.id);
 	const streaming = useStore((s) => s.session?.isStreaming ?? false);
-	const todos = useMemo(() => (enabled && messages ? latestTodos(messages) : []), [enabled, messages]);
+	// What stays on screen: the list the agent is working through, and the one it left unfinished when it stopped to ask the
+	// user something. A finished list, or an unfinished one from an earlier turn, goes away once the agent is idle.
+	// Computed on every render, which is cheap and cannot go stale the way a memo keyed on the messages array can while
+	// the last message is still being extended.
+	let todos: ReturnType<typeof latestTodos> = [];
+	if (enabled && messages) {
+		let from = messages.length - 1;
+		while (from > 0 && messages[from]?.role !== "user") from--;
+		const thisTurn = latestTodos(messages.slice(Math.max(0, from)));
+		const open = (list: typeof thisTurn) => list.some((x) => x.status !== "completed");
+		if (streaming) {
+			// The user's answer starts a new turn; the list from before it is still the one being worked.
+			if (thisTurn.length) todos = thisTurn;
+			else {
+				const earlier = latestTodos(messages);
+				if (open(earlier)) todos = earlier;
+			}
+		} else if (open(thisTurn)) todos = thisTurn;
+	}
 	// Remember the collapsed state per conversation, not globally.
 	const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 	if (!todos.length) return null;

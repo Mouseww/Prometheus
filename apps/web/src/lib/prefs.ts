@@ -26,6 +26,8 @@ interface Prefs {
 	/** Desktop: closing the window hides it to the tray instead of quitting. */
 	closeToTray: boolean;
 	sendMode: SendMode;
+	/** Detailed view: thinking and every step of a finished turn are shown open instead of folded away. */
+	showThinking: boolean;
 	/** System notification when an agent turn finishes. */
 	notifyOnDone: boolean;
 	/** Only notify while the window is hidden or not focused. */
@@ -81,6 +83,7 @@ function load(): Prefs {
 		lang: navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en",
 		closeToTray: true,
 		sendMode: "followUp",
+		showThinking: false,
 		chatWidth: null,
 		notifyOnDone: false,
 		notifyBackgroundOnly: true,

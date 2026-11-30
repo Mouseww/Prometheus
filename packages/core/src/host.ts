@@ -825,7 +825,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 				created: e.created,
 				modified: e.modified,
 				messageCount: e.messageCount,
-				firstMessage: e.firstMessage,
+				firstMessage: titleWithoutNote(e.firstMessage).slice(0, 200),
 				live: Boolean(live),
 				running: live?.session.isStreaming ?? false,
 				archived: archived.has(e.id),

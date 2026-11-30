@@ -64,3 +64,13 @@ describe("titleWithoutNote", () => {
 		expect(titleWithoutNote("hello")).toBe("hello");
 	});
 });
+
+describe("continuedTitle", () => {
+	it("names a continued conversation after its request, or a generic label", async () => {
+		const { continuedTitle, titleWithoutNote } = await import("../src/images.ts");
+		const head = "This session is being continued from a previous conversation that ran out of context.\n\nSummary:\n1. Primary Request and Intent:\n   - Fix the sidebar rows";
+		expect(continuedTitle(head)).toBe("Fix the sidebar rows");
+		expect(titleWithoutNote("This session is being continued from a previous conversation that ran out of context.")).toBe("i18n:continuedTitle");
+		expect(continuedTitle("hello")).toBeNull();
+	});
+});

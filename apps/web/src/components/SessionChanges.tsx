@@ -9,8 +9,8 @@ import { DiffReview, LineCounts } from "./DiffReview.tsx";
 import { Collapse } from "./ui.tsx";
 
 const M = defineMessages({
-	zh: { changed: "本对话修改了 {n} 个文件", review: "审查全部", title: "本对话的文件变更", vsHead: "相对 HEAD 的未提交变更" },
-	en: { changed: "{n} files changed in this chat", review: "Review all", title: "Changes in this chat", vsHead: "Uncommitted changes against HEAD" },
+	zh: { changed: "本对话修改了 {n} 个文件", review: "审查全部", title: "本对话改了 {n} 个文件", vsHead: "相对上次提交的未提交变更" },
+	en: { changed: "{n} files changed in this chat", review: "Review all", title: "{n} files changed in this chat", vsHead: "Uncommitted changes since the last commit" },
 });
 
 /** Files the agent touched in this conversation (collapsed by default) with +/- line counts; opens a diff review. */
@@ -97,7 +97,7 @@ export function SessionChanges() {
 					})}
 				</ul>
 			</Collapse>
-			{review && <DiffReview title={t("title")} subtitle={t("vsHead")} files={files} initial={review.initial} loadDiff={loadDiff} onClose={() => setReview(null)} />}
+			{review && <DiffReview title={t("title", { n: files.length })} subtitle={t("vsHead")} files={files} initial={review.initial} loadDiff={loadDiff} onClose={() => setReview(null)} />}
 		</div>
 	);
 }

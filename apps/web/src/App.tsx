@@ -18,7 +18,7 @@ import { MemoryView } from "./components/MemoryView.tsx";
 import { SettingsView } from "./components/SettingsView.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SubagentPanel } from "./components/SubagentPanel.tsx";
-import { TitleBar } from "./components/TitleBar.tsx";
+import { SidebarHeader, TitleBar } from "./components/TitleBar.tsx";
 import { WorkbenchPanel } from "./components/WorkbenchPanel.tsx";
 import { RuntimeProgressCard } from "./components/RuntimesSettings.tsx";
 import { CommandPalette } from "./components/CommandPalette.tsx";
@@ -262,37 +262,61 @@ export function App() {
 		);
 	}
 
-	return (
-		<div className="forge-bg flex h-full flex-col">
-			<TitleBar onToggleSidebar={() => setSidebar((v) => !v)} />
-			<ConnectionBanner recovery={recovery} />
-			<div className="relative flex min-h-0 flex-1">
-				{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
-				{sidebar && (
-					<div
-						className={isMobile ? "absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in sheen" : "relative flex shrink-0 animate-slide-in"}
-						style={isMobile ? undefined : { width: sb.width ?? 288 }}
-					>
-						<Sidebar target={target} onDisconnect={() => setTarget(null)} />
-						{!isMobile && <ResizeHandle panel={sb} />}
-					</div>
+	// Wide screens: the sidebar runs the full height with its own header, and the title bar belongs to the page beside it.
+	// Phones keep one bar across the top and the sidebar slides over what is below it.
+	const split = !isMobile && sidebar;
+	const toggle = () => setSidebar((v) => !v);
+	const page = (
+		<>
+			<main className="relative flex min-w-0 flex-1 flex-col">
+				{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : <ChatView />}
+				{view !== "chat" && view !== "home" && view !== "settings" && (
+					<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
+						{view === "knowledge" && <KnowledgeView />}
+						{view === "memory" && <MemoryView />}
+						{view === "automations" && <AutomationsView />}
+						{view === "flows" && <FlowsView />}
+						{view === "git" && <GitView />}
+						{typeof view === "object" && <PanelFrame target={target} url={view.panel} />}
+					</Modal>
 				)}
-				<main className="relative flex min-w-0 flex-1 flex-col">
-					{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : <ChatView />}
-					{view !== "chat" && view !== "home" && view !== "settings" && (
-						<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
-							{view === "knowledge" && <KnowledgeView />}
-							{view === "memory" && <MemoryView />}
-							{view === "automations" && <AutomationsView />}
-							{view === "flows" && <FlowsView />}
-							{view === "git" && <GitView />}
-							{typeof view === "object" && <PanelFrame target={target} url={view.panel} />}
-						</Modal>
-					)}
-				</main>
-				<WorkbenchPanel />
-				<SubagentPanel />
-			</div>
+			</main>
+			<WorkbenchPanel />
+			<SubagentPanel />
+		</>
+	);
+	return (
+		<div className={split ? "forge-bg flex h-full" : "forge-bg flex h-full flex-col"}>
+			{split ? (
+				<>
+					<div className="relative flex shrink-0 animate-slide-in flex-col" style={{ width: sb.width ?? 288 }}>
+						<SidebarHeader onToggleSidebar={toggle} />
+						<div className="flex min-h-0 flex-1">
+							<Sidebar target={target} onDisconnect={() => setTarget(null)} />
+						</div>
+						<ResizeHandle panel={sb} />
+					</div>
+					<div className="flex min-w-0 flex-1 flex-col">
+						<TitleBar onToggleSidebar={toggle} sidebarShown />
+						<ConnectionBanner recovery={recovery} />
+						<div className="relative flex min-h-0 flex-1">{page}</div>
+					</div>
+				</>
+			) : (
+				<>
+					<TitleBar onToggleSidebar={toggle} />
+					<ConnectionBanner recovery={recovery} />
+					<div className="relative flex min-h-0 flex-1">
+						{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
+						{sidebar && isMobile && (
+							<div className="absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in sheen">
+								<Sidebar target={target} onDisconnect={() => setTarget(null)} />
+							</div>
+						)}
+						{page}
+					</div>
+				</>
+			)}
 			<DialogHost />
 			<AppDialogHost />
 			<ContextMenuHost />

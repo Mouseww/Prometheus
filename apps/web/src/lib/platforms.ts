@@ -26,6 +26,15 @@ export function loadPlatforms(): Platform[] {
 
 export function savePlatforms(list: Platform[]): void {
 	localStorage.setItem(KEY, JSON.stringify(list));
+	window.dispatchEvent(new Event(PLATFORMS_CHANGED));
+}
+
+/** Fired after the saved list changes, so names shown elsewhere (the sidebar foot) follow an edit. */
+export const PLATFORMS_CHANGED = "prometheus:platforms";
+
+/** The name the user gave the platform at this address, or the fallback when it is not saved. */
+export function platformName(url: string, fallback: string): string {
+	return loadPlatforms().find((p) => samePlatform(p.url, url))?.name || fallback;
 }
 
 export function normalizeUrl(url: string): string {

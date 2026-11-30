@@ -17,3 +17,14 @@ export function cacheRate(t: { input: number; cacheRead: number; cacheWrite: num
 }
 
 export const fmtPercent = (p: number | null): string => (p == null ? "—" : `${p.toFixed(p >= 99.95 || p === 0 ? 0 : 1)}%`);
+
+/** Wall-clock time of a message: `14:32:05` today, `11-29 14:32` on an earlier day. */
+export function fmtClock(timestamp: number, now: number = Date.now()): string {
+	const d = new Date(timestamp);
+	if (Number.isNaN(d.getTime())) return "";
+	const p = (n: number) => String(n).padStart(2, "0");
+	const time = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+	const today = new Date(now);
+	if (d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth() && d.getDate() === today.getDate()) return time;
+	return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}

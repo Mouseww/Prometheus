@@ -3,9 +3,10 @@ import { preferenceFromDrag, resolveChatWidth } from "../src/lib/chatWidth.ts";
 
 describe("resolveChatWidth", () => {
 	it("adapts to the window when there is no preference", () => {
-		expect(resolveChatWidth(3000, null)).toBe(1040);
-		expect(resolveChatWidth(1000, null)).toBe(768);
-		expect(resolveChatWidth(1400, null)).toBeCloseTo(1008);
+		expect(resolveChatWidth(3000, null)).toBe(740);
+		expect(resolveChatWidth(1000, null)).toBeCloseTo(720);
+		expect(resolveChatWidth(1400, null)).toBe(740);
+		expect(resolveChatWidth(700, null)).toBe(640);
 	});
 	it("clamps a preference to the window without losing it", () => {
 		expect(resolveChatWidth(3000, 1400)).toBe(1400);

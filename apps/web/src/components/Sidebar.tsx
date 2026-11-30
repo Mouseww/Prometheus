@@ -20,13 +20,12 @@ import {
 	GitBranch,
 	Home,
 	LoaderCircle,
-	LogOut,
+	
 	MoreHorizontal,
 	Pencil,
 	Plus,
 	PuzzleIcon,
 	Search,
-	Settings,
 	Share2,
 	SquarePen,
 	Trash2,
@@ -35,14 +34,13 @@ import {
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { PanelInfo, SessionSummary, WorkspaceInfo } from "@prometheus/protocol";
-import { clearSession, saveMode, saveRemote } from "../lib/backend.ts";
 import type { BackendTarget } from "../lib/client.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { delegationTitle, groupByAge, type AgeGroup, spaceOf } from "../lib/spaces.ts";
-import { PlatformSwitcher } from "./PlatformSwitcher.tsx";
 import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
+import { SidebarAccount } from "./SidebarAccount.tsx";
 import {
 	archiveSession,
 	call,
@@ -50,7 +48,7 @@ import {
 	newChatIn,
 	openSession,
 	prefetchSession,
-	openSettings,
+	
 	pluginActive,
 	startPersonalChat,
 	useSpace,
@@ -74,6 +72,7 @@ const M = defineMessages({
 		git: "Git",
 		settings: "设置",
 		searchCommands: "搜索与命令",
+		search: "搜索",
 		more: "更多",
 		moreProjects: "更多项目（{n}）",
 		fewerProjects: "收起",
@@ -125,6 +124,7 @@ const M = defineMessages({
 		git: "Git",
 		settings: "Settings",
 		searchCommands: "Search & commands",
+		search: "Search",
 		more: "More",
 		moreProjects: "More projects ({n})",
 		fewerProjects: "Show less",
@@ -287,7 +287,7 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 	const [editing, setEditing] = useState(false);
 	const [name, setName] = useState("");
 	const delegated = useStore((st) => Boolean(st.assistant?.delegated.has(s.id)));
-	const asking = useStore((st) => Boolean(st.assistant?.pending.some((q) => q.sessionId === s.id)));
+	const asking = useStore((st) => Boolean(st.assistant?.pending.some((q) => q.sessionId === s.id)) || st.uiQueue.some((q) => q.sessionId === s.id && q.request.method === "permission"));
 	const title = (delegated ? delegationTitle(s.name) : s.name) || localizeError(s.firstMessage ?? "") || t("newSession");
 	// Clicked, contents still on the way (or only the copy from the last visit is shown).
 	const mark = useStore((st) => (st.session?.id === s.id ? undefined : st.marks[s.id]));
@@ -334,27 +334,28 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 				s.archived && "opacity-60",
 			)}
 		>
-						<div className="min-w-0 flex-1">
-				<div className="flex items-center gap-1.5 truncate text-sm text-ink-200">
-					{delegated && <span className="shrink-0 rounded bg-ember-500/15 px-1 text-xs leading-4 text-ember-300">{t("delegated")}</span>}
-					{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-xs leading-4 text-amber-300">{t("asking")}</span>}
-					<span className="truncate">{title}</span>
-					{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ember-400" aria-label={s.worktree.branch} />}
-				</div>
-				<div className="flex items-center gap-1.5 text-xs text-ink-500">
-					{loading ? (
-			<LoaderCircle className="size-2.5 animate-spin text-ember-400" />
-			) : s.running ? (
-				<span className="size-1.5 animate-breathe rounded-full bg-amber-400" />
-			) : mark ? (
-				<span className={clsx("size-1.5 rounded-full", mark === "error" ? "bg-rose-400" : "bg-moss-400")} />
-			) : null}
-					<span>{relativeTime(s.modified, lang)}</span>
-					<span>·</span>
-					<span>{t("messages", { n: s.messageCount })}</span>
+			{/* One line: status, title, and the age on the right; the age gives way to the menu button on hover. */}
+			<div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-ink-200">
+				{loading ? (
+					<LoaderCircle className="size-3 shrink-0 animate-spin text-ember-400" />
+				) : s.running ? (
+					<span className="size-1.5 shrink-0 animate-breathe rounded-full bg-ember-500" />
+				) : mark ? (
+					<span className={clsx("size-1.5 shrink-0 rounded-full", mark === "error" ? "bg-rose-400" : "bg-moss-400")} />
+				) : null}
+				{delegated && <span className="shrink-0 rounded bg-ink-800 px-1 text-xs leading-4 text-ink-300">{t("delegated")}</span>}
+				{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-xs leading-4 text-amber-300">{t("asking")}</span>}
+				<span className="truncate" title={t("messages", { n: s.messageCount })}>
+					{title}
+				</span>
+				{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ink-500" aria-label={s.worktree.branch} />}
+			</div>
+			<div className="relative flex h-6 min-w-9 shrink-0 items-center justify-end">
+				<span className="text-xs text-ink-500 group-hover:invisible nohover:visible">{relativeTime(s.modified, lang)}</span>
+				<div className="absolute inset-y-0 right-0 flex items-center">
+					<SessionMenu s={s} onRename={startRename} />
 				</div>
 			</div>
-			<SessionMenu s={s} onRename={startRename} />
 		</div>
 	);
 }
@@ -683,23 +684,18 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 
 	return (
 		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full max-md:bg-ink-950">
-			<div className="px-2 pt-3">
-				<div className="mb-1.5 flex items-center gap-1.5">
-					<div className="min-w-0 flex-1">{assistant && <SpaceSwitcher />}</div>
-					<button
-						type="button"
-						onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())}
-						className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-ink-800 text-ink-100 transition-colors hover:bg-ink-700 max-md:size-11"
-						title={`${t("startChat")} (${mod} N)`}
-						aria-label={t("startChat")}
-					>
-						<SquarePen className="size-[18px]" />
-					</button>
-				</div>
-				<button type="button" onClick={() => openPalette()} className={clsx(navClass(false), "mt-0.5 border border-ink-700 bg-[rgb(var(--hair)/0.04)] hover:border-ink-600")}>
+			{assistant && <div className="px-3 pt-2.5"><SpaceSwitcher /></div>}
+			{/* Where to go: the same quiet rows for a new chat, search, home, knowledge, memory and the rest. */}
+			<nav className="space-y-0.5 px-2 pt-2.5">
+				<button type="button" onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())} className={navClass(false)} title={`${t("startChat")} (${mod} N)`}>
+					<SquarePen className="size-4 text-ink-400" />
+					<span className="flex-1 text-left">{t("startChat")}</span>
+					<kbd className="font-mono text-xs text-ink-500 max-md:hidden">{mod} N</kbd>
+				</button>
+				<button type="button" onClick={() => openPalette()} className={navClass(false)}>
 					<Search className="size-4 text-ink-400" />
-					<span className="flex-1 text-left">{t("searchCommands")}</span>
-					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-xs text-ink-500 max-md:hidden">{mod} K</kbd>
+					<span className="flex-1 text-left">{t("search")}</span>
+					<kbd className="font-mono text-xs text-ink-500 max-md:hidden">{mod} K</kbd>
 				</button>
 				{home && (
 					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
@@ -707,10 +703,43 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 						{home.label}
 					</button>
 				)}
-			</div>
+				{nav.map((n) => (
+					<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
+						<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
+						{n.label}
+					</button>
+				))}
+				{extras.length > 0 && (
+					<div ref={more.ref} className="relative">
+						<button type="button" onClick={() => more.setOpen(!more.open)} aria-expanded={more.open} className={navClass(extraActive)}>
+							<Ellipsis className={clsx("size-4", extraActive ? "text-ink-100" : "text-ink-400")} />
+							<span className="flex-1 text-left">{t("more")}</span>
+							<ChevronDown className={clsx("size-3.5 text-ink-500 transition-transform", more.open && "rotate-180")} />
+						</button>
+						{more.open && (
+							<div className="sheen absolute top-full left-0 z-40 mt-1 w-full animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop p-1">
+								{extras.map((n) => (
+									<button
+										key={n.key}
+										type="button"
+										onClick={() => {
+											more.setOpen(false);
+											n.run();
+										}}
+										className={navClass(n.on)}
+									>
+										<n.icon className={clsx("size-4", n.on ? "text-ink-100" : "text-ink-400")} />
+										<span className="truncate">{n.label}</span>
+									</button>
+								))}
+							</div>
+						)}
+					</div>
+				)}
+			</nav>
 			{space === "personal" ? (
 				<>
-					<div className="px-4 pt-3 pb-1.5 text-xs font-semibold tracking-wide text-ink-500">{t("conversations")}</div>
+					<div className="px-3 pt-3 pb-1.5"><span className="px-1 text-xs font-semibold tracking-wide text-ink-500">{t("conversations")}</span></div>
 					<PersonalList sessions={personal} mainId={assistant?.mainId ?? null} activeId={openingId ?? active?.id} />
 				</>
 			) : (
@@ -753,71 +782,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				</>
 			)}
 
-			<nav className="space-y-0.5 border-t hairline px-2 py-2">
-				{nav.map((n) => (
-					<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-						<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
-						{n.label}
-					</button>
-				))}
-				{extras.length > 0 && (
-					<div ref={more.ref} className="relative">
-						<button type="button" onClick={() => more.setOpen(!more.open)} aria-expanded={more.open} className={navClass(extraActive)}>
-							<Ellipsis className={clsx("size-4", extraActive ? "text-ink-100" : "text-ink-400")} />
-							<span className="flex-1 text-left">{t("more")}</span>
-							<ChevronUp className={clsx("size-3.5 text-ink-500 transition-transform", more.open && "rotate-180")} />
-						</button>
-						{more.open && (
-							<div className="sheen absolute bottom-full left-0 z-40 mb-1 w-full animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop p-1">
-								{extras.map((n) => (
-									<button
-										key={n.key}
-										type="button"
-										onClick={() => {
-											more.setOpen(false);
-											n.run();
-										}}
-										className={navClass(n.on)}
-									>
-										<n.icon className={clsx("size-4", n.on ? "text-ink-100" : "text-ink-400")} />
-										<span className="truncate">{n.label}</span>
-									</button>
-								))}
-							</div>
-						)}
-					</div>
-				)}
-			</nav>
-
-			<div className="flex items-center gap-2.5 border-t hairline px-3 py-2.5 text-xs text-ink-500">
-				<span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-ember-500 text-sm font-semibold text-white" aria-hidden>
-					普
-					<span className={clsx("absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-ink-950", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
-				</span>
-				<span className="flex min-w-0 flex-1 flex-col leading-tight" title={target.httpBase}>
-					<PlatformSwitcher target={target} />
-					<button type="button" onClick={() => openSettings("general")} className="w-fit font-mono text-xs text-ink-500 hover:text-ink-300" title={t("about")}>
-						v{__APP_VERSION__}
-					</button>
-				</span>
-				<button type="button" onClick={() => openSettings()} className={clsx("rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5", view === "settings" ? "bg-ink-800 text-ink-100" : "")} title={t("settings")} aria-label={t("settings")}>
-					<Settings className="size-4" />
-				</button>
-				<button
-					type="button"
-					onClick={() => {
-						saveRemote(null);
-						saveMode(null);
-						clearSession(target);
-						onDisconnect();
-					}}
-					className="rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5"
-					title={t("disconnect")}
-					aria-label={t("disconnect")}
-				>
-					<LogOut className="size-4" />
-				</button>
-			</div>
+			<SidebarAccount target={target} onDisconnect={onDisconnect} />
 
 			{picking && (
 				<WorkspaceFolders onClose={() => setPicking(false)} onDone={(w) => void newChatIn(w)} />
