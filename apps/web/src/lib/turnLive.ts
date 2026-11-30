@@ -67,3 +67,16 @@ export function turnPresentation(group: AssistantMessageLike[], live: boolean, c
 	});
 	return { fold: !live && !failed && steps > 0, finalMessage, finalAt, steps };
 }
+
+/**
+ * Whether a live reply shows the "thinking" status line: before anything arrives, and while the model is thinking but
+ * its thinking is not on screen (the calm view hides it; an empty thinking block shows nothing in either view). Without
+ * it the calm view sat unchanged for as long as the model thought.
+ */
+export function showsPondering(content: (AssistantBlockLike | null | undefined)[], live: boolean, detailed: boolean): boolean {
+	if (!live) return false;
+	const last = [...content].reverse().find((b) => !!b);
+	if (!last) return true;
+	if (last.type !== "thinking") return false;
+	return !detailed || !last.thinking?.trim();
+}

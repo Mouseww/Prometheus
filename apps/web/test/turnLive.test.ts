@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantTurnLive, turnPresentation } from "../src/lib/turnLive.ts";
+import { assistantTurnLive, showsPondering, turnPresentation } from "../src/lib/turnLive.ts";
 
 describe("assistantTurnLive", () => {
 	it("does not treat the previous reply as live the moment a new prompt is sent", () => {
@@ -173,5 +173,25 @@ describe("turnPresentation without thinking", () => {
 		const group = [{ stopReason: "stop", content: [{ type: "thinking", thinking: "hmm" }, { type: "text", text: "answer" }] }];
 		expect(turnPresentation(group, false).steps).toBe(1);
 		expect(turnPresentation(group, false, false)).toMatchObject({ steps: 0, fold: false });
+	});
+});
+
+describe("showsPondering", () => {
+	const thinking = { type: "thinking", thinking: "planning" };
+	it("shows before anything arrives", () => {
+		expect(showsPondering([], true, false)).toBe(true);
+	});
+	it("shows while the calm view hides the thinking", () => {
+		expect(showsPondering([thinking], true, false)).toBe(true);
+		expect(showsPondering([{ type: "toolCall" }, thinking], true, false)).toBe(true);
+	});
+	it("leaves it to the thinking block in the detailed view, unless that block is still empty", () => {
+		expect(showsPondering([thinking], true, true)).toBe(false);
+		expect(showsPondering([{ type: "thinking", thinking: "" }], true, true)).toBe(true);
+	});
+	it("hides once text or a tool call is the latest thing, and on finished replies", () => {
+		expect(showsPondering([thinking, { type: "text", text: "hi" }], true, false)).toBe(false);
+		expect(showsPondering([thinking, { type: "toolCall" }], true, false)).toBe(false);
+		expect(showsPondering([thinking], false, false)).toBe(false);
 	});
 });
