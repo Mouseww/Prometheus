@@ -691,7 +691,10 @@ export async function refreshAssistant(): Promise<void> {
 	const info = (await get()
 		.client?.rpc("plugin.call", { plugin: "assistant", method: "info", params: {} })
 		.catch(() => undefined)) as { home?: string; sessionId?: string | null; delegated?: string[]; pending?: PendingQuestion[]; personalRoots?: string[] } | undefined;
-	if (!info?.home) {
+	// A failed call (connection blip, busy server) says nothing about the assistant: keep what is shown rather than dropping the
+	// personal/work switcher until the next refresh. Only a real answer without a home clears it.
+	if (!info) return;
+	if (!info.home) {
 		if (get().assistant) set({ assistant: null });
 		return;
 	}

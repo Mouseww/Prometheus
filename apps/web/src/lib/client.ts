@@ -75,6 +75,9 @@ export class PrometheusClient {
 	private watchdog: ReturnType<typeof setInterval> | undefined;
 	private unbindWake: (() => void) | undefined;
 	private lastSeen = 0;
+	/** When the outstanding ping went out (0: none, or it was answered). A socket is only dead if a ping stays unanswered. */
+	private pingSentAt = 0;
+	private lastCheck = 0;
 	private connectingSince = 0;
 	private waiters: { resolve: () => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }[] = [];
 	private readonly pending = new Map<string, Pending>();
@@ -104,6 +107,8 @@ export class PrometheusClient {
 		this.setState("connecting");
 		this.connectingSince = Date.now();
 		this.lastSeen = Date.now();
+		this.pingSentAt = 0;
+		this.lastCheck = Date.now();
 		this.startWatchdog();
 		let ws: WebSocket;
 		try {
@@ -116,6 +121,7 @@ export class PrometheusClient {
 		this.ws = ws;
 		ws.onmessage = (ev) => {
 			this.lastSeen = Date.now();
+			this.pingSentAt = 0;
 			if (ev.data instanceof ArrayBuffer) {
 				const decoded = decodeBinaryFrame(new Uint8Array(ev.data));
 				if (decoded?.header.type === "plugin.event") this.handle({ ...(decoded.header as Extract<ServerFrame, { type: "plugin.event" }>), binary: decoded.payload });
@@ -158,11 +164,19 @@ export class PrometheusClient {
 		const check = () => {
 			if (this.stopped || !this.ws) return;
 			const now = Date.now();
+			const gap = now - this.lastCheck;
+			this.lastCheck = now;
 			if (this.state === "connecting" && now - this.connectingSince > 12_000) return this.drop();
-			if (this.state === "open") {
-				if (now - this.lastSeen > 35_000) return this.drop();
-				this.send({ type: "ping" });
+			if (this.state !== "open") return;
+			// A hidden window, a tray-parked app or a sleeping laptop stretches this timer to a minute or more. Silence over such a gap says
+			// nothing about the socket, so ask it once and judge only the answer (a dead one then fails the next check).
+			if (gap > 30_000) return this.probe();
+			// Judge only a ping that stayed unanswered; plain quiet time on an idle chat is normal.
+			if (this.pingSentAt) {
+				if (now - this.pingSentAt > 25_000) this.drop();
+				return;
 			}
+			this.probe();
 		};
 		this.watchdog = setInterval(check, 15_000);
 		if (typeof window !== "undefined") {
@@ -171,7 +185,7 @@ export class PrometheusClient {
 				if (this.state === "closed") {
 					this.retry = 0;
 					this.connect();
-				} else if (this.state === "open") this.send({ type: "ping" });
+				} else if (this.state === "open") this.probe();
 			};
 			const onVisible = () => document.visibilityState === "visible" && wake();
 			window.addEventListener("online", wake);
@@ -181,6 +195,12 @@ export class PrometheusClient {
 				document.removeEventListener("visibilitychange", onVisible);
 			};
 		}
+	}
+
+	/** Sends a ping and starts timing its answer. */
+	private probe(): void {
+		this.pingSentAt = Date.now();
+		this.send({ type: "ping" });
 	}
 
 	/** Gives up on the current socket and reconnects right away. */
