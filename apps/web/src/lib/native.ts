@@ -35,33 +35,74 @@ export function syncNativeTheme(dark: boolean): void {
 	if (frameDark === dark || window.PrometheusHost || !("__TAURI_INTERNALS__" in window)) return;
 	frameDark = dark;
 	void import("@tauri-apps/api/core")
-		.then(({ invoke }) => invoke<boolean>("frame_theme", { dark }))
-		.then((drawn) => {
-			if (drawn) drawFrame();
+		.then(({ invoke }) => invoke<FrameMetrics | null>("frame_theme", { dark }))
+		.then((frame) => {
+			if (frame) drawFrame(frame);
 		})
 		.catch(() => {
 			// An older shell without the command keeps its default border.
 		});
 }
 
+/**
+ * What the page must leave free around itself, in CSS pixels (`win_frame::PageFrame`). Windows 10 only: there DWM draws no
+ * corners, so the page draws them — and the window's shadow and resize border land outside the space it leaves free.
+ */
+interface FrameMetrics {
+	corner: number;
+	border: number;
+	top: number;
+	right: number;
+	bottom: number;
+	left: number;
+}
+
 let framed = false;
 
 /**
- * Windows 10 rounds the window by clipping it, which leaves no system border or shadow: the page draws a 1px edge instead
- * (styles.css, `data-frame`). A maximized window fills the screen and has no edge to draw.
+ * Windows 10 draws the window frame in the page: rounded corners, a themed 1px edge, and the DWM shadow showing through the
+ * gap the window keeps around the content (styles.css, `data-frame`). The values come from the native side because they are
+ * the window's own resize border and shadow; they are re-read when the window is resized or its zoom changes, and dropped
+ * while maximized (a maximized window fills the screen and has no edge to draw).
  */
-function drawFrame(): void {
+function drawFrame(frame: FrameMetrics): void {
+	const root = document.documentElement;
+	const write = (m: FrameMetrics | null) => {
+		const set = (name: string, value: number | undefined) => {
+			if (value === undefined) root.style.removeProperty(name);
+			else root.style.setProperty(name, `${value}px`);
+		};
+		set("--frame-corner", m?.corner);
+		set("--frame-border", m?.border);
+		set("--frame-top", m?.top);
+		set("--frame-right", m?.right);
+		set("--frame-bottom", m?.bottom);
+		set("--frame-left", m?.left);
+		root.dataset.frame = m ? "drawn" : "system";
+	};
+	write(frame);
 	if (framed) return;
 	framed = true;
-	const root = document.documentElement;
-	root.dataset.frame = "drawn";
-	const sync = () =>
-		void import("@tauri-apps/api/window")
-			.then(({ getCurrentWindow }) => getCurrentWindow().isMaximized())
+	// The inset depends on whether the window is maximized and on its zoom (the resize border is DPI dependent).
+	void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
+		const win = getCurrentWindow();
+		let pending = 0;
+		const refresh = () => {
+			window.clearTimeout(pending);
+			pending = window.setTimeout(() => {
+				void import("@tauri-apps/api/core")
+					.then(({ invoke }) => invoke<FrameMetrics | null>("page_frame"))
+					.then((next) => write(next))
+					.catch(() => undefined);
+			}, 60);
+		};
+		void win
+			.isMaximized()
 			.then((max) => {
-				root.dataset.maximized = max ? "true" : "false";
+				if (max) write(null);
 			})
 			.catch(() => undefined);
-	sync();
-	window.addEventListener("resize", sync);
+		void win.onResized(refresh).catch(() => undefined);
+		void win.onScaleChanged(refresh).catch(() => undefined);
+	});
 }

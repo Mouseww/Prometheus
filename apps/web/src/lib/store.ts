@@ -627,6 +627,7 @@ function leave(previous: ActiveSession | null, nextId: string): void {
 }
 
 function activate(snapshot: SessionSnapshot): void {
+	if (prepared) dropPrepared();
 	const client = get().client;
 	const previous = get().session;
 	leave(previous, snapshot.id);
@@ -935,15 +936,61 @@ export async function setDraftAgent(info: RuntimeInfo): Promise<void> {
 	if (permission !== created.permissionMode) await setPermissionMode(permission);
 }
 
-export async function createSession(cwd?: string): Promise<void> {
+/** What `session.create` is sent for a new chat in `cwd`, from the new-chat page's choices; `key` tells two such requests apart. */
+function createParams(cwd?: string) {
 	const { draftRuntime: runtime, draftAgentId, draftModel } = get();
 	const agent = customAgent({ id: draftAgentId, kind: runtime });
 	const { draftWorktree, hostSettings } = get();
 	const worktree = hostSettings?.worktreeMode === "ask" && draftWorktree !== null ? { worktree: draftWorktree } : {};
-	const snap = await call((c) =>
-		c.rpc("session.create", runtime === "pi" ? { cwd, ...worktree } : { cwd, ...worktree, runtime, ...(agent ? { agent } : {}), ...(draftModel ? { model: draftModel } : {}) }),
-	);
+	const params = runtime === "pi" ? { cwd, ...worktree } : { cwd, ...worktree, runtime, ...(agent ? { agent } : {}), ...(draftModel ? { model: draftModel } : {}) };
+	return { params, key: JSON.stringify(params) };
+}
+
+/** `ready`: a chat already made in the background for exactly these choices (see `prepareWorkspace`). */
+export async function createSession(cwd?: string, ready?: SessionSnapshot): Promise<void> {
+	const snap = ready ?? (await call((c) => c.rpc("session.create", createParams(cwd).params)));
 	if (snap) activate(snap);
+}
+
+/**
+ * A chat being made in the background for the folder picked on the new-chat page. Making it (and its worktree) takes
+ * seconds, so it starts the moment the folder is picked, and the first message usually finds it ready.
+ */
+let prepared: { key: string; snap: Promise<SessionSnapshot | undefined> } | null = null;
+
+function prepareWorkspace(path: string): void {
+	dropPrepared();
+	const client = get().client;
+	if (!client) return;
+	const { params, key } = createParams(path);
+	// Quiet: a failure here is retried, with its error shown, when the message is sent.
+	prepared = { key, snap: client.rpc("session.create", params).catch(() => undefined) };
+}
+
+/** Throws away a background chat nobody will use (another folder, other choices, the page left); its worktree goes with it. */
+function dropPrepared(): void {
+	const p = prepared;
+	prepared = null;
+	if (p) void p.snap.then((s) => s && get().client?.rpc("session.delete", { sessionId: s.id }).catch(() => {}));
+}
+
+/** The background chat for `path`, if it was made with the choices still on screen; otherwise it is dropped. */
+function takePrepared(path: string): Promise<SessionSnapshot | undefined> | undefined {
+	const p = prepared;
+	if (!p) return undefined;
+	if (p.key !== createParams(path).key) {
+		dropPrepared();
+		return undefined;
+	}
+	prepared = null;
+	return p.snap;
+}
+
+/** The new-chat page changed agent or model (the worktree switch re-picks the folder itself): the chat made in the background no longer fits, make another. */
+function followDraft(s: State, prev: State): void {
+	if (s.session || !s.draftWorkspace || !prepared) return;
+	if (s.draftRuntime === prev.draftRuntime && s.draftAgentId === prev.draftAgentId && s.draftModel === prev.draftModel) return;
+	prepareWorkspace(s.draftWorkspace);
 }
 
 /**
@@ -953,6 +1000,8 @@ export async function createSession(cwd?: string): Promise<void> {
 export async function setDraftWorktree(on: boolean): Promise<void> {
 	set({ draftWorktree: on });
 	const prev = get().session;
+	const picked = get().draftWorkspace;
+	if (!prev && picked) return chooseWorkspace(picked);
 	if (!prev || prev.preview || prev.pending || prev.isStreaming || prev.messages.length > 0) return;
 	if (!!prev.worktree === on) return;
 	// Turning it on: the checkout is made when the first message goes out, so this is instant.
@@ -1138,6 +1187,7 @@ export function startNewChat(): void {
 	// A shared chat's model is the owner's: never carry it over to a chat on this machine.
 	const wasPi = draft.draftRuntime === "pi" && get().draftRuntime === "pi" && (current.runtime ?? "pi") === "pi" && !isSharedChat(current.id);
 	set({ session: null, commands: [], draftModel: wasPi ? current.model : null, draftPermission: defaultPermission(), draftWorktree: null, draftWorkspace: null, draftThinking: null, ...draft });
+	dropPrepared();
 	if (!wasPi) void refreshDraftModels();
 }
 
@@ -1177,6 +1227,7 @@ export async function chooseWorkspace(path: string): Promise<void> {
 	if (prev && (prev.messages.length > 0 || prev.isStreaming)) return;
 	if (get().pendingWorkspace) return;
 	if (wantsWorktreeAt(get(), path)) return deferWorkspace(path, prev);
+	dropPrepared();
 	set({ pendingWorkspace: path, draftWorkspace: null });
 	try {
 		await createIn(path, prev);
@@ -1207,6 +1258,7 @@ function deferWorkspace(path: string, prev: State["session"]): void {
 		draftWorkspace: path,
 		...(prev ? { draftModel: prev.model ?? get().draftModel, draftPermission: prev.permissionMode, draftThinking: get().draftRuntime === "pi" ? prev.thinkingLevel : null } : {}),
 	});
+	prepareWorkspace(path);
 }
 
 /**
@@ -1220,7 +1272,7 @@ export async function materializeWorkspace(): Promise<boolean> {
 	const thinking = get().draftThinking;
 	set({ pendingWorkspace: path });
 	try {
-		await createIn(path, null);
+		await createIn(path, null, await takePrepared(path));
 		const ready = get().session;
 		if (ready && thinking && thinking !== ready.thinkingLevel && ready.availableThinkingLevels.includes(thinking)) await setThinking(thinking);
 	} finally {
@@ -1229,12 +1281,12 @@ export async function materializeWorkspace(): Promise<boolean> {
 	return !!get().session;
 }
 
-async function createIn(path: string, prev: State["session"]): Promise<void> {
+async function createIn(path: string, prev: State["session"], made?: SessionSnapshot): Promise<void> {
 	const model = prev?.model ?? get().draftModel;
 	const draftWasPi = get().draftRuntime === "pi";
 	const thinking = draftWasPi ? prev?.thinkingLevel : undefined;
 	const permission = prev?.permissionMode ?? get().draftPermission;
-	await createSession(path);
+	await createSession(path, made);
 	const created = get().session;
 	if (!created || created.id === prev?.id) return;
 	set({ draftModel: null, draftPermission: defaultPermission() });
@@ -1642,6 +1694,7 @@ export function bindClient(client: PrometheusClient): () => void {
 	initRemotes(client);
 	const offFrame = client.onFrame(handleFrame);
 	const offSpace = useStore.subscribe(followSession);
+	const offDraft = useStore.subscribe(followDraft);
 	const offState = client.onState((conn) => {
 		set({ conn });
 		if (conn === "open") void onConnected();
@@ -1650,6 +1703,7 @@ export function bindClient(client: PrometheusClient): () => void {
 		offFrame();
 		offState();
 		offSpace();
+		offDraft();
 	};
 }
 

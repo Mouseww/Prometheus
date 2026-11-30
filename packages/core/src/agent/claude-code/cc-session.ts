@@ -13,6 +13,7 @@ import type { RelayGrant } from "../relay/gateway-relay.ts";
 import type { PromptDelivery, RuntimeCapabilities, RuntimeServices, RuntimeSession, RuntimeSnapshot, SessionHooks, SessionInit, SessionRef, UserInput } from "../types.ts";
 import { CcMapper } from "./event-map.ts";
 import { userMcpServers } from "../user-mcp.ts";
+import { gatewayWindowEnv } from "./cc-window.ts";
 import { canonicalTool, PROMETHEUS_MCP_SERVER } from "./tool-map.ts";
 
 export const CC_CAPABILITIES: RuntimeCapabilities = {
@@ -230,6 +231,9 @@ export class ClaudeCodeSession implements RuntimeSession {
 			env.ANTHROPIC_SMALL_FAST_MODEL = this.model.id;
 			// The user's ~/.claude/settings.json `env` would override the relay (docs §12.1).
 			options.settingSources = ["project", "local"];
+			// Claude Code assumes 200k for model names it does not know, and the skipped user settings held the auto-compact window.
+			const window = services.gateway(gateway.gatewayId)?.models.find((m) => m.id === this.model.id)?.contextWindow;
+			Object.assign(env, gatewayWindowEnv(window, env));
 		}
 		options.env = withLoopbackNoProxy(env);
 
@@ -238,6 +242,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 		const q = query({ prompt: this.input(), options });
 		this.q = q;
 		this.pump = this.consume(q);
+		// The window and fill are known as soon as Claude Code is up: show them before the first turn ends.
+		void this.refreshContext();
 		return q;
 	}
 
@@ -307,7 +313,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 	/** Asks Claude Code how full the context is (it knows its own window and system prompt); the estimate below covers until it answers. */
 	private async refreshContext(): Promise<void> {
 		try {
-			const u = await Promise.race([this.q?.getContextUsage({ detail: "summary" }), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000).unref?.())]);
+			const u = await Promise.race([this.q?.getContextUsage({ detail: "summary" }), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), CONTEXT_REPLY_MS).unref?.())]);
 			if (u && u.maxTokens > 0) {
 				this.contextUsage = { tokens: u.totalTokens, max: u.maxTokens };
 				this.contextDetail = contextDetailOf(u);
@@ -316,7 +322,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 			/* keeps the previous value */
 		}
 		try {
-			const servers = await Promise.race([this.q?.mcpServerStatus(), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000).unref?.())]);
+			const servers = await Promise.race([this.q?.mcpServerStatus(), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), CONTEXT_REPLY_MS).unref?.())]);
 			if (servers) this.mcpStates = servers.map((s) => ({ name: s.name, status: s.status }));
 		} catch {
 			/* keeps the previous value */
@@ -606,6 +612,9 @@ function asObject(v: unknown): Record<string, unknown> {
 function toolReadOnly(tools: PluginTool[], name: string): boolean {
 	return tools.find((t) => t.name === name)?.annotations?.readOnlyHint === true;
 }
+
+/** How long to wait for Claude Code's context report; with many MCP servers it can take a few seconds. */
+const CONTEXT_REPLY_MS = 10_000;
 
 type ContextUsageReply = Awaited<ReturnType<Query["getContextUsage"]>>;
 
