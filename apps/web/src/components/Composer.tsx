@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { sessionSpace } from "../lib/spaces.ts";
-import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, Cpu, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Paperclip, Pencil, Search, Square, X } from "lucide-react";
+import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, Cpu, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Pencil, Plus, Search, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CommandInfo, ImageContent, ThinkingLevel } from "@prometheus/protocol";
 import { isTouchPrimary } from "../lib/backend.ts";
@@ -22,6 +22,7 @@ import { GoalBar } from "./GoalBar.tsx";
 import { nextPermissionMode, PermissionPicker } from "./PermissionPicker.tsx";
 import { VoiceButton } from "./VoiceButton.tsx";
 import { usePopover } from "./TitleBar.tsx";
+import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
 import { BranchPicker } from "./BranchPicker.tsx";
 import { SessionChanges } from "./SessionChanges.tsx";
 import { WorktreePanel, WorktreeSwitch } from "./WorktreePanel.tsx";
@@ -65,7 +66,10 @@ const M = defineMessages({
 		high: "高",
 		xhigh: "超高",
 		max: "极限",
-		attach: "添加文件或图片",
+		attach: "添加",
+		attachFiles: "添加文件或图片",
+		addFolder: "添加文件夹到工作区",
+		addFolderHint: "让智能体也能读写这个文件夹",
 		removeImage: "移除图片",
 		removeFile: "移除文件",
 		filesTooMany: "一条消息最多 {n} 个文件",
@@ -118,7 +122,10 @@ const M = defineMessages({
 		high: "High",
 		xhigh: "X-High",
 		max: "Max",
-		attach: "Add files or images",
+		attach: "Add",
+		attachFiles: "Add files or images",
+		addFolder: "Add a folder to the workspace",
+		addFolderHint: "Lets the agent read and edit that folder too",
 		removeImage: "Remove image",
 		removeFile: "Remove file",
 		filesTooMany: "At most {n} files per message",
@@ -357,6 +364,36 @@ ${m.provider}/${m.id}`}
 }
 
 /** Chevron beside the send button: what a message sent mid-reply does. The choice is remembered. */
+/** The "+" button: add files or images, or add a folder to the current workspace. */
+function AddMenu({ full, onPickFiles, onAddFolder, canFolder, children }: { full: boolean; onPickFiles: () => void; onAddFolder: () => void; canFolder: boolean; children: React.ReactNode }) {
+	const t = useT(M);
+	const { open, setOpen, ref } = usePopover();
+	const item = "flex w-full items-start gap-2.5 px-3.5 py-2 text-left text-sm hover:bg-[rgb(var(--hair)/0.06)] disabled:opacity-40 disabled:hover:bg-transparent";
+	return (
+		<div ref={ref} className="shrink-0 md:relative">
+			{children}
+			<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={t("attach")} title={t("attach")} className={clsx("grid size-8 place-items-center rounded-full text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100 max-md:size-10", open && "bg-ink-800 text-ink-100")}>
+				<Plus className={clsx("size-4 transition-transform", open && "rotate-45")} />
+			</button>
+			{open && (
+				<div className="sheen absolute bottom-full left-3 z-40 mb-2 w-72 max-w-[calc(100vw-1.5rem)] animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop py-1 md:left-0">
+					<button type="button" disabled={full} className={item} onClick={() => (setOpen(false), onPickFiles())}>
+						<FileIcon className="mt-0.5 size-4 shrink-0 text-ink-400" />
+						<span className="text-ink-100">{t("attachFiles")}</span>
+					</button>
+					<button type="button" disabled={!canFolder} className={item} onClick={() => (setOpen(false), onAddFolder())}>
+						<FolderIcon className="mt-0.5 size-4 shrink-0 text-ink-400" />
+						<span className="min-w-0">
+							<span className="block text-ink-100">{t("addFolder")}</span>
+							<span className="block text-xs text-ink-500">{t("addFolderHint")}</span>
+						</span>
+					</button>
+				</div>
+			)}
+		</div>
+	);
+}
+
 function SendModePicker() {
 	const t = useT(M);
 	const mode = usePrefs((p) => p.sendMode);
@@ -526,6 +563,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const [reading, setReading] = useState(0);
 	const [dragging, setDragging] = useState(false);
 	const files = useRef<HTMLInputElement>(null);
+	const [foldersOpen, setFoldersOpen] = useState(false);
+	const workspaceInfo = useStore((s) => s.workspaces.find((w) => w.id === s.session?.workspaceId));
 	const models = useStore((s) => s.models);
 	const model = useStore((s) => s.session?.model ?? s.draftModel);
 	const sendMode = usePrefs((p) => p.sendMode);
@@ -954,20 +993,12 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 				/>
 				</div>
 				<div className="flex items-center gap-1 px-2 pb-2">
-					<label
-						className={clsx(
-							"relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-lg text-ink-400 transition-colors",
-							images.length + reading >= MAX_IMAGES && docs.length + reading >= MAX_FILES ? "pointer-events-none opacity-40" : "hover:bg-ink-800 hover:text-ink-100",
-						)}
-						title={t("attach")}
-						aria-label={t("attach")}
-					>
+					<AddMenu full={images.length + reading >= MAX_IMAGES && docs.length + reading >= MAX_FILES} onPickFiles={() => files.current?.click()} onAddFolder={() => setFoldersOpen(true)} canFolder={!!workspaceInfo || !newChat}>
 						<input
 							ref={files}
 							type="file"
 							multiple
-							className="absolute -inset-8 cursor-pointer opacity-0"
-							style={{ fontSize: 64 }}
+							className="hidden"
 							onChange={(e) => {
 								const list = [...(e.target.files ?? [])];
 								void addFiles(list).finally(() => {
@@ -975,8 +1006,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 								});
 							}}
 						/>
-						<Paperclip className="pointer-events-none size-4" />
-					</label>
+					</AddMenu>
 					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
 						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
 						<ModelPicker />
@@ -1009,6 +1039,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 				</div>
 			</div>
 
+			{foldersOpen && workspaceInfo && <WorkspaceFolders existing={workspaceInfo} onClose={() => setFoldersOpen(false)} />}
 			{/* Quiet status line under the box: how much the agent may do on its own, and how full the context is. */}
 			<div className="mt-1 flex items-center gap-1 px-2">
 				<div className="rail-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:overflow-visible">
