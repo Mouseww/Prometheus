@@ -108,10 +108,7 @@ pub fn page_frame<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> PageFr
         if IsZoomed(hwnd) != 0 {
             return none;
         }
-        let scale = match window.scale_factor() {
-            s if s > 0.0 => s,
-            _ => 1.0,
-        };
+        let scale = window.scale_factor().ok().filter(|s| *s > 0.0).unwrap_or(1.0);
         let to_css = |v: i32| ((v as f64) / scale).round().max(0.0) as u32;
         let dpi = match GetDpiForWindow(hwnd) {
             0 => 96,
