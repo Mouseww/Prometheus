@@ -44,6 +44,23 @@ export interface PiRunnerDeps {
 	parentThinking: () => Level | undefined;
 }
 
+/** Provider hiccups a child should survive on its own instead of failing the whole delegation. */
+const TRANSIENT = /(429|5\d\d|rate.?limit|overloaded|timeout|timed out|ECONNRESET|ETIMEDOUT|socket hang up|fetch failed|stream (closed|ended)|no ready deployment)/i;
+
+/** A failed model call ends the child's turn with an error message instead of throwing; the ones worth retrying are retried here. */
+async function retrying<T>(run: () => Promise<T>, signal: AbortSignal, attempts = 2): Promise<T> {
+	for (let i = 0; ; i++) {
+		try {
+			return await run();
+		} catch (err) {
+			const message = err instanceof Error ? err.message : String(err);
+			// A stop or the run's own timeout aborts the signal; "timeout" in that message is not a provider hiccup.
+			if (signal.aborted || i >= attempts - 1 || !TRANSIENT.test(message)) throw err;
+			await new Promise((r) => setTimeout(r, 1500 * (i + 1)).unref?.());
+		}
+	}
+}
+
 export function createPiRunner(deps: PiRunnerDeps) {
 	const find = (spec: string) => {
 		const all = deps.modelRuntime.getModels();
@@ -62,6 +79,9 @@ export function createPiRunner(deps: PiRunnerDeps) {
 
 		const def = job.def;
 		const tools = def.tools.length ? def.tools.filter((t) => PI_CHILD_TOOLS.includes(t)) : undefined;
+		const settingsManager = SettingsManager.create(job.cwd, deps.agentDir);
+		// A child inherits the app's patience: PI's own 3 retries are not enough on a flaky gateway.
+		if (settingsManager.getRetrySettings().maxRetries === 3) settingsManager.applyOverrides({ retry: { maxRetries: 6 } });
 		const loader = new DefaultResourceLoader({
 			cwd: job.cwd,
 			agentDir: deps.agentDir,
@@ -78,12 +98,19 @@ export function createPiRunner(deps: PiRunnerDeps) {
 			agentDir: deps.agentDir,
 			modelRuntime: deps.modelRuntime,
 			sessionManager: SessionManager.inMemory(job.cwd),
-			settingsManager: SettingsManager.create(job.cwd, deps.agentDir),
+			settingsManager,
 			resourceLoader: loader,
 			...(model ? { model } : {}),
 			...(thinking && (LEVELS as readonly string[]).includes(thinking) ? { thinkingLevel: thinking } : {}),
 			...(tools ? { tools } : {}),
 		});
+		const prompt = () =>
+			retrying(async () => {
+				await session.prompt(job.task);
+				const last = rec([...session.messages].reverse().find((m) => rec(m)?.role === "assistant"));
+				if (last?.stopReason === "error") throw new Error(str(last.errorMessage) || "模型请求失败");
+				return session.getLastAssistantText()?.trim() ?? "";
+			}, signal);
 
 		const open = new Map<string, SubagentStep>();
 		const off = session.subscribe((event) => {
@@ -116,13 +143,9 @@ export function createPiRunner(deps: PiRunnerDeps) {
 		signal.addEventListener("abort", abort, { once: true });
 		try {
 			if (signal.aborted) throw new Error("已停止");
-			await session.prompt(job.task);
+			const out = await prompt();
 			if (signal.aborted) throw new Error("已停止");
-			const out = session.getLastAssistantText()?.trim();
-			const last = rec([...session.messages].reverse().find((m) => rec(m)?.role === "assistant"));
-			// A failed model call ends the turn with an error message instead of throwing.
-			if (last?.stopReason === "error") throw new Error(str(last.errorMessage) || "模型请求失败");
-			return out ?? "";
+			return out;
 		} finally {
 			signal.removeEventListener("abort", abort);
 			off();

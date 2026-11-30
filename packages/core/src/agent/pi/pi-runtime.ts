@@ -179,6 +179,8 @@ export class PiRuntime implements AgentRuntime {
 
 	/** One loader per session: its extension runtime is invalidated when that session is disposed or reloaded, so sharing it would break sibling sessions. */
 	private async loader(cwd: string, gate: PermissionGate, subagents: SubagentRuntime | undefined): Promise<DefaultResourceLoader> {
+		// Read the current caps first: the tool description states them, and it is built with the extension.
+		await subagents?.currentLimits();
 		const loader = new DefaultResourceLoader({
 			cwd,
 			agentDir: this.agentDir,

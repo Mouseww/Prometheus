@@ -3,6 +3,7 @@ import { Type } from "typebox";
 import type { SubagentDetail, SubagentRun, SubagentState, SubagentStep } from "@prometheus/protocol";
 import type { AgentStore, AgentView, RunnerKind } from "./agents.ts";
 import { CLI_BINARY, cliAvailable } from "./cli-runner.ts";
+import { DEFAULT_LIMITS, type SubagentLimits } from "./limits.ts";
 import type { Runner } from "./types.ts";
 
 export const SUBAGENT_TOOL = "subagent";
@@ -33,8 +34,67 @@ export interface SubagentRuntimeOptions {
 	runners: Record<RunnerKind, Runner>;
 	cwd: () => string;
 	emit: (runs: SubagentRun[]) => void;
-	/** Maximum runs executing at once; the rest wait as queued. */
+	/**
+	 * The caps in force. Read every time work is admitted, so a change in the settings applies to
+	 * the runs that follow without rebuilding the runtime. `maxParallel` is ignored when `capacity`
+	 * is given: that gate then spans every chat of the app.
+	 */
+	limits?: () => SubagentLimits | Promise<SubagentLimits>;
+	/** Fixed value used when `limits` is absent (tests, embedders). */
 	maxParallel?: number;
+	/** Shared slots for the whole app, so three chats do not each start their own batch. */
+	capacity?: Capacity;
+}
+
+/** A counting semaphore; the runtime takes a slot before a run starts and gives it back when it ends. */
+export class Capacity {
+	private active = 0;
+	private readonly waiting: (() => void)[] = [];
+	private readonly limit: () => number;
+
+	constructor(limit: () => number) {
+		this.limit = limit;
+	}
+
+	get running(): number {
+		return this.active;
+	}
+
+	private get max(): number {
+		return Math.max(1, this.limit());
+	}
+
+	/**
+	 * Resolves true once a slot is held (the caller must `give()` it back), or false when the
+	 * signal aborted first: an aborted waiter leaves the line and holds nothing.
+	 */
+	take(signal?: AbortSignal): Promise<boolean> {
+		if (signal?.aborted) return Promise.resolve(false);
+		if (this.active < this.max) {
+			this.active++;
+			return Promise.resolve(true);
+		}
+		return new Promise<boolean>((resolve) => {
+			const go = () => {
+				signal?.removeEventListener("abort", leave);
+				this.active++;
+				resolve(true);
+			};
+			const leave = () => {
+				const i = this.waiting.indexOf(go);
+				if (i >= 0) this.waiting.splice(i, 1);
+				resolve(false);
+			};
+			this.waiting.push(go);
+			signal?.addEventListener("abort", leave, { once: true });
+		});
+	}
+
+	give(): void {
+		this.active = Math.max(0, this.active - 1);
+		// Wake as many as fit: a raised cap lets several waiters in at once.
+		while (this.waiting.length && this.active < this.max) this.waiting.shift()?.();
+	}
 }
 
 interface Slot {
@@ -61,14 +121,49 @@ const toSlots = (p: Rec): Slot[] => {
 export class SubagentRuntime {
 	private readonly opts: SubagentRuntimeOptions;
 	private readonly runs = new Map<string, Entry>();
-	private readonly waiting: { entry: Entry; go: () => void }[] = [];
-	private active = 0;
+	private readonly local: Capacity;
+	/** Set on first use; until then the defaults hold. */
+	private limits: SubagentLimits = { ...DEFAULT_LIMITS };
+	private refreshing: Promise<void> | undefined;
 	private flush: ReturnType<typeof setTimeout> | undefined;
 	private disposed = false;
 	private send: ((message: { customType: string; content: string; display: boolean; details: unknown }) => void) | undefined;
 
 	constructor(options: SubagentRuntimeOptions) {
 		this.opts = options;
+		if (options.maxParallel) this.limits = { ...this.limits, maxParallel: options.maxParallel, maxActive: Math.max(options.maxParallel, this.limits.maxActive) };
+		this.local = new Capacity(() => this.limits.maxParallel);
+		void this.refreshLimits();
+	}
+
+	private get capacity(): Capacity {
+		return this.opts.capacity ?? this.local;
+	}
+
+	/** Re-read the caps; a failed read keeps the previous ones rather than blocking work. */
+	private async refreshLimits(): Promise<void> {
+		this.refreshing ??= (async () => {
+			try {
+				if (this.opts.limits) this.limits = await this.opts.limits();
+			} catch {
+				// keep the last known limits
+			} finally {
+				this.refreshing = undefined;
+			}
+		})();
+		await this.refreshing;
+	}
+
+	/** The caps in force right now, for a caller that wants a fresh read (the tool description, the panel). */
+	async currentLimits(): Promise<SubagentLimits> {
+		await this.refreshLimits();
+		return this.limits;
+	}
+
+	private get liveCount(): number {
+		let n = 0;
+		for (const e of this.runs.values()) if (!isDone(e.run.state)) n++;
+		return n;
 	}
 
 	// ---------- panel surface ----------
@@ -126,6 +221,7 @@ export class SubagentRuntime {
 			factory: (pi) => {
 				this.send = (message) => pi.sendMessage(message, { triggerTurn: true, deliverAs: "followUp" });
 				pi.on("session_shutdown", () => this.dispose());
+				void this.refreshLimits();
 				pi.registerTool({
 					name: SUBAGENT_TOOL,
 					label: "子代理",
@@ -133,7 +229,8 @@ export class SubagentRuntime {
 						"Delegate work to subagents that run in their own context. Run one agent ({agent, task}) or several in parallel ({tasks:[{agent, task}]}). " +
 						"Set background:true to return immediately; you are notified when background runs finish. " +
 						'Other actions: {action:"list"} shows the available agents and runs, {action:"status", id}, {action:"wait", id}, {action:"stop", id}. ' +
-						"A subagent sees only the task text, so write a self-contained brief.",
+						"A subagent sees only the task text, so write a self-contained brief. " +
+						this.limitsNote(),
 					promptSnippet: `${SUBAGENT_TOOL}: delegate bounded work to subagents (parallel and background supported)`,
 					parameters: Type.Object({
 						action: Type.Optional(Type.Union([Type.Literal("run"), Type.Literal("list"), Type.Literal("status"), Type.Literal("wait"), Type.Literal("stop")])),
@@ -162,6 +259,11 @@ export class SubagentRuntime {
 		};
 	}
 
+	private limitsNote(): string {
+		const { maxParallel, maxBatch, maxActive } = this.limits;
+		return `Caps: at most ${maxBatch} jobs per call, ${maxParallel} running at once across the app (the rest wait as queued), and ${maxActive} live runs per chat. Delegating more returns an error instead of running, so split large batches into a few calls.`;
+	}
+
 	private async execute(callId: string, p: Rec, signal: AbortSignal | undefined) {
 		const action = str(p.action) || "run";
 		if (action === "list") return this.reply(await this.roster());
@@ -174,6 +276,17 @@ export class SubagentRuntime {
 
 		const slots = toSlots(p);
 		if (!slots.length) return this.reply("需要 agent 和 task，或 tasks 数组。先用 action:\"list\" 查看可用的子代理。", true);
+		await this.refreshLimits();
+		const { maxBatch, maxActive } = this.limits;
+		if (slots.length > maxBatch) {
+			return this.reply(`一次最多同时委派 ${maxBatch} 个子代理（现在给了 ${slots.length} 个）。拆成几次调用，或用 background:true 分批启动。`, true);
+		}
+		if (this.liveCount + slots.length > maxActive) {
+			return this.reply(
+				`这个对话已经有 ${this.liveCount} 个子代理在运行或排队，上限是 ${maxActive} 个。先等它们结束（或用 action:\"list\" 查看、action:\"stop\" 停掉不要的），再启动新的。`,
+				true,
+			);
+		}
 		const agents = await this.opts.store.list();
 		const bad = slots.find((s) => !agents.some((a) => a.name === s.agent && !a.disabled));
 		if (bad) return this.reply(`没有名为 ${bad.agent} 的可用子代理。可用: ${agents.filter((a) => !a.disabled).map((a) => a.name).join(", ")}`, true);
@@ -218,7 +331,9 @@ export class SubagentRuntime {
 			return `- ${a.name} [${via}${access ? `; ${access}` : ""}${a.model ? `; model: ${a.model}` : ""}]: ${a.description}`;
 		});
 		const runs = [...this.runs.values()].map((e) => `- ${e.run.id} ${e.run.agent} ${e.run.state}`);
-		return `Available agents:\n${lines.join("\n") || "(none)"}${runs.length ? `\n\nRuns:\n${runs.join("\n")}` : ""}`;
+		const { maxParallel, maxBatch, maxActive } = this.limits;
+		const caps = `Limits: ${maxParallel} running at once, ${maxActive} live (running + queued) in this chat, ${maxBatch} jobs per call.`;
+		return `${caps}\n\nAvailable agents:\n${lines.join("\n") || "(none)"}${runs.length ? `\n\nRuns:\n${runs.join("\n")}` : ""}`;
 	}
 
 	private statusText(id: string): string {
@@ -277,9 +392,14 @@ export class SubagentRuntime {
 	}
 
 	private async execRun(entry: Entry, def: AgentView, slot: Slot): Promise<void> {
-		await this.acquire(entry);
-		if (isDone(entry.run.state)) return;
 		const ctrl = entry.ctrl as AbortController;
+		const took = await this.capacity.take(ctrl.signal);
+		if (!took || isDone(entry.run.state)) {
+			// Stopped while queued: give back a slot we may have just taken, and end the run if stop did not.
+			if (took) this.capacity.give();
+			if (!isDone(entry.run.state)) this.finish(entry, "stopped", undefined, "已停止");
+			return;
+		}
 		const limit = def.timeoutMin > 0 ? def.timeoutMin * 60_000 : DEFAULT_TIMEOUT_MS;
 		const timer = setTimeout(() => ctrl.abort(new Error("timeout")), limit);
 		timer.unref();
@@ -319,7 +439,7 @@ export class SubagentRuntime {
 			this.finish(entry, ctrl.signal.aborted && !timedOut ? "stopped" : "failed", undefined, message);
 		} finally {
 			clearTimeout(timer);
-			this.release();
+			this.capacity.give();
 		}
 	}
 
@@ -332,34 +452,6 @@ export class SubagentRuntime {
 		if (output !== undefined) entry.output = output;
 		if (error && state !== "completed") entry.run.error = clip(error, 600);
 		this.changed();
-	}
-
-	private acquire(entry: Entry): Promise<void> {
-		const max = this.opts.maxParallel ?? 4;
-		if (this.active < max) {
-			this.active++;
-			return Promise.resolve();
-		}
-		return new Promise((resolve) => {
-			this.waiting.push({
-				entry,
-				go: () => {
-					this.active++;
-					resolve();
-				},
-			});
-			// A stopped run leaves the line without taking a slot.
-			entry.ctrl?.signal.addEventListener("abort", () => resolve(), { once: true });
-		});
-	}
-
-	private release(): void {
-		this.active = Math.max(0, this.active - 1);
-		for (let next = this.waiting.shift(); next; next = this.waiting.shift()) {
-			if (isDone(next.entry.run.state)) continue;
-			next.go();
-			return;
-		}
 	}
 
 	private changed(): void {

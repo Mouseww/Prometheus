@@ -160,10 +160,14 @@ function FileView({ tab }: { tab: Extract<WorkbenchTab, { kind: "file" }> }) {
 	const streaming = useStore((s) => s.session?.isStreaming ?? false);
 	const lineRef = useRef<HTMLTableRowElement>(null);
 
+	const seq = useRef(0);
 	const load = useCallback(async () => {
+		const mine = ++seq.current;
 		setLoading(true);
 		setReloads((n) => n + 1);
 		const res = await pluginCall<WorkbenchFile>("workbench", "readFile", { path: tab.path, cwd: tab.cwd }).catch(() => undefined);
+		// A newer read started meanwhile (turn ended, refresh): its answer wins.
+		if (mine !== seq.current) return;
 		// pluginCall reports failures as a toast and yields undefined; keep a visible reason in the pane too.
 		if (res) {
 			setFile(res);
@@ -172,9 +176,15 @@ function FileView({ tab }: { tab: Extract<WorkbenchTab, { kind: "file" }> }) {
 		setLoading(false);
 	}, [tab.path, tab.cwd]);
 
-	// Reload when opened, when the agent finishes a turn (it may have edited the file), and on explicit refresh.
+	// Load when opened, even mid-turn: gating the first read on the turn ending left the pane spinning
+	// until the agent stopped. Reload again when a turn ends (it may have edited the file) and on refresh.
 	useEffect(() => {
-		if (!streaming) void load();
+		void load();
+	}, [load]);
+	const wasStreaming = useRef(streaming);
+	useEffect(() => {
+		if (wasStreaming.current && !streaming) void load();
+		wasStreaming.current = streaming;
 	}, [load, streaming]);
 
 	useEffect(() => {

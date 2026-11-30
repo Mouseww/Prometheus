@@ -191,6 +191,16 @@ type CanonicalToolKind = "exec" | "read" | "edit" | "write" | "search" | "fetch"
 - todo：CC 的 `TodoWrite`、Codex 的 plan 更新，转成 todo 面板状态。Prometheus 的 `todo_write` 在这两个 runtime 下不导出。
 - 计划模式：CC 的 `ExitPlanMode` 转成现有的计划审批弹窗。Codex 没有对应工具，就导出 Prometheus 的 `exit_plan_mode`。
 - 子智能体：CC 的 `Task` 默认禁用（`disallowedTools`），统一用 Prometheus 的 `subagent`，这样子智能体面板、多 runtime 子智能体、后台运行都保持一致。在设置里可以切换。
+
+**子智能体的并发上限。** 子代理是一个完整的编码会话（自己的提示词、上下文、模型调用和工具循环），同时开太多时提供方会开始返回 429、长流中途断开，一个子代理失败就会拖垮整批。因此运行时有三道闸门，值存在 `settings.json` 的 `subagents.limits`（设置页「子代理 → 并发限制」可改，超出范围会被夹紧）：
+
+| 项 | 默认 | 作用 |
+| --- | --- | --- |
+| `maxParallel` | 2 | **整个应用**同时真正执行的子代理数，其余显示为「排队中」。由宿主持有一个 `Capacity` 信号量，所有对话共用，十个对话不会变成十批并发 |
+| `maxActive` | 6 | 单个对话里「运行中 + 排队中」的总数，超出直接拒绝并提示先等或停掉 |
+| `maxBatch` | 4 | 一次 `subagent` 调用最多提交几个任务 |
+
+排队不会消耗模型调用；`stop` 一个排队中的运行会直接结束它，不会占住执行位。上限会写进 `subagent` 工具的说明和 `action:\"list\"` 的开头，模型不必撞墙才知道边界。PI 子代理还会继承应用的重试预算（6 次）并在 429/5xx/流中断时自动重试一次。
 - `codemode`、`tool_search`、`pi_settings` 是 PI 专属，不导出。CC 有自己的工具搜索；Codex 下工具数量多时，靠总线的 `deferred` 暴露（§4.6）。
 
 ### 4.5 工具白名单（modes 插件、计划模式）

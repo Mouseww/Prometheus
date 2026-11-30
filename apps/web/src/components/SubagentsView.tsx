@@ -75,6 +75,17 @@ const M = defineMessages({
 		bytes: "{n} 字",
 		fileNote: "保存位置",
 		fromSettings: "修改保存在 ~/.pi/agent/settings.json 的 subagents.agentOverrides",
+		sectionLimits: "并发限制",
+		limitsHint: "子代理是完整的编码会话：同时在跑的越多，提供方越容易返回 429 或断流，一次失败会拖垮整批。超出的任务不会报错，而是排队等待。",
+		maxParallel: "同时运行",
+		maxParallelHint: "整个应用一次真正执行的子代理数量，其余显示为排队中。",
+		maxActive: "单对话上限",
+		maxActiveHint: "一个对话里运行中加排队中的总数；超过后被直接拒绝，先等结束或停掉不要的。",
+		maxBatch: "单次委派上限",
+		maxBatchHint: "一次 subagent 调用最多能提交几个任务。",
+		limitsSaved: "并发限制已保存",
+		limitsReset: "已恢复默认值",
+		limitsStored: "保存在 ~/.pi/agent/settings.json 的 subagents.limits",
 	},
 	en: {
 		title: "Subagents",
@@ -144,6 +155,17 @@ const M = defineMessages({
 		bytes: "{n} chars",
 		fileNote: "Stored at",
 		fromSettings: "Edits are stored in ~/.pi/agent/settings.json under subagents.agentOverrides",
+		sectionLimits: "Concurrency limits",
+		limitsHint: "A subagent is a full coding session: more at once means more 429s and dropped streams, and one failure sinks the whole batch. Work beyond the caps waits as queued instead of erroring.",
+		maxParallel: "Running at once",
+		maxParallelHint: "Executing across the whole app; the rest show as queued.",
+		maxActive: "Per chat",
+		maxActiveHint: "Running plus queued in one chat. Beyond it a call is refused: wait, or stop the ones you do not need.",
+		maxBatch: "Per delegation call",
+		maxBatchHint: "Most jobs a single subagent call may submit.",
+		limitsSaved: "Concurrency limits saved",
+		limitsReset: "Defaults restored",
+		limitsStored: "Stored in ~/.pi/agent/settings.json under subagents.limits",
 	},
 });
 
@@ -206,7 +228,6 @@ export function SubagentsView() {
 	const [clis, setClis] = useState<Record<string, boolean>>({});
 	const [picked, setPicked] = useState<string | null>(null);
 	const [loaded, setLoaded] = useState(false);
-
 	const load = async () => {
 		const res = await pluginCall<{ clis: Record<string, boolean>; agents: Summary[] }>("subagents", "list");
 		if (!res) return;
@@ -243,6 +264,7 @@ export function SubagentsView() {
 			/>
 			<div className="flex min-h-0 flex-1 flex-col @3xl:flex-row">
 				<div className="max-h-[34%] w-full shrink-0 space-y-1 overflow-y-auto border-b hairline p-3 @3xl:max-h-none @3xl:w-72 @3xl:border-r @3xl:border-b-0">
+					<LimitsCard />
 					{agents.map((a) => (
 						<button key={a.name} type="button" onClick={() => setPicked(a.name)} className={clsx("w-full rounded-lg px-3 py-2.5 text-left transition-colors", a.name === picked ? "bg-ink-850" : "hover:bg-ink-900")}>
 							<div className="flex items-center gap-2">
@@ -275,6 +297,71 @@ function Check({ checked, onChange, children }: { checked: boolean; onChange: (v
 			<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-ember-500" />
 			{children}
 		</label>
+	);
+}
+
+type Limits = { maxParallel: number; maxBatch: number; maxActive: number };
+
+/** The concurrency caps the runtime enforces; they belong to the machine, not to one agent. */
+function LimitsCard() {
+	const t = useT(M);
+	const [limits, setLimits] = useState<Limits | null>(null);
+	const [defaults, setDefaults] = useState<Limits | null>(null);
+	const [open, setOpen] = useState(false);
+
+	const load = async () => {
+		const res = await pluginCall<{ limits: Limits; defaults: Limits }>("subagents", "limits");
+		if (!res) return;
+		setLimits(res.limits);
+		setDefaults(res.defaults);
+	};
+	useEffect(() => {
+		void load();
+		return onPluginChange("subagents", () => void load());
+	}, []);
+
+	const save = async (next: Limits) => {
+		setLimits(next);
+		await pluginCall("subagents", "setLimits", { limits: next });
+	};
+
+	if (!limits) return null;
+	const dirty = !!defaults && JSON.stringify(limits) !== JSON.stringify(defaults);
+	const row = (key: keyof Limits) => (
+		<Field label={t(key === "maxParallel" ? "maxParallel" : key === "maxActive" ? "maxActive" : "maxBatch")} hint={t(key === "maxParallel" ? "maxParallelHint" : key === "maxActive" ? "maxActiveHint" : "maxBatchHint")}>
+			<Input
+				type="number"
+				min={1}
+				max={24}
+				value={limits[key]}
+				onChange={(e) => {
+					const v = Math.max(1, Math.round(Number(e.target.value) || 1));
+					setLimits({ ...limits, [key]: v });
+				}}
+				onBlur={() => void save(limits)}
+			/>
+		</Field>
+	);
+
+	return (
+		<div className="mb-2 space-y-2 rounded-lg border hairline bg-ink-900/40 p-2.5">
+			<button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-2 text-left">
+				<span className="text-xs font-semibold tracking-wide text-ink-400">{t("sectionLimits")}</span>
+				<span className="font-mono text-xs text-ink-500">{limits.maxParallel} / {limits.maxActive} / {limits.maxBatch}</span>
+			</button>
+			{open && (
+				<div className="space-y-2 pt-1">
+					<p className="text-xs leading-relaxed text-ink-500">{t("limitsHint")}</p>
+					<div className="grid gap-2">{row("maxParallel")}{row("maxActive")}{row("maxBatch")}</div>
+					<div className="flex items-center gap-2">
+						<Button variant="outline" disabled={!dirty} onClick={() => defaults && void save(defaults).then(() => toast(t("limitsReset")))}>
+							<RotateCcw className="size-3.5" /> {t("reset")}
+						</Button>
+						<span className="text-xs break-all text-ink-600">{t("limitsStored")}</span>
+					</div>
+				</div>
+			)}
+		</div>
 	);
 }
 

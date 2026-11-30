@@ -1,5 +1,5 @@
 import { definePlugin } from "@prometheus/plugin-sdk";
-import { AgentStore, cliAvailable, PI_CHILD_TOOLS } from "@prometheus/subagents";
+import { AgentStore, cliAvailable, DEFAULT_LIMITS, LIMIT_FIELDS, limitRange, LimitsStore, normalizeLimits, PI_CHILD_TOOLS } from "@prometheus/subagents";
 
 type Params = Record<string, unknown>;
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -17,6 +17,7 @@ export default definePlugin({
 	optional: true,
 	setup(ctx) {
 		const store = new AgentStore(ctx.agentDir);
+		const limits = LimitsStore.at(ctx.agentDir);
 
 		/** The runtime reads definitions each time it launches an agent, so no reload is needed. */
 		const changed = async (): Promise<void> => ctx.notifyChanged();
@@ -27,6 +28,14 @@ export default definePlugin({
 		}));
 
 		ctx.rpc("get", async (p: Params) => store.get(str(p.name)));
+
+		ctx.rpc("limits", async () => ({ limits: await limits.read(), defaults: DEFAULT_LIMITS, fields: LIMIT_FIELDS, ranges: Object.fromEntries(LIMIT_FIELDS.map((k) => [k, limitRange(k)])) }));
+
+		ctx.rpc("setLimits", async (p: Params) => {
+			const next = await limits.write(normalizeLimits(p.limits ?? p));
+			await changed();
+			return next;
+		});
 
 		ctx.rpc("tools", async () => ({ known: PI_CHILD_TOOLS }));
 

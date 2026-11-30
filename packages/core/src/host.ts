@@ -83,7 +83,7 @@ import { PermissionGate } from "./permission-gate.ts";
 import { PermissionStore } from "./permission-store.ts";
 import { AGENT_PACKAGES, agentEntry, agentStatuses, cliVersion, compareVersions, installAgentCli, isManaged, latestVersion, npmAvailable, npmPrefixOf, uninstallAgentCli, withAgentBin } from "./agent/install.ts";
 import { bootstrap, type Runtime } from "./runtime.ts";
-import { AgentStore, runClaude, runCodex, SubagentRuntime } from "@prometheus/subagents";
+import { AgentStore, Capacity, DEFAULT_LIMITS, type SubagentLimits, LimitsStore, runClaude, runCodex, SubagentRuntime } from "@prometheus/subagents";
 import { UIBridge } from "./ui-bridge.ts";
 import { ceilingFor, clampAccess } from "./access.ts";
 import { normalizeDir, WorkspaceStore, workspaceId } from "./workspaces.ts";
@@ -220,6 +220,23 @@ export class PrometheusHost {
 		defaultTurns: () => this.runtime.config.get().goalTurns || GOAL_DEFAULT_TURNS,
 		file: () => join(this.runtime.dataDir, "goals.json"),
 	});
+
+	/** One running-slot pool for every chat: ten chats must not mean ten parallel batches. */
+	private readonly subagentSlots = new Capacity(() => this.subagentLimits.maxParallel);
+	private subagentLimits: SubagentLimits = { ...DEFAULT_LIMITS };
+	private subagentLimitsAt = 0;
+
+	/** Subagent caps, re-read from settings at most every few seconds so every chat's admission check is cheap. */
+	private async subagentCaps(): Promise<SubagentLimits> {
+		if (Date.now() - this.subagentLimitsAt < 5000) return this.subagentLimits;
+		try {
+			this.subagentLimits = await LimitsStore.at(this.pi?.agentDir ?? piAgentDir()).read();
+			this.subagentLimitsAt = Date.now();
+		} catch {
+			// keep the last known caps
+		}
+		return this.subagentLimits;
+	}
 
 	private constructor(runtime: Runtime, pi: PiRuntime | null, options: PrometheusHostOptions) {
 		this.runtime = runtime;
@@ -524,6 +541,8 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			store: new AgentStore(this.pi?.agentDir ?? piAgentDir()),
 			cwd: () => session?.cwd ?? this.cwd,
 			emit: (runs) => this.listener.event(id, { type: "subagents_update", runs }),
+			limits: () => this.subagentCaps(),
+			capacity: this.subagentSlots,
 			runners: {
 				// Reads the chat's model and thinking level lazily: the session does not exist yet.
 				pi: this.pi ? this.pi.subagentRunner(() => session) : async () => { throw new AppError("piNotInstalled"); },
