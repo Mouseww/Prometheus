@@ -300,6 +300,9 @@ importers:
       '@prometheus/plugin-git':
         specifier: workspace:*
         version: link:../git
+      '@prometheus/plugin-groups':
+        specifier: workspace:*
+        version: link:../groups
       '@prometheus/plugin-logs':
         specifier: workspace:*
         version: link:../logs
@@ -404,6 +407,15 @@ importers:
         version: link:../../packages/protocol
 
   plugins/git:
+    dependencies:
+      '@prometheus/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      '@prometheus/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+
+  plugins/groups:
     dependencies:
       '@prometheus/plugin-sdk':
         specifier: workspace:*

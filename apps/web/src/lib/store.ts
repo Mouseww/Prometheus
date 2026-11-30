@@ -46,7 +46,7 @@ import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
 import { noteToolResult } from "./runtimes.ts";
 import { noteUse } from "./star.ts";
-import { effectiveSpace, samePath, type Space, sessionSpace, setPersonalRoots, spaceOf } from "./spaces.ts";
+import { effectiveSpace, isHiddenPath, samePath, type Space, sessionSpace, setHiddenRoots, setPersonalRoots, spaceOf } from "./spaces.ts";
 
 const M = defineMessages({
 	zh: {
@@ -194,7 +194,7 @@ export interface PendingQuestion {
 	at: number;
 }
 
-export type View = "chat" | "home" | "knowledge" | "memory" | "automations" | "flows" | "git" | "settings" | { panel: string };
+export type View = "chat" | "home" | "groups" | "knowledge" | "memory" | "automations" | "flows" | "git" | "settings" | { panel: string };
 
 interface State {
 	client: PrometheusClient | null;
@@ -540,7 +540,7 @@ export function handleFrame(frame: ServerFrame): void {
 			}
 			return;
 		case "plugins.changed":
-			void refreshPlugins().then(refreshAssistant);
+			void refreshPlugins().then(() => Promise.all([refreshAssistant(), refreshGroupsInfo()]));
 			return;
 		case "plugin.notify":
 			if (frame.plugin === "assistant") void refreshAssistant();
@@ -660,12 +660,21 @@ function activate(snapshot: SessionSnapshot): void {
 export async function refreshSessions(): Promise<void> {
 	const sessions = await coalesce("sessions", () => call((c) => c.rpc("session.list", {})));
 	// One row per id: two rows of the same conversation would share every action, including delete.
-	if (sessions) set({ sessions: sessions.filter((s, i) => sessions.findIndex((x) => x.id === s.id) === i) });
+	// Group bots' own sessions are plumbing: the group page shows them, the lists do not.
+	if (sessions) set({ sessions: sessions.filter((s, i) => sessions.findIndex((x) => x.id === s.id) === i && !isHiddenPath(s.worktree?.root ?? s.cwd)) });
 }
 
 export async function refreshWorkspaces(): Promise<void> {
 	const workspaces = await coalesce("workspaces", () => call((c) => c.rpc("workspace.list", {})));
-	if (workspaces) set({ workspaces });
+	if (workspaces) set({ workspaces: workspaces.filter((w) => !isHiddenPath(w.path)) });
+}
+
+/** Asks the groups plugin where its bots work, so their sessions and folders stay out of the lists. Quiet when it is off. */
+export async function refreshGroupsInfo(): Promise<void> {
+	const on = pluginActive(get().plugins, "groups");
+	const info = on ? await pluginCall<{ root?: string }>("groups", "info").catch(() => undefined) : undefined;
+	if (on && !info) return;
+	if (setHiddenRoots(info?.root ? [info.root] : [])) await Promise.all([refreshSessions(), refreshWorkspaces()]);
 }
 
 /**
@@ -1712,7 +1721,7 @@ async function onConnected(): Promise<void> {
 	// the first screen does not need it. It fills in afterwards and the untouched new-chat page then re-picks its agent.
 	void refreshRuntimes().then(resetDraftAgent);
 	await Promise.all([refreshSessions(), refreshModels(), refreshWorkspaces(), refreshPlugins(), refreshHostSettings(), refreshHostInfo(), refreshPackageJobs(), refreshGateways()]);
-	await refreshAssistant();
+	await Promise.all([refreshAssistant(), refreshGroupsInfo()]);
 	const current = get().session;
 	const target = current?.id ?? (get().booted ? null : localStorage.getItem("prometheus.lastSession"));
 	const exists = target && get().sessions.some((s) => s.id === target && !s.archived);

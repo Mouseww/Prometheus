@@ -44,6 +44,7 @@ const M = defineMessages({
 		maximize: "最大化",
 		close: "关闭",
 		newChat: "新会话",
+		groups: "群组",
 		knowledge: "知识库",
 		memory: "记忆",
 		settings: "设置",
@@ -73,6 +74,7 @@ const M = defineMessages({
 		maximize: "Maximize",
 		close: "Close",
 		newChat: "New chat",
+		groups: "Groups",
 		knowledge: "Knowledge",
 		memory: "Memory",
 		settings: "Settings",
@@ -428,11 +430,14 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 	const summary = useStore((s) => s.sessions.find((x) => x.id === s.session?.id));
 	const desktop = isDesktopShell();
 	const mac = isMac();
-	const ws = workspaces.find((w) => w.id === session?.workspaceId);
+	// The groups page is not the open chat: name the page and leave the chat's project out.
+	const onGroups = useStore((s) => s.view === "groups");
+	const ws = onGroups ? undefined : workspaces.find((w) => w.id === session?.workspaceId);
 	const firstUser = session?.messages.find((m) => m.role === "user");
 	const firstText = firstUser ? (typeof firstUser.content === "string" ? firstUser.content : firstUser.content.map((c) => (c.type === "text" ? c.text : "")).join("")).replace(/^<skill name="([^"]*)"[^>]*>[\s\S]*?<\/skill>\s*/, "/skill:$1 ") : "";
 	// The chat's own name first; the runtime-set window title tracks the latest prompt, so it only fills in when nothing else names the chat. The server's first message beats the loaded page, which may start mid-chat.
-	const name = session?.name || summary?.name || localizeError(summary?.firstMessage ?? "").replace(/\s+/g, " ").slice(0, 60) || firstText.trim().replace(/\s+/g, " ").slice(0, 60) || title || t("newChat");
+	const chatName = session?.name || summary?.name || localizeError(summary?.firstMessage ?? "").replace(/\s+/g, " ").slice(0, 60) || firstText.trim().replace(/\s+/g, " ").slice(0, 60) || title || t("newChat");
+	const name = onGroups ? t("groups") : chatName;
 
 	let heading: React.ReactNode = null;
 	if (bare) {
@@ -452,7 +457,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 						</span>
 					</>
 				)}
-				{session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(255_90_31/0.15)]" title={t("running")} data-tauri-drag-region />}
+				{!onGroups && session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(255_90_31/0.15)]" title={t("running")} data-tauri-drag-region />}
 				<span className="max-w-[min(26rem,40vw)] truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
@@ -483,7 +488,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}
 			</div>
-			{!bare && <SessionTools />}
+			{!bare && !onGroups && <SessionTools />}
 			{desktop && !mac ? <WindowControls /> : <span className="w-2" />}
 		</header>
 	);

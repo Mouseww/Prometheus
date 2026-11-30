@@ -20,6 +20,7 @@
     "@prometheus/plugin-flows": "workspace:*",
     "@prometheus/plugin-folder": "workspace:*",
     "@prometheus/plugin-git": "workspace:*",
+    "@prometheus/plugin-groups": "workspace:*",
     "@prometheus/plugin-mcp": "workspace:*",
     "@prometheus/plugin-memory": "workspace:*",
     "@prometheus/plugin-modes": "workspace:*",

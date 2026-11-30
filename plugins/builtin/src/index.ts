@@ -7,6 +7,7 @@ import connectors from "@prometheus/plugin-connectors";
 import flows from "@prometheus/plugin-flows";
 import folder from "@prometheus/plugin-folder";
 import git from "@prometheus/plugin-git";
+import groups from "@prometheus/plugin-groups";
 import logs from "@prometheus/plugin-logs";
 import mcp from "@prometheus/plugin-mcp";
 import memory from "@prometheus/plugin-memory";
@@ -49,6 +50,8 @@ export const builtinPlugins: PrometheusPlugin[] = [
 	logs,
 	// Personal assistant: its own home folder, delegation into projects
 	assistant,
+	// Group chats: several bots talking in one conversation
+	groups,
 	// Workspace tools
 	git,
 	automations,
