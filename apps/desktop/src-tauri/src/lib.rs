@@ -1,6 +1,7 @@
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -66,6 +67,8 @@ enum Status {
 struct Backend {
     status: Arc<(Mutex<Status>, Condvar)>,
     child: Arc<Mutex<Option<Child>>>,
+    /// Set once the page asks for the local server; a prestarted server nobody asked for is stopped again.
+    requested: Arc<AtomicBool>,
 }
 
 impl Backend {
@@ -73,6 +76,7 @@ impl Backend {
         Self {
             status: Arc::new((Mutex::new(Status::Idle), Condvar::new())),
             child: Arc::new(Mutex::new(None)),
+            requested: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -456,6 +460,55 @@ fn spawn_backend(app: &tauri::AppHandle, backend: &Backend) -> Result<(), String
     Ok(())
 }
 
+/// How long a prestarted server waits for the page to ask for it before it is treated as unwanted (remote mode).
+#[cfg(desktop)]
+const PRESTART_GRACE: Duration = Duration::from_secs(30);
+
+/// Marker meaning "the last launch used local mode", so the next launch can boot the server alongside the window.
+fn local_mode_marker(app: &tauri::AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("last-mode-local"))
+}
+
+fn remember_local_mode(app: &tauri::AppHandle, local: bool) {
+    let Some(marker) = local_mode_marker(app) else { return };
+    let result = if local {
+        marker.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(&marker, b"1"))
+    } else {
+        match std::fs::remove_file(&marker) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            other => other,
+        }
+    };
+    if let Err(e) = result {
+        eprintln!("[prometheus] could not update {}: {e}", marker.display());
+    }
+}
+
+/// Boots the local server while the webview is still loading, instead of after the page has parsed and asked for it.
+/// Only when the last launch was local; if the page never asks (it switched to remote), the server is stopped again.
+#[cfg(desktop)]
+fn prestart_backend(app: &tauri::AppHandle, backend: &Backend) {
+    if !local_mode_marker(app).is_some_and(|m| m.exists()) || !backend.claim_start() {
+        return;
+    }
+    if let Err(e) = spawn_backend(app, backend) {
+        // Not fatal: the page's own start_local_backend call retries and shows the error (or the setup screen).
+        eprintln!("[prometheus] prestart failed: {e}");
+        backend.set(Status::Failed(e));
+        return;
+    }
+    let backend = backend.clone();
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(PRESTART_GRACE);
+        if !backend.requested.load(Ordering::SeqCst) {
+            backend.kill();
+            backend.set(Status::Idle);
+            remember_local_mode(&app, false);
+        }
+    });
+}
+
 /// Local mode: spawns the bundled server on first use, then returns its port and one-time token.
 #[tauri::command]
 async fn start_local_backend(app: tauri::AppHandle, state: tauri::State<'_, Backend>) -> Result<Option<BackendInfo>, String> {
@@ -463,6 +516,8 @@ async fn start_local_backend(app: tauri::AppHandle, state: tauri::State<'_, Back
         return Ok(None);
     }
     let backend = state.inner().clone();
+    backend.requested.store(true, Ordering::SeqCst);
+    remember_local_mode(&app, true);
     if backend.claim_start() {
         if let Err(e) = spawn_backend(&app, &backend) {
             eprintln!("[prometheus] {e}");
@@ -540,6 +595,7 @@ pub fn run() {
         .manage(tray::TrayState::new())
         .on_window_event(tray::on_window_event)
         .setup(|app| {
+            prestart_backend(app.handle(), app.state::<Backend>().inner());
             tray::init(app.handle())?;
             #[cfg(windows)]
             if let Some(w) = app.get_webview_window("main") {
