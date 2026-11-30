@@ -1,7 +1,7 @@
 // Settings → Sharing: every grant this machine has handed out, with the controls that take effect on the guest at once
 // (the server re-checks each call and drops or notifies connected guests when a grant changes).
 import clsx from "clsx";
-import { Copy, LoaderCircle, Pause, Play, Share2, Trash2 } from "lucide-react";
+import { Copy, Globe, LoaderCircle, Pause, Play, Share2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { NetworkStatus, ShareGrantView, ShareLevel, ShareMaxMode, ShareUpdateInput } from "@prometheus/protocol";
 import { copyToClipboard } from "../../lib/clipboard.ts";
@@ -142,7 +142,8 @@ function AddressBar({ address, blocked }: { address: string | undefined; blocked
 	const t = useT(M);
 	if (blocked || !address) {
 		return (
-			<div className="flex flex-wrap items-center gap-3 rounded-xl border border-ember-500/30 bg-ember-500/5 p-3 text-sm text-ember-200">
+			<div className="flex flex-wrap items-center gap-3 rounded-xl border hairline bg-[rgb(var(--hair)/0.04)] p-3 text-sm text-ink-300">
+				<Globe className="size-4 shrink-0 text-ember-500" />
 				<span className="flex-1">{t("noAddress")}</span>
 				<Button variant="outline" onClick={() => openSettings("network")}>
 					{t("openNetwork")}
@@ -151,7 +152,7 @@ function AddressBar({ address, blocked }: { address: string | undefined; blocked
 		);
 	}
 	return (
-		<div className="space-y-1 rounded-xl border border-ink-800 bg-ink-900/40 p-3">
+		<div className="space-y-1 rounded-xl border hairline bg-[rgb(var(--hair)/0.03)] p-3">
 			<div className="flex items-center gap-2 text-sm">
 				<span className="text-ink-400">{t("address")}</span>
 				<code className="min-w-0 flex-1 truncate font-mono text-xs text-ink-200">{address}</code>
@@ -179,7 +180,7 @@ function GrantRow({ grant, onUpdate, onRevoke }: { grant: ShareGrantView; onUpda
 	const iso = (ms: number) => new Date(ms).toISOString();
 
 	return (
-		<li className={clsx("space-y-2 rounded-xl border border-ink-800 bg-ink-900/40 p-4", revoked && "opacity-60")}>
+		<li className={clsx("space-y-2 rounded-xl border hairline bg-[rgb(var(--hair)/0.03)] p-4", revoked && "opacity-60")}>
 			<div className="flex flex-wrap items-center gap-2">
 				<span className="text-sm font-medium text-ink-100">{grant.label}</span>
 				<Badge tone={STATE_TONE[state]}>{tx(`state_${state}`)}</Badge>

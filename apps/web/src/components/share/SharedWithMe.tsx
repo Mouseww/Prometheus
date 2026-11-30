@@ -12,6 +12,7 @@ import { usePrefs } from "../../lib/prefs.ts";
 import { addShare, moveShare, reconnectShare, type RemoteShare, removeShare, renameShare, startSharedChat, useRemotes } from "../../lib/remotes.ts";
 import { openSession, toast } from "../../lib/store.ts";
 import { Button, Field, Input, Textarea } from "../ui.tsx";
+import { SharePanel } from "./SharePanel.tsx";
 import { SnapshotImport } from "./SnapshotImport.tsx";
 import { ShareTexts } from "./texts.ts";
 
@@ -19,8 +20,8 @@ const M = defineMessages({
 	zh: {
 		title: "共享给我的",
 		add: "添加共享",
-		addTitle: "添加别人分享的工作区",
-		addHint: "粘贴对方发给你的凭据（以 prometheus-share: 开头）。它会保存在这台设备上。",
+		addTitle: "添加别人分享给你的内容",
+		addHint: "远程协作：粘贴对方发来的凭据（以 prometheus-share: 开头），它会保存在这台设备上。快照：点左下角导入对方发来的 .psnap 文件。",
 		credential: "凭据",
 		name: "显示名称（可选）",
 		namePlaceholder: "例如：老李的电脑",
@@ -47,8 +48,8 @@ const M = defineMessages({
 	en: {
 		title: "Shared with me",
 		add: "Add a share",
-		addTitle: "Add a workspace someone shared",
-		addHint: "Paste the credential they sent you (it starts with prometheus-share:). It is saved on this device.",
+		addTitle: "Add something shared with you",
+		addHint: "Remote collaboration: paste the credential they sent you (it starts with prometheus-share:); it is saved on this device. Snapshot: import the .psnap file they sent, bottom left.",
 		credential: "Credential",
 		name: "Display name (optional)",
 		namePlaceholder: "e.g. Lee's laptop",
@@ -79,9 +80,9 @@ export function SharedWithMe({ activeId }: { activeId?: string }) {
 	const remotes = useRemotes((s) => s.remotes);
 	const [adding, setAdding] = useState(false);
 	return (
-		<div className="mt-3">
-			<div className="flex items-center justify-between px-1 pb-1">
-				<span className="px-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("title")}</span>
+		<div className="mt-2">
+			<div className="flex items-center justify-between px-1 pt-1 pb-1.5">
+				<span className="px-1 text-xs font-semibold tracking-wide text-ink-500">{t("title")}</span>
 				<button type="button" onClick={() => setAdding(true)} className="rounded-md p-1 text-ink-400 hover:bg-ink-800 hover:text-ember-300" title={t("add")} aria-label={t("add")}>
 					<Link2 className="size-4" />
 				</button>
@@ -235,7 +236,7 @@ function RemoteMenu({ anchor, items, onClose }: { anchor: React.RefObject<HTMLBu
 	if (!rect) return null;
 	return createPortal(
 		<div className="fixed inset-0 z-50" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div className="absolute w-48 rounded-lg border border-ink-700 bg-ink-900 p-1 shadow-xl shadow-black/40" style={{ top: rect.bottom + 4, left: Math.max(8, rect.right - 192) }}>
+			<div className="sheen absolute w-48 animate-rise rounded-xl border border-ink-700 bg-pop p-1" style={{ top: rect.bottom + 4, left: Math.max(8, rect.right - 192) }}>
 				{items.map((item) => (
 					<button
 						key={item.label}
@@ -263,15 +264,15 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 		toast(t("added"));
 		onClose();
 	};
-	return createPortal(
-		<div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" role="dialog" aria-modal aria-label={t("addTitle")} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div className="w-[min(500px,94vw)] animate-rise space-y-4 rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-2xl shadow-black/50">
+	return (
+		<SharePanel label={t("addTitle")} onClose={onClose}>
+			<div className="space-y-4 overflow-y-auto p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<h2 className="font-display text-lg font-semibold">{t("addTitle")}</h2>
+						<h2 className="font-display text-[15px] font-semibold tracking-tight">{t("addTitle")}</h2>
 						<p className="mt-0.5 text-xs text-ink-500">{t("addHint")}</p>
 					</div>
-					<button type="button" onClick={onClose} className="rounded p-1 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("cancel")}>
+					<button type="button" onClick={onClose} className="-mr-1.5 shrink-0 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100" aria-label={t("cancel")}>
 						<X className="size-4" />
 					</button>
 				</div>
@@ -292,19 +293,18 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 					<Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} maxLength={60} />
 				</Field>
 				{error && <p className="text-sm text-rose-400">{error}</p>}
-				<div className="flex items-center justify-between gap-2">
-<SnapshotImport onDone={onClose} />
-<div className="flex gap-2">
-					<Button variant="ghost" onClick={onClose}>
-						{t("cancel")}
-					</Button>
-					<Button variant="primary" disabled={!text.trim()} onClick={submit}>
-						{t("add")}
-					</Button>
-</div>
-</div>
+				<div className="flex flex-wrap items-center justify-between gap-2 border-t hairline pt-4">
+					<SnapshotImport onDone={onClose} />
+					<div className="flex gap-2">
+						<Button variant="ghost" onClick={onClose}>
+							{t("cancel")}
+						</Button>
+						<Button variant="primary" disabled={!text.trim()} onClick={submit}>
+							{t("add")}
+						</Button>
+					</div>
+				</div>
 			</div>
-		</div>,
-		document.body,
+		</SharePanel>
 	);
 }

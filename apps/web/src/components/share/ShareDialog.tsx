@@ -1,9 +1,8 @@
 // "Share..." on a workspace or a chat: pick who, how far they may go and for how long, then hand over the credential.
 // The token comes back once; after that only its hash is kept, so the dialog says so plainly.
 import clsx from "clsx";
-import { Copy, FolderOpen, Globe, LoaderCircle, Share2, ShieldAlert, X } from "lucide-react";
+import { Check, Copy, FolderOpen, Globe, LoaderCircle, Share2, ShieldAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import type { NetworkStatus, ShareLevel, ShareMaxMode, ShareScope, SnapshotExported } from "@prometheus/protocol";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { defineMessages, useT } from "../../lib/i18n.ts";
@@ -11,6 +10,7 @@ import { EXPIRY_CHOICES, type ExpiryChoice, encodeCredential, expiryFrom, shareA
 import { call, openSettings, toast } from "../../lib/store.ts";
 import { QrCode } from "../QrCode.tsx";
 import { Button, Field, Input, Select } from "../ui.tsx";
+import { Callout, SharePanel } from "./SharePanel.tsx";
 import { LEVELS, ShareTexts } from "./texts.ts";
 
 const M = defineMessages({
@@ -134,12 +134,6 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 		};
 	}, []);
 
-	useEffect(() => {
-		const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-		window.addEventListener("keydown", onKey);
-		return () => window.removeEventListener("keydown", onKey);
-	}, [onClose]);
-
 	const addresses = shareAddresses(status);
 	const snapshot = how === "snapshot" && scope.kind === "session";
 	const blocker = snapshot || status === undefined ? undefined : shareBlocker(status);
@@ -166,45 +160,44 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 	const credential = token && address ? encodeCredential(address, token) : "";
 	const copy = () => void copyToClipboard(credential).then(() => toast(t("copied")), () => undefined);
 
-	return createPortal(
-		<div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 p-4 backdrop-blur-sm" role="dialog" aria-modal aria-label={t("title", { name })} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div className="flex max-h-[90vh] w-[min(540px,94vw)] animate-rise flex-col overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl shadow-black/50">
+	return (
+		<SharePanel label={t("title", { name })} onClose={onClose}>
 				<div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
 					<div className="min-w-0">
-						<h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-							<Share2 className="size-4 text-ember-400" />
+						<h2 className="flex items-center gap-2 font-display text-[15px] font-semibold tracking-tight">
+							<Share2 className="size-4 text-ink-400" />
 							<span className="truncate">{t("title", { name })}</span>
 						</h2>
-						<p className="mt-0.5 text-xs text-ink-500">{snapshot ? t("howSnapshotDesc") : scope.kind === "workspace" ? t("workspaceHint") : t("sessionHint")}</p>
+						<p className="mt-0.5 text-xs text-ink-500">{scope.kind === "workspace" ? t("workspaceHint") : t("sessionHint")}</p>
 					</div>
-					<button type="button" onClick={onClose} className="rounded p-1 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("cancel")}>
+					<button type="button" onClick={onClose} className="-mr-1.5 shrink-0 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100" aria-label={t("cancel")}>
 						<X className="size-4" />
 					</button>
 				</div>
 
 				<div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-3">
 					{!token && !snap && (
-						<div className="space-y-1.5">
-							<span className="text-xs font-medium tracking-wide text-ink-300">{t("how")}</span>
-							<div className="space-y-1.5" role="radiogroup" aria-label={t("how")}>
-								{(["live", "snapshot"] as const).map((h) => {
-									const off = h === "snapshot" && scope.kind !== "session";
-									return (
-										<button
-											key={h}
-											type="button"
-											role="radio"
-											aria-checked={how === h}
-											disabled={off}
-											onClick={() => setHow(h)}
-											className={clsx("w-full rounded-xl border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50", how === h ? "border-ember-500/60 bg-ember-500/8" : "border-ink-700 hover:border-ink-500")}
-										>
-											<span className="block text-sm text-ink-100">{h === "live" ? t("howLive") : t("howSnapshot")}</span>
-											<span className="block text-xs text-ink-500">{off ? t("howWorkspaceNote") : h === "live" ? t("howLiveDesc") : t("howSnapshotDesc")}</span>
-										</button>
-									);
-								})}
+						<div className="space-y-2">
+							<div className="flex rounded-lg border border-ink-700 bg-ink-950/60 p-0.5" role="radiogroup" aria-label={t("how")}>
+								{(["live", "snapshot"] as const).map((h) => (
+									<button
+										key={h}
+										type="button"
+										role="radio"
+										aria-checked={how === h}
+										disabled={h === "snapshot" && scope.kind !== "session"}
+										onClick={() => setHow(h)}
+										className={clsx(
+											"flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-10",
+											how === h ? "bg-ink-800 text-ink-100 shadow-sm" : "text-ink-400 hover:text-ink-200",
+										)}
+									>
+										{h === "live" ? t("howLive") : t("howSnapshot")}
+									</button>
+								))}
 							</div>
+							<p className="text-xs leading-relaxed text-ink-500">{snapshot ? t("howSnapshotDesc") : t("howLiveDesc")}</p>
+							{scope.kind !== "session" && <p className="text-xs text-ink-600">{t("howWorkspaceNote")}</p>}
 						</div>
 					)}
 
@@ -217,10 +210,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 									<span className="block text-xs text-ink-500">{t("snapFilesHint")}</span>
 								</span>
 							</label>
-							<p className="flex gap-2 rounded-xl border border-ember-500/30 bg-ember-500/5 p-3 text-xs leading-relaxed text-ember-200">
-								<ShieldAlert className="mt-0.5 size-3.5 shrink-0" />
-								{t("snapWarn")}
-							</p>
+							<Callout icon={<ShieldAlert className="size-3.5" />}>{t("snapWarn")}</Callout>
 						</div>
 					)}
 
@@ -242,14 +232,12 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 					)}
 
 					{blocker && (
-						<div className="space-y-3 rounded-xl border border-ember-500/30 bg-ember-500/5 p-4">
-							<p className="flex gap-2 text-sm text-ember-200">
-								<Globe className="mt-0.5 size-4 shrink-0" />
-								{blocker === "noPassword" ? t("blockedNoPassword") : blocker === "managed" ? t("blockedManaged") : t("blockedNoAddress")}
-							</p>
+						<Callout icon={<Globe className="size-3.5" />}>
+							<span className="block">{blocker === "noPassword" ? t("blockedNoPassword") : blocker === "managed" ? t("blockedManaged") : t("blockedNoAddress")}</span>
 							{blocker !== "managed" && (
 								<Button
 									variant="outline"
+									className="mt-3"
 									onClick={() => {
 										onClose();
 										openSettings("network");
@@ -258,7 +246,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 									{t("openNetwork")}
 								</Button>
 							)}
-						</div>
+						</Callout>
 					)}
 
 					{!snapshot && status !== undefined && !blocker && !token && (
@@ -268,8 +256,8 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 							</Field>
 
 							<div className="space-y-1.5">
-								<span className="text-xs font-medium tracking-wide text-ink-300">{t("level")}</span>
-								<div className="space-y-1.5" role="radiogroup" aria-label={t("level")}>
+								<span className="text-xs font-semibold text-ink-300">{t("level")}</span>
+								<div className="divide-y divide-ink-700 overflow-hidden rounded-xl border border-ink-700" role="radiogroup" aria-label={t("level")}>
 									{LEVELS.map((l) => (
 										<button
 											key={l}
@@ -277,10 +265,13 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 											role="radio"
 											aria-checked={level === l}
 											onClick={() => setLevel(l)}
-											className={clsx("w-full rounded-xl border px-3 py-2 text-left transition-colors", level === l ? "border-ember-500/60 bg-ember-500/8" : "border-ink-700 hover:border-ink-500")}
+											className={clsx("flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors", level === l ? "bg-[rgb(var(--hair)/0.06)]" : "hover:bg-[rgb(var(--hair)/0.04)]")}
 										>
-											<span className="block text-sm text-ink-100">{tx(`level_${l}`)}</span>
-											<span className="block text-xs text-ink-500">{tx(`level_${l}_desc`)}</span>
+											<span className="min-w-0 flex-1">
+												<span className="block text-[13.5px] font-medium text-ink-100">{tx(`level_${l}`)}</span>
+												<span className="block text-xs text-ink-500">{tx(`level_${l}_desc`)}</span>
+											</span>
+											<Check className={clsx("mt-0.5 size-4 shrink-0 text-ember-500", level === l ? "opacity-100" : "opacity-0")} aria-hidden />
 										</button>
 									))}
 								</div>
@@ -308,10 +299,10 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 							<p className="text-xs text-ink-500">{t("cost")}</p>
 
 							{level === "operate" && (
-								<label className="flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-400/5 p-3 text-xs text-rose-200">
-									<input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-0.5" />
+								<label className="flex items-start gap-2.5 rounded-xl border border-rose-400/30 bg-rose-400/5 p-3 text-xs leading-relaxed text-ink-200">
+									<input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} className="mt-0.5 accent-rose-500" />
 									<span className="flex gap-1.5">
-										<ShieldAlert className="size-3.5 shrink-0" />
+										<ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-rose-400" />
 										{t("operateConfirm")}
 									</span>
 								</label>
@@ -321,7 +312,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 
 					{!snapshot && token && (
 						<div className="space-y-3">
-							<p className="rounded-xl border border-ember-500/30 bg-ember-500/5 p-3 text-xs leading-relaxed text-ember-200">{t("onceWarn")}</p>
+							<Callout icon={<ShieldAlert className="size-3.5" />}>{t("onceWarn")}</Callout>
 							{addresses.length > 1 && (
 								<Field label={t("address")}>
 									<Select value={address} onChange={(e) => setAddress(e.target.value)}>
@@ -371,8 +362,6 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 						</>
 					)}
 				</div>
-			</div>
-		</div>,
-		document.body,
+		</SharePanel>
 	);
 }
