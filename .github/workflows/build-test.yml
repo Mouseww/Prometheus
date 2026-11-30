@@ -1,11 +1,12 @@
 name: Build test
 
 # Builds the Windows installer without publishing a release, to check installer size and that the bundle starts.
-# Runs on pushes to the ci/size-test branch or by hand.
+# Runs on pushes to the ci/size-test branch or by hand. The macOS job only compiles the app (no bundle, no signing), to
+# catch Rust or window-config errors that the Windows job cannot see.
 on:
   workflow_dispatch:
   push:
-    branches: ["ci/size-test"]
+    branches: ["ci/size-test", "feat/calm-ui"]
 
 jobs:
   windows:
@@ -72,3 +73,27 @@ jobs:
           path: |
             apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
           retention-days: 3
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Compile the app (no bundle)
+        working-directory: apps/desktop
+        run: pnpm tauri build --no-bundle
