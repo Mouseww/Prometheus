@@ -29,6 +29,8 @@ export class FakeLlm {
 	private script: FakeTurn[] = [];
 	private seq = 0;
 	private fallback: FakeTurn = { blocks: [{ type: "text", text: "ok" }] };
+	/** Answers by what was asked, ahead of the queue: side requests a runtime makes on its own cannot steal a queued turn. Return undefined to fall through. */
+	responder: ((req: RecordedRequest) => FakeBlock[] | undefined) | undefined;
 
 	get baseUrl(): string {
 		return `http://127.0.0.1:${(this.server!.address() as AddressInfo).port}`;
@@ -70,7 +72,8 @@ export class FakeLlm {
 		const lastUser = typeof last === "string" ? last : (last ?? []).map((c: any) => (c.type === "text" ? c.text : c.type === "tool_result" ? `[tool_result]${JSON.stringify(c.content)}` : "")).join("\n");
 		this.requests.push({ path, headers, body, system, lastUser });
 
-		const turn = this.script.shift() ?? this.fallback;
+		const scripted = this.responder?.(this.requests.at(-1)!);
+		const turn: FakeTurn = scripted ? { blocks: scripted } : (this.script.shift() ?? this.fallback);
 		if (turn.status && turn.status >= 400) {
 			res.writeHead(turn.status, { "content-type": "application/json" });
 			res.end(JSON.stringify({ type: "error", error: { type: "api_error", message: "scripted failure" } }));

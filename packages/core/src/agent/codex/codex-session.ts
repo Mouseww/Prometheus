@@ -23,6 +23,8 @@ export const CODEX_CAPABILITIES: RuntimeCapabilities = {
 	compaction: "manual+auto",
 	fork: false,
 	treeNavigation: false,
+	rewind: false,
+	deleteMessage: false,
 	thinkingLevels: ["low", "medium", "high"],
 	images: true,
 	liveToolListChange: false,

@@ -33,6 +33,7 @@ export const ERROR_PARAMS = {
 	messageNotFound: [],
 	messageAlreadySent: [],
 	waitForReply: [],
+	notSupported: [],
 	aborted: [],
 	modelNotFound: ["provider", "id"],
 	unknownPermissionMode: ["mode"],

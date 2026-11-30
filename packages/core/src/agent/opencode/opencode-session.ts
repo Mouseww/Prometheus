@@ -18,6 +18,8 @@ export const OPENCODE_CAPABILITIES: RuntimeCapabilities = {
 	compaction: "manual+auto",
 	fork: false,
 	treeNavigation: false,
+	rewind: false,
+	deleteMessage: false,
 	thinkingLevels: [],
 	images: true,
 	liveToolListChange: false,

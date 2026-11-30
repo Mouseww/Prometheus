@@ -177,6 +177,10 @@ export interface RuntimeCapabilities {
 	compaction: "manual+auto" | "auto" | "none";
 	fork: boolean;
 	treeNavigation: boolean;
+	/** Regenerate a reply, or edit a message and send it again (the chat goes back to just before it). */
+	rewind: boolean;
+	/** Remove one message from the chat and its context. */
+	deleteMessage: boolean;
 	thinkingLevels: ThinkingLevel[];
 	images: boolean;
 	liveToolListChange: boolean;

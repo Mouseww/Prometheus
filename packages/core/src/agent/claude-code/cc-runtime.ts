@@ -141,8 +141,14 @@ export class ClaudeCodeRuntime implements AgentRuntime {
 	async resume(ref: SessionRef, init: ResumeInit): Promise<RuntimeSession> {
 		const { getSessionMessages, getSessionInfo } = await sdk();
 		const info = await getSessionInfo(ref.nativeId);
-		if (!info) throw new AppError("sessionNotFound", { id: ref.id });
 		const model = this.modelFor(init);
+		if (!info) {
+			// A chat that has not sent anything yet has no transcript: open it empty rather than failing (a fork from before the first message is one).
+			if (!ref.cwd) throw new AppError("sessionNotFound", { id: ref.id });
+			const session = new ClaudeCodeSession({ id: ref.id, nativeId: ref.nativeId, cwd: ref.cwd, resume: false, init: { ...init, cwd: ref.cwd }, services: await this.getServices(), model, history: init.history ?? [], ...(ref.name ? { name: ref.name } : {}), executable: this.executable(), env: this.env() });
+			init.hooks?.created?.(session);
+			return session;
+		}
 		const history = transcriptToMessages((await getSessionMessages(ref.nativeId)) as never, model.provider);
 		const session = new ClaudeCodeSession({
 			id: ref.id,
