@@ -19,6 +19,7 @@ import {
 	FolderPlus,
 	GitBranch,
 	Home,
+	Users,
 	LoaderCircle,
 	
 	MoreHorizontal,
@@ -88,6 +89,7 @@ const M = defineMessages({
 		newSession: "新会话",
 		startChat: "新对话",
 		home: "主页",
+		groups: "群组",
 		delegated: "委派",
 		asking: "等你回答",
 		mainThread: "普罗",
@@ -140,6 +142,7 @@ const M = defineMessages({
 		newSession: "New chat",
 		startChat: "New chat",
 		home: "Home",
+		groups: "Groups",
 		delegated: "Delegated",
 		asking: "Needs you",
 		mainThread: "Pro",
@@ -228,7 +231,7 @@ function SessionMenu({ s, onRename }: { s: SessionSummary; onRename: () => void 
 				className={clsx("rounded p-0.5 text-ink-500 hover:bg-ink-700 hover:text-ink-100 max-md:p-1.5", open ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus:opacity-100 nohover:opacity-100")}
 				aria-label="menu"
 			>
-				<MoreHorizontal className="size-4" />
+				<MoreHorizontal className={clsx("size-4", !open && "invisible group-hover:visible focus:visible nohover:visible")} />
 			</button>
 			{open && (
 				<FloatingMenu anchor={ref} width={160} onClose={() => setOpen(false)}>
@@ -350,10 +353,11 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 				</span>
 				{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ink-500" aria-label={s.worktree.branch} />}
 			</div>
-			{/* Touch screens have no hover, so the menu button sits beside the age instead of on top of it. */}
-			<div className="relative flex h-6 min-w-9 shrink-0 items-center justify-end nohover:gap-0.5">
-				<span className="whitespace-nowrap text-xs text-ink-500 group-hover:invisible nohover:visible">{relativeTime(s.modified, lang)}</span>
-				<div className="absolute inset-y-0 right-0 flex items-center nohover:static">
+			{/* Touch screens have no hover, so the menu button sits beside the age instead of on top of it.
+			    The age is clipped rather than overlapping when the row is narrow: it may lose its left end, never run under the menu. */}
+			<div className="relative flex h-6 min-w-0 shrink-0 items-center justify-end overflow-hidden nohover:gap-0.5">
+				<span className="min-w-0 truncate whitespace-nowrap text-xs text-ink-500 group-hover:invisible nohover:visible">{relativeTime(s.modified, lang)}</span>
+				<div className="absolute inset-y-0 right-0 flex items-center nohover:static nohover:shrink-0">
 					<SessionMenu s={s} onRename={startRename} />
 				</div>
 			</div>
@@ -659,6 +663,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
 	const tools = [
 		...(space === "personal" ? [{ view: "home" as const, label: t("home"), icon: Home }] : []),
+		...(pluginActive(plugins, "groups") ? [{ view: "groups" as const, label: t("groups"), icon: Users }] : []),
 		...(pluginActive(plugins, "automations") ? [{ view: "automations" as const, label: t("automations"), icon: AlarmClock }] : []),
 		...(pluginActive(plugins, "flows") ? [{ view: "flows" as const, label: t("flows"), icon: Workflow }] : []),
 		...(space === "work" && pluginActive(plugins, "git") ? [{ view: "git" as const, label: t("git"), icon: GitBranch }] : []),
@@ -676,12 +681,13 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }];
 	// Everything else folds into "More": built-in tools and plugin panels alike, so a new plugin entry never makes the sidebar taller.
 	const extras = [
-		...tools.filter((x) => x.view !== "home").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
+		...tools.filter((x) => x.view !== "home" && x.view !== "groups").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
 		...panels.map((p) => ({ key: `${p.plugin}:${p.id}`, label: p.title, icon: PuzzleIcon, on: typeof view === "object" && view.panel === p.url, run: () => setView({ panel: p.url }) })),
 	];
 	const extraActive = extras.some((x) => x.on);
 	const more = usePopover();
 	const home = tools.find((x) => x.view === "home");
+	const groupsEntry = tools.find((x) => x.view === "groups");
 
 	return (
 		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full">
@@ -702,6 +708,12 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
 						<home.icon className={clsx("size-4", view === "home" ? "text-ink-100" : "text-ink-400")} />
 						{home.label}
+					</button>
+				)}
+				{groupsEntry && (
+					<button type="button" onClick={() => setView("groups")} className={navClass(view === "groups")}>
+						<groupsEntry.icon className={clsx("size-4", view === "groups" ? "text-ink-100" : "text-ink-400")} />
+						{groupsEntry.label}
 					</button>
 				)}
 				{nav.map((n) => (

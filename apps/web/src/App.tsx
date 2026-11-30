@@ -14,6 +14,7 @@ import { ContextMenuHost } from "./components/ContextMenuHost.tsx";
 import { DialogHost } from "./components/DialogHost.tsx";
 import { GitView } from "./components/GitView.tsx";
 import { PersonalHome } from "./components/PersonalHome.tsx";
+import { GroupsView } from "./components/groups/GroupsView.tsx";
 import { KnowledgeView } from "./components/KnowledgeView.tsx";
 import { MemoryView } from "./components/MemoryView.tsx";
 import { SettingsView } from "./components/SettingsView.tsx";
@@ -87,7 +88,8 @@ export function App() {
 		if (
 			(view === "automations" && !pluginActive(plugins, "automations")) ||
 			(view === "flows" && !pluginActive(plugins, "flows")) ||
-			(view === "git" && !pluginActive(plugins, "git"))
+			(view === "git" && !pluginActive(plugins, "git")) ||
+			(view === "groups" && !pluginActive(plugins, "groups"))
 		)
 			setView("chat");
 	}, [view, plugins]);
@@ -271,8 +273,8 @@ export function App() {
 	const page = (
 		<>
 			<main className="relative flex min-w-0 flex-1 flex-col">
-				{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : <ChatView />}
-				{view !== "chat" && view !== "home" && view !== "settings" && (
+				{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : view === "groups" ? <GroupsView /> : <ChatView />}
+				{view !== "chat" && view !== "home" && view !== "groups" && view !== "settings" && (
 					<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
 						{view === "knowledge" && <KnowledgeView />}
 						{view === "memory" && <MemoryView />}

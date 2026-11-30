@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { homedir } from "node:os";
 import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
 import type { SkillDocument, SkillInfo } from "@prometheus/protocol";
 import { loadSkillsFromDir, type Skill } from "./loader.ts";
@@ -136,6 +137,49 @@ export default definePlugin({
 			});
 			await ctx.reloadSessions();
 			return null;
+		});
+
+		/**
+		 * Links the enabled skills into another agent's skill directory (Claude Code: ~/.claude/skills), so agents that
+		 * discover skills by themselves get Prometheus' library without copying it. Only links this plugin creates are
+		 * removed again; files the user put there are never touched.
+		 */
+		ctx.rpc("exportTo", async (params) => {
+			const target = params.target === "claude" ? join(homedir(), ".claude", "skills") : typeof params.targetDir === "string" && params.targetDir ? params.targetDir : undefined;
+			if (!target) throw new Error("请选择导出目标（claude 或 targetDir）");
+			await mkdir(target, { recursive: true });
+			const disabled = new Set((await state.read()).disabled);
+			const skills = [...shippedSkills(), ...ownSkills()].filter((s) => !disabled.has(s.name));
+			const wanted = new Map(skills.map((s) => [s.name, s.baseDir]));
+			const linked: string[] = [];
+			const skipped: string[] = [];
+			for (const [name, baseDir] of wanted) {
+				const link = join(target, name);
+				let existing: string | undefined;
+				try {
+					existing = await readlink(link);
+				} catch {
+					existing = existsSync(link) ? "file" : undefined;
+				}
+				if (existing === resolve(baseDir)) {
+					linked.push(name);
+					continue;
+				}
+				if (existing !== undefined) {
+					skipped.push(name);
+					continue;
+				}
+				try {
+					await symlink(resolve(baseDir), link, process.platform === "win32" ? "junction" : "dir");
+					linked.push(name);
+				} catch {
+					// Windows without developer mode cannot create symlinks; fall back to a copy of the folder.
+					await cp(resolve(baseDir), link, { recursive: true }).catch(() => undefined);
+					if (existsSync(link)) linked.push(name);
+					else skipped.push(name);
+				}
+			}
+			return { target, linked, skipped, count: linked.length };
 		});
 
 		ctx.rpc("delete", async (params) => {

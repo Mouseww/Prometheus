@@ -14,7 +14,7 @@ import { defineMessages, useT } from "../lib/i18n.ts";
 import { imagesOf } from "../lib/images.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { deleteMessage, editMessage, fetchToolResult, forkMessage, openFile, pluginActive, retryMessage, type ToolRun, toast, useStore } from "../lib/store.ts";
-import { assistantTurnLive, turnPresentation } from "../lib/turnLive.ts";
+import { assistantTurnLive, showsPondering, turnPresentation } from "../lib/turnLive.ts";
 import { ImageStrip } from "./ImageStrip.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { DelegationCard, delegationOf } from "./DelegationCard.tsx";
@@ -593,7 +593,8 @@ function AssistantBlock({
 	return (
 		<div className="space-y-3">
 			{renderBlocks()}
-			{live && message.content.length === 0 && <Pondering />}
+			{/* Also while the model thinks out of sight (the calm view hides thinking), so the reply never sits there unchanged. */}
+			{showsPondering(message.content, live, detailed) && <Pondering />}
 			{mode !== "steps" && message.stopReason === "error" && message.errorMessage && (
 				<div className="rounded-lg border border-rose-400/25 bg-rose-400/8 px-3 py-2 min-w-0 text-sm break-words whitespace-pre-wrap text-rose-400 [overflow-wrap:anywhere]">{message.errorMessage}</div>
 			)}

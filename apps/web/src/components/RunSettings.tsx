@@ -20,6 +20,8 @@ const M = defineMessages({
 		branch: "分支",
 		worktree: "工作树",
 		preparing: "正在准备工作区…",
+		preparingShort: "· 准备中…",
+		preparingShortWt: "· 正在创建工作树…",
 		preparingWorktree: "正在创建独立工作树，可能需要几秒…",
 		worktreeHint: "这次对话会在独立的 git 工作树里工作",
 		engine: "Agent",
@@ -34,6 +36,8 @@ const M = defineMessages({
 		branch: "Branch",
 		worktree: "worktree",
 		preparing: "Preparing the workspace…",
+		preparingShort: "· preparing…",
+		preparingShortWt: "· creating worktree…",
 		preparingWorktree: "Creating the chat's own worktree; this can take a few seconds…",
 		worktreeHint: "This chat will work in its own git worktree",
 		engine: "Agent",
@@ -114,6 +118,8 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 			>
 				{pending ? <LoaderCircle className="size-3.5 shrink-0 animate-spin" /> : <Icon className="size-3.5 shrink-0" />}
 				<span className="min-w-0 truncate">{label}</span>
+				{/* Sent before the chat was ready: say what the wait is, in words, not only with the spinner. */}
+				{pending && <span className="shrink-0 text-ember-400">{worktree ? t("preparingShortWt") : t("preparingShort")}</span>}
 				{worktree && (
 					<span title={t("worktreeHint")} className="flex shrink-0 items-center gap-1 text-ink-500">
 						· <GitBranch className="size-3" />

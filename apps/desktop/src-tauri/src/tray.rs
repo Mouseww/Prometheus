@@ -239,9 +239,8 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
             *app.state::<TrayState>().menu_blurred_at.lock().unwrap() = Some(Instant::now());
             let _ = window.hide();
         }
-        // Windows 10 rounds the main window with a region, which must follow the size (and go away when maximized).
-        #[cfg(windows)]
-        WindowEvent::Resized(_) if window.label() == MAIN => crate::win_frame::on_resized(window),
+        // The main window carries no region or hook that has to follow its size any more: on Windows 10 the page draws
+        // the frame itself and reads the inset from the window when it is resized (lib/native.ts).
         _ => {}
     }
 }

@@ -54,3 +54,16 @@ describe("spaces", () => {
 		expect(delegationTitle("助理派活：整理表")).toBe("整理表");
 	});
 });
+
+describe("hidden roots", () => {
+	it("hides folders under a root, reports changes only when the set changes", async () => {
+		const { isHiddenPath, setHiddenRoots } = await import("../src/lib/spaces.ts");
+		expect(setHiddenRoots(["C:/data/groups/rooms"])).toBe(true);
+		expect(setHiddenRoots(["c:/data/groups/rooms/"])).toBe(false);
+		expect(isHiddenPath("C:/Data/groups/rooms/abc")).toBe(true);
+		expect(isHiddenPath("C:/data/groups/roomsx")).toBe(false);
+		expect(isHiddenPath("")).toBe(false);
+		expect(setHiddenRoots([])).toBe(true);
+		expect(isHiddenPath("C:/data/groups/rooms/abc")).toBe(false);
+	});
+});
