@@ -37,7 +37,7 @@ export function ContextMenuHost() {
 				ref={ref}
 				role="menu"
 				style={{ left: pos.x, top: pos.y }}
-				className="fixed min-w-44 animate-rise rounded-xl border border-ink-700 bg-ink-900 p-1 text-sm shadow-2xl shadow-black/50"
+				className="fixed min-w-44 animate-rise rounded-xl border border-ink-700 bg-pop p-1 text-sm sheen"
 				onMouseDown={(e) => e.stopPropagation()}
 			>
 				{menu.items.map((it) => (

@@ -94,7 +94,7 @@ export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 max-h-[70vh] overflow-y-auto md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
+				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 max-h-[70vh] overflow-y-auto md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop sheen">
 					<div className="px-3.5 pt-3 pb-2">
 						<div className="text-sm font-medium text-ink-100">{t("title")}</div>
 						<div className="mt-0.5 text-xs text-ink-500">{busy ? t("busy") : mode === "draft" ? t("hintDraft") : t("hintSession")}</div>
@@ -141,7 +141,7 @@ export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
 							setOpen(false);
 							openSettings("agents");
 						}}
-						className="w-full border-t border-ink-800 px-3.5 py-2 text-left text-xs text-ink-400 hover:bg-ink-800 hover:text-ink-200"
+						className="w-full border-t hairline px-3.5 py-2 text-left text-xs text-ink-400 hover:bg-ink-800 hover:text-ink-200"
 					>
 						{t("manage")}
 					</button>

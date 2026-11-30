@@ -103,7 +103,7 @@ export function VoiceSettings() {
 							<Button variant="primary" disabled={busy || !form.gatewayId || !form.model.trim()} onClick={() => void save()}>
 								{t("save")}
 							</Button>
-							<div className="space-y-1.5 rounded-xl border border-ink-800 bg-ink-900/40 p-4 text-xs leading-relaxed text-ink-400">
+							<div className="space-y-1.5 rounded-xl border hairline bg-ink-900/40 p-4 text-xs leading-relaxed text-ink-400">
 								<p>{t("use")}</p>
 								<p className="text-ink-500">{t("privacy")}</p>
 							</div>

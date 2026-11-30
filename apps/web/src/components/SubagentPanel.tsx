@@ -261,7 +261,7 @@ function StepView({ step }: { step: SubagentStep }) {
 	}
 	const hasMore = Boolean(step.args || step.result);
 	return (
-		<div className={clsx("overflow-hidden rounded-lg border bg-ink-950/50", step.isError ? "border-rose-400/25" : "border-ink-800")}>
+		<div className={clsx("overflow-hidden rounded-lg border bg-ink-950/50", step.isError ? "border-rose-400/25" : "hairline")}>
 			<button type="button" onClick={() => hasMore && setOpen(!open)} className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left" disabled={!hasMore}>
 				<Wrench className={clsx("size-3 shrink-0", step.isError ? "text-rose-400" : "text-ink-500")} />
 				<span className="shrink-0 font-mono text-[12px] font-medium text-ink-200">{step.tool}</span>
@@ -269,7 +269,7 @@ function StepView({ step }: { step: SubagentStep }) {
 				{hasMore && (open ? <ChevronDown className="size-3 shrink-0 text-ink-500" /> : <ChevronRight className="size-3 shrink-0 text-ink-500" />)}
 			</button>
 			<Collapse open={open}>
-				<div className="space-y-1.5 border-t border-ink-800 px-2.5 py-2">
+				<div className="space-y-1.5 border-t hairline px-2.5 py-2">
 					{step.args && (
 						<div>
 							<div className="mb-0.5 text-[10px] tracking-wide text-ink-600 uppercase">{t("args")}</div>
@@ -359,7 +359,7 @@ function DetailBody({ run }: { run: SubagentRun }) {
 			{showOutput && detail?.output && (
 				<section>
 					<div className="mb-1 text-[10px] tracking-wide text-ink-600 uppercase">{t("output")}</div>
-					<div className="rounded-lg border border-ink-800 bg-ink-950/50 px-3 py-2 text-[13px]">
+					<div className="rounded-lg border hairline bg-ink-950/50 px-3 py-2 text-[13px]">
 						<Markdown text={detail.output} />
 					</div>
 				</section>
@@ -416,7 +416,7 @@ export function SubagentPanel() {
 	const run = runs.find((r) => r.id === selected);
 	return (
 		<aside
-			className="relative flex w-[22rem] shrink-0 flex-col border-l hairline bg-ink-900/80 backdrop-blur max-md:bg-ink-900 max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:w-[min(24rem,100%)] max-md:shadow-2xl lg:w-[26rem]"
+			className="relative flex w-[22rem] shrink-0 flex-col border-l hairline bg-pop max-md:bg-pop max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:w-[min(24rem,100%)] max-md:shadow-2xl lg:w-[26rem]"
 			style={!isMobile && pw.width !== null ? { width: pw.width } : undefined}
 			aria-label={t("title")}
 		>

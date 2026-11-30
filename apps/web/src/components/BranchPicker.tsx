@@ -108,8 +108,8 @@ export function BranchPicker() {
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-0 z-40 mb-2 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
-					{streaming && <div className="border-b border-ink-800 px-3.5 py-2 text-xs text-ember-300">{t("running")}</div>}
+				<div className="absolute bottom-full left-0 z-40 mb-2 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
+					{streaming && <div className="border-b hairline px-3.5 py-2 text-xs text-ember-300">{t("running")}</div>}
 					<div className="max-h-[min(16rem,40dvh)] overflow-y-auto py-1">
 						{local.length === 0 && <div className="px-3.5 py-3 text-center text-sm text-ink-500">{t("none")}</div>}
 						{local.map((b) => (
@@ -129,7 +129,7 @@ export function BranchPicker() {
 						type="button"
 						disabled={streaming || syncing}
 						onClick={() => void sync()}
-						className="flex w-full items-center gap-2 border-t border-ink-800 px-3.5 py-2.5 text-left text-sm text-ink-200 hover:bg-ink-800 disabled:opacity-40"
+						className="flex w-full items-center gap-2 border-t hairline px-3.5 py-2.5 text-left text-sm text-ink-200 hover:bg-ink-800 disabled:opacity-40"
 					>
 						<RefreshCw className={clsx("size-4", syncing && "animate-spin")} />
 						<span className="min-w-0 flex-1 truncate">{syncing ? t("syncing") : t("sync")}</span>
@@ -142,7 +142,7 @@ export function BranchPicker() {
 							setOpen(false);
 							void promptDialog(t("branchName")).then((n) => n && void checkout(n, true));
 						}}
-						className="flex w-full items-center gap-2 border-t border-ink-800 px-3.5 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800 disabled:opacity-40"
+						className="flex w-full items-center gap-2 border-t hairline px-3.5 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800 disabled:opacity-40"
 					>
 						<Plus className="size-4" /> {t("newBranch")}
 					</button>

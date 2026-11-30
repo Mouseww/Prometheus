@@ -139,7 +139,7 @@ export function PlatformSync() {
 	};
 
 	return (
-		<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+		<section className="space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 			<div>
 				<h3 className="font-display font-semibold">{t("title")}</h3>
 				<p className="mt-1 text-xs text-ink-500">{t("intro")}</p>
@@ -186,7 +186,7 @@ export function PlatformSync() {
 						{t("overwrite")}
 					</label>
 					{withSessions && (
-						<div className="space-y-2 rounded-lg border border-ink-800 p-3">
+						<div className="space-y-2 rounded-lg border hairline p-3">
 							<div className="flex items-center gap-3">
 								<Button variant="outline" onClick={() => void loadList()}>
 									{t("pickSessions")}
@@ -224,7 +224,7 @@ export function PlatformSync() {
 						</Button>
 						{msg && <span className="min-w-0 text-xs break-words text-ink-400">{msg}</span>}
 					</div>
-					<div className="space-y-2 border-t border-ink-800 pt-3">
+					<div className="space-y-2 border-t hairline pt-3">
 						<label className="flex items-center gap-2 text-sm font-medium text-ink-200">
 							<input type="checkbox" checked={prefs.auto} onChange={(e) => set({ auto: e.target.checked, ...(e.target.checked && !prefs.lastRun ? { lastRun: Date.now() } : {}) })} />
 							<RefreshCw className="size-3.5" /> {t("auto")}

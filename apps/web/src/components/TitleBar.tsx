@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { Code, ExternalLink, FolderOpen, FolderTree, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, ExternalLink, FolderOpen, FolderTree, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { isDesktopShell, isLoopbackHost } from "../lib/backend.ts";
+import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
@@ -93,7 +93,7 @@ function SubagentToggle() {
 			type="button"
 			onClick={toggleSubagentPanel}
 			aria-pressed={open}
-			className={clsx("relative rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("relative rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("subagents")}
 			aria-label={t("subagents")}
 		>
@@ -115,7 +115,7 @@ function WorkbenchFold() {
 			type="button"
 			onClick={toggleWorkbenchPanel}
 			aria-pressed={!collapsed}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", collapsed ? "text-ink-400 hover:text-ink-100" : "bg-ink-800 text-ember-300")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", collapsed ? "text-ink-400 hover:text-ink-100" : "bg-ember-500/12 text-ember-400")}
 			title={collapsed ? t("foldOpen") : t("foldClose")}
 			aria-label={collapsed ? t("foldOpen") : t("foldClose")}
 		>
@@ -135,7 +135,7 @@ function TerminalToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("terminal", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("terminal")}
 			aria-label={t("terminal")}
 		>
@@ -155,7 +155,7 @@ function BrowserToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("browser", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("browser")}
 			aria-label={t("browser")}
 		>
@@ -175,7 +175,7 @@ function FolderToggle() {
 			type="button"
 			onClick={() => toggleWorkbenchKind("folder", cwd)}
 			aria-pressed={open}
-			className={clsx("rounded-md p-1.5 hover:bg-ink-800", open ? "bg-ink-800 text-ember-300" : "text-ink-400 hover:text-ink-100")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
 			title={t("folder")}
 			aria-label={t("folder")}
 		>
@@ -204,8 +204,8 @@ function OpenInMenu() {
 				<ExternalLink className="size-4" />
 			</button>
 			{open && (
-				<div className="absolute top-full right-0 z-40 mt-2 w-52 animate-rise rounded-xl border border-ink-700 bg-ink-900/97 p-1.5 shadow-2xl shadow-black/40 backdrop-blur">
-					<div className="px-2.5 pt-1 pb-1.5 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">{t("openIn")}</div>
+				<div className="absolute top-full right-0 z-40 mt-2 w-52 animate-rise sheen rounded-xl border border-ink-700 bg-pop p-1.5">
+					<div className="px-2.5 pt-1 pb-1.5 text-xs font-semibold tracking-wide text-ink-500">{t("openIn")}</div>
 					{apps.map((a) => (
 						<button
 							key={a.id}
@@ -216,7 +216,7 @@ function OpenInMenu() {
 							}}
 							className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink-200 hover:bg-ink-800"
 						>
-							{a.id === "files" ? <FolderOpen className="size-4 text-ember-400" /> : <Code className="size-4 text-sky-400" />}
+							{a.id === "files" ? <FolderOpen className="size-4 text-ink-400" /> : <Code className="size-4 text-ink-400" />}
 							{localizeError(a.label)}
 						</button>
 					))}
@@ -242,6 +242,29 @@ function SessionTools() {
 			<BrowserToggle />
 			<WorkbenchFold />
 			<SubagentToggle />
+		</div>
+	);
+}
+
+/** macOS: red / yellow / green dots on the left; their glyphs appear while the pointer is over the group. */
+function TrafficLights() {
+	const t = useT(M);
+	const act = async (op: "minimize" | "toggleMaximize" | "close") => {
+		const { getCurrentWindow } = await import("@tauri-apps/api/window");
+		await getCurrentWindow()[op]();
+	};
+	const dot = "grid size-3 place-items-center rounded-full text-black/60 [&>svg]:size-2 [&>svg]:opacity-0 group-hover/tl:[&>svg]:opacity-100";
+	return (
+		<div className="group/tl mr-1 ml-2 flex items-center gap-2 px-1" data-no-drag>
+			<button type="button" className={clsx(dot, "bg-[#ff5f57]")} onClick={() => void act("close")} aria-label={t("close")} title={t("close")}>
+				<X strokeWidth={3.5} />
+			</button>
+			<button type="button" className={clsx(dot, "bg-[#febc2e]")} onClick={() => void act("minimize")} aria-label={t("minimize")} title={t("minimize")}>
+				<Minus strokeWidth={3.5} />
+			</button>
+			<button type="button" className={clsx(dot, "bg-[#28c840]")} onClick={() => void act("toggleMaximize")} aria-label={t("maximize")} title={t("maximize")}>
+				<Square strokeWidth={3.5} />
+			</button>
 		</div>
 	);
 }
@@ -275,6 +298,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	const title = useStore((s) => s.title);
 	const summary = useStore((s) => s.sessions.find((x) => x.id === s.session?.id));
 	const desktop = isDesktopShell();
+	const mac = isMac();
 	const ws = workspaces.find((w) => w.id === session?.workspaceId);
 	const firstUser = session?.messages.find((m) => m.role === "user");
 	const firstText = firstUser ? (typeof firstUser.content === "string" ? firstUser.content : firstUser.content.map((c) => (c.type === "text" ? c.text : "")).join("")).replace(/^<skill name="([^"]*)"[^>]*>[\s\S]*?<\/skill>\s*/, "/skill:$1 ") : "";
@@ -284,23 +308,35 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 	if (bare) {
 		heading = null;
 	} else {
+		const branch = session?.worktree?.branch;
 		heading = (
-			<span className="flex min-w-0 items-center gap-2" data-tauri-drag-region>
+			<span className="flex min-w-0 items-center gap-1.5 text-[13.5px]" data-tauri-drag-region>
 				{ws && (
-					<span className="flex shrink-0 items-center gap-1.5 rounded-md bg-ink-850 px-2 py-0.5 text-xs text-ink-300 max-sm:hidden" title={ws.path} data-tauri-drag-region>
-						<FolderOpen className="size-3.5 text-ember-400" />
-						{ws.name}
-					</span>
+					<>
+						<span className="shrink-0 text-ink-400 max-sm:hidden" title={ws.path} data-tauri-drag-region>
+							{ws.name}
+						</span>
+						<span className="shrink-0 text-ink-600 max-sm:hidden" data-tauri-drag-region>
+							/
+						</span>
+					</>
 				)}
-				<span className="truncate text-sm text-ink-200" title={name} data-tauri-drag-region>
+				<span className="truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
+				{branch && (
+					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-[11px] text-ink-400 max-sm:hidden" data-tauri-drag-region>
+						<GitBranch className="size-3" />
+						{branch}
+					</span>
+				)}
 			</span>
 		);
 	}
 
 	return (
-		<header className="titlebar relative z-30 flex min-h-11 shrink-0 items-center gap-2 border-b hairline bg-ink-950/70 pl-2 backdrop-blur" data-tauri-drag-region>
+		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
+			{mac && <TrafficLights />}
 			{onToggleSidebar && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
@@ -308,14 +344,13 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 			)}
 			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
 				<BrandFlame live={Boolean(session?.isStreaming)} />
-				<span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>
+				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>}
 			</span>
-			{!bare && <span className="h-4 w-px bg-ink-700" />}
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}
 			</div>
 			{!bare && <SessionTools />}
-			{desktop ? <WindowControls /> : <span className="w-2" />}
+			{desktop && !mac ? <WindowControls /> : <span className="w-2" />}
 		</header>
 	);
 }

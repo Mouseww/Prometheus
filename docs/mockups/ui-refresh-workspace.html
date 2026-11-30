@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Prometheus UI Refresh - 工作区</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="ui-refresh.css">
+</head>
+<body data-mode="workspace">
+<div class="window ws">
+  <aside class="side">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="seg"><a href="ui-refresh.html">个人</a><a class="on" href="ui-refresh-workspace.html">工作区</a></div>
+
+    <button class="item new" data-do="new"><i data-i="plus"></i>新任务 <kbd>Ctrl N</kbd></button>
+    <button class="item" data-do="search"><i data-i="search"></i>搜索与命令<kbd style="margin-left:auto">Ctrl K</kbd></button>
+
+    <div class="label">项目<span class="grow"></span><button aria-label="添加项目"><i data-i="plus"></i></button></div>
+    <div class="list">
+      <button class="item proj" aria-expanded="true"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">prometheus</span>
+        <span class="agg"><span class="pill ask">1</span><span class="s run"></span></span></button>
+      <div class="sub">
+        <button class="item chat on"><span class="s run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span></button>
+        <button class="item chat"><span class="s ask"></span><span class="ell">修复 ACP 思考级别刷新</span></button>
+        <button class="item chat"><span class="s new"></span><span class="ell">Antigravity 预设版本门槛</span></button>
+        <button class="item chat"><span class="s"></span><span class="ell">发布 v0.33.2</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">prometheus-pet</span><span class="agg"><span class="s run"></span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s run"></span><span class="ell">直播字幕清晰度</span></button>
+        <button class="item chat"><span class="s"></span><span class="ell">宠物动作补全</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">metro-agent</span><span class="agg"><span class="pill">3</span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s"></span><span class="ell">盾构选型表</span></button>
+      </div>
+
+      <button class="item proj" aria-expanded="false"><i data-i="chev" class="chev"></i><i data-i="folder"></i><span class="ell">novelbot</span><span class="agg"><span class="pill">1</span></span></button>
+      <div class="sub" hidden>
+        <button class="item chat"><span class="s"></span><span class="ell">续写第 12 章</span></button>
+      </div>
+    </div>
+
+    <div class="grow"></div>
+    <div class="foot">
+      <div class="avatar">普</div>
+      <div><div style="font-weight:500;line-height:1.4">普罗</div><small>2 个运行中 · 1 个待批准</small></div>
+      <span class="grow"></span>
+      <button class="icon" aria-label="设置"><i data-i="settings"></i></button>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="top">
+      <div class="crumb"><span>prometheus</span><span>/</span><b>优化 UI</b></div>
+      <span class="branch"><i data-i="branch"></i>main</span>
+      <span class="grow"></span>
+      <button class="icon" aria-label="终端" data-do="insp"><i data-i="term"></i></button>
+      <button class="icon on" aria-label="检查器" data-do="insp"><i data-i="panel"></i></button>
+    </div>
+
+    <div class="scroll"><div class="col">
+      <div class="me">把侧栏和输入框先改掉，工具调用折叠</div>
+      <div class="ai"><div class="avatar">普</div><div style="min-width:0">
+        <button class="step"><i data-i="check" class="ok"></i><b>已读取</b> 6 个文件<i data-i="chevr" class="chev"></i></button>
+        <button class="step"><i data-i="check" class="ok"></i><b>已编辑</b> 3 个文件<i data-i="chevr" class="chev"></i></button>
+        <p style="margin-top:8px">侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 <code>styles.css</code>。</p>
+        <div class="fcard"><i data-i="file"></i><div><div class="t">styles.css</div><small>apps/web/src</small></div><span class="grow"></span><span class="plus">+42</span><span class="minus">-18</span></div>
+        <div class="fcard"><i data-i="file"></i><div><div class="t">Composer.tsx</div><small>apps/web/src/components</small></div><span class="grow"></span><span class="plus">+27</span><span class="minus">-11</span></div>
+        <button class="step"><span class="s ask"></span><b>等待批准</b> pnpm typecheck</button>
+      </div></div>
+    </div></div>
+
+    <div class="dock">
+      <div class="empty-head">
+        <div class="avatar">普</div>
+        <h1>在 prometheus 里开始新任务</h1>
+        <p>描述目标即可，我会读代码、改文件、跑测试。</p>
+      </div>
+      <div class="approve" role="alert">
+        <div class="ic"><i data-i="shield"></i></div>
+        <div class="tx ell"><b style="font-weight:600">要运行一条命令</b><small class="ell">pnpm typecheck</small></div>
+        <button class="btn plain" data-do="approve">拒绝</button>
+        <button class="btn ghost" data-do="approve">总是允许</button>
+        <button class="btn" data-do="approve">允许一次</button>
+      </div>
+      <div class="composer">
+        <textarea rows="1" placeholder="继续描述任务，输入 @ 引用文件…" aria-label="消息"></textarea>
+        <div class="bar">
+          <button class="icon" aria-label="添加"><i data-i="plus"></i></button>
+          <button class="chip"><i data-i="shield"></i>请求批准</button>
+          <button class="chip"><i data-i="bolt"></i>Claude Sonnet</button>
+          <span class="grow"></span>
+          <button class="chip" title="上下文已用 62%"><span class="meter" style="--p:62"></span>62%</button>
+          <button class="send" aria-label="发送"><i data-i="up"></i></button>
+        </div>
+      </div>
+      <div class="suggest">
+        <button><b><i data-i="spark"></i>了解项目</b>读一遍代码库，告诉我结构和入口</button>
+        <button><b><i data-i="branch"></i>修一个 bug</b>描述现象，我先复现再定位</button>
+        <button><b><i data-i="check"></i>补测试</b>为最近改动补充单元测试</button>
+      </div>
+      <div class="hint">按 Enter 发送，Shift + Enter 换行</div>
+    </div>
+  </section>
+
+  <aside class="insp">
+    <div class="tabs"><button class="on">变更<sup>3</sup></button><button>文件</button><button>终端</button><button>预览</button></div>
+
+    <div class="pane on">
+      <button class="file on"><i data-i="file"></i>styles.css<span class="p">web/src</span><span class="st plus">M</span></button>
+      <button class="file"><i data-i="file"></i>Composer.tsx<span class="p">components</span><span class="st plus">M</span></button>
+      <button class="file"><i data-i="file"></i>ui-refresh.css<span class="p">docs/mockups</span><span class="st plus">A</span></button>
+      <div class="diff">
+        <header><span>styles.css</span><span><span class="plus">+42</span> <span class="minus">-18</span></span></header>
+        <div class="m">@@ :root</div>
+        <div class="d">-  --color-ink-950: #1c1814;</div>
+        <div class="a">+  --color-ink-950: #1b1b1d;</div>
+        <div class="d">-  --radius: 6px;</div>
+        <div class="a">+  --radius-pill: 26px;</div>
+        <div class="a">+  --hair: rgba(0,0,0,.08);</div>
+        <div class="m">   font-family: var(--font-sans);</div>
+      </div>
+      <div class="acts"><button class="btn ghost"><i data-i="undo" style="vertical-align:-3px"></i> 撤销</button><button class="btn">提交</button></div>
+    </div>
+
+    <div class="pane">
+      <div class="tree">
+        <div class="dir"><i data-i="chev"></i>apps/web/src</div>
+        <div class="in">
+          <button class="file"><i data-i="file"></i>App.tsx</button>
+          <button class="file"><i data-i="file"></i>styles.css<span class="st plus">M</span></button>
+          <div class="dir"><i data-i="chev"></i>components</div>
+          <div class="in">
+            <button class="file"><i data-i="file"></i>Composer.tsx<span class="st plus">M</span></button>
+            <button class="file"><i data-i="file"></i>ChatView.tsx</button>
+            <button class="file"><i data-i="file"></i>MessageList.tsx</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane">
+      <div class="term"><span class="d">~/prometheus</span> <span class="g">$</span> pnpm typecheck<br><span class="d">&gt; @prometheus/web typecheck</span><br><span class="y">等待批准…</span></div>
+    </div>
+
+    <div class="pane">
+      <div style="margin:auto;text-align:center;color:var(--text-3)">启动开发服务器后，网页会显示在这里<br><button class="btn" style="margin-top:12px">运行 dev:web</button></div>
+    </div>
+  </aside>
+</div>
+<script src="ui-refresh.js"></script>
+</body>
+</html>

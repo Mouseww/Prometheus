@@ -435,7 +435,7 @@ export function AutomationsView() {
 							{data.tasks.map((task) => {
 								const busy = running.has(task.id);
 								return (
-									<li key={task.id} className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4", task.enabled ? "border-ink-800" : "border-ink-800/60 opacity-70")}>
+									<li key={task.id} className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4", task.enabled ? "hairline" : "hairline opacity-70")}>
 										<div className="flex flex-wrap items-center gap-2">
 											<span className="font-medium text-ink-100">{task.name}</span>
 											<Badge tone={task.access === "full" ? "rose" : task.access === "edits" ? "ember" : "muted"}>{t(task.access)}</Badge>
@@ -478,7 +478,7 @@ export function AutomationsView() {
 					{data && (
 						<section>
 							<div className="mb-2 flex items-center justify-between">
-								<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("runs")}</h2>
+								<h2 className="text-xs font-semibold tracking-wide text-ink-500">{t("runs")}</h2>
 								{data.runs.some((r) => r.status !== "running") && (
 									<button type="button" className="text-xs text-ink-500 hover:text-ink-200" onClick={() => void call("clearRuns", {})}>
 										{t("clear")}
@@ -486,9 +486,9 @@ export function AutomationsView() {
 								)}
 							</div>
 							{data.runs.length === 0 ? (
-								<p className="rounded-xl border border-dashed border-ink-800 px-4 py-6 text-center text-sm text-ink-500">{t("noRuns")}</p>
+								<p className="rounded-xl border border-dashed hairline px-4 py-6 text-center text-sm text-ink-500">{t("noRuns")}</p>
 							) : (
-								<ul className="divide-y divide-ink-800 overflow-hidden rounded-xl border border-ink-800 bg-ink-900/40">
+								<ul className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] overflow-hidden rounded-xl border hairline bg-ink-900/40">
 									{data.runs.map((r) => (
 										<li key={r.id} className="flex items-start gap-3 px-4 py-2.5 text-sm">
 											<span className="mt-0.5 shrink-0">

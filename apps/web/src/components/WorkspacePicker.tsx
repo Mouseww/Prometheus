@@ -61,7 +61,7 @@ export function WorkspacePicker({ children }: { children?: React.ReactNode }) {
 				</span>
 			)}
 			{open && online && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-72 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
+				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-72 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
 					<div className="max-h-[min(16rem,40dvh)] overflow-y-auto py-1">
 						{workspaces.length === 0 && <div className="px-3.5 py-4 text-center text-sm text-ink-500">{t("none")}</div>}
 						{workspaces.map((w) => {
@@ -92,7 +92,7 @@ export function WorkspacePicker({ children }: { children?: React.ReactNode }) {
 							setOpen(false);
 							setPicking(true);
 						}}
-						className="flex w-full items-center gap-2 border-t border-ink-800 px-3.5 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800"
+						className="flex w-full items-center gap-2 border-t hairline px-3.5 py-2.5 text-left text-sm text-ember-300 hover:bg-ink-800"
 					>
 						<FolderPlus className="size-4" /> {t("add")}
 					</button>

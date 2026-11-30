@@ -8,6 +8,40 @@ use serde::Serialize;
 use tauri::{Manager, RunEvent};
 
 mod runtimes;
+#[cfg(windows)]
+mod win_frame;
+
+/// What the updater plugin's own `check` returns, so the JS `Update` class can drive the download and install.
+#[cfg(desktop)]
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateMeta {
+    rid: tauri::ResourceId,
+    current_version: String,
+    version: String,
+    date: Option<String>,
+    body: Option<String>,
+    raw_json: serde_json::Value,
+}
+
+/// Checks the given manifest URLs instead of the configured endpoints (the preview channel lives in a pre-release, which
+/// `releases/latest` never serves). The manifest must still be signed with the app's updater key.
+#[cfg(desktop)]
+#[tauri::command]
+async fn updater_check_at<R: tauri::Runtime>(webview: tauri::Webview<R>, endpoints: Vec<String>) -> Result<Option<UpdateMeta>, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let urls = endpoints.iter().map(|u| u.parse::<tauri::Url>()).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+    let updater = webview.updater_builder().endpoints(urls).map_err(|e| e.to_string())?.build().map_err(|e| e.to_string())?;
+    let Some(update) = updater.check().await.map_err(|e| e.to_string())? else { return Ok(None) };
+    Ok(Some(UpdateMeta {
+        current_version: update.current_version.clone(),
+        version: update.version.clone(),
+        date: update.date.map(|d| d.to_string()),
+        body: update.body.clone(),
+        raw_json: update.raw_json.clone(),
+        rid: webview.resources_table().add(update),
+    }))
+}
 
 #[cfg(desktop)]
 mod tray;
@@ -507,6 +541,10 @@ pub fn run() {
         .on_window_event(tray::on_window_event)
         .setup(|app| {
             tray::init(app.handle())?;
+            #[cfg(windows)]
+            if let Some(w) = app.get_webview_window("main") {
+                win_frame::soften(&w);
+            }
             // The page normally reveals the window within a few hundred ms; this only covers a page that never loads.
             let handle = app.handle().clone();
             std::thread::spawn(move || {
@@ -520,6 +558,7 @@ pub fn run() {
             start_local_backend,
             stop_local_backend,
             relaunch_app,
+            updater_check_at,
             open_external,
             local_supported,
             runtimes::runtime_list,

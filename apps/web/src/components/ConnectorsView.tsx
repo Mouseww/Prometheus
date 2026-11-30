@@ -184,7 +184,7 @@ export function ConnectorsView() {
 						{list.map((c) => {
 							const p = byId(c.provider);
 							return (
-								<div key={c.id} className="animate-rise space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+								<div key={c.id} className="animate-rise space-y-3 rounded-xl border hairline bg-ink-900/60 p-4">
 									<div className="flex items-center gap-2">
 										<span className="truncate font-display font-semibold">{c.label}</span>
 										<Badge tone="ember">{p?.name.split(" ")[0] ?? c.provider}</Badge>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Prometheus UI Refresh - 个人空间</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="ui-refresh.css">
+</head>
+<body data-mode="personal">
+<div class="window">
+  <aside class="side">
+    <div class="traffic"><i></i><i></i><i></i></div>
+    <div class="seg"><a class="on" href="ui-refresh.html">个人</a><a href="ui-refresh-workspace.html">工作区</a></div>
+
+    <button class="item new" data-do="new"><i data-i="plus"></i>新对话 <kbd>Ctrl N</kbd></button>
+    <button class="item" data-do="search"><i data-i="search"></i>搜索与命令<kbd style="margin-left:auto">Ctrl K</kbd></button>
+    <button class="item"><i data-i="book"></i>知识库</button>
+    <button class="item"><i data-i="clock"></i>自动化</button>
+    <button class="item"><i data-i="grid"></i>插件与连接</button>
+
+    <div class="list">
+      <div class="label">需要你处理</div>
+      <button class="item chat"><span class="s ask"></span><span class="ell">发布 v0.33.2 流程</span><span class="pill ask">1</span></button>
+      <div class="label">今天</div>
+      <button class="item chat on"><span class="s run"></span><span class="ell">优化 UI 参考 Apple 与 OpenAI</span></button>
+      <button class="item chat"><span class="s new"></span><span class="ell">地铁智能体方案对比</span></button>
+      <button class="item chat"><span class="s"></span><span class="ell">直播字幕清晰度排查</span></button>
+      <div class="label">过去 7 天</div>
+      <button class="item chat"><span class="s"></span><span class="ell">盾构选型表整理</span></button>
+      <button class="item chat"><span class="s"></span><span class="ell">OpenCode 接入试用</span></button>
+      <button class="item chat"><span class="s"></span><span class="ell">桌面宠物动作清单</span></button>
+    </div>
+
+    <div class="grow"></div>
+    <div class="foot">
+      <div class="avatar">普</div>
+      <div><div style="font-weight:500;line-height:1.4">普罗</div><small>已连接 · 本地</small></div>
+      <span class="grow"></span>
+      <button class="icon" aria-label="设置"><i data-i="settings"></i></button>
+    </div>
+  </aside>
+
+  <section class="main">
+    <div class="top">
+      <button class="model">Claude Sonnet <i data-i="chev"></i></button>
+      <span class="grow"></span>
+      <button class="icon" aria-label="分享"><i data-i="share"></i></button>
+    </div>
+
+    <div class="scroll"><div class="col">
+      <div class="me">优化 UI，参考 Apple、OpenAI，先出 mockup</div>
+      <div class="ai"><div class="avatar">普</div><div style="min-width:0">
+        <button class="step"><i data-i="check" class="ok"></i><b>已阅读</b> 12 个组件<i data-i="chevr" class="chev"></i></button>
+        <button class="step"><i data-i="check" class="ok"></i><b>已生成</b> 2 份 mockup<i data-i="chevr" class="chev"></i></button>
+        <p style="margin-top:8px">方向稿已经出了，三处主要调整：</p>
+        <ul>
+          <li><b>中性画布</b>：去掉整体暖棕底，仅保留火焰橙作唯一强调色。</li>
+          <li><b>少即是多</b>：工具调用默认折叠成一行，输入框改为单一胶囊。</li>
+          <li><b>材质与层级</b>：侧栏半透明毛玻璃，用 <code>1px</code> 发丝线代替厚边框。</li>
+        </ul>
+        <div class="card">
+          <header><span>styles.css</span><span>复制</span></header>
+<pre><span class="c">/* tokens */</span>
+<span class="k">--radius-card</span>: <span class="s2">14px</span>;
+<span class="k">--radius-pill</span>: <span class="s2">26px</span>;
+<span class="k">--font-sans</span>: <span class="f">-apple-system</span>, <span class="f">"Segoe UI Variable"</span>;</pre>
+        </div>
+        <button class="step"><span class="s run"></span><b class="shimmer">正在整理对比稿…</b></button>
+      </div></div>
+    </div></div>
+
+    <div class="dock">
+      <div class="empty-head">
+        <div class="avatar">普</div>
+        <h1>下午好，主人。今天做点什么？</h1>
+        <p>我会记得你的偏好，也能直接帮你动手。</p>
+      </div>
+      <div class="composer">
+        <textarea rows="1" placeholder="给普罗发消息…" aria-label="消息"></textarea>
+        <div class="bar">
+          <button class="icon" aria-label="添加"><i data-i="plus"></i></button>
+          <button class="chip"><i data-i="folder"></i>prometheus</button>
+          <button class="chip"><i data-i="shield"></i>自动批准</button>
+          <span class="grow"></span>
+          <button class="chip" title="上下文已用 38%"><span class="meter" style="--p:38"></span>38%</button>
+          <button class="icon" aria-label="语音"><i data-i="mic"></i></button>
+          <button class="send" aria-label="发送"><i data-i="up"></i></button>
+        </div>
+      </div>
+      <div class="suggest">
+        <button><b><i data-i="book"></i>总结资料</b>把知识库里的文档整理成要点</button>
+        <button><b><i data-i="clock"></i>设个提醒</b>每天早上推送 AI 落地创意</button>
+        <button><b><i data-i="pen"></i>写方案</b>给老板看的方案，先出结构</button>
+      </div>
+      <div class="hint">AI 可能出错，重要信息请核对</div>
+    </div>
+  </section>
+</div>
+<script src="ui-refresh.js"></script>
+</body>
+</html>

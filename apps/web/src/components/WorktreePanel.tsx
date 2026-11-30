@@ -149,7 +149,7 @@ export function WorktreePanel() {
 
 	if (!wt) return null;
 	if (!active) {
-		return <div className="mb-2 rounded-xl border border-ink-800 bg-ink-900/60 px-3 py-1.5 text-xs text-ink-400">{t("gone")}</div>;
+		return <div className="mb-2 rounded-xl border hairline bg-ink-900/60 px-3 py-1.5 text-xs text-ink-400">{t("gone")}</div>;
 	}
 	if (!status) return null;
 	// Nothing left to merge (no file differs from the base branch, whether or not the chat has commits): the strip would only be noise,
@@ -204,7 +204,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 			</button>
 		</div>
 	);
-	if (files.length === 0) return <div className="mb-2 overflow-hidden rounded-xl border border-ink-800/70 bg-ink-900/40">{backupBar}</div>;
+	if (files.length === 0) return <div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">{backupBar}</div>;
 
 	const blocker = streaming ? null : status.blocked === "worktreeMainDirty" ? (
 		<div className="m-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
@@ -238,7 +238,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 	) : null;
 
 	return (
-		<div className="mb-2 overflow-hidden rounded-xl border border-ink-800/70 bg-ink-900/40">
+		<div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">
 			{backupBar}
 			<div className="flex items-center">
 				<button
@@ -262,7 +262,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 			</div>
 			{blocker}
 			<Collapse open={open}>
-				<div className="border-t border-ink-800">
+				<div className="border-t hairline">
 					<p className="px-3 pt-2 pb-1 text-xs text-ink-500">
 						{t("hint", { branch: wt.branch })}
 						{status.behind > 0 && ` ${t("behind", { b: status.behind })}`}
@@ -295,7 +295,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 						</p>
 					))}
 					{reason && !blocker && <p className="px-3 py-1 text-xs text-ink-400">{reason}</p>}
-					<div className="flex flex-wrap items-center gap-2 border-t border-ink-800 p-2">
+					<div className="flex flex-wrap items-center gap-2 border-t hairline p-2">
 						<Select className="w-auto text-xs" aria-label={t("strategy")} value={chosen} onChange={(e) => setStrategy(e.target.value as WorktreeStrategy)}>
 							<option value="squash">{t("squash")}</option>
 							<option value="merge">{t("mergeKeep")}</option>

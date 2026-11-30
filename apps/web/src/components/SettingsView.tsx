@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BarChart3, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Share2, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
+import { ArrowUp, BarChart3, ChevronLeft, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Share2, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
@@ -8,8 +8,8 @@ import { requestNotifyPermission } from "../lib/notify.ts";
 import { switchLook } from "../lib/look.ts";
 import { spaceOf } from "../lib/spaces.ts";
 import { initRuntimes } from "../lib/runtimes.ts";
-import { type Lang, SKINS, type SendMode, type Skin, setPrefs, type ThemeMode, usePrefs } from "../lib/prefs.ts";
-import { openSettings, pluginActive, type SettingsTab, setWorkspaceWorktree, updateHostSettings, useStore } from "../lib/store.ts";
+import { type Contrast, type Lang, SKINS, type SendMode, type Skin, setPrefs, type ThemeMode, usePrefs } from "../lib/prefs.ts";
+import { openSettings, pluginActive, type SettingsTab, setView, setWorkspaceWorktree, updateHostSettings, useStore } from "../lib/store.ts";
 import { checkForUpdate, showUpdate, updaterSupported, useUpdater } from "../lib/updater.ts";
 import { GatewaysView } from "./GatewaysView.tsx";
 import { FolderPicker } from "./FolderPicker.tsx";
@@ -65,15 +65,32 @@ const M = defineMessages({
 		chatTitle: "对话",
 		chatSubtitle: "会话行为、发送方式与提醒",
 		theme: "主题",
+		previewTitle: "实时预览",
+		previewTag: "仅示意",
+		previewMe: "把侧栏和输入框先改掉，工具调用折叠",
+		previewAi: "侧栏已改为毛玻璃，输入框改成胶囊，令牌集中在 styles.css。",
+		previewInput: "继续描述任务，输入 / 查看命令…",
 		dark: "深色",
 		light: "浅色",
 		system: "跟随系统",
+		groupBase: "基础",
+		groupCaps: "能力",
+		groupExt: "扩展",
+		groupNet: "网络与隐私",
+		groupOther: "其他",
+		backToChat: "返回对话",
+		settings: "设置",
 		skin: "皮肤",
+		contrast: "对比度",
+		contrastHint: "高对比会加深分隔线和次要文字，适合投影、直播或视频压缩后仍要看清的场景。",
+		contrastNormal: "标准",
+		contrastHigh: "高对比",
 		ember: "余烬",
 		ocean: "深海",
 		forest: "森林",
 		violet: "星云",
 		rose: "玫瑰",
+		slate: "中性",
 		language: "语言",
 		workspace: "工作区",
 		workspaceRoot: "默认根目录",
@@ -109,6 +126,8 @@ const M = defineMessages({
 		notifyDenied: "系统已拒绝通知权限。请在系统设置里允许 Prometheus 发送通知，然后重新开启。",
 		notifyUnsupported: "当前环境不支持系统通知。",
 		window: "窗口",
+		previewChannel: "接收预览版",
+		previewChannelHint: "开启后，检查更新时也会识别并提示预览版（带「预览」标记）。预览版先于正式版发布，可能还有未发现的问题；关闭后只接收正式版，已装的预览版会在下一个正式版出来时更新回去。",
 		idleUpdate: "闲时自动更新",
 		idleUpdateHint: "没有 Agent 在运行（且持续两分钟）时，自动下载并安装新版本，然后重启 Prometheus。运行中的任务不会被打断。仅桌面版。",
 		closeToTray: "关闭时最小化到托盘",
@@ -182,15 +201,32 @@ const M = defineMessages({
 		chatTitle: "Chat",
 		chatSubtitle: "Session behaviour, sending and notifications",
 		theme: "Theme",
+		previewTitle: "Live preview",
+		previewTag: "Illustration",
+		previewMe: "Fix the sidebar and the input box first, fold tool calls",
+		previewAi: "The sidebar is now frosted glass and the input a pill; tokens live in styles.css.",
+		previewInput: "Describe the next task, type / for commands…",
 		dark: "Dark",
 		light: "Light",
 		system: "System",
+		groupBase: "Basics",
+		groupCaps: "Capabilities",
+		groupExt: "Extensions",
+		groupNet: "Network & privacy",
+		groupOther: "Other",
+		backToChat: "Back to chat",
+		settings: "Settings",
 		skin: "Skin",
+		contrast: "Contrast",
+		contrastHint: "High contrast strengthens dividers and secondary text for projectors, streaming and compressed video.",
+		contrastNormal: "Standard",
+		contrastHigh: "High",
 		ember: "Ember",
 		ocean: "Ocean",
 		forest: "Forest",
 		violet: "Nebula",
 		rose: "Rose",
+		slate: "Neutral",
 		language: "Language",
 		workspace: "Workspace",
 		workspaceRoot: "Default root folder",
@@ -226,6 +262,8 @@ const M = defineMessages({
 		notifyDenied: "The system denied notification permission. Allow notifications for Prometheus in system settings, then turn this on again.",
 		notifyUnsupported: "System notifications are not supported here.",
 		window: "Window",
+		previewChannel: "Get preview builds",
+		previewChannelHint: "When on, update checks also find and offer preview builds (marked as Preview). They ship before stable releases and may have undiscovered issues. Turn it off to receive stable releases only; an installed preview moves back to stable with the next stable release.",
 		idleUpdate: "Update when idle",
 		idleUpdateHint: "When no agent has been running for two minutes, download and install new versions automatically, then restart Prometheus. Running tasks are never interrupted. Desktop only.",
 		closeToTray: "Minimize to tray on close",
@@ -275,8 +313,8 @@ const M = defineMessages({
 function Section({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<section className="space-y-3">
-			<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{title}</h2>
-			<div className="divide-y divide-ink-800 rounded-xl border border-ink-800 bg-ink-900/50">{children}</div>
+			<h2 className="text-xs font-semibold tracking-wide text-ink-500">{title}</h2>
+			<div className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] rounded-xl border hairline bg-ink-900/50">{children}</div>
 		</section>
 	);
 }
@@ -682,6 +720,9 @@ function GeneralSettings() {
 					{canUpdate && (
 						<Section title={t("updates")}>
 							<UpdateRow />
+							<Row label={t("previewChannel")} hint={t("previewChannelHint")}>
+								<Toggle checked={prefs.previewChannel} onChange={(previewChannel) => setPrefs({ previewChannel })} />
+							</Row>
 						</Section>
 					)}
 
@@ -693,6 +734,28 @@ function GeneralSettings() {
 }
 
 
+
+/** The five accent ramps of styles.css (600 → 200), shown as a stripe on each skin card. */
+const SKIN_RAMP: Record<Skin, string[]> = {
+	ember: ["#e0420f", "#ff5a1f", "#ff7a2f", "#ffa055", "#ffc061"],
+	ocean: ["#1f6fe0", "#2f8cff", "#4fa0ff", "#7cb8ff", "#a9d0ff"],
+	forest: ["#1f9457", "#2fb36b", "#45c47e", "#72d69c", "#a3e6be"],
+	violet: ["#7444e0", "#8b5cf6", "#9d74f8", "#b89afa", "#d4c2fc"],
+	rose: ["#d92a58", "#f43f6e", "#f65c86", "#f88aa7", "#fbb6c8"],
+	slate: ["#52525b", "#71717a", "#8e8e96", "#a8a8b0", "#c4c4cb"],
+};
+
+/** A miniature window in the chosen theme (system: the two halves side by side). */
+function ThemeThumb({ mode }: { mode: ThemeMode }) {
+	const pane = (dark: boolean, className?: string) => (
+		<span className={clsx("flex h-14 flex-1 flex-col justify-center gap-1 px-2", dark ? "bg-[#1b1b1d]" : "bg-white", className)}>
+			<i className={clsx("h-1 w-3/5 rounded-full", dark ? "bg-[#55555c]" : "bg-[#c2c2c8]")} />
+			<i className={clsx("h-1 w-2/5 rounded-full", dark ? "bg-[#3c3c41]" : "bg-[#dcdce0]")} />
+			<i className="h-1 w-1/4 rounded-full bg-ember-500" />
+		</span>
+	);
+	return <span className="flex overflow-hidden rounded-lg">{mode === "system" ? <>{pane(true)}{pane(false)}</> : pane(mode === "dark")}</span>;
+}
 
 /** Settings → Appearance: how the app looks. Nothing here changes what the agent does. */
 function AppearanceSettings() {
@@ -715,35 +778,58 @@ function AppearanceSettings() {
 							/>
 						</Row>
 						<Row label={t("theme")}>
-							<Segmented<ThemeMode>
-								value={prefs.theme}
-								onChange={(theme) => switchLook({ theme })}
-								options={[
-									{ value: "dark", label: t("dark"), icon: <Moon className="size-3.5" /> },
-									{ value: "light", label: t("light"), icon: <Sun className="size-3.5" /> },
-									{ value: "system", label: t("system"), icon: <Laptop className="size-3.5" /> },
-								]}
-							/>
-						</Row>
-						<Row label={t("skin")}>
-							<div className="flex flex-wrap gap-2">
-								{SKINS.map((s) => (
+							<div className="grid w-full max-w-sm grid-cols-3 gap-2.5 sm:w-auto">
+								{(["dark", "light", "system"] as const).map((m) => (
 									<button
-										key={s.id}
+										key={m}
 										type="button"
-										onClick={(e) => switchLook({ skin: s.id as Skin }, e)}
-										className={clsx(
-											"flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors",
-											prefs.skin === s.id ? "border-ink-400 bg-ink-800 text-ink-100" : "border-ink-700 text-ink-400 hover:border-ink-500",
-										)}
+										onClick={(e) => switchLook({ theme: m }, e)}
+										aria-pressed={prefs.theme === m}
+										className={clsx("group rounded-xl p-1 text-xs transition-colors", prefs.theme === m ? "bg-ember-500/10 ring-2 ring-ember-500" : "ring-1 ring-ink-700 hover:ring-ink-500")}
 									>
-										<span className="grid size-4 place-items-center rounded-full" style={{ background: s.swatch }}>
-											{prefs.skin === s.id && <Check className="size-3 text-white" strokeWidth={3} />}
+										<ThemeThumb mode={m} />
+										<span className={clsx("flex items-center justify-center gap-1 py-1.5", prefs.theme === m ? "font-medium text-ink-100" : "text-ink-400")}>
+											{m === "dark" ? <Moon className="size-3" /> : m === "light" ? <Sun className="size-3" /> : <Laptop className="size-3" />}
+											{t(m)}
 										</span>
-										{t(s.id)}
 									</button>
 								))}
 							</div>
+						</Row>
+						<Row label={t("skin")}>
+							<div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
+								{SKINS.map((k) => (
+									<button
+										key={k.id}
+										type="button"
+										onClick={(e) => switchLook({ skin: k.id as Skin }, e)}
+										aria-pressed={prefs.skin === k.id}
+										className={clsx("rounded-xl p-2 text-left text-xs transition-colors", prefs.skin === k.id ? "bg-ink-850 ring-2 ring-ember-500" : "ring-1 ring-ink-700 hover:ring-ink-500")}
+									>
+										<span className="flex items-center gap-1.5 font-medium text-ink-100">
+											<span className="grid size-4 place-items-center rounded-full" style={{ background: k.swatch }}>
+												{prefs.skin === k.id && <Check className="size-3 text-white" strokeWidth={3} />}
+											</span>
+											{t(k.id)}
+										</span>
+										<span className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
+											{SKIN_RAMP[k.id].map((c) => (
+												<i key={c} className="flex-1" style={{ background: c }} />
+											))}
+										</span>
+									</button>
+								))}
+							</div>
+						</Row>
+						<Row label={t("contrast")} hint={t("contrastHint")}>
+							<Segmented<Contrast>
+								value={prefs.contrast}
+								onChange={(contrast) => setPrefs({ contrast })}
+								options={[
+									{ value: "normal", label: t("contrastNormal") },
+									{ value: "high", label: t("contrastHigh") },
+								]}
+							/>
 						</Row>
 						<Row label={t("motion")} hint={t("motionHint")}>
 							<Toggle checked={prefs.motion} onChange={(motion) => setPrefs({ motion })} />
@@ -769,6 +855,23 @@ function AppearanceSettings() {
 								</button>
 							</div>
 						</Row>
+					</Section>
+					<Section title={`${t("previewTitle")} · ${t("previewTag")}`}>
+						<div className="space-y-3 p-4">
+							<div className="ml-auto w-fit max-w-[80%] rounded-[18px] rounded-br-md bg-ink-800 px-3.5 py-2 text-[13.5px] text-ink-100">{t("previewMe")}</div>
+							<div className="flex items-start gap-2.5 text-[13.5px] text-ink-200">
+								<span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ember-500">
+									<span className="size-2 rounded-full bg-white/90" />
+								</span>
+								<span>{t("previewAi")}</span>
+							</div>
+							<div className="flex items-center gap-2 rounded-full border border-ink-700 bg-pop py-1.5 pr-1.5 pl-4 text-[13px] text-ink-500">
+								<span className="min-w-0 flex-1 truncate">{t("previewInput")}</span>
+								<span className="grid size-7 place-items-center rounded-full bg-ember-500 text-white">
+									<ArrowUp className="size-4" strokeWidth={2.5} />
+								</span>
+							</div>
+						</div>
 					</Section>
 
 				</div>
@@ -888,23 +991,39 @@ export function SettingsView() {
 	useEffect(() => {
 		void initRuntimes();
 	}, []);
-	const groups = TAB_GROUPS.map((g) => g.filter((x) => (!x.plugin || pluginActive(plugins, x.plugin)) && (!x.local || localShell))).filter((g) => g.length > 0);
+	const GROUP_TITLES = ["groupBase", "groupCaps", "groupExt", "groupNet", "groupOther"] as const;
+	const groups = TAB_GROUPS.map((g, gi) => ({ gi, items: g.filter((x) => (!x.plugin || pluginActive(plugins, x.plugin)) && (!x.local || localShell)) })).filter((g) => g.items.length > 0);
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => e.key === "Escape" && !useStore.getState().uiQueue.length && setView("chat");
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
 	return (
-		<div className="@container flex min-h-0 flex-1 flex-col overflow-hidden @2xl:flex-row">
-			<nav className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 @2xl:block @2xl:min-h-0 @2xl:w-44 @2xl:space-y-0.5 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
+		<div className="@container flex min-h-0 flex-1 flex-col overflow-hidden bg-ink-950">
+			<div className="flex shrink-0 items-center gap-2 border-b hairline px-3 py-2 text-[13.5px]">
+				<button type="button" onClick={() => setView("chat")} className="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 max-md:size-10" aria-label={t("backToChat")} title={t("backToChat")}>
+					<ChevronLeft className="size-4" />
+				</button>
+				<span className="text-ink-400">{t("settings")}</span>
+				<span className="text-ink-600">/</span>
+				<b className="font-semibold text-ink-100">{t(tab)}</b>
+			</div>
+			<div className="flex min-h-0 flex-1 flex-col @2xl:flex-row">
+			<nav className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 @2xl:block @2xl:min-h-0 @2xl:w-60 @2xl:space-y-0 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
 				{groups.map((group, i) => (
-					<div key={group[0]?.id} className={clsx("flex shrink-0 gap-1 @2xl:block @2xl:space-y-0.5", i > 0 && "border-l hairline pl-1 @2xl:mt-2 @2xl:border-t @2xl:border-l-0 @2xl:pt-2 @2xl:pl-0")}>
-						{group.map(({ id, icon: Icon }) => (
+					<div key={group.items[0]?.id} className={clsx("flex shrink-0 gap-1 @2xl:block @2xl:space-y-0.5", i > 0 && "border-l hairline pl-1 @2xl:mt-3 @2xl:border-l-0 @2xl:pl-0")}>
+						<div className="hidden px-2.5 pt-1 pb-1.5 text-xs font-semibold text-ink-500 @2xl:block">{t(GROUP_TITLES[group.gi] ?? "groupOther")}</div>
+						{group.items.map(({ id, icon: Icon }) => (
 							<button
 								key={id}
 								type="button"
 								onClick={() => openSettings(id)}
 								className={clsx(
-									"flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm whitespace-nowrap transition-colors @2xl:w-full",
-									tab === id ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100",
+									"flex min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] whitespace-nowrap transition-colors max-md:min-h-11 @2xl:w-full",
+									tab === id ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100",
 								)}
 							>
-								<Icon className={clsx("size-4 shrink-0", tab === id && "text-ember-400")} />
+								<Icon className={clsx("size-4 shrink-0", tab === id ? "text-ink-100" : "text-ink-400")} />
 								<span className="min-w-0 truncate">{t(id)}</span>
 							</button>
 						))}
@@ -935,6 +1054,7 @@ export function SettingsView() {
 				{tab === "usage" && <UsageView />}
 				{tab === "logs" && <LogsView />}
 				{tab === "about" && <AboutView />}
+			</div>
 			</div>
 		</div>
 	);

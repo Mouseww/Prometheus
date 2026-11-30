@@ -33,7 +33,7 @@ export function PlatformSwitcher({ target }: { target: BackendTarget }) {
 				<ChevronUp className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-0 z-40 mb-2 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-ink-900/97 shadow-2xl shadow-black/40 backdrop-blur">
+				<div className="absolute bottom-full left-0 z-40 mb-2 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
 					<div className="max-h-64 overflow-y-auto py-1">
 						{canLocal && (
 							<button
@@ -70,7 +70,7 @@ export function PlatformSwitcher({ target }: { target: BackendTarget }) {
 					</div>
 					<button
 						type="button"
-						className={clsx(item, "border-t border-ink-800 text-ember-300")}
+						className={clsx(item, "border-t hairline text-ember-300")}
 						onClick={() => {
 							setOpen(false);
 							openSettings("platforms");

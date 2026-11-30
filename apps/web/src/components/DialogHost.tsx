@@ -79,9 +79,9 @@ function PermissionDialog({ sessionId, id, prompt }: { sessionId: string; id: st
 	else heading = t("runTool", { tool: prompt.toolName });
 
 	return (
-		<div className="fixed inset-0 z-40 flex items-end justify-center bg-ink-950/70 backdrop-blur-sm md:items-center md:p-4" role="dialog" aria-modal>
-			<div className="flex max-h-[88dvh] w-full max-w-2xl animate-rise flex-col rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-2xl shadow-black/60 max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-				<div className="mb-1 flex items-center justify-between gap-3 font-mono text-[10.5px] tracking-widest text-ember-400 uppercase">
+		<div className="fixed inset-0 z-40 flex items-end justify-center bg-black/35 backdrop-blur-sm md:items-center md:p-4" role="dialog" aria-modal>
+			<div className="flex max-h-[88dvh] w-full max-w-2xl animate-rise flex-col rounded-2xl border border-ink-700 bg-pop p-5 sheen max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+				<div className="mb-1 flex items-center justify-between gap-3 text-xs font-semibold tracking-wide text-ember-400">
 					<span>{t("permission")}</span>
 					<span className="min-w-0 truncate text-ink-500 normal-case">{t("fromSession", { name })}</span>
 				</div>
@@ -90,7 +90,7 @@ function PermissionDialog({ sessionId, id, prompt }: { sessionId: string; id: st
 				{prompt.kind === "plan" ? (
 					<>
 						<p className="mt-1 text-xs text-ink-500">{t("planHint")}</p>
-						<div className="prose-forge mt-3 min-h-0 flex-1 overflow-y-auto rounded-lg border border-ink-800 bg-ink-950/50 p-4">
+						<div className="prose-forge mt-3 min-h-0 flex-1 overflow-y-auto rounded-lg border hairline bg-ink-950/50 p-4">
 							<ReactMarkdown remarkPlugins={[remarkGfm]}>{prompt.plan}</ReactMarkdown>
 						</div>
 						<div className="mt-4 flex flex-wrap justify-end gap-2 max-md:flex-col-reverse max-md:[&>button]:w-full max-md:[&>button]:py-2.5">
@@ -107,9 +107,9 @@ function PermissionDialog({ sessionId, id, prompt }: { sessionId: string; id: st
 					</>
 				) : (
 					<>
-						<pre className="mt-3 max-h-[30dvh] shrink-0 overflow-auto rounded-lg border border-ink-800 bg-ink-950/60 px-3.5 py-2.5 font-mono text-[13px] break-all whitespace-pre-wrap text-ink-100">{prompt.summary}</pre>
+						<pre className="mt-3 max-h-[30dvh] shrink-0 overflow-auto rounded-lg border hairline bg-ink-950/60 px-3.5 py-2.5 font-mono text-[13px] break-all whitespace-pre-wrap text-ink-100">{prompt.summary}</pre>
 						{prompt.detail && (
-							<pre className="mt-2 max-h-[min(16rem,28dvh)] min-h-0 overflow-auto rounded-lg border border-ink-800 bg-ink-950/40 px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap text-ink-400">{prompt.detail}</pre>
+							<pre className="mt-2 max-h-[min(16rem,28dvh)] min-h-0 overflow-auto rounded-lg border hairline bg-ink-950/40 px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap text-ink-400">{prompt.detail}</pre>
 						)}
 						<div className="mt-4 flex shrink-0 flex-wrap items-center justify-end gap-2 max-md:flex-col-reverse max-md:items-stretch max-md:[&>button]:w-full max-md:[&>button]:py-2.5">
 							<Button variant="outline" onClick={deny}>
@@ -147,9 +147,9 @@ function Dialog({ sessionId, request }: { sessionId: string; request: UIRequest 
 	const sheet = request.method === "confirm" || request.method === "select";
 
 	return (
-		<div className={`fixed inset-0 z-40 flex justify-center bg-ink-950/70 p-3 backdrop-blur-sm md:items-center md:p-4 ${sheet ? "items-end" : "items-center"}`} role="dialog" aria-modal>
-			<div className="max-h-full w-full max-w-lg animate-rise overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-5 shadow-2xl shadow-black/60">
-				<div className="mb-1 font-mono text-[10.5px] tracking-widest text-ember-400 uppercase">{t("request")}</div>
+		<div className={`fixed inset-0 z-40 flex justify-center bg-black/35 p-3 backdrop-blur-sm md:items-center md:p-4 ${sheet ? "items-end" : "items-center"}`} role="dialog" aria-modal>
+			<div className="max-h-full w-full max-w-lg animate-rise overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 sheen">
+				<div className="mb-1 text-xs font-semibold tracking-wide text-ember-400">{t("request")}</div>
 				<h2 className="font-display text-lg font-semibold">{title}</h2>
 
 				{request.method === "confirm" && (
@@ -174,7 +174,7 @@ function Dialog({ sessionId, request }: { sessionId: string; request: UIRequest 
 								type="button"
 								autoFocus={i === 0}
 								onClick={() => void respondUI(sessionId, request.id, { value: o })}
-								className="w-full rounded-lg border border-ink-800 px-3.5 py-3 text-left text-sm break-words text-ink-200 md:py-2.5 hover:border-ember-500/40 hover:bg-ink-850 focus:border-ember-500/60 focus:outline-none"
+								className="w-full rounded-lg border hairline px-3.5 py-3 text-left text-sm break-words text-ink-200 md:py-2.5 hover:border-ink-500 hover:bg-ink-850 focus:border-ember-500/60 focus:outline-none"
 							>
 								{o}
 							</button>

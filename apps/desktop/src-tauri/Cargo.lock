@@ -2828,7 +2828,7 @@ dependencies = [
 
 [[package]]
 name = "prometheus-desktop"
-version = "0.32.0"
+version = "0.34.0-7"
 dependencies = [
  "base64 0.22.1",
  "flate2",

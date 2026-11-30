@@ -65,7 +65,7 @@ export function GoalBar() {
 	const done = goal.status === "complete";
 	const btn = "flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors";
 	return (
-		<div className="mb-2 rounded-xl border border-ink-800 bg-ink-900/70 px-3 py-2 backdrop-blur">
+		<div className="mb-2 rounded-xl border hairline bg-ink-900/70 px-3 py-2 backdrop-blur">
 			<div className="flex min-w-0 items-center gap-2">
 				<StatusIcon status={goal.status} className={TONE[goal.status]} />
 				<span className={clsx("shrink-0 text-xs font-medium", TONE[goal.status])}>{t(goal.status)}</span>

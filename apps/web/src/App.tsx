@@ -21,6 +21,7 @@ import { SubagentPanel } from "./components/SubagentPanel.tsx";
 import { TitleBar } from "./components/TitleBar.tsx";
 import { WorkbenchPanel } from "./components/WorkbenchPanel.tsx";
 import { RuntimeProgressCard } from "./components/RuntimesSettings.tsx";
+import { CommandPalette } from "./components/CommandPalette.tsx";
 import { Toasts } from "./components/Toasts.tsx";
 import { Modal } from "./components/ui.tsx";
 import { UpdateDialog } from "./components/UpdateDialog.tsx";
@@ -266,10 +267,10 @@ export function App() {
 			<TitleBar onToggleSidebar={() => setSidebar((v) => !v)} />
 			<ConnectionBanner recovery={recovery} />
 			<div className="relative flex min-h-0 flex-1">
-				{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-ink-950/60 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
+				{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
 				{sidebar && (
 					<div
-						className={isMobile ? "absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in shadow-2xl shadow-black/60" : "relative flex shrink-0 animate-slide-in"}
+						className={isMobile ? "absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in sheen" : "relative flex shrink-0 animate-slide-in"}
 						style={isMobile ? undefined : { width: sb.width ?? 288 }}
 					>
 						<Sidebar target={target} onDisconnect={() => setTarget(null)} />
@@ -277,15 +278,14 @@ export function App() {
 					</div>
 				)}
 				<main className="relative flex min-w-0 flex-1 flex-col">
-					{view === "home" ? <PersonalHome /> : <ChatView />}
-					{view !== "chat" && view !== "home" && (
+					{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : <ChatView />}
+					{view !== "chat" && view !== "home" && view !== "settings" && (
 						<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
 							{view === "knowledge" && <KnowledgeView />}
 							{view === "memory" && <MemoryView />}
 							{view === "automations" && <AutomationsView />}
 							{view === "flows" && <FlowsView />}
 							{view === "git" && <GitView />}
-							{view === "settings" && <SettingsView />}
 							{typeof view === "object" && <PanelFrame target={target} url={view.panel} />}
 						</Modal>
 					)}
@@ -297,6 +297,7 @@ export function App() {
 			<AppDialogHost />
 			<ContextMenuHost />
 			<UpdateDialog remote={target.label !== "local"} />
+			<CommandPalette />
 			<Toasts />
 			<RuntimeProgressCard />
 		</div>

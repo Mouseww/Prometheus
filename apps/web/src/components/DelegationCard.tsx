@@ -57,7 +57,7 @@ export function DelegationCard({ card, fallback }: { card: Delegation; fallback:
 	const lowered = card.access !== card.requested;
 	return (
 		<div className="space-y-2">
-			<div className="overflow-hidden rounded-xl border border-ink-800 bg-ink-900/70">
+			<div className="overflow-hidden rounded-xl border hairline bg-ink-900/70">
 				<div className="flex items-center gap-2.5 px-3 py-2">
 					<Icon className={clsx("size-4 shrink-0", card.status === "success" ? "text-emerald-400" : card.status === "refused" ? "text-ink-500" : card.status === "asking" || card.status === "running" ? "text-amber-400" : "text-rose-400")} />
 					<span className="shrink-0 text-[11px] text-ink-500">{t("title")}</span>
@@ -71,7 +71,7 @@ export function DelegationCard({ card, fallback }: { card: Delegation; fallback:
 					)}
 				</div>
 				{lowered && (
-					<div className="flex items-center gap-1.5 border-t border-ink-800 px-3 py-1.5 text-[11px] text-amber-400">
+					<div className="flex items-center gap-1.5 border-t hairline px-3 py-1.5 text-[11px] text-amber-400">
 						<ShieldAlert className="size-3.5 shrink-0" />
 						{t("lowered", { to: t(card.access), from: t(card.requested) })}
 					</div>

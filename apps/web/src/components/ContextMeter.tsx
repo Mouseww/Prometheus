@@ -152,7 +152,7 @@ export function ContextMeter() {
 				<span className="whitespace-nowrap sm:hidden">{stats.contextPercent != null ? `${Math.round(stats.contextPercent)}%` : fmt(used)}</span>
 			</button>
 			{open && (
-				<div className="absolute right-3 left-3 bottom-full z-40 mb-2 md:left-auto md:right-0 md:w-80 animate-rise rounded-xl border border-ink-700 bg-ink-900/97 p-3.5 shadow-2xl shadow-black/40 backdrop-blur">
+				<div className="absolute right-3 left-3 bottom-full z-40 mb-2 md:left-auto md:right-0 md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop p-3.5 sheen">
 					<div className="flex items-baseline justify-between">
 						<span className="text-sm font-medium text-ink-100">{t("title")}</span>
 						<span className="font-mono text-xs text-ink-300">{stats.contextPercent != null ? `${stats.contextPercent.toFixed(1)}%` : "—"}</span>
@@ -179,7 +179,7 @@ export function ContextMeter() {
 						</li>
 					</ul>
 
-					<div className="mt-3 border-t border-ink-800 pt-2.5">
+					<div className="mt-3 border-t hairline pt-2.5">
 						<div className="text-xs font-medium text-ink-200">{t("speed")}</div>
 						<ul className="mt-1.5 space-y-1 font-mono text-[11px] text-ink-400">
 							{live?.tps != null && <li className="text-ember-300">{t("speedNow", { v: fmtRate(live.tps) })}</li>}

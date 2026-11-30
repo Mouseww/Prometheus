@@ -78,7 +78,7 @@ export function WorkbenchPanel() {
 		<aside
 			className={clsx(
 				pageOpen || collapsed ? "hidden" : "flex",
-				"relative shrink-0 flex-col border-l hairline bg-ink-900/80 backdrop-blur max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:w-full max-md:bg-ink-900 max-md:shadow-2xl",
+				"relative shrink-0 flex-col border-l hairline bg-pop max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:w-full max-md:bg-pop max-md:shadow-2xl",
 				browser && wide ? "w-[min(80rem,calc(100%-24rem))]" : browser ? "w-[32rem] lg:w-[44rem] 2xl:w-[56rem]" : "w-[28rem] max-md:w-[min(30rem,100%)] lg:w-[38rem]",
 			)}
 			style={resizable && pw.width !== null ? { width: pw.width } : undefined}

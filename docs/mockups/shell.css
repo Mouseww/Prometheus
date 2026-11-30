@@ -1,0 +1,26 @@
+/* Shell-only chrome for app.html: window grid, tools nav, screen catalog, demo bar. */
+[hidden]{display:none!important}
+.window{--cols:272px 1fr}
+.window.has-insp{--cols:272px 1fr 340px}
+.window.solo{display:flex;flex-direction:column}
+.window.solo>.main{flex:1}
+.tools{border-top:var(--bw) solid var(--hair);padding-top:8px;margin-top:6px;display:flex;flex-direction:column;gap:1px}
+.tools .item{min-height:30px;padding:4px 10px}
+.side .foot .l{min-width:0}
+.sub .item .badge{margin-left:auto}
+.item .badge{flex:none}
+.crumb .icon{width:28px;height:28px;margin-left:-6px}
+.demo{max-width:calc(100vw - 24px)}
+.demo .cur{display:block;max-width:240px;min-width:120px;text-align:center;font-size:var(--t1);color:var(--text);font-weight:600;padding:5px 6px}
+.demo button kbd{background:var(--surface-2)}
+.catalog{position:fixed;left:16px;top:16px;bottom:76px;width:340px;background:var(--pop);border-radius:18px;box-shadow:var(--shadow),0 0 0 var(--bw) var(--hair-2);z-index:45;display:flex;flex-direction:column;overflow:hidden;animation:pop .2s cubic-bezier(.2,.9,.25,1.05)}
+.catalog .ch{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}.catalog .ch b{font-size:var(--t3)}
+.catalog .cs{padding:0 12px 8px}
+.catalog .cl{overflow:auto;padding:0 8px 12px;flex:1}
+.catalog .item{flex-wrap:wrap;gap:0 8px;min-height:30px}.catalog .item small{width:100%;font-size:11px;line-height:1.2;margin-top:-4px;padding-bottom:3px}
+.catalog .item.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+@media (max-width:1180px){
+  .window.has-insp{--cols:272px 1fr}
+  .window.has-insp .insp{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;box-shadow:-16px 0 40px rgba(0,0,0,.14)}
+}
+.pane[data-pane].on{display:flex}

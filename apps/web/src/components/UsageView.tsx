@@ -64,7 +64,7 @@ const money = (n: number) => (n === 0 ? "$0" : n < 0.01 ? "<$0.01" : `$${n.toFix
 
 function Stat({ label, value }: { label: string; value: string }) {
 	return (
-		<div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+		<div className="rounded-xl border hairline bg-ink-900/60 p-4">
 			<div className="text-xs text-ink-400">{label}</div>
 			<div className="mt-1.5 font-display text-2xl font-semibold text-ink-100">{value}</div>
 		</div>
@@ -74,7 +74,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Table({ head, rows }: { head: string[]; rows: { key: string; label: string; totals: UsageTotals }[] }) {
 	const t = useT(M);
 	return (
-		<div className="overflow-x-auto rounded-xl border border-ink-800">
+		<div className="overflow-x-auto rounded-xl border hairline">
 			<table className="w-full text-left text-sm">
 				<thead className="bg-ink-900/60 text-xs text-ink-400">
 					<tr>
@@ -86,7 +86,7 @@ function Table({ head, rows }: { head: string[]; rows: { key: string; label: str
 						))}
 					</tr>
 				</thead>
-				<tbody className="divide-y divide-ink-800 font-mono text-[13px] text-ink-200">
+				<tbody className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] font-mono text-[13px] text-ink-200">
 					{rows.map((r) => (
 						<tr key={r.key}>
 							<td className="max-w-64 truncate px-4 py-2 text-ink-100">{r.label}</td>
@@ -173,8 +173,8 @@ export function UsageView() {
 							</p>
 
 							<section className="space-y-3">
-								<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("byDay")}</h2>
-								<div className="flex h-32 items-end gap-1 rounded-xl border border-ink-800 bg-ink-900/40 p-3">
+								<h2 className="text-xs font-semibold tracking-wide text-ink-500">{t("byDay")}</h2>
+								<div className="flex h-32 items-end gap-1 rounded-xl border hairline bg-ink-900/40 p-3">
 									{stats.byDay.map((d) => (
 										<div key={d.date} className="group relative flex h-full min-w-1 flex-1 items-end" title={`${d.date}: ${fmt(barTotal(d))} tokens · ${money(d.cost)}`}>
 											<div className="w-full rounded-t bg-ember-500/70 transition-colors group-hover:bg-ember-400" style={{ height: `${Math.max(2, (barTotal(d) / peak) * 100)}%` }} />
@@ -185,7 +185,7 @@ export function UsageView() {
 							</section>
 
 							<section className="space-y-3">
-								<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("byModel")}</h2>
+								<h2 className="text-xs font-semibold tracking-wide text-ink-500">{t("byModel")}</h2>
 								<Table head={[t("model")]} rows={stats.byModel.map((m) => ({ key: `${m.provider}/${m.model}`, label: `${m.provider}/${m.model}`, totals: m }))} />
 							</section>
 						</div>

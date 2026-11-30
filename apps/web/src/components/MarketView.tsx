@@ -150,7 +150,7 @@ function JobRow({ job }: { job: PackageJob }) {
 	const lines = job.log.slice(-60);
 
 	return (
-		<div className={clsx("rounded-xl border p-3", job.status === "error" ? "border-rose-400/40 bg-rose-400/5" : "border-ink-800 bg-ink-900/60")}>
+		<div className={clsx("rounded-xl border p-3", job.status === "error" ? "border-rose-400/40 bg-rose-400/5" : "hairline bg-ink-900/60")}>
 			<div className="flex items-center gap-2 text-sm">
 				{job.status === "success" ? (
 					<CircleCheck className="size-4 shrink-0 text-moss-400" />
@@ -178,7 +178,7 @@ function JobRow({ job }: { job: PackageJob }) {
 				</span>
 			</div>
 			{job.error && <p className="mt-2 break-words text-sm text-rose-300">{job.error}</p>}
-			{open && <pre className="mt-2 max-h-48 overflow-auto rounded-lg border border-ink-800 bg-ink-950 p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink-400">{lines.length ? lines.join("\n") : t("noOutput")}</pre>}
+			{open && <pre className="mt-2 max-h-48 overflow-auto rounded-lg border hairline bg-ink-950 p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink-400">{lines.length ? lines.join("\n") : t("noOutput")}</pre>}
 		</div>
 	);
 }
@@ -296,7 +296,7 @@ export function MarketView() {
 
 					{jobs.length > 0 && (
 						<section className="space-y-2">
-							<h2 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("tasks")}</h2>
+							<h2 className="text-xs font-semibold tracking-wide text-ink-500">{t("tasks")}</h2>
 							{jobs.map((j) => (
 								<JobRow key={j.id} job={j} />
 							))}
@@ -315,7 +315,7 @@ export function MarketView() {
 										const removing = activeFor("remove", p.source);
 										const updating = activeFor("update", p.source) ?? activeFor("update", "*");
 										return (
-											<div key={`${p.scope}:${p.source}`} className="animate-rise rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+											<div key={`${p.scope}:${p.source}`} className="animate-rise rounded-xl border hairline bg-ink-900/60 p-4">
 												<div className="flex flex-wrap items-center gap-2">
 													<span className="font-mono text-sm font-medium">{p.name}</span>
 													{p.version && <span className="font-mono text-[11px] text-ink-500">v{p.version}</span>}
@@ -393,7 +393,7 @@ export function MarketView() {
 									const isInstalled = installedNames.has(r.name);
 									const job = activeFor("install", r.source);
 									return (
-										<div key={r.name} className="animate-rise rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+										<div key={r.name} className="animate-rise rounded-xl border hairline bg-ink-900/60 p-4">
 											<div className="flex flex-wrap items-center gap-2">
 												<span className="font-mono text-sm font-medium">{r.name}</span>
 												<span className="font-mono text-[11px] text-ink-500">v{r.version}</span>

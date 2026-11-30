@@ -30,7 +30,7 @@ export function SpaceSwitcher() {
 		{ id: "work", label: t("work"), icon: Briefcase },
 	];
 	return (
-		<div role="tablist" title={t("hint")} className="grid grid-cols-2 rounded-lg border border-ink-800 bg-ink-950/70 p-0.5">
+		<div role="tablist" title={t("hint")} className="grid grid-cols-2 rounded-[10px] bg-ink-800 p-0.5">
 			{items.map(({ id, label, icon: Icon }) => {
 				const on = space === id;
 				const n = on ? 0 : unseen[id];
@@ -43,11 +43,11 @@ export function SpaceSwitcher() {
 						title={n ? t("waiting", { n }) : undefined}
 						onClick={() => void setSpace(id)}
 						className={clsx(
-							"relative flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[13px] transition-colors",
-							on ? "bg-ink-800 text-ink-100 shadow-sm" : "text-ink-400 hover:text-ink-200",
+							"relative flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[13px] font-medium transition-colors max-md:min-h-10",
+							on ? "bg-ink-950 text-ink-100 shadow-[0_1px_2px_rgb(0_0_0/0.18)]" : "text-ink-400 hover:text-ink-200",
 						)}
 					>
-						<Icon className={clsx("size-3.5", on && "text-ember-400")} />
+						<Icon className="size-3.5" />
 						{label}
 						{n > 0 && <span className="absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-[9.5px] leading-4 font-semibold text-white">{n}</span>}
 					</button>

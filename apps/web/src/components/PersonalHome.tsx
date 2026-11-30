@@ -152,7 +152,7 @@ const CARD_ICON: Record<string, React.ReactNode> = {
 
 function Card({ icon, title, hint, children }: { icon: React.ReactNode; title: string; hint?: string; children: React.ReactNode }) {
 	return (
-		<section className="rounded-xl border border-ink-800 bg-ink-900/60 p-4">
+		<section className="rounded-xl border hairline bg-ink-900/60 p-4">
 			<h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-100">
 				{icon}
 				{title}
@@ -262,8 +262,8 @@ function SkillRail({ cards, onPick }: { cards: SkillCard[]; onPick: (text: strin
 					onClick={() => onPick(c.examples[0] ?? c.title)}
 					title={c.examples[0] ?? c.tagline}
 					className={clsx(
-						"flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-ink-800 bg-ink-900/70 px-3 text-[12.5px] text-ink-300 transition-colors",
-						"hover:border-ember-500/50 hover:bg-ember-500/10 hover:text-ember-200",
+						"flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-[12.5px] text-ink-300 transition-colors",
+						"hover:border-ink-500 hover:bg-ember-500/10 hover:text-ember-200",
 						"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 					)}
 				>
@@ -529,7 +529,7 @@ export function PersonalHome() {
 								e.preventDefault();
 								void ask();
 							}}
-							className="relative mt-2 flex min-h-[clamp(9rem,26vh,13rem)] w-full cursor-text flex-col rounded-2xl border border-ink-800 bg-ink-900/85 p-4 text-left shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur transition-colors focus-within:border-ember-500/50 hover:border-ember-500/40"
+							className="relative mt-2 flex min-h-[clamp(9rem,26vh,13rem)] w-full cursor-text flex-col rounded-2xl border hairline bg-ink-900/85 p-4 text-left shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur transition-colors focus-within:border-ember-500/50 hover:border-ink-500"
 							onClick={(e) => {
 								// Clicking the panel's padding should focus the field, as in a real composer.
 								if (e.target === e.currentTarget) input.current?.focus();
@@ -617,7 +617,7 @@ export function PersonalHome() {
 								<div className="mt-2 flex flex-wrap gap-1.5">
 									{pictures.map((p, i) => (
 										<span key={`img-${i}`} className="group relative">
-											<img src={imageSrc(p)} alt="" className="size-11 rounded-lg border border-ink-800 object-cover" />
+											<img src={imageSrc(p)} alt="" className="size-11 rounded-lg border hairline object-cover" />
 											<button
 												type="button"
 												title={t("remove")}
@@ -630,7 +630,7 @@ export function PersonalHome() {
 										</span>
 									))}
 									{docs.map((d, i) => (
-										<span key={`doc-${i}`} className="flex h-7 max-w-52 items-center gap-1.5 rounded-full border border-ink-800 bg-ink-950/50 px-2 text-[11.5px] text-ink-300">
+										<span key={`doc-${i}`} className="flex h-7 max-w-52 items-center gap-1.5 rounded-full border hairline bg-ink-950/50 px-2 text-[11.5px] text-ink-300">
 											<FileText className="size-3.5 shrink-0 text-ember-400" />
 											<span className="truncate">{d.name}</span>
 											<span className="shrink-0 text-ink-600">{formatSize(d.size)}</span>
@@ -639,7 +639,7 @@ export function PersonalHome() {
 											</button>
 										</span>
 									))}
-									{reading > 0 && <span className="flex h-7 items-center gap-1.5 rounded-full border border-ink-800 px-2 text-[11.5px] text-ink-500"><LoaderCircle className="size-3.5 animate-spin" />{t("reading")}</span>}
+									{reading > 0 && <span className="flex h-7 items-center gap-1.5 rounded-full border hairline px-2 text-[11.5px] text-ink-500"><LoaderCircle className="size-3.5 animate-spin" />{t("reading")}</span>}
 								</div>
 							)}
 							{/* The composer's own bottom bar: attach, the shortcut hint, then send. */}
@@ -651,7 +651,7 @@ export function PersonalHome() {
 									disabled={pictures.length >= MAX_IMAGES && docs.length >= MAX_FILES}
 									title={t("attach")}
 									aria-label={t("attach")}
-									className="grid size-8 place-items-center rounded-full border border-ink-800 text-ink-400 transition-colors hover:border-ember-500/40 hover:text-ember-300 disabled:opacity-40"
+									className="grid size-8 place-items-center rounded-full border hairline text-ink-400 transition-colors hover:border-ink-500 hover:text-ember-300 disabled:opacity-40"
 								>
 									<Plus className="size-4" />
 								</button>
@@ -684,13 +684,13 @@ export function PersonalHome() {
 						<div className="space-y-2">
 							{runs.running.length > 0 && (
 								<div>
-									<div className="px-2 pb-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("running")}</div>
+									<div className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">{t("running")}</div>
 									<ul>{runs.running.map((s) => row(s, true))}</ul>
 								</div>
 							)}
 							{runs.done.length > 0 && (
 								<div>
-									<div className="px-2 pb-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("done")}</div>
+									<div className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">{t("done")}</div>
 									<ul>{runs.done.map((s) => row(s, false))}</ul>
 								</div>
 							)}

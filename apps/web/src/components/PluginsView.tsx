@@ -152,7 +152,7 @@ export function PluginsView() {
 	const row = (p: PluginInfo) => {
 		const working = busy === p.id;
 		return (
-			<div key={p.id} className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4", p.status === "disabled" ? "border-ink-800/60" : "border-ink-800")}>
+			<div key={p.id} className={clsx("animate-rise rounded-xl border bg-ink-900/60 p-4", p.status === "disabled" ? "hairline" : "hairline")}>
 				<div className="flex flex-wrap items-center gap-2">
 					<span className={clsx("size-2 shrink-0 rounded-full", p.status === "loaded" ? "bg-moss-400" : p.status === "disabled" ? "bg-ink-600" : "bg-rose-400")} />
 					<span className={clsx("font-mono text-sm font-medium", p.status === "disabled" && "text-ink-500")}>{p.name}</span>
@@ -241,7 +241,7 @@ export function PluginsView() {
 				<div className="mx-auto max-w-4xl space-y-8">
 					{plugins.length === 0 ? <Empty icon={<Blocks className="size-5" />} title={t("empty")} /> : <div className="grid gap-3 @3xl:grid-cols-2">{plugins.map(row)}</div>}
 
-					<section className="rounded-2xl border border-ink-800 bg-ink-900/40 p-6">
+					<section className="rounded-2xl border hairline bg-ink-900/40 p-6">
 						<h3 className="font-display text-lg font-semibold">{t("howTitle")}</h3>
 						<p className="mt-1 text-sm text-ink-400">{t("howBody")}</p>
 						<p className="mt-3 text-xs text-ink-500">{t("trust")}</p>

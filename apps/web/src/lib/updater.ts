@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { isAndroid, isDesktopShell, isTauri, localSupported } from "./backend.ts";
 import { usePrefs } from "./prefs.ts";
 import { useStore } from "./store.ts";
-import { isNewer } from "./version.ts";
+import { isNewer, isPrerelease } from "./version.ts";
 
 export type UpdatePhase = "idle" | "checking" | "uptodate" | "available" | "installing" | "error";
 
@@ -19,6 +19,8 @@ interface UpdaterState {
 	total: number | null;
 	/** True once the download is done and the app is stopping the server / installing. */
 	downloaded: boolean;
+	/** The offered version is a preview build (pre-release channel). */
+	preview: boolean;
 }
 
 export const useUpdater = create<UpdaterState>(() => ({
@@ -30,6 +32,7 @@ export const useUpdater = create<UpdaterState>(() => ({
 	received: 0,
 	total: null,
 	downloaded: false,
+	preview: false,
 }));
 
 /** Resolves the running download's cancel race. The updater plugin cannot abort the transfer itself, so a cancel
@@ -46,6 +49,23 @@ let pending: Update | null = null;
 let apkUrl: string | null = null;
 
 const RELEASES_API = "https://api.github.com/repos/Mouseww/Prometheus/releases/latest";
+/** Includes pre-releases, which `/releases/latest` never returns. */
+const RELEASES_LIST_API = "https://api.github.com/repos/Mouseww/Prometheus/releases?per_page=20";
+
+interface GhRelease {
+	tag_name?: string;
+	body?: string;
+	draft?: boolean;
+	assets?: { name: string; browser_download_url: string }[];
+}
+
+/** The newest published release by version, previews included. Null when GitHub cannot be reached. */
+async function newestRelease(): Promise<GhRelease | null> {
+	const res = await fetch(RELEASES_LIST_API, { headers: { Accept: "application/vnd.github+json" } });
+	if (!res.ok) throw new Error(`GitHub ${res.status}`);
+	const list = ((await res.json()) as GhRelease[]).filter((x) => x.tag_name && !x.draft);
+	return list.reduce<GhRelease | null>((best, x) => (!best || isNewer(x.tag_name!, best.tag_name!) ? x : best), null);
+}
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -57,9 +77,14 @@ export async function updaterSupported(): Promise<boolean> {
 async function checkAndroid(silent: boolean): Promise<void> {
 	useUpdater.setState({ phase: "checking", error: null });
 	try {
-		const res = await fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
-		if (!res.ok) throw new Error(`GitHub ${res.status}`);
-		const release = (await res.json()) as { tag_name?: string; body?: string; assets?: { name: string; browser_download_url: string }[] };
+		let release: GhRelease | null;
+		if (usePrefs.getState().previewChannel) release = await newestRelease();
+		else {
+			const res = await fetch(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
+			if (!res.ok) throw new Error(`GitHub ${res.status}`);
+			release = (await res.json()) as GhRelease;
+		}
+		if (!release) throw new Error("no release");
 		const tag = release.tag_name ?? "";
 		const apk = release.assets?.find((a) => /android.*\.apk$/i.test(a.name));
 		if (!tag || !isNewer(tag, __APP_VERSION__) || !apk) {
@@ -68,10 +93,24 @@ async function checkAndroid(silent: boolean): Promise<void> {
 			return;
 		}
 		apkUrl = apk.browser_download_url;
-		useUpdater.setState({ phase: "available", version: tag.replace(/^v/, ""), notes: release.body ?? null, dismissed: false });
+		useUpdater.setState({ phase: "available", version: tag.replace(/^v/, ""), notes: release.body ?? null, dismissed: false, preview: isPrerelease(tag) });
 	} catch (e) {
 		useUpdater.setState(silent ? { phase: "idle" } : { phase: "error", error: errText(e) });
 	}
+}
+
+/**
+ * Desktop, preview channel on: finds the newest release (previews included), then asks the app to check that release's own
+ * signed manifest. The plugin's JS `check()` cannot change its endpoints, hence the app command `updater_check_at`.
+ */
+async function checkPreview(): Promise<Update | null> {
+	const release = await newestRelease();
+	const manifest = release?.assets?.find((a) => a.name === "latest.json")?.browser_download_url;
+	if (!manifest) return null;
+	const { invoke } = await import("@tauri-apps/api/core");
+	const { Update } = await import("@tauri-apps/plugin-updater");
+	const meta = await invoke<ConstructorParameters<typeof Update>[0] | null>("updater_check_at", { endpoints: [manifest, `https://ghfast.top/${manifest}`] });
+	return meta ? new Update(meta) : null;
 }
 
 /** `silent` checks (startup) never surface "up to date" or errors. */
@@ -82,14 +121,15 @@ export async function checkForUpdate(silent = false): Promise<void> {
 	useUpdater.setState({ phase: "checking", error: null });
 	try {
 		const { check } = await import("@tauri-apps/plugin-updater");
-		const update = await check();
+		// A failed preview lookup (offline GitHub API) falls back to the stable endpoints rather than reporting an error.
+		const update = usePrefs.getState().previewChannel ? await checkPreview().catch(() => check()) : await check();
 		if (!update) {
 			pending = null;
 			useUpdater.setState({ phase: silent ? "idle" : "uptodate" });
 			return;
 		}
 		pending = update;
-		useUpdater.setState({ phase: "available", version: update.version, notes: update.body ?? null, dismissed: false });
+		useUpdater.setState({ phase: "available", version: update.version, notes: update.body ?? null, dismissed: false, preview: isPrerelease(update.version) });
 	} catch (e) {
 		useUpdater.setState(silent ? { phase: "idle" } : { phase: "error", error: errText(e) });
 	}

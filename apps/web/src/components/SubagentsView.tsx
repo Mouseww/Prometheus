@@ -437,7 +437,7 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 			{!cli && (<>
 			<Field label={`${t("toolsLabel")} · ${draft.tools.length ? t("toolsSome", { n: draft.tools.length }) : t("toolsAll")}`} hint={t("toolsHint")}>
 				<div className="space-y-2">
-					<div className="flex flex-wrap gap-1.5 rounded-lg border border-ink-800 p-2">
+					<div className="flex flex-wrap gap-1.5 rounded-lg border hairline p-2">
 						{[...new Set([...known, ...draft.tools])].sort().map((tool) => {
 							const on = draft.tools.includes(tool);
 							return (
@@ -463,8 +463,8 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 				</div>
 			</Field>
 
-			<section className="space-y-3 rounded-xl border border-ink-800 bg-ink-900/40 p-4">
-				<h3 className="font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("contextSection")}</h3>
+			<section className="space-y-3 rounded-xl border hairline bg-ink-900/40 p-4">
+				<h3 className="text-xs font-semibold tracking-wide text-ink-500">{t("contextSection")}</h3>
 				<div className="grid gap-3 @xl:grid-cols-2">
 					<Field label={t("contextStart")}>
 						<Select value={draft.context} onChange={(e) => set("context", e.target.value as Draft["context"])}>

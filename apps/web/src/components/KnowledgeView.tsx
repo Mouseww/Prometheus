@@ -452,7 +452,7 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 				{busy && <p className="mt-3 animate-pulse text-sm text-ember-300">{busy}</p>}
 			</section>
 
-			<details className="rounded-xl border border-ink-800 bg-ink-900/40 p-4">
+			<details className="rounded-xl border hairline bg-ink-900/40 p-4">
 				<summary className="cursor-pointer text-sm text-ink-300">{t("pasteText")}</summary>
 				<div className="mt-4 space-y-3">
 					<Input value={paste.title} onChange={(e) => setPaste({ ...paste, title: e.target.value })} placeholder={t("pasteTitle")} />
@@ -472,7 +472,7 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 			</details>
 
 			<section>
-				<h3 className="mb-3 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">{t("searchTest")}</h3>
+				<h3 className="mb-3 text-xs font-semibold tracking-wide text-ink-500">{t("searchTest")}</h3>
 				<form onSubmit={search} className="flex gap-2">
 					<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("searchPlaceholder")} />
 					<Button type="submit" variant="outline">
@@ -483,7 +483,7 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 					<div className="mt-3 space-y-2">
 						{hits.length === 0 && <p className="text-sm text-ink-500">{t("noHits")}</p>}
 						{hits.map((h, i) => (
-							<div key={i} className="rounded-lg border border-ink-800 bg-ink-900/60 p-3">
+							<div key={i} className="rounded-lg border hairline bg-ink-900/60 p-3">
 								<div className="mb-1.5 flex items-center gap-2 text-xs">
 									<span className="font-medium text-ink-200">{h.title}</span>
 									<span className="ml-auto font-mono text-ember-300">{h.score.toFixed(3)}</span>
@@ -496,8 +496,8 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 			</section>
 
 			<section>
-				<h3 className="mb-3 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase">{t("documents", { n: docs.length })}</h3>
-				<div className="divide-y divide-ink-800 rounded-xl border border-ink-800">
+				<h3 className="mb-3 text-xs font-semibold tracking-wide text-ink-500">{t("documents", { n: docs.length })}</h3>
+				<div className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] rounded-xl border hairline">
 					{docs.length === 0 && <p className="p-4 text-sm text-ink-500">{t("noDocs")}</p>}
 					{docs.map((d) => (
 						<div key={d.id} className="flex items-center gap-3 px-4 py-2.5">

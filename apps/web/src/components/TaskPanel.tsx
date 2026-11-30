@@ -30,7 +30,7 @@ export function TaskPanel() {
 
 	return (
 		<div className="chat-col mx-auto mb-2 w-full px-3 md:px-5">
-			<div className="overflow-hidden rounded-xl border border-ink-800 bg-ink-900/70 backdrop-blur">
+			<div className="overflow-hidden rounded-xl border hairline bg-ink-900/70 backdrop-blur">
 				<button
 					type="button"
 					onClick={() => setCollapsed((c) => ({ ...c, [sessionId ?? ""]: !closed }))}
@@ -49,7 +49,7 @@ export function TaskPanel() {
 					{closed ? <ChevronUp className="size-3.5 shrink-0 text-ink-500" /> : <ChevronDown className="size-3.5 shrink-0 text-ink-500" />}
 				</button>
 				<Collapse open={!closed}>
-					<ul className="max-h-[30dvh] space-y-0.5 overflow-y-auto border-t border-ink-800 px-3.5 py-2 md:max-h-48">
+					<ul className="max-h-[30dvh] space-y-0.5 overflow-y-auto border-t hairline px-3.5 py-2 md:max-h-48">
 						{todos.map((item, i) => (
 							<li key={i} className="flex items-start gap-2 py-0.5 text-[13px]">
 								<span className="mt-0.5 grid size-4 shrink-0 place-items-center">

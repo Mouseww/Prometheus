@@ -301,7 +301,7 @@ export function FlowsView() {
 					) : data.flows.length === 0 ? (
 						<div className="space-y-6">
 							<div className="flex flex-col items-center gap-2 pt-4 text-center">
-								<div className="grid size-11 place-items-center rounded-2xl border border-ink-700 bg-ink-900 text-ember-400">
+								<div className="grid size-11 place-items-center rounded-2xl border border-ink-700 bg-pop text-ember-400">
 									<Workflow className="size-5" />
 								</div>
 								<h3 className="font-display text-lg font-semibold">{t("emptyTitle")}</h3>
@@ -395,7 +395,7 @@ export function FlowsView() {
 							{topRuns.length === 0 ? (
 								<p className="text-sm text-ink-500">{t("noRuns")}</p>
 							) : (
-								<ul className="divide-y divide-ink-800 rounded-xl border border-ink-700">
+								<ul className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] rounded-xl border border-ink-700">
 									{shownRuns.map((r) => {
 										const flow = data.flows.find((f) => f.id === r.flowId);
 										const sessions = Object.values(r.nodes).filter((n) => n.sessionId);

@@ -104,7 +104,7 @@ function Popover({ children, onClose, className }: { children: React.ReactNode; 
 	return (
 		<>
 			<div className="fixed inset-0 z-30" onMouseDown={onClose} />
-			<div className={clsx("absolute top-full right-1 z-40 mt-1 max-h-[min(36rem,80vh)] w-80 animate-rise overflow-y-auto rounded-xl border border-ink-700 bg-ink-900/97 p-3 shadow-2xl shadow-black/50 backdrop-blur", className)}>{children}</div>
+			<div className={clsx("absolute top-full right-1 z-40 mt-1 max-h-[min(36rem,80vh)] w-80 animate-rise overflow-y-auto rounded-xl border border-ink-700 bg-pop p-3 sheen", className)}>{children}</div>
 		</>
 	);
 }
@@ -284,7 +284,7 @@ export function DownloadsPopover({ downloads, onClose }: { downloads: DownloadIn
 				{downloads.map((d) => {
 					const pct = d.total ? Math.round((d.received / d.total) * 100) : 0;
 					return (
-						<li key={d.id} className="group rounded-lg border border-ink-800 p-2">
+						<li key={d.id} className="group rounded-lg border hairline p-2">
 							<div className="flex items-center gap-2">
 								<Download className={clsx("size-3.5 shrink-0", d.state === "completed" ? "text-moss-400" : d.state === "canceled" ? "text-ink-600" : "text-ember-400")} />
 								<span className="min-w-0 flex-1 truncate text-[13px] text-ink-200" title={d.path || d.url}>

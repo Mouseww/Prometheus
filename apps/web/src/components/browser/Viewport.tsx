@@ -415,7 +415,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ ta
 				<>
 					<div className="absolute inset-0 z-10" onMouseDown={close} />
 					<div
-						className="absolute z-20 max-h-72 min-w-32 overflow-y-auto rounded-lg border border-ink-700 bg-ink-900 py-1 text-sm shadow-xl shadow-black/40"
+						className="absolute z-20 max-h-72 min-w-32 overflow-y-auto rounded-lg border border-ink-700 bg-pop py-1 text-sm sheen"
 						style={{ left: Math.min(selectAt.x, (size.current.w || 300) - 200), top: Math.min(selectAt.y + 2, Math.max(8, (size.current.h || 300) - 300)), minWidth: Math.max(128, select.rect[2] * layout.current.scale) }}
 						onKeyDown={(e) => e.key === "Escape" && close()}
 					>
@@ -444,21 +444,21 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ ta
 				<>
 					<div className="absolute inset-0 z-10" onMouseDown={close} onContextMenu={(e) => (e.preventDefault(), close())} />
 					<div
-						className="absolute z-20 w-56 animate-rise rounded-lg border border-ink-700 bg-ink-900 p-1 text-[13px] shadow-xl shadow-black/40"
+						className="absolute z-20 w-56 animate-rise rounded-lg border border-ink-700 bg-pop p-1 text-[13px] sheen"
 						style={{ left: Math.min(menuAt.x, (size.current.w || 300) - 232), top: Math.min(menuAt.y, Math.max(8, (size.current.h || 300) - 260)) }}
 					>
 						{menu.link && (
 							<>
 								<MenuItem icon={<ExternalLink />} label={t("openLinkTab")} onClick={() => (onOpenTab(menu.link as string), close())} />
 								<MenuItem icon={<Link2 />} label={t("copyLink")} onClick={() => (void copyToClipboard(menu.link as string), close())} />
-								<hr className="my-1 border-ink-800" />
+								<hr className="my-1 hairline" />
 							</>
 						)}
 						{menu.image && (
 							<>
 								<MenuItem icon={<ImageIcon />} label={t("openImage")} onClick={() => (onOpenTab(menu.image as string), close())} />
 								<MenuItem icon={<Copy />} label={t("copyImage")} onClick={() => (void copyToClipboard(menu.image as string), close())} />
-								<hr className="my-1 border-ink-800" />
+								<hr className="my-1 hairline" />
 							</>
 						)}
 						{menu.selection && <MenuItem icon={<Copy />} label={t("copy")} onClick={() => (void copyToClipboard(menu.selection as string), close())} />}
@@ -475,7 +475,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ ta
 								}}
 							/>
 						)}
-						{(menu.selection || menu.editable) && <hr className="my-1 border-ink-800" />}
+						{(menu.selection || menu.editable) && <hr className="my-1 hairline" />}
 						<MenuItem icon={<ArrowLeft />} label={t("back")} disabled={!canGoBack} onClick={() => (onNavigateAction("back"), close())} />
 						<MenuItem icon={<ArrowRight />} label={t("forward")} disabled={!canGoForward} onClick={() => (onNavigateAction("forward"), close())} />
 						<MenuItem icon={<RotateCw />} label={t("reload")} onClick={() => (onNavigateAction("reload"), close())} />

@@ -24,14 +24,14 @@ export function SubagentCard({ callId, fallback }: { callId: string; fallback: R
 
 	const live = runs.filter(isLive).length;
 	return (
-		<div className="overflow-hidden rounded-xl border border-ink-800 bg-ink-900/70">
-			<div className="flex items-center gap-2 border-b border-ink-800 px-3 py-1.5 text-[11px] text-ink-500">
+		<div className="overflow-hidden rounded-xl border hairline bg-ink-900/70">
+			<div className="flex items-center gap-2 border-b hairline px-3 py-1.5 text-[11px] text-ink-500">
 				<span className="font-medium text-ink-300">{t("title")}</span>
 				<span className={clsx("font-mono", live > 0 && "text-ember-300")}>{live > 0 ? t("live", { n: live }) : t("done", { n: runs.length })}</span>
 			</div>
 			<ul>
 				{runs.map((r) => (
-					<li key={r.id} className="border-b border-ink-800 last:border-b-0">
+					<li key={r.id} className="border-b hairline last:border-b-0">
 						<button
 							type="button"
 							onClick={() => selectSubagent(r.id)}

@@ -123,7 +123,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 				}}
 			>
 				{/* Header */}
-				<div className="flex items-center gap-3 border-b border-ink-800 px-4 py-3 md:px-5">
+				<div className="flex items-center gap-3 border-b hairline px-4 py-3 md:px-5">
 					<span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-ember-500/25 to-ember-500/5 text-ember-300 ring-1 ring-ember-500/20">
 						<PenLine className="size-4" />
 					</span>
@@ -146,7 +146,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 					</button>
 				</div>
 
-				{p.attachments && <div className="shrink-0 border-b border-ink-800 bg-ink-900/30">{p.attachments}</div>}
+				{p.attachments && <div className="shrink-0 border-b hairline bg-ink-900/30">{p.attachments}</div>}
 
 				{/* Editor */}
 				<div className="relative flex min-h-0 flex-1 flex-col">
@@ -173,7 +173,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 				</div>
 
 				{/* Options: the same pickers as the inline box */}
-				<div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t border-ink-800 px-3 py-1.5 md:px-4">
+				<div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 border-t hairline px-3 py-1.5 md:px-4">
 					<label className="relative grid size-8 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100" title={t("attach")} aria-label={t("attach")}>
 						<input
 							ref={fileInput}
@@ -194,7 +194,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 				</div>
 
 				{/* Footer */}
-				<div className="flex items-center gap-3 border-t border-ink-800 bg-ink-900/40 px-4 py-3 md:px-5">
+				<div className="flex items-center gap-3 border-t hairline bg-ink-900/40 px-4 py-3 md:px-5">
 					<div className="flex min-w-0 flex-1 items-center gap-x-3 text-xs text-ink-500">
 						<span className="shrink-0 tabular-nums">{t("chars", { n: p.value.length })}</span>
 						<span className="hidden shrink-0 tabular-nums sm:inline">{t("lines", { n: lines })}</span>

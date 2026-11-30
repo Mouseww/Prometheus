@@ -147,8 +147,8 @@ export function FolderPicker({ onPick, onClose }: { onPick: (path: string) => vo
 	};
 
 	return createPortal(
-		<div className="fixed inset-0 z-50 grid place-items-center bg-ink-950/70 backdrop-blur-sm md:p-4" role="dialog" aria-modal onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div className="flex h-full w-full animate-rise flex-col overflow-hidden border-ink-700 bg-ink-900 shadow-2xl shadow-black/50 md:h-[min(620px,88vh)] md:w-[min(880px,94vw)] md:rounded-2xl md:border">
+		<div className="fixed inset-0 z-50 grid place-items-center bg-black/35 backdrop-blur-sm md:p-4" role="dialog" aria-modal onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+			<div className="flex h-full w-full animate-rise flex-col overflow-hidden border-ink-700 bg-pop sheen md:h-[min(620px,88vh)] md:w-[min(880px,94vw)] md:rounded-2xl md:border">
 				<div className="flex items-start justify-between gap-3 px-4 pt-4 pb-3 md:px-6">
 					<div className="min-w-0">
 						<h2 className="font-display text-lg font-semibold">{t("title")}</h2>
@@ -224,7 +224,7 @@ export function FolderPicker({ onPick, onClose }: { onPick: (path: string) => vo
 
 				<div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[200px_1fr] md:grid-rows-1">
 					<aside className="flex min-h-0 gap-1 overflow-x-auto border-b hairline px-2 py-2 md:block md:overflow-x-visible md:overflow-y-auto md:border-r md:border-b-0 [&>button]:max-md:w-auto [&>button]:max-md:shrink-0 [&>button]:max-md:bg-ink-850 [&>button]:max-md:px-3">
-						<p className="px-2 pt-1 pb-1.5 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase max-md:hidden">{t("places")}</p>
+						<p className="px-2 pt-1 pb-1.5 text-xs font-semibold tracking-wide text-ink-500 max-md:hidden">{t("places")}</p>
 						{listing?.workspaceRoot && (
 							<button
 								type="button"
@@ -252,7 +252,7 @@ export function FolderPicker({ onPick, onClose }: { onPick: (path: string) => vo
 						))}
 						{recent.length > 0 && (
 							<>
-								<p className="px-2 pt-3 pb-1.5 font-mono text-[10.5px] tracking-widest text-ink-500 uppercase max-md:hidden">{t("recent")}</p>
+								<p className="px-2 pt-3 pb-1.5 text-xs font-semibold tracking-wide text-ink-500 max-md:hidden">{t("recent")}</p>
 								{recent.map((w) => (
 									<button
 										key={w.id}

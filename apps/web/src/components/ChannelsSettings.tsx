@@ -97,7 +97,7 @@ function ChannelCard({ def, value, onSaved }: { def: (typeof CHANNELS)[number]; 
 	};
 
 	return (
-		<section className="space-y-3 rounded-xl border border-ink-800 p-4">
+		<section className="space-y-3 rounded-xl border hairline p-4">
 			<div className="flex items-center justify-between">
 				<h2 className="text-sm font-medium text-ink-100">{def.name}</h2>
 				<label className="flex items-center gap-2 text-xs text-ink-300">

@@ -65,7 +65,7 @@ export function SetupScreen({ missing, onReady, onRemote }: { missing: SetupComp
 
 	return (
 		<div className="flex h-full items-center justify-center overflow-y-auto px-4 py-8">
-			<div className="w-full max-w-lg space-y-5 rounded-2xl border border-ink-800 bg-ink-900/80 p-6 shadow-2xl shadow-black/40 backdrop-blur">
+			<div className="w-full max-w-lg space-y-5 rounded-2xl border hairline bg-pop p-6 sheen">
 				<div className="flex items-center gap-3">
 					<Flame className="size-9" />
 					<h1 className="font-display text-xl font-semibold text-ink-100">{t("title")}</h1>
@@ -75,7 +75,7 @@ export function SetupScreen({ missing, onReady, onRemote }: { missing: SetupComp
 					{rows.map((r) => {
 						const need = missing.includes(r.id);
 						return (
-							<li key={r.id} className="flex items-center gap-3 rounded-xl border border-ink-800 bg-ink-950/50 px-3.5 py-2.5">
+							<li key={r.id} className="flex items-center gap-3 rounded-xl border hairline bg-ink-950/50 px-3.5 py-2.5">
 								{need ? <Circle className="size-4 shrink-0 text-ink-500" /> : <Check className="size-4 shrink-0 text-moss-400" />}
 								<span className="min-w-0 flex-1">
 									<span className="block text-sm text-ink-100">{r.name}</span>

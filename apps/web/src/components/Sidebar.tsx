@@ -10,6 +10,8 @@ import {
 	BookOpen,
 	Brain,
 	ChevronDown,
+	ChevronUp,
+	Ellipsis,
 	ChevronRight,
 	ChevronsDownUp,
 	FolderOpen,
@@ -23,8 +25,10 @@ import {
 	Pencil,
 	Plus,
 	PuzzleIcon,
+	Search,
 	Settings,
 	Share2,
+	SquarePen,
 	Trash2,
 	X,
 } from "lucide-react";
@@ -55,6 +59,7 @@ import {
 	startNewChat,
 	useStore,
 } from "../lib/store.ts";
+import { openPalette } from "./CommandPalette.tsx";
 import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
 import { ShareDialog } from "./share/ShareDialog.tsx";
 import { SharedWithMe } from "./share/SharedWithMe.tsx";
@@ -68,6 +73,12 @@ const M = defineMessages({
 		flows: "流程编排",
 		git: "Git",
 		settings: "设置",
+		searchCommands: "搜索与命令",
+		more: "更多",
+		moreProjects: "更多项目（{n}）",
+		fewerProjects: "收起",
+		runningN: "{n} 个运行中",
+		askingN: "{n} 个等你回答",
 		workspaces: "工作区",
 		collapseEvery: "收起全部工作区",
 		showMore: "再显示 {n} 条",
@@ -113,6 +124,12 @@ const M = defineMessages({
 		flows: "Flows",
 		git: "Git",
 		settings: "Settings",
+		searchCommands: "Search & commands",
+		more: "More",
+		moreProjects: "More projects ({n})",
+		fewerProjects: "Show less",
+		runningN: "{n} running",
+		askingN: "{n} waiting for you",
 		workspaces: "Workspaces",
 		collapseEvery: "Collapse every workspace",
 		showMore: "Show {n} more",
@@ -187,7 +204,7 @@ function FloatingMenu({ anchor, width, onClose, children }: { anchor: RefObject<
 			ref={box}
 			data-floating-menu
 			style={{ position: "fixed", left: pos?.left ?? 0, top: pos?.top ?? 0, width: Math.min(width, window.innerWidth - 16), visibility: pos ? "visible" : "hidden" }}
-			className="z-[200] animate-rise rounded-lg border border-ink-700 bg-ink-900 p-1 shadow-xl shadow-black/40"
+			className="sheen z-[200] animate-rise rounded-xl border border-ink-700 bg-pop p-1"
 			onClick={(e) => e.stopPropagation()}
 		>
 			{children}
@@ -312,13 +329,12 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 			onFocus={() => !active && prefetchSession(s.id)}
 			onDoubleClick={startRename}
 			className={clsx(
-				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 transition-colors",
-				active ? "bg-ink-800" : "hover:bg-ink-850",
+				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 transition-colors max-md:min-h-11",
+				active ? "bg-[rgb(var(--hair)/0.08)]" : "hover:bg-[rgb(var(--hair)/0.05)]",
 				s.archived && "opacity-60",
 			)}
 		>
-			{active && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-ember-500" />}
-			<div className="min-w-0 flex-1">
+						<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5 truncate text-[13px] text-ink-200">
 					{delegated && <span className="shrink-0 rounded bg-ember-500/15 px-1 text-[10px] leading-4 text-ember-300">{t("delegated")}</span>}
 					{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-[10px] leading-4 text-amber-300">{t("asking")}</span>}
@@ -404,6 +420,17 @@ function useExpanded(id: string) {
 	};
 }
 
+/** Folders named by a hash or a long hex id read badly in a list; show "parent/name" instead when the name looks generated. */
+function displayName(w: WorkspaceInfo): string {
+	if (!/^[0-9a-f]{6,}$/i.test(w.name)) return w.name;
+	const parts = w.path.split(/[\\/]+/).filter(Boolean);
+	const parent = parts[parts.length - 2];
+	return parent && !/^[0-9a-f]{6,}$/i.test(parent) ? `${parent}/${w.name.slice(0, 6)}` : w.name;
+}
+
+/** How many projects the list shows before "more projects": the newest ones, plus the open one and any with work in flight. */
+const PROJECTS_SHOWN = 5;
+
 /** How many chats a workspace shows before the "show more" step, so one big folder cannot bury the rest. */
 const PAGE = 8;
 
@@ -425,15 +452,20 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 	}, [current]);
 
 	const shown = live.length > limit ? live.slice(0, limit) : live;
+	const askingIds = useStore((st) => st.assistant?.pending);
+	const askingCount = live.filter((x) => askingIds?.some((q) => q.sessionId === x.id)).length;
+	const runningCount = live.filter((x) => x.running).length;
 
 	return (
 		<div className="mb-1">
-			<div className="group flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-ink-850">
+			<div className="group flex items-center gap-1 rounded-lg px-1.5 py-1 hover:bg-[rgb(var(--hair)/0.05)] max-md:min-h-11">
 				<button type="button" onClick={() => open.toggle()} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" title={w.path}>
 					{open.isOpen ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
-					<FolderOpen className={clsx("size-4 shrink-0", current ? "text-ember-400" : "text-ink-400")} />
-					<span className="truncate text-[13px] font-medium text-ink-200">{w.name}</span>
+					<FolderOpen className={clsx("size-4 shrink-0", current ? "text-ink-100" : "text-ink-400")} />
+					<span className="truncate text-[13px] font-medium text-ink-200">{displayName(w)}</span>
 					{live.length > 0 && <span className="ml-1 font-mono text-[10px] text-ink-600">{live.length}</span>}
+					{!open.isOpen && askingCount > 0 && <span className="shrink-0 rounded-full bg-ember-500/15 px-1.5 text-[10px] leading-4 text-ember-400" title={t("askingN", { n: askingCount })}>{t("asking")}</span>}
+					{!open.isOpen && runningCount > 0 && <LoaderCircle className="size-3 shrink-0 animate-spin text-ember-400" aria-label={t("runningN", { n: runningCount })} />}
 				</button>
 				<div ref={menu.ref} className="relative flex items-center">
 					<button
@@ -508,7 +540,7 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 				{sharing && <ShareDialog scope={{ kind: "workspace", workspaceId: w.id }} name={w.name} onClose={() => setSharing(false)} />}
 			</div>
 			<Collapse open={open.isOpen}>
-				<div className="mt-0.5 ml-3 space-y-0.5 border-l border-ink-800 pl-1.5">
+				<div className="mt-0.5 ml-3 space-y-0.5 border-l hairline pl-1.5">
 					{live.length === 0 && <div className="px-3 py-1.5 text-xs text-ink-600">{t("empty")}</div>}
 					{shown.map((s) => (
 						<SessionRow key={s.id} s={s} active={s.id === activeId} />
@@ -565,7 +597,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 			{groups.length === 0 && archived.length === 0 && <div className="px-3 py-3 text-xs text-ink-600">{t("noConversations")}</div>}
 			{groups.map((g) => (
 				<div key={g.key} className="mt-2">
-					<div className="px-2 pb-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t(AGE_LABEL[g.key])}</div>
+					<div className="px-2 pb-1 text-xs font-semibold tracking-wide text-ink-500">{t(AGE_LABEL[g.key])}</div>
 					<div className="space-y-0.5">
 						{g.items.map((s) => (
 							<SessionRow key={s.id} s={s} active={s.id === activeId} />
@@ -619,12 +651,9 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	}, [sessions]);
 	const personal = useMemo(() => (assistant ? sessions.filter((s) => sessionSpace(s, assistant.home) === "personal") : []), [sessions, assistant]);
 
-	const nav = [
-		{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen },
-		{ view: "memory" as const, label: t("memory"), icon: Brain },
-	];
+	const mod = /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘" : "Ctrl";
 	const navClass = (on: boolean) =>
-		clsx("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors", on ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850 hover:text-ink-100");
+		clsx("flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors max-md:min-h-11", on ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-200 hover:bg-[rgb(var(--hair)/0.05)]");
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
 	const tools = [
 		...(space === "personal" ? [{ view: "home" as const, label: t("home"), icon: Home }] : []),
@@ -633,41 +662,61 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 		...(space === "work" && pluginActive(plugins, "git") ? [{ view: "git" as const, label: t("git"), icon: GitBranch }] : []),
 	];
 
+	const [allProjects, setAllProjects] = useState(false);
+	// Newest first (by the latest chat, else when the project was last used); the open project and anything running or waiting always stay visible.
+	const ranked = useMemo(() => {
+		const stamp = (w: WorkspaceInfo) => Math.max(Date.parse(w.lastUsedAt) || 0, ...(grouped.get(w.id) ?? []).map((x) => Date.parse(x.modified) || 0));
+		return [...workspaces].sort((a, b) => stamp(b) - stamp(a));
+	}, [workspaces, grouped]);
+	const pinned = (w: WorkspaceInfo) => w.id === active?.workspaceId || (grouped.get(w.id) ?? []).some((x) => x.running);
+	const visible = allProjects ? ranked : ranked.filter((w, i) => i < PROJECTS_SHOWN || pinned(w));
+	const hiddenCount = ranked.length - visible.length;
+	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }];
+	// Everything else folds into "More": built-in tools and plugin panels alike, so a new plugin entry never makes the sidebar taller.
+	const extras = [
+		...tools.filter((x) => x.view !== "home").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
+		...panels.map((p) => ({ key: `${p.plugin}:${p.id}`, label: p.title, icon: PuzzleIcon, on: typeof view === "object" && view.panel === p.url, run: () => setView({ panel: p.url }) })),
+	];
+	const extraActive = extras.some((x) => x.on);
+	const more = usePopover();
+	const home = tools.find((x) => x.view === "home");
+
 	return (
-		<aside className="flex w-full min-w-0 shrink-0 flex-col border-r hairline bg-ink-950/60 backdrop-blur max-md:w-full max-md:bg-ink-950">
+		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full max-md:bg-ink-950">
 			<div className="px-2 pt-3">
-				{assistant && (
-					<div className="mb-2">
-						<SpaceSwitcher />
-					</div>
-				)}
-				<button
-					type="button"
-					onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())}
-					className="flex w-full items-center gap-2 rounded-lg border border-ink-700 px-3 py-2 text-sm font-medium text-ink-100 transition-colors hover:border-ember-500/50 hover:bg-ink-850"
-				>
-					<Plus className="size-4 text-ember-400" /> {t("startChat")}
+				<div className="mb-1.5 flex items-center gap-1.5">
+					<div className="min-w-0 flex-1">{assistant && <SpaceSwitcher />}</div>
+					<button
+						type="button"
+						onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())}
+						className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-ink-800 text-ink-100 transition-colors hover:bg-ink-700 max-md:size-11"
+						title={`${t("startChat")} (${mod} N)`}
+						aria-label={t("startChat")}
+					>
+						<SquarePen className="size-[18px]" />
+					</button>
+				</div>
+				<button type="button" onClick={() => openPalette()} className={clsx(navClass(false), "mt-0.5 border border-ink-700 bg-[rgb(var(--hair)/0.04)] hover:border-ink-600")}>
+					<Search className="size-4 text-ink-400" />
+					<span className="flex-1 text-left">{t("searchCommands")}</span>
+					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-[11px] text-ink-500 max-md:hidden">{mod} K</kbd>
 				</button>
-				{tools.length > 0 && (
-					<div className="mt-1 space-y-0.5">
-						{tools.map((n) => (
-							<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-								<n.icon className={clsx("size-4", view === n.view && "text-ember-400")} />
-								{n.label}
-							</button>
-						))}
-					</div>
+				{home && (
+					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
+						<home.icon className={clsx("size-4", view === "home" ? "text-ink-100" : "text-ink-400")} />
+						{home.label}
+					</button>
 				)}
 			</div>
 			{space === "personal" ? (
 				<>
-					<div className="px-4 pt-3 pb-1.5 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("conversations")}</div>
+					<div className="px-4 pt-3 pb-1.5 text-xs font-semibold tracking-wide text-ink-500">{t("conversations")}</div>
 					<PersonalList sessions={personal} mainId={assistant?.mainId ?? null} activeId={openingId ?? active?.id} />
 				</>
 			) : (
 				<>
 			<div className="flex items-center justify-between px-3 pt-3 pb-1.5">
-				<span className="px-1 font-mono text-[10.5px] tracking-[0.18em] text-ink-500 uppercase">{t("workspaces")}</span>
+				<span className="px-1 text-xs font-semibold tracking-wide text-ink-500">{t("workspaces")}</span>
 				<div className="flex items-center gap-0.5">
 					{workspaces.length > 1 && (
 						<button type="button" onClick={() => collapseAllWorkspaces()} className="rounded-md p-1 text-ink-500 hover:bg-ink-800 hover:text-ink-200" title={t("collapseEvery")}>
@@ -684,15 +733,21 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					<button
 						type="button"
 						onClick={() => setPicking(true)}
-						className="mt-2 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-ink-700 px-4 py-6 text-sm text-ink-400 hover:border-ember-500/50 hover:text-ink-200"
+						className="mt-2 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-ink-700 px-4 py-6 text-sm text-ink-400 hover:border-ink-500 hover:text-ink-200"
 					>
-						<FolderPlus className="size-5 text-ember-400" />
+						<FolderPlus className="size-5 text-ink-400" />
 						{t("noWorkspace")}
 					</button>
 				)}
-				{workspaces.map((w) => (
+				{visible.map((w) => (
 					<WorkspaceGroup key={w.id} w={w} sessions={grouped.get(w.id) ?? []} activeId={openingId ?? active?.id} current={active?.workspaceId === w.id} />
 				))}
+				{(hiddenCount > 0 || (allProjects && ranked.length > PROJECTS_SHOWN)) && (
+					<button type="button" onClick={() => setAllProjects(!allProjects)} className="mt-1 flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-ink-500 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-300 max-md:min-h-11">
+						{allProjects ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+						{allProjects ? t("fewerProjects") : t("moreProjects", { n: hiddenCount })}
+					</button>
+				)}
 				<SharedWithMe activeId={openingId ?? active?.id} />
 			</div>
 				</>
@@ -701,33 +756,53 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 			<nav className="space-y-0.5 border-t hairline px-2 py-2">
 				{nav.map((n) => (
 					<button key={n.view} type="button" onClick={() => setView(n.view)} className={navClass(view === n.view)}>
-						<n.icon className={clsx("size-4", view === n.view && "text-ember-400")} />
+						<n.icon className={clsx("size-4", view === n.view ? "text-ink-100" : "text-ink-400")} />
 						{n.label}
 					</button>
 				))}
-				{panels.map((p) => {
-					const on = typeof view === "object" && view.panel === p.url;
-					return (
-						<button key={`${p.plugin}:${p.id}`} type="button" onClick={() => setView({ panel: p.url })} className={navClass(on)}>
-							<PuzzleIcon className={clsx("size-4", on && "text-ember-400")} />
-							{p.title}
+				{extras.length > 0 && (
+					<div ref={more.ref} className="relative">
+						<button type="button" onClick={() => more.setOpen(!more.open)} aria-expanded={more.open} className={navClass(extraActive)}>
+							<Ellipsis className={clsx("size-4", extraActive ? "text-ink-100" : "text-ink-400")} />
+							<span className="flex-1 text-left">{t("more")}</span>
+							<ChevronUp className={clsx("size-3.5 text-ink-500 transition-transform", more.open && "rotate-180")} />
 						</button>
-					);
-				})}
-				<button type="button" onClick={() => openSettings()} className={navClass(view === "settings")}>
-					<Settings className={clsx("size-4", view === "settings" && "text-ember-400")} />
-					{t("settings")}
-				</button>
+						{more.open && (
+							<div className="sheen absolute bottom-full left-0 z-40 mb-1 w-full animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop p-1">
+								{extras.map((n) => (
+									<button
+										key={n.key}
+										type="button"
+										onClick={() => {
+											more.setOpen(false);
+											n.run();
+										}}
+										className={navClass(n.on)}
+									>
+										<n.icon className={clsx("size-4", n.on ? "text-ink-100" : "text-ink-400")} />
+										<span className="truncate">{n.label}</span>
+									</button>
+								))}
+							</div>
+						)}
+					</div>
+				)}
 			</nav>
 
-			<div className="flex items-center justify-between border-t hairline px-4 py-2.5 text-xs text-ink-500">
-				<span className="flex min-w-0 items-center gap-1.5" title={target.httpBase}>
-					<span className={clsx("size-1.5 shrink-0 rounded-full", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
+			<div className="flex items-center gap-2.5 border-t hairline px-3 py-2.5 text-xs text-ink-500">
+				<span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-ember-500 text-[13px] font-semibold text-white" aria-hidden>
+					普
+					<span className={clsx("absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-ink-950", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
+				</span>
+				<span className="flex min-w-0 flex-1 flex-col leading-tight" title={target.httpBase}>
 					<PlatformSwitcher target={target} />
-					<button type="button" onClick={() => openSettings("general")} className="shrink-0 font-mono text-[11px] text-ink-600 hover:text-ink-300" title={t("about")}>
+					<button type="button" onClick={() => openSettings("general")} className="w-fit font-mono text-[11px] text-ink-500 hover:text-ink-300" title={t("about")}>
 						v{__APP_VERSION__}
 					</button>
 				</span>
+				<button type="button" onClick={() => openSettings()} className={clsx("rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5", view === "settings" ? "bg-ink-800 text-ink-100" : "")} title={t("settings")} aria-label={t("settings")}>
+					<Settings className="size-4" />
+				</button>
 				<button
 					type="button"
 					onClick={() => {
@@ -736,10 +811,11 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 						clearSession(target);
 						onDisconnect();
 					}}
-					className="rounded p-1 hover:bg-ink-800 hover:text-ink-200"
+					className="rounded-lg p-1.5 hover:bg-ink-800 hover:text-ink-200 max-md:p-2.5"
 					title={t("disconnect")}
+					aria-label={t("disconnect")}
 				>
-					<LogOut className="size-3.5" />
+					<LogOut className="size-4" />
 				</button>
 			</div>
 
