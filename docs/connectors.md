@@ -56,8 +56,34 @@ plugins/connectors
 
 ### OAuth 策略
 - 首选设备码（GitHub、Microsoft）：不需要回调地址，对 Web/Android/远程服务器都适用。
-- 授权码 + PKCE（Atlassian、Bitbucket、Microsoft 可选）：回调到 `/plugins/connectors/oauth/callback`。
-- Client ID/Secret 由用户在连接器设置里填写（各平台需要用户自行注册 OAuth 应用），不内置。
+- 授权码 + PKCE（Atlassian、Bitbucket、飞书、Microsoft 可选）：回调到 `/plugins/connectors/oauth/callback`。
+- 固定回调端口（`src/callback-server.ts`）：桌面版服务端口每次随机（`PROMETHEUS_PORT=0`），而 Atlassian、飞书、Bitbucket 要求回调地址完全一致。所以本机使用时，浏览器授权统一回到 `http://localhost:47420/plugins/connectors/oauth/callback`，该端口只在有授权进行时监听，空闲 10 分钟后关闭。端口可用 `PROMETHEUS_OAUTH_CALLBACK_PORT` 改。远程部署（浏览器不在服务器本机）仍回调到服务器自己的地址。
+- 内置应用：有内置应用时用户只需点按钮授权，不用填 Client ID。来源按优先级：
+  1. 部署方注册的应用，用环境变量注入（`src/builtin-apps.ts`）：`PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_ID` 和 `PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_SECRET`，`<PROVIDER>` 为 `GITHUB` / `ATLASSIAN` / `BITBUCKET` / `MICROSOFT` / `FEISHU`。对该提供方的所有 OAuth 方式生效。Secret 只存在于服务端环境和加密保险库，绝不进源码，也不下发给客户端。
+  2. 源码里的公开 Client ID（`builtinClientIds`）：目前只有 GitHub 设备码应用。
+  3. 都没有时，用户自己填 Client ID/Secret。
+- 注册各平台应用的设置见下方「注册内置 OAuth 应用」。
+
+### 注册内置 OAuth 应用
+下表中「回调地址」指 `http://localhost:47420/plugins/connectors/oauth/callback`（改过 `PROMETHEUS_OAUTH_CALLBACK_PORT` 则用对应端口；远程部署填服务器地址加同样路径）。
+
+| 平台 | 在哪注册 | 关键设置 | 需要 Secret |
+| --- | --- | --- | --- |
+| GitHub | 组织 Settings → Developer settings → OAuth Apps | 勾选 Enable Device Flow；Callback URL 填回调地址 | 设备码不需要（已内置） |
+| Microsoft 365 | Entra → 应用注册（需租户允许注册应用，或由管理员操作） | 受众：任何组织目录（多租户）；平台：移动和桌面应用程序，重定向 URI `http://localhost/plugins/connectors/oauth/callback` 与 `http://127.0.0.1/plugins/connectors/oauth/callback`（端口会被忽略）；允许公共客户端流：是；Graph 委托权限：`offline_access User.Read Mail.ReadWrite Mail.Send Calendars.Read Team.ReadBasic.All Channel.ReadBasic.All ChannelMessage.Send Files.Read.All`（均无需管理员同意）。建议完成发布者验证，否则很多租户默认禁止用户同意未验证的多租户应用 | 否 |
+| Atlassian | developer.atlassian.com → Console → Create → OAuth 2.0 integration | Permissions 加 Jira API（`read:jira-work` `write:jira-work`）、Confluence API（`read:confluence-content.all` `search:confluence`）、User identity API（`read:me`）；Authorization 的 Callback URL 填回调地址（必须完全一致，含端口）；Distribution 设为 Sharing 才能给其他站点使用 | 是 |
+| Bitbucket | Bitbucket → Workspace settings → OAuth consumers → Add consumer | Callback URL 填回调地址；勾选 Account Read、Repositories Read/Write、Pull requests Read/Write；不要勾 This is a private consumer | 是 |
+| 飞书 | open.feishu.cn → 开发者后台 → 创建企业自建应用 | 权限管理开通 `offline_access` `im:chat:readonly` `im:message.group_msg:get_as_user` `im:message.p2p_msg:get_as_user` `im:message.send_as_user` `docx:document:readonly` `drive:drive:readonly`（少开任何一个，授权都会报 20027）；安全设置 → 重定向 URL 加回调地址；创建版本并发布。企业自建应用只能给本企业成员用，给其他企业用需上架应用商店 | 是 |
+
+### 网盘
+- OneDrive：走 Microsoft 365 连接器。
+- 坚果云、Nextcloud、群晖、Alist：走「网盘 (WebDAV)」连接器，账号 + 应用密码，不需要注册应用。Alist 可挂载阿里云盘、百度网盘、115 等，再通过 WebDAV 接入。出于安全只允许 https（本机回环地址除外），局域网 NAS 需开启 https。
+- 未直接接入：Google Drive（读取全部文件的权限属于受限权限，上架需要 Google 安全评估）、百度网盘和阿里云盘开放平台（需企业开发者资质审核）、Dropbox（可做，需注册应用）。
+
+### 个人账号注册应用
+- GitHub、Atlassian、Bitbucket、飞书：个人账号都能注册，能给其他用户用（Atlassian 需把 Distribution 设为 Sharing；飞书个人可免费创建一个企业来建应用，但企业自建应用只能给该企业成员用）。
+- Microsoft：个人 Microsoft 账号需先开通免费的 Azure 账户得到一个目录才能注册应用。受众选「任何组织目录 + 个人 Microsoft 账户」后个人邮箱也能登录（Teams 相关权限对个人账号无效）。未做发布者验证（需企业的 Microsoft 合作伙伴账号）时，很多公司租户会拦住用户同意，需要对方管理员同意。
+- 风险：应用归属个人账号，人员变动时应用和 Secret 跟着走。环境变量注入的方式下，日后换成公司账号注册的应用只需改环境变量；已有连接仍用旧应用刷新令牌，旧应用删除后需重新授权。
 
 ## 3. 数据模型
 

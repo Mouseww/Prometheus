@@ -3,6 +3,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { builtinApp, builtinKinds } from "../src/builtin-apps.ts";
 import { splitFields } from "../src/index.ts";
 import { assertSafeUrl, fill } from "../src/http.ts";
 import { pkcePair, pollDevice, refreshToken } from "../src/oauth.ts";
@@ -265,6 +266,26 @@ describe("built-in OAuth apps", () => {
 		expect(gh.auth[0]?.kind).toBe("oauth-device");
 		expect(gh.builtinClientIds?.["oauth-device"]).toMatch(/^Ov23li/);
 		for (const p of providers) for (const id of Object.values(p.builtinClientIds ?? {})) expect(id).not.toMatch(/secret/i);
+	});
+
+	const byId = (id: string) => providers.find((p) => p.id === id)!;
+
+	it("falls back to the shipped client id when no env app is configured", () => {
+		expect(builtinApp(byId("github"), "oauth-device", {})).toEqual({ clientId: byId("github").builtinClientIds?.["oauth-device"] });
+		expect(builtinApp(byId("atlassian"), "oauth-code", {})).toBeUndefined();
+		expect(builtinKinds(byId("atlassian"), {})).toEqual([]);
+	});
+
+	it("takes an operator-registered app from the environment, secret included", () => {
+		const env = { PROMETHEUS_OAUTH_ATLASSIAN_CLIENT_ID: " cid ", PROMETHEUS_OAUTH_ATLASSIAN_CLIENT_SECRET: "sec" };
+		expect(builtinApp(byId("atlassian"), "oauth-code", env)).toEqual({ clientId: "cid", clientSecret: "sec" });
+		expect(builtinKinds(byId("atlassian"), env)).toEqual(["oauth-code"]);
+	});
+
+	it("applies an env app to every OAuth kind the provider has, never to token auth", () => {
+		const env = { PROMETHEUS_OAUTH_MICROSOFT_CLIENT_ID: "ms" };
+		expect(builtinKinds(byId("microsoft"), env)).toEqual(["oauth-code", "oauth-device"]);
+		expect(builtinApp(byId("microsoft"), "token", env)).toBeUndefined();
 	});
 });
 

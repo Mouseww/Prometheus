@@ -16,6 +16,8 @@ export interface RequestOptions {
 	/** Objects are sent as JSON. */
 	json?: unknown;
 	form?: Record<string, string>;
+	/** Raw body sent as is; set content-type in `headers`. */
+	body?: string;
 	signal?: AbortSignal;
 }
 
@@ -58,7 +60,7 @@ export async function request<T = unknown>(rawUrl: string, opts: RequestOptions 
 	const url = assertSafeUrl(rawUrl);
 	for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
 	const headers: Record<string, string> = { accept: "application/json", "user-agent": "prometheus-connectors", ...opts.headers };
-	let body: string | undefined;
+	let body: string | undefined = opts.body;
 	if (opts.form) {
 		headers["content-type"] = "application/x-www-form-urlencoded";
 		body = new URLSearchParams(opts.form).toString();

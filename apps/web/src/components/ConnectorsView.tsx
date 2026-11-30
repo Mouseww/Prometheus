@@ -108,6 +108,8 @@ interface ProviderInfo {
 	auth: { kind: Kind; help?: string; label?: string }[];
 	/** Auth kinds whose OAuth app ships with Prometheus, so no client ID is asked for. */
 	builtin?: string[];
+	/** Fixed loopback redirect URI the server uses when the app runs locally. */
+	callbackUrl?: string;
 	fields: Record<string, FieldSpec[]>;
 	operations: { name: string; description: string; access: "read" | "write" }[];
 }
@@ -123,6 +125,7 @@ interface Connection {
 
 const POLICIES: Policy[] = ["read-only", "confirm", "allow"];
 const CALLBACK_PATH = "/plugins/connectors/oauth/callback";
+const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])$/;
 
 export function ConnectorsView() {
 	const t = useT(M);
@@ -255,6 +258,8 @@ function AddDialog({ providers, onClose, onDone }: { providers: ProviderInfo[]; 
 	const fields = builtin ? [] : ((isOAuth ? provider?.fields["oauth-app"] : method && provider?.fields[method.kind]) ?? []);
 	const httpBase = useStore((st) => st.client?.target.httpBase) ?? window.location.origin;
 	const redirectUri = `${httpBase}${CALLBACK_PATH}`;
+	// Locally the server answers sign-in on a fixed port, so that is the address to register.
+	const shownRedirect = LOOPBACK.test(new URL(httpBase, window.location.origin).hostname) && provider?.callbackUrl ? provider.callbackUrl : redirectUri;
 	const common = { provider: providerId, authKind: method?.kind, label: label.trim(), policy, values };
 
 	const poll = async (flowId: string, intervalSec: number) => {
@@ -356,7 +361,7 @@ function AddDialog({ providers, onClose, onDone }: { providers: ProviderInfo[]; 
 			{isOAuth && !builtin && <p className="text-xs text-ink-500">{t("reuseHint")}</p>}
 			{method?.kind === "oauth-code" && (
 				<p className="text-xs text-ink-400">
-					{t("redirectHint")} <code className="break-all font-mono text-ink-200">{redirectUri}</code>
+					{t("redirectHint")} <code className="break-all font-mono text-ink-200">{shownRedirect}</code>
 				</p>
 			)}
 			<Field label={t("policy")}>

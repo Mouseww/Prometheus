@@ -1,13 +1,15 @@
 import { randomBytes } from "node:crypto";
+import type { ServerResponse } from "node:http";
 import { Type } from "typebox";
 import { definePlugin } from "@prometheus/plugin-sdk";
+import { builtinApp, builtinKinds } from "./builtin-apps.ts";
+import { CALLBACK_PATH, callbackPort, createCallbackServer, isLoopbackUrl, loopbackCallbackUrl } from "./callback-server.ts";
 import { buildAuthorizeUrl, exchangeCode, pkcePair, pollDevice, startDevice, type TokenResult } from "./oauth.ts";
 import { providerById, providers } from "./providers/index.ts";
 import { authMethodOf, ConnectorError, createService, renderResult } from "./service.ts";
 import { type AuthMethod, type ConnectionRecord, type ConnectorProvider, type FieldSpec, type Policy, type StoredSecrets, toView } from "./types.ts";
 import { openVault } from "./vault.ts";
 
-const CALLBACK_PATH = "/plugins/connectors/oauth/callback";
 const FLOW_TTL_MS = 10 * 60_000;
 const MAX_FLOWS = 20;
 const POLICIES: Policy[] = ["read-only", "confirm", "allow"];
@@ -79,7 +81,9 @@ function catalog() {
 		category: p.category,
 		description: p.description,
 		auth: p.auth.map((a) => ({ kind: a.kind, help: a.help, label: "label" in a ? a.label : undefined, scopes: "scopes" in a ? a.scopes : undefined })),
-		builtin: Object.keys(p.builtinClientIds ?? {}),
+		builtin: builtinKinds(p),
+		/** Redirect URI to register for browser sign-in when the app runs locally. */
+		callbackUrl: loopbackCallbackUrl(callbackPort()),
 		fields: Object.fromEntries([...p.auth.map((a): [string, FieldSpec[]] => [a.kind, formFields(p, a.kind)]), ["oauth-app", fieldsFor(p, "oauth-app")]]),
 		operations: p.operations.map((o) => ({ name: o.name, description: o.description, access: o.access })),
 	}));
@@ -92,6 +96,8 @@ export default definePlugin({
 		const vault = await openVault(ctx.dataDir);
 		const service = createService(vault);
 		const flows = new Map<string, Flow>();
+		const callback = createCallbackServer((url, res) => handleCallback(url, res));
+		ctx.onDispose(() => callback.close());
 
 		const prune = () => {
 			const now = Date.now();
@@ -154,7 +160,11 @@ export default definePlugin({
 					}
 				}
 			}
-			if (!clientId) clientId = provider.builtinClientIds?.[method.kind] ?? "";
+			if (!clientId) {
+				const app = builtinApp(provider, method.kind);
+				clientId = app?.clientId ?? "";
+				clientSecret = app?.clientSecret;
+			}
 			if (!clientId) throw new ConnectorError("请填写 Client ID");
 			const config: Record<string, string> = {};
 			for (const f of fieldsFor(provider, "oauth-app")) {
@@ -171,8 +181,10 @@ export default definePlugin({
 				return { flowId, kind: "device", userCode: d.userCode, verificationUri: d.verificationUri, intervalSec: d.intervalSec, expiresAt: d.expiresAt };
 			}
 
-			const redirectUri = str(params.redirectUri, 300);
-			if (!redirectUri.endsWith(CALLBACK_PATH)) throw new ConnectorError("回调地址无效");
+			const requested = str(params.redirectUri, 300);
+			if (!requested.endsWith(CALLBACK_PATH)) throw new ConnectorError("回调地址无效");
+			// Local app: the server port can change between runs (desktop picks a free one), so sign-in comes back to a fixed loopback port instead.
+			const redirectUri = isLoopbackUrl(requested) ? await callback.ensure() : requested;
 			const { verifier, challenge } = pkcePair();
 			const flowId = newFlow({ ...base, verifier, redirectUri });
 			return { flowId, kind: "code", url: buildAuthorizeUrl(method, config, { clientId, redirectUri, state: flowId, challenge }) };
@@ -232,8 +244,9 @@ export default definePlugin({
 
 		// ---------- OAuth redirect target (authorization-code flow) ----------
 
-		ctx.route("GET", CALLBACK_PATH.slice("/plugins/connectors".length), async (req, res) => {
-			const url = new URL(req.url ?? "/", "http://localhost");
+		ctx.route("GET", CALLBACK_PATH.slice("/plugins/connectors".length), (req, res) => handleCallback(new URL(req.url ?? "/", "http://localhost"), res));
+
+		async function handleCallback(url: URL, res: ServerResponse): Promise<void> {
 			const state = url.searchParams.get("state") ?? "";
 			const flow = flows.get(state);
 			const page = (title: string, body: string, status = 200) => {
@@ -255,7 +268,7 @@ export default definePlugin({
 				flow.result = { status: "error", error: message };
 				page("授权失败", message, 400);
 			}
-		});
+		}
 
 		// ---------- Agent tools ----------
 
