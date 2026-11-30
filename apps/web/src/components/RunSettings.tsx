@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Bot, ChevronDown, FolderOpen, GitBranch, User } from "lucide-react";
+import { Bot, ChevronDown, FolderOpen, GitBranch, LoaderCircle, User } from "lucide-react";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -19,6 +19,8 @@ const M = defineMessages({
 		workspace: "工作区",
 		branch: "分支",
 		worktree: "工作树",
+		preparing: "正在准备工作区…",
+		preparingWorktree: "正在创建独立工作树，可能需要几秒…",
 		worktreeHint: "这次对话会在独立的 git 工作树里工作",
 		engine: "Agent",
 		mode: "模式",
@@ -31,6 +33,8 @@ const M = defineMessages({
 		workspace: "Workspace",
 		branch: "Branch",
 		worktree: "worktree",
+		preparing: "Preparing the workspace…",
+		preparingWorktree: "Creating the chat's own worktree; this can take a few seconds…",
 		worktreeHint: "This chat will work in its own git worktree",
 		engine: "Agent",
 		mode: "Mode",
@@ -55,7 +59,13 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  */
 export function RunSettings({ newChat, personal }: { newChat: boolean; personal: boolean }) {
 	const t = useT(M);
-	const workspace = useStore((s) => s.workspaces.find((w) => w.id === s.session?.workspaceId));
+	// A folder just picked shows at once, while its chat is still being created (a worktree checkout can take seconds).
+	const pending = useStore((s) => s.pendingWorkspace);
+	const workspace = useStore((s) => {
+		const path = s.pendingWorkspace ?? (s.session ? null : s.draftWorkspace);
+		return path ? s.workspaces.find((w) => w.path === path) : s.workspaces.find((w) => w.id === s.session?.workspaceId);
+	});
+	const draftPath = useStore((s) => (s.session ? null : s.draftWorkspace));
 	const runtime = useSelectedRuntime(newChat ? "draft" : "session");
 	const hasModes = useStore((s) => pluginActive(s.plugins, "modes"));
 	const hasGit = useStore((s) => pluginActive(s.plugins, "git"));
@@ -85,7 +95,9 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 		const mode = s.hostSettings?.worktreeMode ?? "ask";
 		return mode === "on" || (mode === "ask" && draftWorktreeOn(s));
 	});
-	const label = personal ? t("personal") : existing ? (runtime?.name ?? t("title")) : (workspace?.name ?? t("pick"));
+	const shown = pending ?? draftPath;
+	const pendingName = shown ? (workspace?.name ?? shown.split(/[\\/]/).filter(Boolean).pop() ?? shown) : null;
+	const label = personal ? t("personal") : existing ? (runtime?.name ?? t("title")) : (pendingName ?? workspace?.name ?? t("pick"));
 	const Icon = personal ? User : existing ? Bot : FolderOpen;
 
 	return (
@@ -94,13 +106,13 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 				type="button"
 				onClick={() => setOpen(!open)}
 				aria-expanded={open}
-				title={workspace?.path ?? t("title")}
+				title={pending ? (worktree ? t("preparingWorktree") : t("preparing")) : (workspace?.path ?? t("title"))}
 				className={clsx(
 					"flex min-w-0 max-w-[min(20rem,100%)] items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
 					open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100",
 				)}
 			>
-				<Icon className="size-3.5 shrink-0" />
+				{pending ? <LoaderCircle className="size-3.5 shrink-0 animate-spin" /> : <Icon className="size-3.5 shrink-0" />}
 				<span className="min-w-0 truncate">{label}</span>
 				{worktree && (
 					<span title={t("worktreeHint")} className="flex shrink-0 items-center gap-1 text-ink-500">

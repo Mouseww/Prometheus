@@ -11,7 +11,7 @@ import { fileToImage, ImageError, imageSrc, MAX_IMAGES } from "../lib/images.ts"
 import { inputAt, rememberInput } from "../lib/inputHistory.ts";
 import { loadDraft, NEW_CHAT_DRAFT, newChatDraft, saveDraft, switchDraft } from "../lib/drafts.ts";
 import { aliasKey, type SendMode, setPrefs, usePrefs } from "../lib/prefs.ts";
-import { abortRun, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore } from "../lib/store.ts";
+import { abortRun, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
 import { BACK_LAYER, useBackLayer } from "../lib/back.ts";
 import { useIsMobile, useVisualViewport } from "../lib/viewport.ts";
 import { ComposerSheet, isSheetSendChord } from "./ComposerSheet.tsx";
@@ -575,7 +575,9 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 	// The unsent text, pictures and files belong to the conversation on screen, not to this component (which is
 	// rebuilt on some switches and kept on others): they are loaded from and saved to that conversation's draft. The
 	// new-chat page is scoped to the workspace it is set up in, so one project's typing never lands in another's box.
-	const draftKey = newChat ? newChatDraft(session?.workspaceId || session?.cwd) : session?.id ?? NEW_CHAT_DRAFT;
+	const draftPath = useStore((s) => s.draftWorkspace);
+	const draftId = useStore((s) => (s.draftWorkspace ? s.workspaces.find((w) => w.path === s.draftWorkspace)?.id : undefined));
+	const draftKey = newChat ? newChatDraft(session?.workspaceId || session?.cwd || draftId || draftPath || undefined) : session?.id ?? NEW_CHAT_DRAFT;
 	const [text, setText] = useState(() => loadDraft(draftKey).text);
 	const textRef = useRef(text);
 	textRef.current = text;
@@ -599,7 +601,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const [dragging, setDragging] = useState(false);
 	const files = useRef<HTMLInputElement>(null);
 	const [foldersOpen, setFoldersOpen] = useState(false);
-	const workspaceInfo = useStore((s) => s.workspaces.find((w) => w.id === s.session?.workspaceId));
+	const workspaceInfo = useStore((s) => s.workspaces.find((w) => (s.session ? w.id === s.session.workspaceId : !!s.draftWorkspace && w.path === s.draftWorkspace)));
 	const models = useStore((s) => s.models);
 	const model = useStore((s) => s.session?.model ?? s.draftModel);
 	const sendMode = usePrefs((p) => p.sendMode);
@@ -617,7 +619,8 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		requestAnimationFrame(() => ref.current?.focus());
 	};
 	const sheet = useVisualViewport();
-	const canSend = (!!text.trim() || images.length > 0 || docs.length > 0) && reading === 0 && !!session && !session.preview;
+	const preparing = useStore((s) => s.pendingWorkspace !== null);
+	const canSend = (!!text.trim() || images.length > 0 || docs.length > 0) && reading === 0 && (session ? !session.preview : !!draftPath) && !preparing;
 
 	// A view (settings, git, ...) is drawn under the sheet's portal: step aside rather than hide it.
 	useEffect(() => {
@@ -665,7 +668,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		return { query, start: caret - query.length - 1 };
 	}, [text, caret]);
 	const mentionQuery = mention && dismissed !== `${mention.start}:${mention.query}` ? mention.query : undefined;
-	const cwd = session?.cwd;
+	const cwd = session?.cwd ?? draftPath ?? undefined;
 	useEffect(() => {
 		if (mentionQuery === undefined || !cwd) {
 			setMentionItems([]);
@@ -721,10 +724,13 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		if ((!value && !images.length && !docs.length) || reading > 0) return false;
 		// The copy from the last visit is on screen and not followed yet; sending waits the moment until the real one is in.
 		if (session?.preview) return false;
-		if (!session) {
+		if (!session && !draftPath) {
 			toast(t("needWorkspace"), "warning");
 			return false;
 		}
+		if (preparing) return false;
+		// A folder picked for a chat with its own worktree has no chat yet: make it now. The message stays in the box until it exists.
+		if (!session && !(await materializeWorkspace())) return false;
 		const attached = images;
 		const attachedDocs = docs;
 		rememberInput(value);

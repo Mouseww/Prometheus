@@ -40,7 +40,7 @@ const M = defineMessages({
 export function BranchPicker({ down = false }: { down?: boolean }) {
 	const t = useT(M);
 	const enabled = useStore((s) => pluginActive(s.plugins, "git"));
-	const path = useStore((s) => s.workspaces.find((w) => w.id === s.session?.workspaceId)?.path);
+	const path = useStore((s) => (s.session ? s.workspaces.find((w) => w.id === s.session?.workspaceId)?.path : (s.draftWorkspace ?? undefined)));
 	const streaming = useStore((s) => s.session?.isStreaming ?? false);
 	const { open, setOpen, ref } = usePopover();
 	const [status, setStatus] = useState<GitStatus | null>(null);

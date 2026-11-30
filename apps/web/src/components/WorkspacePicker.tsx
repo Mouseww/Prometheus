@@ -29,7 +29,8 @@ export function WorkspaceList({ onPicked, onAdd }: { onPicked: () => void; onAdd
 	const home = useStore((s) => s.assistant?.home ?? null);
 	// The assistant's home is the personal space, not a project to pick.
 	const workspaces = useMemo(() => all.filter((w) => spaceOf(w.path, home) === "work"), [all, home]);
-	const currentId = useStore((s) => s.session?.workspaceId);
+	// A folder picked for a chat that is made on the first message counts as current too.
+	const currentId = useStore((s) => (s.session ? s.session.workspaceId : s.workspaces.find((w) => !!s.draftWorkspace && w.path === s.draftWorkspace)?.id));
 	const online = useStore((s) => s.conn === "open");
 
 	if (!online) return <div className="px-3.5 py-2 text-xs text-ink-500">{t("offline")}</div>;

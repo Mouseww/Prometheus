@@ -222,6 +222,15 @@ interface State {
 	editorText: { text: string; nonce: number; images?: ImageContent[]; append?: boolean } | null;
 	/** True once the first connection has restored (or decided not to restore) a session. */
 	booted: boolean;
+	/** Folder picked on the new-chat page while its chat is being created (a worktree can take seconds); shown at once. */
+	pendingWorkspace: string | null;
+	/**
+	 * Folder picked on the new-chat page whose chat does not exist yet: when the chat is to get its own worktree, picking only
+	 * selects (instant) and the chat, with its checkout, is made when the first message is sent.
+	 */
+	draftWorkspace: string | null;
+	/** Thinking level chosen on the blank chat that was set aside for a deferred one. */
+	draftThinking: ThinkingLevel | null;
 	/** Conversation the user switched to whose contents are still on the way, with the title to show meanwhile. */
 	opening: { id: string; title?: string } | null;
 	/** Model picked on the new-chat page before any workspace (and so any session) exists. */
@@ -267,6 +276,9 @@ export const useStore = create<State>(() => ({
 	title: null,
 	editorText: null,
 	booted: false,
+	pendingWorkspace: null,
+	draftWorkspace: null,
+	draftThinking: null,
 	opening: null,
 	draftModel: null,
 	draftPermission: "default",
@@ -628,6 +640,8 @@ function activate(snapshot: SessionSnapshot): void {
 		session: fromSnapshot(snapshot),
 		view: "chat",
 		draftModel: null,
+		draftWorkspace: null,
+		draftThinking: null,
 		uiQueue: [
 			// Prompts of other sessions stay pending on the server; only this session's are refreshed from its snapshot.
 			...get().uiQueue.filter((q) => q.sessionId !== snapshot.id),
@@ -941,6 +955,8 @@ export async function setDraftWorktree(on: boolean): Promise<void> {
 	const prev = get().session;
 	if (!prev || prev.preview || prev.pending || prev.isStreaming || prev.messages.length > 0) return;
 	if (!!prev.worktree === on) return;
+	// Turning it on: the checkout is made when the first message goes out, so this is instant.
+	if (on && !prev.worktree) return deferWorkspace(prev.cwd, prev);
 	const permission = prev.permissionMode;
 	const model = prev.model;
 	get().client?.unsubscribe(prev.id);
@@ -1121,7 +1137,7 @@ export function startNewChat(): void {
 	const draft = defaultDraft();
 	// A shared chat's model is the owner's: never carry it over to a chat on this machine.
 	const wasPi = draft.draftRuntime === "pi" && get().draftRuntime === "pi" && (current.runtime ?? "pi") === "pi" && !isSharedChat(current.id);
-	set({ session: null, commands: [], draftModel: wasPi ? current.model : null, draftPermission: defaultPermission(), draftWorktree: null, ...draft });
+	set({ session: null, commands: [], draftModel: wasPi ? current.model : null, draftPermission: defaultPermission(), draftWorktree: null, draftWorkspace: null, draftThinking: null, ...draft });
 	if (!wasPi) void refreshDraftModels();
 }
 
@@ -1159,6 +1175,61 @@ export async function setDefaultAgent(agentId: string): Promise<void> {
 export async function chooseWorkspace(path: string): Promise<void> {
 	const prev = get().session;
 	if (prev && (prev.messages.length > 0 || prev.isStreaming)) return;
+	if (get().pendingWorkspace) return;
+	if (wantsWorktreeAt(get(), path)) return deferWorkspace(path, prev);
+	set({ pendingWorkspace: path, draftWorkspace: null });
+	try {
+		await createIn(path, prev);
+	} finally {
+		set({ pendingWorkspace: null });
+	}
+}
+
+/** Whether a chat started in `path` gets its own worktree, in the server's order: the project's override, then the setting and the new-chat switch. */
+export function wantsWorktreeAt(s: Pick<State, "workspaces" | "hostSettings" | "draftWorktree" | "assistant">, path: string): boolean {
+	if (s.assistant?.home && samePath(path, s.assistant.home)) return false;
+	const override = s.workspaces.find((w) => samePath(w.path, path))?.worktree ?? "inherit";
+	if (override !== "inherit") return override === "on";
+	const mode = s.hostSettings?.worktreeMode ?? "ask";
+	return mode === "on" || (mode === "ask" && draftWorktreeOn(s));
+}
+
+/** Picks the folder without making the chat: the blank chat on screen (if any) is set aside and its choices carried over. */
+function deferWorkspace(path: string, prev: State["session"]): void {
+	if (prev) {
+		get().client?.unsubscribe(prev.id);
+		void get().client?.rpc("session.delete", { sessionId: prev.id }).catch(() => {});
+	}
+	buffer = [];
+	set({
+		session: null,
+		commands: [],
+		draftWorkspace: path,
+		...(prev ? { draftModel: prev.model ?? get().draftModel, draftPermission: prev.permissionMode, draftThinking: get().draftRuntime === "pi" ? prev.thinkingLevel : null } : {}),
+	});
+}
+
+/**
+ * Makes the chat of a deferred folder (and its worktree, which takes seconds) so a message can go into it.
+ * Resolves true when a chat is open afterwards; the folder stays picked when it fails.
+ */
+export async function materializeWorkspace(): Promise<boolean> {
+	const path = get().draftWorkspace;
+	if (!path) return !!get().session;
+	if (get().pendingWorkspace) return false;
+	const thinking = get().draftThinking;
+	set({ pendingWorkspace: path });
+	try {
+		await createIn(path, null);
+		const ready = get().session;
+		if (ready && thinking && thinking !== ready.thinkingLevel && ready.availableThinkingLevels.includes(thinking)) await setThinking(thinking);
+	} finally {
+		set({ pendingWorkspace: null });
+	}
+	return !!get().session;
+}
+
+async function createIn(path: string, prev: State["session"]): Promise<void> {
 	const model = prev?.model ?? get().draftModel;
 	const draftWasPi = get().draftRuntime === "pi";
 	const thinking = draftWasPi ? prev?.thinkingLevel : undefined;
