@@ -1,10 +1,11 @@
 // ClaudeCodeSession: one Claude Agent SDK `query` (streaming input) behind the runtime-neutral RuntimeSession.
 // Model traffic goes through the gateway relay, Prometheus tools through the tool bus, permissions through
 // the single PermissionGate (docs/agent-runtime.md §4, §6, §7, §12.1).
+import { randomUUID } from "node:crypto";
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { GatewayChoice } from "../types.ts";
-import { AppError, gatewayAs, type ChatMessage, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
+import { AppError, gatewayAs, type ChatMessage, type ImageContent, type MessageRef, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
 import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
@@ -12,6 +13,7 @@ import type { BusSession } from "../bus/tool-bus.ts";
 import type { RelayGrant } from "../relay/gateway-relay.ts";
 import type { PromptDelivery, RuntimeCapabilities, RuntimeServices, RuntimeSession, RuntimeSnapshot, SessionHooks, SessionInit, SessionRef, UserInput } from "../types.ts";
 import { CcMapper } from "./event-map.ts";
+import { bodyText, chainOf, locatePrompt, type Located } from "./rewind.ts";
 import { userMcpServers } from "../user-mcp.ts";
 import { gatewayWindowEnv } from "./cc-window.ts";
 import { canonicalTool, PROMETHEUS_MCP_SERVER } from "./tool-map.ts";
@@ -20,8 +22,10 @@ export const CC_CAPABILITIES: RuntimeCapabilities = {
 	steering: true,
 	followUpQueue: false,
 	compaction: "manual+auto",
-	fork: false,
+	fork: true,
 	treeNavigation: false,
+	rewind: true,
+	deleteMessage: false,
 	thinkingLevels: ["low", "medium", "high", "xhigh", "max"],
 	images: true,
 	liveToolListChange: true,
@@ -60,7 +64,8 @@ export interface CcSessionOptions {
 export class ClaudeCodeSession implements RuntimeSession {
 	readonly capabilities = CC_CAPABILITIES;
 	readonly id: string;
-	readonly nativeId: string;
+	/** Claude Code's session id. It changes only when a rewind goes back to before the first message: that starts a transcript of its own. */
+	private native: string;
 	readonly cwd: string;
 
 	private readonly services: RuntimeServices;
@@ -101,10 +106,14 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private gatewayChoice: GatewayChoice | undefined;
 	/** Reasoning effort chosen for this chat; undefined leaves it to the model's default. */
 	private effort: "low" | "medium" | "high" | "xhigh" | "max" | undefined;
+	/** Where the next process picks the transcript up: set by a rewind, used (and cleared) when that process starts. */
+	private resumeAt: string | undefined;
+	/** What a rewind changed in memory, so a refused resend can put it back (nothing is written to the transcript before the resend starts). */
+	private rewound: { messages: ChatMessage[]; native: string; resume: boolean; persisted: boolean; resumeAt: string | undefined } | undefined;
 
 	constructor(opts: CcSessionOptions) {
 		this.id = opts.id;
-		this.nativeId = opts.nativeId;
+		this.native = opts.nativeId;
 		this.cwd = opts.cwd;
 		this.services = opts.services;
 		this.initOpts = opts.init;
@@ -145,8 +154,12 @@ export class ClaudeCodeSession implements RuntimeSession {
 		return this.mapper.running;
 	}
 
+	get nativeId(): string {
+		return this.native;
+	}
+
 	ref(): SessionRef {
-		return { runtime: "claude-code", id: this.id, nativeId: this.nativeId };
+		return { runtime: "claude-code", id: this.id, nativeId: this.native };
 	}
 
 	// ---------- start ----------
@@ -208,7 +221,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 				...Object.fromEntries((await userMcpServers(this.services.plugins)).map((s) => [s.name, (s.type === "http" ? { type: "http", url: s.url, headers: s.headers } : { type: "stdio", command: s.command, args: s.args, env: s.env }) as never])),
 			},
 			systemPrompt: { type: "preset", preset: "claude_code", append: await this.staticContext(), snapshot: false } as never,
-			...(this.resume ? { resume: this.nativeId } : { sessionId: this.nativeId }),
+			// After a rewind the process resumes the transcript only up to the entry before the message that is sent again.
+			...(this.resume ? { resume: this.native, ...(this.resumeAt ? { resumeSessionAt: this.resumeAt } : {}) } : { sessionId: this.native }),
 			canUseTool: async (toolName, input, o) => this.canUseTool(toolName, input, o.signal),
 			hooks: {
 				PreToolUse: [{ hooks: [async (input: any) => this.preToolUse(input)] }],
@@ -241,6 +255,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 		const { query } = await import("@anthropic-ai/claude-agent-sdk");
 		const q = query({ prompt: this.input(), options });
 		this.q = q;
+		this.resumeAt = undefined;
 		this.pump = this.consume(q);
 		// The window and fill are known as soon as Claude Code is up: show them before the first turn ends.
 		void this.refreshContext();
@@ -418,6 +433,82 @@ export class ClaudeCodeSession implements RuntimeSession {
 		return item;
 	}
 
+	// ---------- message operations (regenerate, edit, fork) ----------
+
+	/** Finds the user prompt a chat position belongs to, in the transcript. The chat must be idle and the position current. */
+	private async locate(ref: MessageRef): Promise<{ at: Located; pos: number; user: Extract<ChatMessage, { role: "user" }> }> {
+		if (this.mapper.running) throw new AppError("waitForReply");
+		const list = this.mapper.messages;
+		const hit = list[ref.index];
+		if (!hit || hit.role !== ref.role || hit.timestamp !== ref.timestamp) throw new AppError("messageChanged");
+		let pos = ref.index;
+		while (pos >= 0 && list[pos]!.role !== "user") pos--;
+		// Nothing is in the transcript before the first reply is stored, so there is nothing to go back to.
+		if (pos < 0 || !this.persisted) throw new AppError("messageNotFound");
+		const user = list[pos] as Extract<ChatMessage, { role: "user" }>;
+		const fromEnd = list.slice(pos + 1).filter((m) => m.role === "user").length;
+		const { getSessionMessages } = await import("@anthropic-ai/claude-agent-sdk");
+		const chain = chainOf((await getSessionMessages(this.native)) as never);
+		return { at: locatePrompt(chain, fromEnd, bodyText(user.content)), pos, user };
+	}
+
+	/**
+	 * Goes back to just before the user message at or above `ref` and hands it back for resending. Nothing is written
+	 * yet: the next process resumes the transcript only up to the entry before it, and the resend adds a branch there.
+	 */
+	async rewind(ref: MessageRef, edited?: string): Promise<UserInput> {
+		const { at, pos, user } = await this.locate(ref);
+		const text = edited ?? bodyText(user.content);
+		const images = typeof user.content === "string" ? [] : user.content.filter((c): c is ImageContent => c.type === "image");
+		if (!text.trim() && !images.length) throw new AppError("messageEmpty");
+		this.rewound = { messages: [...this.mapper.messages], native: this.native, resume: this.resume, persisted: this.persisted, resumeAt: this.resumeAt };
+		await this.stopProcess();
+		this.followUps = [];
+		this.mapper.setMessages(this.mapper.messages.slice(0, pos));
+		if (at.beforeUuid) {
+			this.resume = true;
+			this.resumeAt = at.beforeUuid;
+		} else {
+			// Before the first message there is no entry to resume at: the chat starts a transcript of its own (the old one stays on disk).
+			this.native = randomUUID();
+			this.resume = false;
+			this.persisted = false;
+			this.resumeAt = undefined;
+		}
+		return { text, ...(images.length ? { images } : {}) };
+	}
+
+	/** Puts the chat back as it was when the resend after a rewind was refused before anything started. */
+	undoRewind(): void {
+		const undo = this.rewound;
+		this.rewound = undefined;
+		if (!undo || this.q || this.mapper.running) return;
+		this.native = undo.native;
+		this.resume = undo.resume;
+		this.persisted = undo.persisted;
+		this.resumeAt = undo.resumeAt;
+		this.mapper.setMessages(undo.messages);
+	}
+
+	/**
+	 * A new chat holding this one up to `ref`. At a user message it starts just before it with the text ready to edit;
+	 * at a reply it keeps the whole exchange, since a cut in the middle of a tool call would leave the transcript invalid.
+	 */
+	async fork(ref: MessageRef): Promise<SessionRef & { editorText?: string }> {
+		const { at, user } = await this.locate(ref);
+		const atUser = this.mapper.messages[ref.index]?.role === "user";
+		const editorText = atUser ? bodyText(user.content) : undefined;
+		const upTo = atUser ? at.beforeUuid : at.turnEndUuid;
+		if (!upTo) {
+			// Forked from before the first message: an empty chat in the same folder.
+			const id = randomUUID();
+			return { runtime: "claude-code", id, nativeId: id, cwd: this.cwd, ...(editorText !== undefined ? { editorText } : {}) };
+		}
+		const { forkSession } = await import("@anthropic-ai/claude-agent-sdk");
+		const { sessionId } = await forkSession(this.native, { upToMessageId: upTo });
+		return { runtime: "claude-code", id: sessionId, nativeId: sessionId, cwd: this.cwd, ...(editorText !== undefined ? { editorText } : {}) };
+	}
+
 	/** Claude Code compacts through its `/compact` command; the result of that turn ends the compaction. */
 	async compact(instructions?: string): Promise<void> {
 		if (this.closed || this.mapper.running || this.compactDone) return;
@@ -475,6 +566,11 @@ export class ClaudeCodeSession implements RuntimeSession {
 	/** Stops the process and lets the next prompt start one that resumes the same session against the new route. */
 	private async reroute(next: GatewayChoice): Promise<void> {
 		this.gatewayChoice = next;
+		await this.stopProcess();
+	}
+
+	/** Ends the running process and its tool bus and relay grant; the next prompt starts a new one that resumes the transcript. */
+	private async stopProcess(): Promise<void> {
 		const q = this.q;
 		const pump = this.pump;
 		try {

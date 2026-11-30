@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Brain, Check, Eye, ChevronDown, ChevronRight, CircleAlert, Copy, GitBranch, LoaderCircle, Pencil, RotateCcw, Target, Trash2 } from "lucide-react";
-import { cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDirective, type SavedAttachment, splitAttachmentNote, stripGoalStatus, type ToolCallContent, type ToolResultMessage, type UserMessage, withAttachmentNote } from "@prometheus/protocol";
 import { FileText } from "lucide-react";
 import { DownloadButton } from "./FileDownloadButton.tsx";
@@ -85,6 +85,7 @@ const M = defineMessages({
 		fork: "从此处 Fork 新会话",
 		delete: "删除",
 		edit: "编辑后重新发送",
+		notSupported: "当前 Agent 不支持",
 		cancel: "取消",
 		resend: "重新发送",
 		confirmDelete: "从上下文中删除这条消息？",
@@ -144,6 +145,7 @@ const M = defineMessages({
 		fork: "Fork a new chat from here",
 		delete: "Delete",
 		edit: "Edit and resend",
+		notSupported: "Not supported by this agent",
 		cancel: "Cancel",
 		resend: "Resend",
 		confirmDelete: "Remove this message from the context?",
@@ -681,6 +683,13 @@ function TurnStats({ group, sessionId }: { group: { message: AssistantMessage; i
 function Actions({ index, indices, text, canRetry, align, onEdit }: { index: number; indices?: number[]; text: string; canRetry: boolean; align: "start" | "end"; onEdit?: () => void }) {
 	const t = useT(M);
 	const [copied, setCopied] = useState(false);
+	// What the chat's agent can do; a field an older server does not send counts as supported.
+	const caps = useStore((s) => s.session?.capabilities);
+	const canRewind = canRetry && caps?.rewind !== false;
+	const canFork = canRetry && caps?.fork !== false;
+	const canDelete = canRetry && caps?.deleteMessage !== false;
+	// A disabled button gets no pointer events, so the reason goes on a wrapper that does.
+	const reason = (supported: boolean | undefined, node: ReactNode) => (supported === false ? <span title={t("notSupported")}>{node}</span> : node);
 	const btn = "rounded-md p-1.5 text-ink-500 transition-colors hover:bg-ink-800 hover:text-ink-100 disabled:pointer-events-none disabled:opacity-30";
 	return (
 		<div className={clsx("mt-1 flex gap-0.5 opacity-0 transition-opacity group-hover/msg:opacity-100 focus-within:opacity-100 nohover:opacity-100", align === "end" && "justify-end")}>
@@ -697,26 +706,37 @@ function Actions({ index, indices, text, canRetry, align, onEdit }: { index: num
 			>
 				{copied ? <Check className="size-3.5 text-moss-400" /> : <Copy className="size-3.5" />}
 			</button>
-			{onEdit && (
-				<button type="button" className={btn} title={t("edit")} disabled={!canRetry} onClick={onEdit}>
-					<Pencil className="size-3.5" />
-				</button>
+			{onEdit &&
+				reason(
+					caps?.rewind,
+					<button type="button" className={btn} title={t("edit")} disabled={!canRewind} onClick={onEdit}>
+						<Pencil className="size-3.5" />
+					</button>,
+				)}
+			{reason(
+				caps?.rewind,
+				<button type="button" className={btn} title={t("retry")} disabled={!canRewind} onClick={() => void retryMessage(index)}>
+					<RotateCcw className="size-3.5" />
+				</button>,
 			)}
-			<button type="button" className={btn} title={t("retry")} disabled={!canRetry} onClick={() => void retryMessage(index)}>
-				<RotateCcw className="size-3.5" />
-			</button>
-			<button type="button" className={btn} title={t("fork")} disabled={!canRetry} onClick={() => void forkMessage(index)}>
-				<GitBranch className="size-3.5" />
-			</button>
-			<button
-				type="button"
-				className={clsx(btn, "hover:text-rose-400")}
-				title={t("delete")}
-				disabled={!canRetry}
-				onClick={() => void confirmDialog(t("confirmDelete")).then((ok) => { if (ok) void removeAll(indices ?? [index]); })}
-			>
-				<Trash2 className="size-3.5" />
-			</button>
+			{reason(
+				caps?.fork,
+				<button type="button" className={btn} title={t("fork")} disabled={!canFork} onClick={() => void forkMessage(index)}>
+					<GitBranch className="size-3.5" />
+				</button>,
+			)}
+			{reason(
+				caps?.deleteMessage,
+				<button
+					type="button"
+					className={clsx(btn, "hover:text-rose-400")}
+					title={t("delete")}
+					disabled={!canDelete}
+					onClick={() => void confirmDialog(t("confirmDelete")).then((ok) => { if (ok) void removeAll(indices ?? [index]); })}
+				>
+					<Trash2 className="size-3.5" />
+				</button>,
+			)}
 		</div>
 	);
 }

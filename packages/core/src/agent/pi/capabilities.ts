@@ -8,6 +8,8 @@ export const PI_CAPABILITIES: RuntimeCapabilities = {
 	compaction: "manual+auto",
 	fork: true,
 	treeNavigation: true,
+	rewind: true,
+	deleteMessage: true,
 	thinkingLevels: ["off", "minimal", "low", "medium", "high", "xhigh"],
 	images: true,
 	liveToolListChange: true,

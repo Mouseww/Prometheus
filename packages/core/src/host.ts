@@ -71,7 +71,7 @@ import { buildHandoff, handoffBlock } from "./agent/handoff.ts";
 import { GatewayRelay } from "./agent/relay/gateway-relay.ts";
 import { SessionIndex } from "./agent/session-index.ts";
 import { firstUserText } from "./first-text.ts";
-import type { AgentRuntime, ResumeInit, RuntimeServices, RuntimeSession, SessionHooks } from "./agent/types.ts";
+import type { AgentRuntime, ResumeInit, RuntimeServices, RuntimeSession, SessionHooks, SessionRef } from "./agent/types.ts";
 import { toModelRef } from "./events.ts";
 import { GoalTracker, type GoalView } from "./goal.ts";
 import { listExternalApps, openInExternalApp, openUrlNative, pickFolderNative } from "./native-dialog.ts";
@@ -1062,38 +1062,58 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 	private async deleteMessage(sessionId: string, ref: MessageRef): Promise<void> {
 		const live = this.require(sessionId);
-		if (!live.session.deleteMessages) throw new AppError("generic");
+		if (!live.session.deleteMessages) throw new AppError("notSupported");
 		await live.session.deleteMessages(ref);
 		this.resetMessages(sessionId, live);
 	}
 
 	private async retryMessage(sessionId: string, ref: MessageRef, edited?: string): Promise<void> {
 		const live = this.require(sessionId);
-		if (!live.session.rewind) throw new AppError("generic");
+		if (!live.session.rewind) throw new AppError("notSupported");
 		const input = await live.session.rewind(ref, edited);
+		this.syncNativeId(sessionId, live);
 		this.resetMessages(sessionId, live);
 		try {
 			await this.prompt(sessionId, input.text, input.images, undefined);
 		} catch (err) {
 			// The send was refused (no model, no key...): bring the chat back instead of leaving the message only in an old branch.
 			live.session.undoRewind?.();
+			this.syncNativeId(sessionId, live);
 			this.resetMessages(sessionId, live);
 			throw err;
 		}
 	}
 
+	/** A rewind to before the first message of a Claude Code chat starts a transcript of its own: keep the index pointing at the live one. */
+	private syncNativeId(sessionId: string, live: LiveSession): void {
+		const entry = this.index.get(sessionId);
+		const now = live.session.ref().nativeId;
+		if (entry && entry.runtime !== "pi" && entry.nativeId !== now) this.index.upsert({ ...entry, nativeId: now });
+	}
+
+	/** The chat a fork of a non-PI session made: opened through its own runtime and listed like any other chat of that agent. */
+	private async openForked(sourceId: string, ref: SessionRef): Promise<LiveSession> {
+		const source = this.index.get(sourceId);
+		if (!source) throw new AppError("sessionNotFound", { id: sourceId });
+		const rt = await this.runtimeFor(ref.runtime, source.agent);
+		const live = await this.attach((init) => rt.resume({ ...ref, cwd: source.cwd }, source.seed ? { ...init, history: source.seed } : init), source.gateway);
+		const now = new Date().toISOString();
+		this.index.upsert({ id: ref.id, runtime: ref.runtime, nativeId: ref.nativeId, cwd: source.cwd, created: now, modified: now, messageCount: 0, firstMessage: "", gateway: source.gateway ?? { mode: "native" }, ...(source.agent ? { agent: source.agent } : {}), ...(source.seed ? { seed: source.seed } : {}) });
+		return live;
+	}
+
 	/** Take one waiting message out of the steer / follow-up queue so it can be edited or dropped. */
 	private takeQueued(sessionId: string, kind: "steer" | "followUp", index: number, text: string): { text: string; images?: ImageContent[] } {
 		const { session } = this.require(sessionId);
-		if (!session.unqueue) throw new AppError("generic");
+		if (!session.unqueue) throw new AppError("notSupported");
 		return session.unqueue(kind, index, text);
 	}
 
 	private async forkMessage(sessionId: string, ref: MessageRef): Promise<{ snapshot: SessionSnapshot; editorText?: string }> {
 		const live = this.require(sessionId);
-		if (!live.session.fork) throw new AppError("generic");
+		if (!live.session.fork) throw new AppError("notSupported");
 		const { editorText, ...forkRef } = await live.session.fork(ref);
-		const forked = await this.attach((init) => this.needPi.resume(forkRef, init));
+		const forked = forkRef.runtime === "pi" ? await this.attach((init) => this.needPi.resume(forkRef, init)) : await this.openForked(sessionId, forkRef);
 		const baseName = live.session.snapshotState().name;
 		if (baseName) forked.session.setName(`${baseName} (fork)`);
 		this.listener.sessionsChanged();

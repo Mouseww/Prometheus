@@ -25,6 +25,8 @@ export const ACP_CAPABILITIES: RuntimeCapabilities = {
 	compaction: "none",
 	fork: false,
 	treeNavigation: false,
+	rewind: false,
+	deleteMessage: false,
 	thinkingLevels: [],
 	images: true,
 	liveToolListChange: false,
