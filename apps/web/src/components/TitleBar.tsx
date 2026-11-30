@@ -1,6 +1,7 @@
 import clsx from "clsx";
-import { Code, ExternalLink, FolderOpen, FolderTree, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { BranchPicker } from "./BranchPicker.tsx";
 import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -25,6 +26,9 @@ function BrandFlame({ live }: { live: boolean }) {
 
 const M = defineMessages({
 	zh: {
+		changes: "文件变更",
+		changesN: "审查本对话修改的 {n} 个文件",
+		changesNone: "本对话还没有未提交的文件变更",
 		terminal: "终端",
 		browser: "内置浏览器",
 		folder: "文件夹",
@@ -42,6 +46,9 @@ const M = defineMessages({
 		openIn: "在其他应用中打开",
 	},
 	en: {
+		changes: "File changes",
+		changesN: "Review the {n} files changed in this chat",
+		changesNone: "No uncommitted file changes in this chat yet",
 		terminal: "Terminal",
 		browser: "Built-in browser",
 		folder: "Folder",
@@ -226,6 +233,30 @@ function OpenInMenu() {
 	);
 }
 
+/** Opens the review of this chat's edited files; the count comes from the changes strip above the composer. */
+function ChangesToggle() {
+	const t = useT(M);
+	const [n, setN] = useState(0);
+	useEffect(() => {
+		const on = (e: Event) => setN(Number((e as CustomEvent).detail) || 0);
+		window.addEventListener("prom:changes", on);
+		return () => window.removeEventListener("prom:changes", on);
+	}, []);
+	return (
+		<button
+			type="button"
+			disabled={n === 0}
+			onClick={() => window.dispatchEvent(new Event("prom:review"))}
+			title={n > 0 ? t("changesN", { n }) : t("changesNone")}
+			aria-label={t("changes")}
+			className="relative rounded-lg p-1.5 text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 disabled:opacity-40 disabled:hover:bg-transparent max-md:p-2.5"
+		>
+			<FileDiff className="size-4" />
+			{n > 0 && <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-ember-500 px-1 text-[10px] leading-4 font-medium text-white">{n}</span>}
+		</button>
+	);
+}
+
 function SessionTools() {
 	const session = useStore((s) => s.session);
 	if (!session) return null;
@@ -236,6 +267,7 @@ function SessionTools() {
 					{v}
 				</span>
 			))}
+			<ChangesToggle />
 			<OpenInMenu />
 			<FolderToggle />
 			<TerminalToggle />
@@ -310,6 +342,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 		heading = null;
 	} else {
 		const branch = session?.worktree?.branch;
+		const plain = Boolean(ws) && !session?.worktree;
 		heading = (
 			<span className="flex min-w-0 items-center gap-1.5 text-[13.5px]" data-tauri-drag-region>
 				{ws && (
@@ -325,6 +358,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 				<span className="truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
+				{plain && <BranchPicker down />}
 				{branch && (
 					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-[11px] text-ink-400 max-sm:hidden" data-tauri-drag-region>
 						<GitBranch className="size-3" />
@@ -344,7 +378,7 @@ export function TitleBar({ onToggleSidebar, bare }: { onToggleSidebar?: () => vo
 				</button>
 			)}
 			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
-				<BrandFlame live={Boolean(session?.isStreaming)} />
+				{bare && <BrandFlame live={Boolean(session?.isStreaming)} />}
 				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>}
 			</span>
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>

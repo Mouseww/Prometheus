@@ -42,6 +42,17 @@ export function SessionChanges() {
 
 	const loadDiff = useCallback((p: string) => gitQuiet<GitDiff>(path, "fileDiff", { path: p }), [path]);
 
+	// The title bar's "changes" button shows this count and asks for the review through these two events.
+	useEffect(() => {
+		window.dispatchEvent(new CustomEvent("prom:changes", { detail: files.length }));
+	}, [files.length]);
+	useEffect(() => {
+		const ask = () => files.length > 0 && setReview({});
+		window.addEventListener("prom:review", ask);
+		return () => window.removeEventListener("prom:review", ask);
+	}, [files.length]);
+	useEffect(() => () => void window.dispatchEvent(new CustomEvent("prom:changes", { detail: 0 })), []);
+
 	if (files.length === 0) return null;
 	const totals = files.reduce((a, f) => ({ added: a.added + f.added, deleted: a.deleted + f.deleted }), { added: 0, deleted: 0 });
 
