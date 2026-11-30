@@ -64,7 +64,7 @@ function createWindow(port) {
 		minWidth: 880,
 		minHeight: 560,
 		backgroundColor: "#1c1814",
-		title: "Prometheus",
+		title: "Bambao",
 		webPreferences: { contextIsolation: true, sandbox: true },
 	});
 	const origin = `http://127.0.0.1:${port}`;
@@ -96,7 +96,7 @@ app.whenReady().then(async () => {
 		serverPort = await startServer();
 		createWindow(serverPort);
 	} catch (e) {
-		dialog.showErrorBox("Prometheus failed to start", String(e && e.message || e));
+		dialog.showErrorBox("Bambao failed to start", String(e && e.message || e));
 		app.quit();
 	}
 });

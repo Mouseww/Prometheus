@@ -2,8 +2,8 @@
   "name": "prometheus-legacy-mac",
   "version": "0.10.7",
   "private": true,
-  "description": "Prometheus for macOS 10.15: an Electron shell (bundled Chromium) around the same server and web UI",
-  "author": "Prometheus",
+  "description": "Bambao for macOS 10.15: an Electron shell (bundled Chromium) around the same server and web UI",
+  "author": "Bambao",
   "license": "AGPL-3.0-only",
   "main": "main.js",
   "devDependencies": {
@@ -12,7 +12,7 @@
   },
   "build": {
     "appId": "dev.prometheus.desktop.legacy",
-    "productName": "Prometheus",
+    "productName": "Bambao",
     "directories": { "output": "dist" },
     "files": ["main.js", "package.json"],
     "extraResources": [
@@ -26,10 +26,10 @@
       "minimumSystemVersion": "10.15.0",
       "identity": null,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Prometheus uses the microphone only when you press the voice input button, to turn your speech into text."
+        "NSMicrophoneUsageDescription": "Bambao uses the microphone only when you press the voice input button, to turn your speech into text."
       }
     },
     "dmg": { "sign": false },
-    "artifactName": "Prometheus-v${version}-macos-10.15-x64.${ext}"
+    "artifactName": "Bambao-v${version}-macos-10.15-x64.${ext}"
   }
 }

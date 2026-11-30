@@ -202,10 +202,10 @@ jobs:
           [ -n "$apk" ] || { echo "no unsigned APK produced" >&2; exit 1; }
           bt="$ANDROID_HOME/build-tools/36.0.0"
           "$bt/zipalign" -f -p 4 "$apk" aligned.apk
-          "$bt/apksigner" sign --ks "$KS_PATH" --ks-type PKCS12 --ks-pass "pass:$KS_PASSWORD" --ks-key-alias "$KS_ALIAS" --out "Prometheus-${TAG}-android-arm64${{ steps.key.outputs.suffix }}.apk" aligned.apk
+          "$bt/apksigner" sign --ks "$KS_PATH" --ks-type PKCS12 --ks-pass "pass:$KS_PASSWORD" --ks-key-alias "$KS_ALIAS" --out "Bambao-${TAG}-android-arm64${{ steps.key.outputs.suffix }}.apk" aligned.apk
           # tauri-action creates the release; wait for it rather than racing the desktop jobs.
           for i in $(seq 1 30); do gh release view "$TAG" >/dev/null 2>&1 && break; sleep 20; done
-          gh release upload "$TAG" Prometheus-*.apk --clobber
+          gh release upload "$TAG" Bambao-*.apk --clobber
 
   # Intel Mac build for macOS 10.15 Catalina (e.g. MacBook Air 2013). The system WebKit there is Safari 13, which cannot run the
   # UI, so this flavour is an Electron shell (bundled Chromium 128, the last line that supports 10.15) around the same server and
@@ -244,7 +244,7 @@ jobs:
 
       - name: Check the build
         run: |
-          app=$(find packaging/legacy-mac/dist -name 'Prometheus.app' -maxdepth 3 | head -n1)
+          app=$(find packaging/legacy-mac/dist -name 'Bambao.app' -maxdepth 3 | head -n1)
           [ -n "$app" ] || { echo "no .app produced" >&2; exit 1; }
           plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist"
           ls "$app/Contents/Resources/server/main.js" "$app/Contents/Resources/server/web/index.html"
@@ -252,8 +252,8 @@ jobs:
           app="$(cd "$(dirname "$app")" && pwd)/$(basename "$app")"
           res="$app/Contents/Resources"
           export ELECTRON_RUN_AS_NODE=1 PROMETHEUS_HOST=127.0.0.1 PROMETHEUS_PORT=0 PROMETHEUS_HOME="$RUNNER_TEMP/prom-home"
-          "$app/Contents/MacOS/Prometheus" --version
-          "$app/Contents/MacOS/Prometheus" --import "file://$res/server/polyfills.js" "$res/server/main.js" > server.log 2>&1 &
+          "$app/Contents/MacOS/Bambao" --version
+          "$app/Contents/MacOS/Bambao" --import "file://$res/server/polyfills.js" "$res/server/main.js" > server.log 2>&1 &
           pid=$!
           for i in $(seq 1 60); do grep -q PROMETHEUS_READY server.log && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
           cat server.log
