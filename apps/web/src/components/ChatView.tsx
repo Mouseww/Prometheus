@@ -1,4 +1,4 @@
-import { ArrowDown, LoaderCircle, RotateCcw } from "lucide-react";
+import { ArrowDown, Bug, FileCode, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -269,10 +269,10 @@ function greetingKey(): "night" | "morning" | "noon" | "afternoon" | "evening" {
 }
 
 const SUGGESTIONS = [
-	{ title: "s1t", text: "s1" },
-	{ title: "s2t", text: "s2" },
-	{ title: "s3t", text: "s3" },
-	{ title: "s4t", text: "s4" },
+	{ title: "s1t", text: "s1", icon: FolderTree },
+	{ title: "s2t", text: "s2", icon: Bug },
+	{ title: "s3t", text: "s3", icon: ScanSearch },
+	{ title: "s4t", text: "s4", icon: FileCode },
 ] as const;
 
 /** Landing page for a chat that has no messages yet: branding plus the shared composer with a workspace chooser. */
@@ -282,12 +282,12 @@ function NewChat() {
 	return (
 		<>
 			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
-			{/* One thing on screen: a short greeting and the composer. Suggestions are quiet text under it. */}
+			{/* One thing on screen: a short greeting and the composer. Suggestions are quiet capsules under it. */}
 			<div className="flex flex-col items-center px-4 pt-6 pb-3 text-center md:px-6">
 				<h2 className="animate-rise font-display text-xl font-semibold tracking-[-0.01em] [animation-delay:80ms]">{t("headlineAsk", { hi: t(greeting) })}</h2>
 			</div>
 			<Composer newChat />
-			<div className="flex flex-wrap justify-center gap-x-5 gap-y-1 px-4 pb-6">
+			<div className="flex flex-wrap justify-center gap-2 px-4 pt-1 pb-6">
 				{SUGGESTIONS.map((s, i) => (
 					<button
 						key={s.title}
@@ -295,8 +295,9 @@ function NewChat() {
 						onClick={() => useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } })}
 						style={{ animationDelay: `${160 + i * 40}ms` }}
 						title={t(s.text)}
-						className="animate-rise rounded-md px-1 py-0.5 text-sm text-ink-500 transition-colors hover:text-ink-100 max-md:min-h-11"
+						className="flex animate-rise items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-sm text-ink-400 transition-colors hover:border-ink-600 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100 max-md:min-h-10"
 					>
+						<s.icon className="size-3.5 text-ink-500" />
 						{t(s.title)}
 					</button>
 				))}

@@ -23,11 +23,20 @@ declare global {
 	}
 }
 
-/** No-op on the desktop shell and in browsers. */
+let frameDark: boolean | null = null;
+
+/** Tells the shell the resolved theme: the Android system bars, and the window border of the Windows desktop app. A no-op in browsers. */
 export function syncNativeTheme(dark: boolean): void {
 	try {
 		window.PrometheusHost?.theme?.(dark);
 	} catch {
 		// A refused call means the bridge is missing or changed; the UI has to keep working either way.
 	}
+	if (frameDark === dark || window.PrometheusHost || !("__TAURI_INTERNALS__" in window)) return;
+	frameDark = dark;
+	void import("@tauri-apps/api/core")
+		.then(({ invoke }) => invoke("frame_theme", { dark }))
+		.catch(() => {
+			// An older shell without the command keeps its default border.
+		});
 }

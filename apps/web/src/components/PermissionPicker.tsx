@@ -82,7 +82,7 @@ export function PermissionPicker() {
 				title={locked ? t("sharedLocked") : `${t("title")} · ${t("hint")}`}
 			>
 				<Icon className="size-3.5 shrink-0" />
-				<span className="whitespace-nowrap">{t(mode)}</span>
+				<span className="whitespace-nowrap max-sm:hidden">{t(mode)}</span>
 				{!locked && <ChevronDown className="size-3 shrink-0 opacity-60" />}
 			</button>
 			{open && (

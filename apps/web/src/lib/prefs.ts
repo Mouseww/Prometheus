@@ -28,6 +28,14 @@ interface Prefs {
 	sendMode: SendMode;
 	/** Detailed view: thinking and every step of a finished turn are shown open instead of folded away. */
 	showThinking: boolean;
+	/** Name the user gave themselves; shown at the foot of the sidebar. Stays on this device. */
+	profileName: string;
+	/** The session panel on the right (environment, context, connectors, output files) is open. */
+	sessionPanel: boolean;
+	/** Avatar colour (one of PROFILE_COLORS); empty means the first. */
+	profileColor: string;
+	/** The first-run name card has been answered or skipped. Users from before it existed count as asked. */
+	profileAsked: boolean;
 	/** System notification when an agent turn finishes. */
 	notifyOnDone: boolean;
 	/** Only notify while the window is hidden or not focused. */
@@ -68,6 +76,7 @@ export const DEFAULT_SYNC: SyncPrefs = { auto: false, peerId: "", direction: "pu
 export const aliasKey = (provider: string, id: string) => `${provider}/${id}`;
 
 const KEY = "prometheus.prefs";
+export const PROFILE_COLORS = ["#e8622c", "#3b82f6", "#16a34a", "#9333ea", "#64748b"];
 // Touch keyboards have no comfortable Enter-to-send: there, Enter breaks the line unless the user opts in.
 const touchFirst = window.matchMedia("(pointer: coarse)").matches;
 
@@ -84,6 +93,10 @@ function load(): Prefs {
 		closeToTray: true,
 		sendMode: "followUp",
 		showThinking: false,
+		profileName: "",
+		sessionPanel: false,
+		profileColor: "",
+		profileAsked: localStorage.getItem(KEY) !== null,
 		chatWidth: null,
 		notifyOnDone: false,
 		notifyBackgroundOnly: true,

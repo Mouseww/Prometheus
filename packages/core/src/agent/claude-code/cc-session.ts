@@ -4,7 +4,7 @@
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { GatewayChoice } from "../types.ts";
-import { AppError, gatewayAs, type ChatMessage, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
+import { AppError, gatewayAs, type ChatMessage, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
 import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
@@ -89,6 +89,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 	/** Messages sent "after the current task": held here, not given to Claude Code until the run has finished. */
 	private followUps: UserInput[] = [];
 	private contextUsage: { tokens: number; max: number } | undefined;
+	private contextDetail: ContextDetail | undefined;
+	private mcpStates: McpServerState[] | undefined;
 	private compactDone: ((error?: string) => void) | undefined;
 	private pendingContext: string | undefined;
 	private readonly initOpts: SessionInit;
@@ -306,7 +308,16 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private async refreshContext(): Promise<void> {
 		try {
 			const u = await Promise.race([this.q?.getContextUsage({ detail: "summary" }), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000).unref?.())]);
-			if (u && u.maxTokens > 0) this.contextUsage = { tokens: u.totalTokens, max: u.maxTokens };
+			if (u && u.maxTokens > 0) {
+				this.contextUsage = { tokens: u.totalTokens, max: u.maxTokens };
+				this.contextDetail = contextDetailOf(u);
+			}
+		} catch {
+			/* keeps the previous value */
+		}
+		try {
+			const servers = await Promise.race([this.q?.mcpServerStatus(), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000).unref?.())]);
+			if (servers) this.mcpStates = servers.map((s) => ({ name: s.name, status: s.status }));
 		} catch {
 			/* keeps the previous value */
 		}
@@ -562,6 +573,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 			outputTokens: t.output,
 			cacheReadTokens: t.cacheRead,
 			cacheWriteTokens: t.cacheWrite,
+			...(this.contextDetail ? { detail: this.contextDetail } : {}),
+			...(this.mcpStates ? { mcp: this.mcpStates } : {}),
 		};
 	}
 
@@ -592,4 +605,18 @@ function asObject(v: unknown): Record<string, unknown> {
 }
 function toolReadOnly(tools: PluginTool[], name: string): boolean {
 	return tools.find((t) => t.name === name)?.annotations?.readOnlyHint === true;
+}
+
+type ContextUsageReply = Awaited<ReturnType<Query["getContextUsage"]>>;
+
+/** Claude Code's /context report, reduced to what the session panel lists. */
+export function contextDetailOf(u: ContextUsageReply): ContextDetail {
+	return {
+		categories: u.categories.map((c) => ({ ...(c.id ? { id: c.id } : {}), name: c.name, tokens: c.tokens, kind: c.kind ?? (c.isDeferred ? "deferred" : "used") })),
+		mcpTools: u.mcpTools?.length ?? 0,
+		memoryFiles: u.memoryFiles?.length ?? 0,
+		agents: u.agents?.length ?? 0,
+		...(u.skills ? { skills: u.skills.includedSkills } : {}),
+		...(u.isAutoCompactEnabled && u.autoCompactThreshold ? { autoCompactAt: u.autoCompactThreshold } : {}),
+	};
 }

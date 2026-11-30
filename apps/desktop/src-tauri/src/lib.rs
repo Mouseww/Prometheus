@@ -532,6 +532,15 @@ async fn start_local_backend(app: tauri::AppHandle, state: tauri::State<'_, Back
 }
 
 /// Stops the bundled server so an installer can replace its files (Windows locks them while running).
+/// The page reports its resolved theme so the native window border matches it (Windows 11; a no-op elsewhere).
+#[tauri::command]
+fn frame_theme<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, dark: bool) {
+    #[cfg(windows)]
+    win_frame::set_theme(&window, dark);
+    #[cfg(not(windows))]
+    let _ = (window, dark);
+}
+
 #[tauri::command]
 fn stop_local_backend(state: tauri::State<'_, Backend>) {
     state.kill();
@@ -613,6 +622,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             start_local_backend,
             stop_local_backend,
+            frame_theme,
             relaunch_app,
             updater_check_at,
             open_external,
@@ -644,6 +654,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             start_local_backend,
             stop_local_backend,
+            frame_theme,
             relaunch_app,
             local_supported,
             runtimes::runtime_list,

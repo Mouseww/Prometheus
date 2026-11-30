@@ -1,16 +1,21 @@
 //! Rounded corners for the undecorated main window on Windows.
 //!
-//! Windows 11: DWM rounds the window (anti-aliased, keeps the shadow) and drops the 1px dark border it would draw.
+//! Windows 11: DWM rounds the window (anti-aliased, keeps the shadow) and draws a 1px border in a soft grey that follows
+//! the app theme (the page reports it through `frame_theme`); without one the window edge vanished against light backgrounds.
 //! Windows 10 has no such attribute, so the window is clipped to a rounded region instead; that region has to follow
 //! every resize, and is removed while maximized (a maximized window must fill the screen edge to edge).
 
 use std::ffi::c_void;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
 const DWMWA_BORDER_COLOR: u32 = 34;
 const DWMWCP_ROUND: u32 = 2;
-const DWMWA_COLOR_NONE: u32 = 0xFFFF_FFFE;
+/// COLORREF (0x00BBGGRR) of the border: a light grey on the light theme, a dark grey on the dark one.
+const BORDER_LIGHT: u32 = 0x00D3_D0D0;
+const BORDER_DARK: u32 = 0x003E_3A3A;
+/// The border for the current theme; the app starts dark until the page says otherwise.
+static BORDER: AtomicU32 = AtomicU32::new(BORDER_DARK);
 /// Corner radius in logical pixels, the same as Windows 11 uses for its own windows.
 const RADIUS: i32 = 8;
 
@@ -52,8 +57,8 @@ pub fn soften<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) {
     let (round, border) = unsafe {
         let round = DWMWCP_ROUND;
         let r = DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, &round as *const u32 as *const c_void, 4);
-        let none = DWMWA_COLOR_NONE;
-        let b = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &none as *const u32 as *const c_void, 4);
+        let color = BORDER.load(Ordering::SeqCst);
+        let b = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &color as *const u32 as *const c_void, 4);
         (r, b)
     };
     if round != 0 {
@@ -64,6 +69,16 @@ pub fn soften<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) {
         }
     }
     apply_region(hwnd);
+}
+
+/// Recolours the border for the app theme. Windows 10 ignores the attribute (its region has no border to colour).
+pub fn set_theme<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>, dark: bool) {
+    let color = if dark { BORDER_DARK } else { BORDER_LIGHT };
+    BORDER.store(color, Ordering::SeqCst);
+    let Ok(hwnd) = window.hwnd() else { return };
+    unsafe {
+        DwmSetWindowAttribute(hwnd.0 as isize, DWMWA_BORDER_COLOR, &color as *const u32 as *const c_void, 4);
+    }
 }
 
 /// Keeps the Windows 10 region in step with the window size; a no-op where DWM does the rounding.

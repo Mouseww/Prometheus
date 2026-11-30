@@ -13,7 +13,7 @@ import { loadDraft, NEW_CHAT_DRAFT, newChatDraft, saveDraft, switchDraft } from 
 import { aliasKey, type SendMode, setPrefs, usePrefs } from "../lib/prefs.ts";
 import { abortRun, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore } from "../lib/store.ts";
 import { BACK_LAYER, useBackLayer } from "../lib/back.ts";
-import { useVisualViewport } from "../lib/viewport.ts";
+import { useIsMobile, useVisualViewport } from "../lib/viewport.ts";
 import { ComposerSheet, isSheetSendChord } from "./ComposerSheet.tsx";
 import { ContextMeter } from "./ContextMeter.tsx";
 import { ModePicker } from "./ModePicker.tsx";
@@ -31,6 +31,7 @@ import { modesFor, settingsLocked } from "../lib/share.ts";
 const M = defineMessages({
 	zh: {
 		placeholder: "向 Agent 下达任务，输入 / 查看命令",
+		placeholderShort: "下达任务，/ 查看命令",
 		placeholderStreaming: "回复中… 按“{mode}”发送  (Esc 中断)",
 		placeholderViewOnly: "对方只给了你查看权限，不能在这里发消息",
 		sharedLocked: "共享会话：用的是对方的模型和设置，对方没有给你修改的权限",
@@ -89,6 +90,7 @@ const M = defineMessages({
 	},
 	en: {
 		placeholder: "Give the agent a task, type / for commands",
+		placeholderShort: "A task, or / for commands",
 		placeholderStreaming: "Replying… sends as \"{mode}\"  (Esc to stop)",
 		placeholderViewOnly: "The owner shared this chat for viewing only; you cannot send messages here.",
 		sharedLocked: "Shared chat: it runs on the owner's models and settings, and they did not let you change them",
@@ -559,6 +561,8 @@ let appliedEditorNonce = 0;
 
 export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const t = useT(M);
+	// A phone fits the long placeholder only on two lines, which makes the box taller than it needs to be.
+	const narrow = useIsMobile();
 	const session = useStore((s) => s.session);
 	const sharedGrant = useSharedGrant(session?.id);
 	const viewOnly = sharedGrant?.level === "view";
@@ -1013,7 +1017,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					onPaste={onPaste}
 					rows={1}
 					disabled={mirrored}
-					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
+					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : narrow ? t("placeholderShort") : t("placeholder")}
 					className="block max-h-64 w-full resize-none bg-transparent py-2.5 pr-1 pl-1 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
 				/>
 				</div>
@@ -1053,8 +1057,9 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			</div>
 				{/* Settings and status live under the box, so the box itself stays a plain writing area. */}
 				<div className="@container mt-1.5 flex min-w-0 items-center gap-1 px-2">
-					<div className="min-w-0 flex-1">{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}</div>
-					<div className="flex shrink-0 items-center gap-x-0.5">
+					{/* On a phone both sides must fit one row: each keeps a minimum and truncates its own text instead of overlapping. */}
+					<div className="min-w-[5.5rem] flex-1">{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}</div>
+					<div className="flex min-w-0 shrink items-center gap-x-0.5">
 						<ModelPicker />
 						<PermissionPicker />
 						<ContextMeter />

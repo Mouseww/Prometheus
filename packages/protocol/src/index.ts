@@ -685,6 +685,32 @@ export interface ContextBreakdown {
 	other: number;
 }
 
+/** One row of the runtime's own context report (Claude Code's /context). `id` is stable; `name` is the runtime's English label. */
+export interface ContextCategory {
+	id?: string;
+	name: string;
+	tokens: number;
+	/** `used` fills the window, `free` is what is left, `buffer` is the compaction reserve, `deferred` sits outside the window. */
+	kind: "used" | "free" | "buffer" | "deferred";
+}
+
+/** The runtime's itemised context, when it reports one. */
+export interface ContextDetail {
+	categories: ContextCategory[];
+	mcpTools: number;
+	memoryFiles: number;
+	agents: number;
+	skills?: number;
+	/** Context size at which the runtime compacts by itself; absent when auto-compaction is off or unknown. */
+	autoCompactAt?: number;
+}
+
+/** A tool server (MCP) the session's runtime is connected to, as the runtime reports it. */
+export interface McpServerState {
+	name: string;
+	status: "connected" | "failed" | "needs-auth" | "pending" | "disabled";
+}
+
 export interface SessionStats {
 	/** Provider-reported when available, otherwise a local estimate (see `contextEstimated`). */
 	contextTokens: number;
@@ -697,6 +723,10 @@ export interface SessionStats {
 	outputTokens: number;
 	cacheReadTokens: number;
 	cacheWriteTokens: number;
+	/** Itemised context from the runtime itself (Claude Code); absent elsewhere. */
+	detail?: ContextDetail;
+	/** Tool servers of the runtime (Claude Code); absent when it does not report them. */
+	mcp?: McpServerState[];
 }
 
 export interface CommandInfo { name: string; description?: string; source: "extension" | "prompt" | "skill" | "builtin" }

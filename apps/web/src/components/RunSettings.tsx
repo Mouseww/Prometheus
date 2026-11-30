@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ChevronDown, FolderOpen, User } from "lucide-react";
+import { Bot, ChevronDown, FolderOpen, User } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { chooseWorkspace, pluginActive, useStore } from "../lib/store.ts";
@@ -57,8 +57,10 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 	const { open, setOpen, ref } = usePopover();
 	// Outside the popover: the folder dialog is a portal and would otherwise count as an outside click.
 	const [addingFolder, setAddingFolder] = useState(false);
-	const label = personal ? t("personal") : (workspace?.name ?? t("pick"));
-	const Icon = personal ? User : FolderOpen;
+	// In an open chat the title bar names the workspace, so the button shows what it changes there: the agent.
+	const existing = !newChat && !personal;
+	const label = personal ? t("personal") : existing ? (runtime?.name ?? t("title")) : (workspace?.name ?? t("pick"));
+	const Icon = personal ? User : existing ? Bot : FolderOpen;
 
 	return (
 		<div ref={ref} className="relative min-w-0 shrink">
@@ -68,13 +70,13 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 				aria-expanded={open}
 				title={workspace?.path ?? t("title")}
 				className={clsx(
-					"flex min-w-0 max-w-64 items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
+					"flex min-w-0 max-w-[min(16rem,100%)] items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
 					open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100",
 				)}
 			>
 				<Icon className="size-3.5 shrink-0" />
 				<span className="min-w-0 truncate">{label}</span>
-				{runtime && <span className="min-w-0 shrink-[2] truncate text-ink-500 @max-[40rem]:hidden">· {runtime.name}</span>}
+				{runtime && !existing && <span className="min-w-0 shrink-[2] truncate text-ink-500 @max-[40rem]:hidden">· {runtime.name}</span>}
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
@@ -104,14 +106,8 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 							</div>
 						</>
 					)}
-					{!personal && !newChat && workspace && (
-						<Row label={t("workspace")}>
-							<span className="truncate text-sm text-ink-300" title={workspace.path}>
-								{workspace.name}
-							</span>
-						</Row>
-					)}
-					<div className="mx-3.5 my-1.5 h-px bg-ink-800" />
+					{/* An open chat's workspace is already in the title bar; here it would only repeat it. */}
+					{newChat && !personal && <div className="mx-3.5 my-1.5 h-px bg-ink-800" />}
 					<Row label={t("engine")}>
 						<RuntimeMenu mode={newChat ? "draft" : "session"} />
 					</Row>

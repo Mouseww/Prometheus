@@ -4,6 +4,7 @@ import { ResizeHandle } from "./components/ResizeHandle.tsx";
 import { AutomationsView } from "./components/AutomationsView.tsx";
 import { FlowsView } from "./components/FlowsView.tsx";
 import { ChatView } from "./components/ChatView.tsx";
+import { ProfileHost } from "./components/Profile.tsx";
 import { ConnectScreen } from "./components/ConnectScreen.tsx";
 import { AgentSetup } from "./components/AgentSetup.tsx";
 import { SetupScreen } from "./components/SetupScreen.tsx";
@@ -18,6 +19,7 @@ import { MemoryView } from "./components/MemoryView.tsx";
 import { SettingsView } from "./components/SettingsView.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SubagentPanel } from "./components/SubagentPanel.tsx";
+import { SessionPanel } from "./components/SessionPanel.tsx";
 import { SidebarHeader, TitleBar } from "./components/TitleBar.tsx";
 import { WorkbenchPanel } from "./components/WorkbenchPanel.tsx";
 import { RuntimeProgressCard } from "./components/RuntimesSettings.tsx";
@@ -283,6 +285,7 @@ export function App() {
 			</main>
 			<WorkbenchPanel />
 			<SubagentPanel />
+			<SessionPanel />
 		</>
 	);
 	return (
@@ -307,10 +310,14 @@ export function App() {
 					<TitleBar onToggleSidebar={toggle} />
 					<ConnectionBanner recovery={recovery} />
 					<div className="relative flex min-h-0 flex-1">
-						{sidebar && isMobile && <div className="absolute inset-0 z-30 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
+						{/* The phone drawer covers the whole screen height, title bar included, and brings its own header (as on the desktop). */}
+						{sidebar && isMobile && <div className="fixed inset-0 z-50 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
 						{sidebar && isMobile && (
-							<div className="absolute inset-y-0 left-0 z-40 flex w-[min(20rem,88%)] animate-slide-in sheen">
-								<Sidebar target={target} onDisconnect={() => setTarget(null)} />
+							<div className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88%)] animate-slide-in flex-col bg-ink-950 sheen">
+								<SidebarHeader onToggleSidebar={toggle} />
+								<div className="flex min-h-0 flex-1">
+									<Sidebar target={target} onDisconnect={() => setTarget(null)} />
+								</div>
 							</div>
 						)}
 						{page}
@@ -318,6 +325,7 @@ export function App() {
 				</>
 			)}
 			<DialogHost />
+			<ProfileHost />
 			<AppDialogHost />
 			<ContextMenuHost />
 			<UpdateDialog remote={target.label !== "local"} />

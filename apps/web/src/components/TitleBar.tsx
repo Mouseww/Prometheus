@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, List, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BranchPicker } from "./BranchPicker.tsx";
 import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
@@ -29,6 +29,8 @@ function BrandFlame({ live }: { live: boolean }) {
 const M = defineMessages({
 	zh: {
 		changes: "文件变更",
+		showPanel: "显示会话侧栏",
+		hidePanel: "隐藏会话侧栏",
 		changesN: "审查本对话修改的 {n} 个文件",
 		changesNone: "本对话还没有未提交的文件变更",
 		terminal: "终端",
@@ -56,6 +58,8 @@ const M = defineMessages({
 	},
 	en: {
 		changes: "File changes",
+		showPanel: "Show session panel",
+		hidePanel: "Hide session panel",
 		changesN: "Review the {n} files changed in this chat",
 		changesNone: "No uncommitted file changes in this chat yet",
 		terminal: "Terminal",
@@ -250,6 +254,23 @@ function OpenInMenu() {
 }
 
 /** Opens the review of this chat's edited files; the count comes from the changes strip above the composer. */
+function SessionPanelToggle() {
+	const t = useT(M);
+	const open = usePrefs((p) => p.sessionPanel);
+	return (
+		<button
+			type="button"
+			onClick={() => setPrefs({ sessionPanel: !open })}
+			aria-pressed={open}
+			title={open ? t("hidePanel") : t("showPanel")}
+			aria-label={open ? t("hidePanel") : t("showPanel")}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 max-md:p-2.5", open ? "bg-[rgb(var(--hair)/0.1)] text-ink-100" : "text-ink-400")}
+		>
+			<List className="size-4" />
+		</button>
+	);
+}
+
 function ChangesToggle() {
 	const t = useT(M);
 	const [n, setN] = useState(0);
@@ -348,6 +369,7 @@ function SessionTools() {
 			<ViewSwitch />
 			{/* The tools as one capsule, so they read as a toolbar rather than loose icons. */}
 			<div className="flex h-8 items-center gap-0.5 rounded-[10px] bg-ink-850 p-0.5">
+				<SessionPanelToggle />
 				<ChangesToggle />
 				<TerminalToggle />
 				<WorkbenchFold />
@@ -385,7 +407,7 @@ function WindowControls() {
 export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 	const t = useT(M);
 	return (
-		<div className="titlebar glass flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
+		<div className="titlebar glass box-content flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
 			{isMac() && <span className="w-[56px] shrink-0" data-tauri-drag-region />}
 			<span className="flex min-w-0 flex-1 items-center gap-2" data-tauri-drag-region>
 				<Flame className="size-[18px] shrink-0 text-ember-500" />
