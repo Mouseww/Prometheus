@@ -47,6 +47,10 @@ const M = defineMessages({
 		ops: "可用操作",
 		writeBadge: "写",
 		cat: "类别",
+		oneClick: "一键连接",
+		mine: "我的连接",
+		connectedCount: "已连接 {n} 个账号",
+		another: "再连一个",
 	},
 	en: {
 		title: "Connectors",
@@ -87,6 +91,10 @@ const M = defineMessages({
 		ops: "Operations",
 		writeBadge: "write",
 		cat: "Category",
+		oneClick: "One-click connect",
+		mine: "My connections",
+		connectedCount: "{n} account(s) connected",
+		another: "Connect another",
 	},
 });
 
@@ -144,6 +152,12 @@ export function ConnectorsView() {
 	}, [load]);
 
 	const byId = (id: string) => providers.find((p) => p.id === id);
+	const [quick, setQuick] = useState<Initial | null>(null);
+	const oneClick = providers.filter((p) => (p.builtin?.length ?? 0) > 0);
+	const close = () => {
+		setAdding(false);
+		setQuick(null);
+	};
 
 	const test = async (c: Connection) => {
 		setBusy(c.id);
@@ -178,6 +192,33 @@ export function ConnectorsView() {
 				}
 			/>
 			<div className="min-h-0 flex-1 overflow-y-auto p-4 @3xl:p-6">
+				{oneClick.length > 0 && (
+					<section className="mb-6">
+						<h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-ink-500">{t("oneClick")}</h2>
+						<div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
+							{oneClick.map((p) => {
+								const n = list.filter((c) => c.provider === p.id).length;
+								const kind = p.auth.find((a) => p.builtin?.includes(a.kind))?.kind;
+								return (
+									<div key={p.id} className="flex flex-col gap-3 rounded-xl border hairline bg-ink-900/60 p-4">
+										<div className="flex items-center gap-3">
+											<span className="grid size-8 flex-none place-items-center rounded-lg bg-ink-700 text-xs font-bold text-ink-100">{p.name.slice(0, 2)}</span>
+											<div className="min-w-0">
+												<div className="truncate font-display font-semibold">{p.name.split(" ")[0]}</div>
+												<div className="truncate text-xs text-ink-500">{p.description}</div>
+											</div>
+										</div>
+										<div className="min-h-4 text-xs text-emerald-400">{n > 0 ? t("connectedCount", { n }) : ""}</div>
+										<Button variant={n > 0 ? "outline" : "primary"} className="mt-auto w-full" onClick={() => kind && setQuick({ providerId: p.id, kind })}>
+											{n > 0 ? t("another") : t("connect")}
+										</Button>
+									</div>
+								);
+							})}
+						</div>
+					</section>
+				)}
+				{list.length > 0 && oneClick.length > 0 && <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-ink-500">{t("mine")}</h2>}
 				{list.length === 0 ? (
 					<Empty icon={<Plug className="size-5" />} title={t("emptyTitle")}>
 						{t("emptyBody")}
@@ -216,13 +257,14 @@ export function ConnectorsView() {
 					</div>
 				)}
 			</div>
-			{adding && (
+			{(adding || quick) && (
 				<AddDialog
 					providers={providers}
-					onClose={() => setAdding(false)}
+					initial={quick ?? undefined}
+					onClose={close}
 					onDone={async (name) => {
 						toast(t("connected", { name }));
-						setAdding(false);
+						close();
 						await load();
 					}}
 				/>
@@ -233,11 +275,16 @@ export function ConnectorsView() {
 
 type Device = { flowId: string; userCode: string; verificationUri: string; intervalSec: number };
 
-function AddDialog({ providers, onClose, onDone }: { providers: ProviderInfo[]; onClose: () => void; onDone: (name: string) => Promise<void> }) {
+interface Initial {
+	providerId: string;
+	kind: Kind;
+}
+
+function AddDialog({ providers, initial, onClose, onDone }: { providers: ProviderInfo[]; initial?: Initial; onClose: () => void; onDone: (name: string) => Promise<void> }) {
 	const t = useT(M);
-	const [providerId, setProviderId] = useState(providers[0]?.id ?? "");
+	const [providerId, setProviderId] = useState(initial?.providerId ?? providers[0]?.id ?? "");
 	const provider = providers.find((p) => p.id === providerId);
-	const [kind, setKind] = useState<Kind | "">("");
+	const [kind, setKind] = useState<Kind | "">(initial?.kind ?? "");
 	const method = provider?.auth.find((a) => a.kind === kind) ?? provider?.auth[0];
 	const [label, setLabel] = useState("");
 	const [policy, setPolicy] = useState<Policy>("confirm");
@@ -304,6 +351,15 @@ function AddDialog({ providers, onClose, onDone }: { providers: ProviderInfo[]; 
 			setBusy(false);
 		}
 	};
+
+	// Opened from a one-click tile: start authorising right away, once.
+	const autoStarted = useRef(false);
+	useEffect(() => {
+		if (!initial || autoStarted.current) return;
+		autoStarted.current = true;
+		void submit();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
 
 	return (
 		<Dialog title={t("add")} onClose={onClose}>
