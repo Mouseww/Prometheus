@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Prometheus · 连接器一键连接 mockup</title>
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;--mono:"Cascadia Mono",Consolas,monospace;
+--bg:#1b1b1d;--raise:#2a2a2d;--card:#222225;--line:rgba(255,255,255,.09);--fg:#f3f3f5;--fg2:#a1a1a8;--fg3:#6c6c75;--ember:#e8622c;--ok:#4ade80}
+*{box-sizing:border-box}body{margin:0;background:#0d0d0e;color:#ddd;font:14px/1.5 var(--font);padding:24px}
+h1{font-size:15px;color:#fff;margin:0 0 4px}p.lead{margin:0 0 20px;color:#8b8b93;font-size:13px;max-width:900px}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:8px}.cap{font-size:12px;color:#8b8b93}
+.win{background:var(--bg);color:var(--fg);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+.new{outline:1.5px dashed var(--ember);outline-offset:6px;border-radius:10px}
+.btn{height:32px;padding:0 14px;border-radius:9px;border:0;background:var(--raise);color:var(--fg);font:inherit;font-size:13px;white-space:nowrap}
+.btn.p{background:var(--fg);color:#111;font-weight:500}.btn.g{background:none;color:var(--fg2);padding:0 8px}
+/* page */
+.page{width:760px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.ph h2{margin:0;font-size:18px;font-weight:600}.ph p{margin:2px 0 0;color:var(--fg2);font-size:13px}
+.body{padding:18px 24px 24px}
+.sec{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.tile .hd{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.tile b{font-size:14px;font-weight:600;display:block}.tile small{color:var(--fg3);font-size:12px}
+.tile .st{font-size:12px;color:var(--ok);display:flex;align-items:center;gap:6px}.tile .st i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:block}
+.tile .btn{width:100%;margin-top:auto}.tile .st{min-height:18px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card .t{display:flex;align-items:center;gap:8px}.card .t b{font-weight:600}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;background:rgba(232,98,44,.15);color:#f08a5d}
+.acct{font:12px var(--mono);color:var(--fg3);margin:4px 0 10px}
+.sel{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--raise);color:var(--fg);padding:0 10px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.more{margin-top:14px;font-size:12px;color:var(--fg3)}
+/* dialog */
+.dlg{width:380px;padding:22px}
+.dlg .hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.dlg h3{margin:0;font-size:16px;font-weight:600}
+.dlg p{margin:0 0 14px;color:var(--fg2);font-size:13px}
+.code{font:600 26px var(--mono);letter-spacing:.18em;text-align:center;padding:14px;border-radius:10px;background:var(--raise);margin-bottom:12px}
+.acts{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.wait{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--fg3);font-size:12px}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--fg3);border-top-color:transparent}
+.foot{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:12px;color:var(--fg3)}
+.foot u{color:var(--fg2);text-decoration:none;border-bottom:1px dotted var(--fg3)}
+</style></head><body>
+<h1>连接器：可以一键授权的服务直接摆在页面上</h1>
+<p class="lead">虚线框是新增部分。已经内置授权应用的服务（现在是 GitHub；管理员配置后会多出 Microsoft 365、Jira、飞书等）直接显示成卡片，点「连接」就开始授权，不再先打开「添加连接」表单选服务、选方式。其他服务和手动填令牌仍走右上角「添加连接」。</p>
+<div class="row">
+ <div class="col"><div class="cap">① 连接器页面</div>
+  <div class="win page">
+   <div class="ph"><div><h2>连接器</h2><p>连接 GitHub、Jira、Microsoft 365 等服务并授权，Agent 按你设定的权限使用它们</p></div><button class="btn">＋ 添加连接</button></div>
+   <div class="body">
+    <div class="new">
+     <div class="sec">一键连接</div>
+     <div class="tiles">
+      <div class="tile"><div class="hd"><span class="logo" style="background:#24292f">GH</span><span><b>GitHub</b><small>仓库、Issue、PR</small></span></div><div class="st"><i></i>已连接 1 个账号</div><button class="btn">再连一个</button></div>
+      <div class="tile"><div class="hd"><span class="logo" style="background:#0f6cbd">M</span><span><b>Microsoft 365</b><small>邮件、日历、Teams</small></span></div><div class="st"></div><button class="btn p">连接</button></div>
+      <div class="tile"><div class="hd"><span class="logo" style="background:#1868db">J</span><span><b>Jira</b><small>Issue 与 Confluence</small></span></div><div class="st"></div><button class="btn p">连接</button></div>
+      <div class="tile"><div class="hd"><span class="logo" style="background:#3370ff">飞</span><span><b>飞书</b><small>群聊、云文档</small></span></div><div class="st"></div><button class="btn p">连接</button></div>
+     </div>
+    </div>
+    <div class="sec">我的连接</div>
+    <div class="cards">
+     <div class="card"><div class="t"><b>GitHub</b><span class="badge">GitHub</span></div><div class="acct">webber-wei</div><div class="sel">写前确认 <span>⌄</span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn">测试</button><button class="btn g">删除</button></div></div>
+     <div class="card"><div class="t"><b>坚果云</b><span class="badge">网盘</span></div><div class="acct">webber @ dav.jianguoyun.com</div><div class="sel">只读 <span>⌄</span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn">测试</button><button class="btn g">删除</button></div></div>
+    </div>
+    <div class="more new" style="outline-offset:3px;padding:2px 4px">其他服务（Bitbucket、网盘 WebDAV、数据库）或想用自己的令牌：点右上角「添加连接」</div>
+   </div>
+  </div></div>
+
+ <div class="col"><div class="cap">② 点「连接」后（以 GitHub 为例），不用填任何东西</div>
+  <div class="win dlg new" style="outline-offset:4px">
+   <div class="hd"><span class="logo" style="background:#24292f">GH</span><h3>连接 GitHub</h3></div>
+   <p>在打开的 GitHub 页面输入下面的代码并确认，完成后这里会自动继续。</p>
+   <div class="code">8F3K-2QWD</div>
+   <div class="acts"><button class="btn p">打开授权页面</button><button class="btn">复制代码</button></div>
+   <div class="wait"><span class="spin"></span>等待授权…</div>
+   <div class="foot">写入权限默认「写前确认」，连接后可在卡片上修改。<br>需要多个账号？连接后在卡片上改名，如「工作」「个人」。</div>
+  </div>
+  <div class="cap" style="margin-top:8px;max-width:380px">Microsoft 365、Jira、飞书是浏览器授权：点「连接」直接打开登录页，这个窗口只显示「等待授权…」。</div>
+ </div>
+</div>
+</body></html>
