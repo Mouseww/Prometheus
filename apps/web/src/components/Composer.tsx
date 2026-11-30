@@ -957,7 +957,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 				) : (
 					<div className="flex min-w-0 items-center gap-2">
 						<WorkspaceChip />
-						{!session?.worktree && <BranchPicker />}
 					</div>
 				)}
 			</div>

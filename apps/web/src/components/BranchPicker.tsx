@@ -36,7 +36,8 @@ const M = defineMessages({
 });
 
 /** Current git branch of the open conversation's workspace, with a switcher. Renders nothing outside a git repo. */
-export function BranchPicker() {
+/** `down`: open the list below the button (title bar) instead of above it (composer). */
+export function BranchPicker({ down = false }: { down?: boolean }) {
 	const t = useT(M);
 	const enabled = useStore((s) => pluginActive(s.plugins, "git"));
 	const path = useStore((s) => s.workspaces.find((w) => w.id === s.session?.workspaceId)?.path);
@@ -108,7 +109,7 @@ export function BranchPicker() {
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-0 z-40 mb-2 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
+				<div className={clsx("absolute left-0 z-40 w-64 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen", down ? "top-full mt-2" : "bottom-full mb-2")}>
 					{streaming && <div className="border-b hairline px-3.5 py-2 text-xs text-ember-300">{t("running")}</div>}
 					<div className="max-h-[min(16rem,40dvh)] overflow-y-auto py-1">
 						{local.length === 0 && <div className="px-3.5 py-3 text-center text-sm text-ink-500">{t("none")}</div>}
