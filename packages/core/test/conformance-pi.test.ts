@@ -114,7 +114,7 @@ describe("conformance harness on PI", { timeout: 40_000 }, () => {
 		expect(exchanges[0]).toMatchObject({ sessionId: "conf", gatewayId: "up" });
 	});
 
-	it("a Prometheus tool round-trips and the system prompt carries plugin context", async () => {
+	it("a Bambao tool round-trips and the system prompt carries plugin context", async () => {
 		llm.enqueue(
 			{ blocks: [{ type: "tool_use", name: "todo_write", input: { todos: [{ content: "write tests", status: "in_progress" }] } }] },
 			{ blocks: [{ type: "text", text: "done" }] },

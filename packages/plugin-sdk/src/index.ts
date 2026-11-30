@@ -215,7 +215,7 @@ export interface ContextRequest {
  * (memory hits, mode reminders) and is delivered alongside it.
  *
  * Section names must match /^[a-z][a-z0-9_-]*$/ (PI rejects anything else and would fail every
- * prompt, so the host drops offending keys with a warning). Names that PI or Prometheus own are
+ * prompt, so the host drops offending keys with a warning). Names that PI or Bambao own are
  * reserved and cannot be used in `static.sections`: preamble, tools, rules, docs, addendum,
  * project_context, skills, cwd, turn_context, unattended, auto_mode, plan_mode. `turn_context` is
  * where PI receives `turn`, and the permission gate writes the mode sections itself after plugins

@@ -9,7 +9,7 @@
     "notification:default",
     {
       "identifier": "opener:allow-open-url",
-      "allow": [{ "url": "https://github.com/Mouseww/Prometheus/releases/*" }]
+      "allow": [{ "url": "https://github.com/Mouseww/Bambao/releases/*" }]
     }
   ]
 }

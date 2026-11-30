@@ -79,7 +79,7 @@ describe("Decider over OpenAI-compatible chat", () => {
 		expect(await d.ask(undefined, boolQ)).toBeUndefined();
 	});
 
-	it("uses a Prometheus gateway's URL and auth", async () => {
+	it("uses a Bambao gateway's URL and auth", async () => {
 		const { f, calls } = fakeFetch(() => ({ json: { choices: [{ message: { content: "No" } }] } }));
 		const gw: GatewayConfig = { id: "g1", name: "local", format: "openai-completions", baseUrl: "http://gw/v1/", auth: { type: "header", header: "x-api-key" }, apiKey: "secret", models: [] };
 		const d = new Decider(() => ({ kind: "gateway", gatewayId: "g1", model: "tiny" }), () => [gw], f);

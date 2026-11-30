@@ -135,7 +135,7 @@ beforeEach(async (ctx) => {
 const find = <T extends SessionEvent["type"]>(type: T) => events.filter((e): e is Extract<SessionEvent, { type: T }> => e.type === type);
 
 describe("conformance harness on Qwen Code (ACP)", { timeout: 180_000 }, () => {
-	it("plain text turn through the relay with Prometheus context", async () => {
+	it("plain text turn through the relay with Bambao context", async () => {
 		await session!.prompt({ text: "say hi" }, "send");
 		await settle();
 		expect(session!.lastReply()).toContain("hello from the fake model");
@@ -151,7 +151,7 @@ describe("conformance harness on Qwen Code (ACP)", { timeout: 180_000 }, () => {
 		expect(JSON.stringify(session!.messages())).not.toContain("TURN-MARKER");
 	});
 
-	it("a Prometheus tool round-trips through the bus with its canonical name", async () => {
+	it("a Bambao tool round-trips through the bus with its canonical name", async () => {
 		await session!.prompt({ text: "use the tool" }, "send");
 		await settle();
 		const start = find("tool_execution_start").filter((e) => e.toolName === "echo_tool");

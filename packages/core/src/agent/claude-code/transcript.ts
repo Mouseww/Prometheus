@@ -1,4 +1,4 @@
-// Converts a Claude Code transcript (SDK `getSessionMessages`) to Prometheus ChatMessages, using the same
+// Converts a Claude Code transcript (SDK `getSessionMessages`) to Bambao ChatMessages, using the same
 // canonical tool names as live events, so a resumed session renders like a live one.
 import type { AssistantMessage, ChatMessage, ToolCallContent, ToolResultMessage } from "@prometheus/protocol";
 import { canonicalTool } from "./tool-map.ts";

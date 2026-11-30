@@ -4,15 +4,15 @@ import { appVerdict, irreversibleByRule, isSecretWrite, keysLookIrreversible } f
 const S = { allowApps: [], denyApps: [] };
 
 describe("appVerdict", () => {
-	it("blocks password managers, UAC, Prometheus itself and its own processes", () => {
+	it("blocks password managers, UAC, Bambao itself and its own processes", () => {
 		expect(appVerdict({ app: "KeePassXC", title: "db", pid: 1 }, S, new Set()).ok).toBe(false);
 		expect(appVerdict({ app: "consent.exe", title: "用户账户控制", pid: 1 }, S, new Set()).ok).toBe(false);
-		expect(appVerdict({ app: "prometheus-desktop", title: "Prometheus", pid: 1 }, S, new Set()).ok).toBe(false);
-		expect(appVerdict({ app: "msedge", title: "Prometheus - Edge", pid: 1 }, S, new Set()).ok).toBe(false);
-		expect(appVerdict({ app: "chrome", title: "设计讨论 · Prometheus - Google Chrome", pid: 1 }, S, new Set()).ok).toBe(false);
+		expect(appVerdict({ app: "prometheus-desktop", title: "Bambao", pid: 1 }, S, new Set()).ok).toBe(false);
+		expect(appVerdict({ app: "msedge", title: "Bambao - Edge", pid: 1 }, S, new Set()).ok).toBe(false);
+		expect(appVerdict({ app: "chrome", title: "设计讨论 · Bambao - Google Chrome", pid: 1 }, S, new Set()).ok).toBe(false);
 		expect(appVerdict({ app: "notepad", title: "x", pid: 42 }, S, new Set([42])).ok).toBe(false);
 		expect(appVerdict({ app: "notepad", title: "无标题 - 记事本", pid: 1 }, S, new Set()).ok).toBe(true);
-		expect(appVerdict({ app: "msedge", title: "Prometheus 文档 - 搜索", pid: 1 }, S, new Set()).ok).toBe(true);
+		expect(appVerdict({ app: "msedge", title: "Bambao 文档 - 搜索", pid: 1 }, S, new Set()).ok).toBe(true);
 	});
 
 	it("honours allow and deny lists", () => {

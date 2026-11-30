@@ -5,11 +5,11 @@ import type { PluginHost } from "./plugin-host.ts";
 
 const text = (value: string) => ({ content: [{ type: "text" as const, text: value }], details: {} });
 
-const GUIDE = `Create or update a Prometheus plugin from inside the app and load it without restarting.
+const GUIDE = `Create or update a Bambao plugin from inside the app and load it without restarting.
 
 A plugin is a folder of ES-module files. The entry is index.js and must default-export an object:
   export default { name: "my-plugin", version: "0.1.0", setup(ctx) { ... } }
-The name must match the "name" argument (lowercase letters, digits, - _ .). Plugins cannot import npm packages or Prometheus modules, only Node built-ins ("node:fs", "node:path", "node:child_process", ...) and relative files of their own.
+The name must match the "name" argument (lowercase letters, digits, - _ .). Plugins cannot import npm packages or Bambao modules, only Node built-ins ("node:fs", "node:path", "node:child_process", ...) and relative files of their own.
 
 ctx gives you: ctx.tools.register({ name, label, description, parameters: <JSON Schema object>, async execute(toolCallId, params, signal, onUpdate, toolCtx) { return { content: [{ type: "text", text: "..." }], details: {} }; } }) for tools (toolCtx has cwd, sessionId, hasUI and ui.confirm/select/input/notify), ctx.context.provide(async (req) => ({ static: { sections: { my_section: "..." }, guidelines: ["..."] }, turn: "text that changes per user message" })) for prompt text (req has prompt, cwd, sessionId; section names are lowercase letters, digits, - and _), ctx.extension((pi) => { pi.registerCommand(name, { description, handler }); pi.on("tool_call", ...); }) only for what those two cannot do (commands, providers, hooks such as tool_call, before_provider_request, resources_discover), ctx.rpc(method, async (params) => value) for the app UI, ctx.route(method, path, (req, res) => ...) and ctx.panel({ id, title, path }) for a sidebar page served from a route, ctx.dataDir (private folder), ctx.cwd, ctx.log, ctx.onDispose(fn) (release timers and sockets here: the plugin can be reloaded at any time). Do not return { systemPrompt } from a before_agent_start hook to add text: that freezes the whole prompt and hides later sections. Tool names must be unique across all plugins.
 
@@ -34,7 +34,7 @@ export function pluginBuilderExtension(plugins: PluginHost): InlineExtension {
 				name: INSTALL_PLUGIN_TOOL,
 				label: "安装插件",
 				description: GUIDE,
-				promptSnippet: `${INSTALL_PLUGIN_TOOL}: write a Prometheus plugin (tools, commands, panels) into the app and load it live`,
+				promptSnippet: `${INSTALL_PLUGIN_TOOL}: write a Bambao plugin (tools, commands, panels) into the app and load it live`,
 				parameters: Type.Object({
 					name: Type.String({ description: "Plugin name, lowercase letters/digits/-/_/." }),
 					version: Type.Optional(Type.String()),

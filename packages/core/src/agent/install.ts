@@ -1,6 +1,6 @@
 // One-click install of the third-party agent CLIs (Claude Code, Codex, opencode, Qwen Code, ...) for
 // agents that are missing them.
-// Installs go into Prometheus' own directory with an npm prefix, never into the user's global npm root, so a
+// Installs go into Bambao's own directory with an npm prefix, never into the user's global npm root, so a
 // version installed here cannot break other projects and uninstalling is simply deleting the folder. The binaries
 // land in `<dataDir>/agents/bin`, which every external runtime puts first on its PATH (see `agentBinDir`).
 import { execFile } from "node:child_process";
@@ -22,7 +22,7 @@ function packageOf(agent: string): { pkg: string; bin: string } {
 	return p;
 }
 
-/** Where the CLIs installed from Prometheus live: `<prefix>/bin` on Unix, the prefix itself on Windows (npm's doing). */
+/** Where the CLIs installed from Bambao live: `<prefix>/bin` on Unix, the prefix itself on Windows (npm's doing). */
 export function agentInstallPrefix(dataDir: string): string {
 	return join(dataDir, "agents");
 }
@@ -39,7 +39,7 @@ export function agentBinDir(dataDir: string): string {
 }
 
 /**
- * `PATH` with the Prometheus-installed CLIs last: a CLI the user installed themselves always wins, and a one-click
+ * `PATH` with the Bambao-installed CLIs last: a CLI the user installed themselves always wins, and a one-click
  * install is still found without a restart when there is none.
  */
 export function withAgentBin(dataDir: string, env: Record<string, string | undefined>): Record<string, string | undefined> {
@@ -109,7 +109,7 @@ export async function npmAvailable(): Promise<{ ok: true; version: string } | { 
 	}
 }
 
-/** The CLI a runtime would run right now, inside a directory installed by Prometheus. */
+/** The CLI a runtime would run right now, inside a directory installed by Bambao. */
 export function installedCli(dataDir: string, agent: string): string | undefined {
 	const pkg = AGENT_PACKAGES[agent];
 	if (!pkg) return undefined;
@@ -139,7 +139,7 @@ export async function installAgentCli(dataDir: string, agent: string, prefix?: s
 	return { command, output };
 }
 
-/** Removes a runtime's CLI installed by Prometheus; the folder goes away with it. */
+/** Removes a runtime's CLI installed by Bambao; the folder goes away with it. */
 export async function uninstallAgentCli(dataDir: string, agent: string): Promise<void> {
 	const pkg = packageOf(agent);
 	await rm(join(agentInstallPrefix(dataDir), "node_modules", ...pkg.pkg.split("/")), { recursive: true, force: true });
@@ -163,7 +163,7 @@ export async function agentStatuses(dataDir: string, agent: string): Promise<{ m
 	return { missing: true, installable: npm.ok, ...(installed ? { installed } : {}) };
 }
 
-/** Version of the copy Prometheus installed, from its package.json; undefined when there is none. */
+/** Version of the copy Bambao installed, from its package.json; undefined when there is none. */
 export function installedVersion(dataDir: string, agent: string): string | undefined {
 	const pkg = AGENT_PACKAGES[agent];
 	if (!pkg || !installedCli(dataDir, agent)) return undefined;
@@ -176,7 +176,7 @@ export function installedVersion(dataDir: string, agent: string): string | undef
 }
 
 /**
- * The file to run for the copy Prometheus installed: npm's shim unwrapped to the script or binary it starts (a `.js`
+ * The file to run for the copy Bambao installed: npm's shim unwrapped to the script or binary it starts (a `.js`
  * entry is returned as such; runtimes run it with this Node). Undefined when there is no such copy.
  */
 export function installedEntry(dataDir: string, agent: string): string | undefined {
@@ -231,7 +231,7 @@ export function latestVersion(agent: string, refresh = false): Promise<string> {
 }
 
 /**
- * The CLI that runs for an agent: one lookup on `PATH`, where Prometheus' own folder is last (`withAgentBin`), so it makes
+ * The CLI that runs for an agent: one lookup on `PATH`, where Bambao's own folder is last (`withAgentBin`), so it makes
  * no difference who installed it. Unwrapped like `installedEntry` (a `.js` entry is run with this Node).
  */
 export function agentEntry(dataDir: string, agent: string, env: Record<string, string | undefined> = process.env): string | undefined {
@@ -246,7 +246,7 @@ export function agentEntry(dataDir: string, agent: string, env: Record<string, s
 /**
  * The npm global prefix an installed CLI belongs to (`<prefix>/node_modules/<pkg>` on Windows, `<prefix>/lib/node_modules/<pkg>`
  * elsewhere), so an update can be installed over it. Undefined when the CLI did not come from npm (a standalone
- * installer, Homebrew, ...), which Prometheus cannot update.
+ * installer, Homebrew, ...), which Bambao cannot update.
  */
 export function npmPrefixOf(agent: string, entry: string): string | undefined {
 	const pkg = AGENT_PACKAGES[agent];

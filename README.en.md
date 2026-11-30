@@ -1,21 +1,23 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/logo.svg" width="96" alt="Prometheus" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/logo.svg" width="96" alt="Bambao" />
 
-# Prometheus
+# Bambao
 
-**One AI agent session across your computer, phone, browser and terminal.**
-An open-source, self-hostable AI agent workbench. Pick up a task from your phone, switch agents mid-conversation without starting over, and keep control: it asks before writing files and masks secrets before they reach the model.
+**Bambao Agent: your personal AI agent, one session across your computer, phone, browser, terminal and chat apps.**
+An open-source, self-hostable AI agent workbench. Pick up a task from your phone, hand it work from Telegram, switch agents mid-conversation without starting over, and keep control: it asks before writing files and masks secrets before they reach the model.
 
-[![Stars](https://img.shields.io/github/stars/Mouseww/Prometheus?style=for-the-badge&logo=github&color=ff5a1f)](https://github.com/Mouseww/Prometheus/stargazers)
-[![Release](https://img.shields.io/github/v/release/Mouseww/Prometheus?style=for-the-badge&color=ffc061)](https://github.com/Mouseww/Prometheus/releases)
-[![Issues](https://img.shields.io/github/issues/Mouseww/Prometheus?style=for-the-badge)](https://github.com/Mouseww/Prometheus/issues)
+<sub>Bambao = bamboo + bao (宝, "treasure", a fond name in Chinese). A panda does not let go of its bamboo, and Bambao does not let go of a task until it is done. Built on <a href="https://github.com/earendil-works/pi">PI</a>. Formerly <b>Prometheus</b>.</sub>
+
+[![Stars](https://img.shields.io/github/stars/Mouseww/Bambao?style=for-the-badge&logo=github&color=ff5a1f)](https://github.com/Mouseww/Bambao/stargazers)
+[![Release](https://img.shields.io/github/v/release/Mouseww/Bambao?style=for-the-badge&color=ffc061)](https://github.com/Mouseww/Bambao/releases)
+[![Issues](https://img.shields.io/github/issues/Mouseww/Bambao?style=for-the-badge)](https://github.com/Mouseww/Bambao/issues)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=for-the-badge&logo=node.js&logoColor=white)](#quick-start)
 
 [Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Write a plugin](#write-a-plugin) · [Deployment](docs/en/deployment.md) · [Architecture doc](docs/en/architecture.md) · [中文](README.md)
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/demo-phone.gif" alt="Phone connected to the agent on the computer" width="760" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/demo-phone.gif" alt="Phone connected to the agent on the computer" width="760" />
 
 </div>
 
@@ -27,15 +29,15 @@ An open-source, self-hostable AI agent workbench. Pick up a task from your phone
 
 **2. It asks first, then acts.** Before writing a file or running a command it shows the full content and waits for your OK; you can "always allow" per command. The recording below is real: Claude Sonnet adds type hints to a function, with one confirmation for the write and one for the run.
 
-<div align="center"><img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/demo-chat.gif" alt="Permission prompts" width="760" /></div>
+<div align="center"><img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/demo-chat.gif" alt="Permission prompts" width="760" /></div>
 
 **3. Secrets stay on your machine.** Connection strings, phone numbers and keys are swapped for aliases before the request goes to the model, and swapped back in the answer; if masking fails the request is blocked.
 
-<div align="center"><img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/demo-veil.gif" alt="Privacy mask" width="760" /></div>
+<div align="center"><img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/demo-veil.gif" alt="Privacy mask" width="760" /></div>
 
 ---
 
-## Why Prometheus
+## Why Bambao
 
 Built on the [PI Agent](https://github.com/earendil-works/pi) runtime by default, and a chat can also be driven by Claude Code, Codex, OpenCode, Qwen Code or any other ACP agent behind the same interface. We do not rewrite the agent loop — we spend the effort on being pleasant to use and easy to extend.
 
@@ -48,37 +50,46 @@ Built on the [PI Agent](https://github.com/earendil-works/pi) runtime by default
 | **Permissions you control** | Writing files and running commands ask for confirmation first, with “always allow” per command; third-party credentials are encrypted at rest and never enter the model context. |
 | **Anywhere** | One-command deployment to a server, reachable from a browser or phone; LAN / domain access is protected by a password and rate limiting. |
 
+## Beyond coding
+
+- **A personal assistant that stays around.** One long conversation in the personal space, with its own notes and persona. When a project needs touching it delegates a clearly described task into the project, with permissions capped by the host so a delegated run never exceeds the chat that sent it. See [Personal assistant](docs/personal-assistant.md).
+- **Give it work from chat apps.** Telegram, Feishu, QQ and WeCom channels with sender allow-lists and read-only runs, plus a daily briefing.
+- **Worktree mode.** Every chat edits its own checkout and leaves your project folder alone; review file by file, merge back in one click, and conflicts never reach your working tree. See [Worktree mode](docs/worktree-mode.md).
+- **Flows and automations.** Loops, step retries, resume after failure; scheduled background runs. See [Flows](docs/flows.md).
+- **Share and collaborate.** Share a workspace or chat point to point, or hand over a snapshot the other person continues on their own machine. Team workspaces need only a repository URL.
+- **Connectors, browser, Computer Use.** [Connectors](docs/connectors.md) for GitHub, Feishu, WebDAV and more (some with one-click sign-in), a browser shared by you and the agent, and desktop control with a deny list that protects password managers and Bambao itself.
+
 ## Features
 
 ### Chat and tool calls
 
 Streaming output, Markdown / tables / syntax highlighting, expandable tool-call traces, image input, voice input, a context-usage gauge, plus session branching and rollback.
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/chat.png" alt="Chat and tool calls" width="900" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/chat.png" alt="Chat and tool calls" width="900" />
 
 ### Ask before writing or running
 
 In the default mode, writing files and running commands request your confirmation, showing exactly what will be written or executed.
 
 <div align="center">
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/permission.png" alt="Permission confirmation" width="620" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/permission.png" alt="Permission confirmation" width="620" />
 </div>
 
 ### AI gateways: plug in any compatible endpoint
 
 Add a gateway in settings to use your own proxy, a relay, or an official endpoint. Model lists, context windows and pricing are all configurable.
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/gateways.png" alt="AI gateways" width="900" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/gateways.png" alt="AI gateways" width="900" />
 
 ### Agent runtimes: PI, Claude Code, Codex, OpenCode, ACP agents
 
 Pick which agent does the work when you start a chat; the model picker then lists everything it can use: the models of its own login plus those of every compatible gateway.
 
-- **One experience**: Prometheus tools (memory, knowledge, SSH, connectors, subagents, ...), permission prompts, plan mode and the privacy shield behave the same in every runtime; the built-in tools of Claude Code, Codex and OpenCode reuse the same diff, command-output and todo views.
-- **The model decides the route**: a model of the agent's own login uses its account, a gateway model goes through a local relay to that gateway, and you can change it inside a chat. Gateway keys stay in Prometheus and are never handed to the command-line process.
+- **One experience**: Bambao tools (memory, knowledge, SSH, connectors, subagents, ...), permission prompts, plan mode and the privacy shield behave the same in every runtime; the built-in tools of Claude Code, Codex and OpenCode reuse the same diff, command-output and todo views.
+- **The model decides the route**: a model of the agent's own login uses its account, a gateway model goes through a local relay to that gateway, and you can change it inside a chat. Gateway keys stay in Bambao and are never handed to the command-line process.
 - **Switch agents mid-conversation**: continue an existing chat with another agent; the chat continues in place, with the transcript handed over as background, and no extra chat is left behind.
 - **Custom agents**: under Settings → Agents, add your own agent on top of Claude Code, Codex, OpenCode or any ACP agent (presets for Qwen Code, Goose, Kimi CLI, Auggie and the Claude Code / Codex ACP adapters) with its own executable, arguments and environment, and pick the default agent for new chats. Missing CLIs can be installed in one click.
-- **OpenCode as a server**: instead of a process per chat, connect to an `opencode serve` you already run (URL and password), or let Prometheus start one shared server on a fixed port that your own `opencode attach` can join.
+- **OpenCode as a server**: instead of a process per chat, connect to an `opencode serve` you already run (URL and password), or let Bambao start one shared server on a fixed port that your own `opencode attach` can join.
 - **`/goal <objective>`**: the agent keeps working turn after turn until it reports done, gets blocked or runs out of turns (30 by default, `--max N`); pause, resume or clear it from the goal bar. Works with every runtime.
 
 Claude Code, Codex, OpenCode and ACP agents must be installed and signed in on the machine; they are not available in Android local mode (connect to a server instead). See [docs/agent-runtime.md](docs/agent-runtime.md).
@@ -86,12 +97,12 @@ Claude Code, Codex, OpenCode and ACP agents must be installed and signed in on t
 ### Skills and plugins
 
 - **Skills**: `SKILL.md`-compatible. The model loads them on demand based on the description, or you can invoke one manually with `/skill:name`. A built-in `prometheus` skill teaches the model about this app.
-- **Prometheus plugins**: knowledge base (LanceDB vector search), MCP management, memory, todo, Git, automation, voice, terminal, workbench, SSH, Veil, modes, subagents, connectors and more are all delivered as plugins and can be disabled individually.
+- **Bambao plugins**: knowledge base (LanceDB vector search), MCP management, memory, todo, Git, automation, voice, terminal, workbench, SSH, Veil, modes, subagents, connectors and more are all delivered as plugins and can be disabled individually.
 - **PI plugin marketplace**: install community PI extension packages directly.
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/skills.png" alt="Skills" width="900" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/skills.png" alt="Skills" width="900" />
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/plugins.png" alt="Prometheus plugins" width="900" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/en/plugins.png" alt="Bambao plugins" width="900" />
 
 ### Chat experience
 
@@ -110,7 +121,7 @@ Before a request leaves your machine, secrets (keys, phone numbers, connection s
 
 Review changes, stage, commit and sync. **Git review** walks through the agent's edits, and the **branch picker** switches branches in place.
 
-<img src="https://raw.githubusercontent.com/Mouseww/Prometheus/main/docs/images/git.png" alt="Git panel" width="900" />
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/git.png" alt="Git panel" width="900" />
 
 ### SSH and workbench
 
@@ -120,12 +131,12 @@ Review changes, stage, commit and sync. **Git review** walks through the agent's
 
 ### Platforms: one client, many servers
 
-Save several Prometheus servers (this machine, a company server, a home NAS...) and switch between them in one click from Settings or the sidebar, without retyping addresses. Access token or login password are supported (a session token is kept after sign-in; tick "Remember password" when adding a platform to sign in automatically when switching — the password is stored in plain text on this device, on by default, can be unticked), and the list lives on the current device only. Desktop and Android can switch between local mode and remote servers.
+Save several Bambao servers (this machine, a company server, a home NAS...) and switch between them in one click from Settings or the sidebar, without retyping addresses. Access token or login password are supported (a session token is kept after sign-in; tick "Remember password" when adding a platform to sign in automatically when switching — the password is stored in plain text on this device, on by default, can be unticked), and the list lives on the current device only. Desktop and Android can switch between local mode and remote servers.
 
 ### Desktop and Android
 
 - **Desktop**: closing the window can minimize to the tray so sessions keep running; the tray lists running sessions; in-app update checks also update the local server.
-- **Network access**: let LAN devices or a domain (e.g. behind nginx) reach this machine's Prometheus, with password and rate limiting.
+- **Network access**: let LAN devices or a domain (e.g. behind nginx) reach this machine's Bambao, with password and rate limiting.
 - **One-click public address**: no domain, reverse proxy or DDNS needed. In **Settings → Network access** turn on a Cloudflare quick tunnel to get an `https://xxxx.trycloudflare.com` address (cloudflared is downloaded on first use; a login password must be set first; the address is random and changes after a restart; on network failures you are asked to check the network or proxy).
 - **Scan to connect**: the network page shows QR codes for the LAN / public address; tap "Scan" on the phone's connect page to fill in the address (Android asks for camera permission).
 - **Completion notifications**: turn on **Settings → General → Notifications** to get a system notification when a turn finishes (Windows / macOS / Android / browser), optionally only while in the background.
@@ -151,8 +162,8 @@ Save several Prometheus servers (this machine, a company server, a home NAS...) 
 Requirements: Node ≥ 22.19 (24 recommended), pnpm 10. The desktop build additionally needs Rust ≥ 1.77 and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/Mouseww/Prometheus.git
-cd Prometheus
+git clone https://github.com/Mouseww/Bambao.git
+cd Bambao
 pnpm install
 ```
 
@@ -184,7 +195,7 @@ flowchart TB
     Android["Android"]
     Browser["Browser"]
   end
-  subgraph Server["Prometheus Host"]
+  subgraph Server["Bambao Host"]
     WS["HTTP + WebSocket"]
     Core["core: sessions / plugins / UI bridge"]
     GW["gateway"]
@@ -249,17 +260,17 @@ This project is licensed under the [GNU AGPL-3.0](LICENSE):
 
 ## Star History
 
-<a href="https://star-history.com/#Mouseww/Prometheus&Date">
+<a href="https://star-history.com/#Mouseww/Bambao&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Mouseww/Prometheus&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Mouseww/Prometheus&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Mouseww/Prometheus&type=Date" width="720" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Mouseww/Bambao&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Mouseww/Bambao&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=Mouseww/Bambao&type=Date" width="720" />
   </picture>
 </a>
 
 <div align="center">
 
-If Prometheus helps you, a star means a lot to us.
+If Bambao helps you, a star means a lot to us.
 
 **Thanks and kudos to the [LINUX DO](https://linux.do/) community**
 

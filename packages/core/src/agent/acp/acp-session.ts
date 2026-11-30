@@ -1,7 +1,7 @@
 // AcpSession: one agent process speaking the Agent Client Protocol over stdio, behind the runtime-neutral
-// RuntimeSession. Prometheus tools reach the agent as an MCP server (the tool bus, over HTTP or a stdio bridge),
+// RuntimeSession. Bambao tools reach the agent as an MCP server (the tool bus, over HTTP or a stdio bridge),
 // permission requests go through the single PermissionGate, and the agent is kept in its own "ask" mode so that the
-// gate decides by Prometheus' permission mode (docs/agent-runtime.md §4, §6, §12.6).
+// gate decides by Bambao's permission mode (docs/agent-runtime.md §4, §6, §12.6).
 import { userMcpServers } from "../user-mcp.ts";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -73,7 +73,7 @@ export interface AcpSessionOptions {
 const asObject = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const errText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
-/** Where Prometheus keeps the transcript it showed for an ACP chat (agents differ in what they can replay). */
+/** Where Bambao keeps the transcript it showed for an ACP chat (agents differ in what they can replay). */
 export function acpMirrorPath(dataDir: string, id: string): string {
 	return join(dataDir, "sessions", "acp", `${id.replace(/[^A-Za-z0-9_-]/g, "_")}.json`);
 }
@@ -219,7 +219,7 @@ export class AcpSession implements RuntimeSession {
 	private route(choice: GatewayChoice | undefined): { gatewayId: string; format: GatewayFormat; model: string; adapter: NonNullable<ReturnType<typeof acpGatewayAdapter>> } | undefined {
 		if (choice?.mode !== "prometheus") return undefined;
 		const adapter = acpGatewayAdapter(this.spec.command);
-		if (!adapter) throw new Error(`${this.spec.name} cannot use a Prometheus gateway; pick one of its own models`);
+		if (!adapter) throw new Error(`${this.spec.name} cannot use a Bambao gateway; pick one of its own models`);
 		const gateway = this.services.gateway(choice.gatewayId);
 		if (!gateway) throw new AppError("gatewayNotFound", { id: choice.gatewayId } as never);
 		const format = pickGatewayFormat(gateway, adapter.formats);
@@ -280,7 +280,7 @@ export class AcpSession implements RuntimeSession {
 		this.staticSent = false;
 		try {
 			conn.start();
-			const init = await conn.request("initialize", { protocolVersion: PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "prometheus", title: "Prometheus", version: "1" } }, 90_000);
+			const init = await conn.request("initialize", { protocolVersion: PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "prometheus", title: "Bambao", version: "1" } }, 90_000);
 			this.agentCaps = asObject(init?.agentCapabilities);
 			await this.openSession(await this.mcpServers());
 		} catch (err) {
@@ -358,7 +358,7 @@ export class AcpSession implements RuntimeSession {
 		}
 		const modes = asObject(result.modes);
 		const modeIds: string[] = (Array.isArray(modes.availableModes) ? modes.availableModes : []).map((m: any) => String(m?.id ?? ""));
-		// Prometheus' gate decides; the agent must ask for everything, which is what its "default" mode does.
+		// Bambao's gate decides; the agent must ask for everything, which is what its "default" mode does.
 		if (modeIds.includes("default") && modes.currentModeId !== "default") {
 			await this.conn!.request("session/set_mode", { sessionId: this.nativeSessionId, modeId: "default" }, 30_000).catch((err) => this.services.log.warn(`[acp ${this.id}] set_mode: ${errText(err)}`));
 		}
@@ -706,7 +706,7 @@ export class AcpSession implements RuntimeSession {
 	}
 }
 
-/** Removes the transcript Prometheus kept for an ACP chat. */
+/** Removes the transcript Bambao kept for an ACP chat. */
 export async function deleteAcpMirror(dataDir: string, id: string): Promise<void> {
 	await rm(acpMirrorPath(dataDir, id), { force: true });
 }

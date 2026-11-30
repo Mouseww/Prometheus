@@ -1,5 +1,5 @@
 // CodexSession: one `codex app-server` process and one thread behind the runtime-neutral RuntimeSession.
-// Model traffic goes through the gateway relay, Prometheus tools through the tool bus (as an MCP server),
+// Model traffic goes through the gateway relay, Bambao tools through the tool bus (as an MCP server),
 // approvals through the single PermissionGate (docs/agent-runtime.md §4, §6, §7, §12.2).
 import { userMcpServers } from "../user-mcp.ts";
 import { copyFile, readFile } from "node:fs/promises";
@@ -194,7 +194,7 @@ export class CodexSession implements RuntimeSession {
 				`check_for_update_on_startup = false`,
 				``,
 				`[model_providers.prometheus]`,
-				`name = "Prometheus"`,
+				`name = "Bambao"`,
 				`base_url = ${tomlString(`${this.grant?.baseUrl}/v1`)}`,
 				`env_key = "PROMETHEUS_GW_TOKEN"`,
 				`wire_api = "responses"`,
@@ -254,7 +254,7 @@ export class CodexSession implements RuntimeSession {
 
 	/**
 	 * Every non-trivial action reaches the gate: Codex asks for anything it does not consider safe ("untrusted"),
-	 * and the gate decides by Prometheus' permission mode. Only the modes that allow everything skip the questions.
+	 * and the gate decides by Bambao's permission mode. Only the modes that allow everything skip the questions.
 	 */
 	private policy(): { approval: "untrusted" | "never"; sandbox: Sandbox } {
 		const mode = this.gate.mode;

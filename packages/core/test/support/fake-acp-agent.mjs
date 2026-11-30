@@ -1,5 +1,5 @@
 // A scripted ACP agent for tests: JSON-RPC 2.0 over stdio, driven by keywords in the prompt.
-// FAKE_ACP_HTTP=0 makes it announce stdio-only MCP support (then it reaches the tool bus through Prometheus' bridge).
+// FAKE_ACP_HTTP=0 makes it announce stdio-only MCP support (then it reaches the tool bus through Bambao's bridge).
 import { spawn } from "node:child_process";
 
 const httpMcp = process.env.FAKE_ACP_HTTP !== "0";
@@ -22,7 +22,7 @@ const request = (method, params) =>
 const update = (sessionId, u) => send({ method: "session/update", params: { sessionId, update: u } });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Calls a tool of the Prometheus MCP server the client gave us (HTTP, or the stdio bridge). */
+/** Calls a tool of the Bambao MCP server the client gave us (HTTP, or the stdio bridge). */
 async function callTool(server, name, args) {
 	const body = { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } };
 	if (server.type === "http") {

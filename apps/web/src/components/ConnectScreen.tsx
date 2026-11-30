@@ -6,7 +6,7 @@ import { isTauri, localSupported, parseSetupNeeded, passwordLogin, forgetServer,
 import type { BackendTarget } from "../lib/client.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import { Button, Field, Flame, Input } from "./ui.tsx";
+import { Button, Field, BrandMark, Input } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -14,9 +14,9 @@ const M = defineMessages({
 		badQr: "二维码不是有效的服务器地址",
 		subtitle: "选择运行方式",
 		local: "本机模式",
-		localDesc: "在这台设备上自动启动 Prometheus 服务，数据保存在本地",
+		localDesc: "在这台设备上自动启动 Bambao 服务，数据保存在本地",
 		remote: "连接服务器",
-		remoteDesc: "连接到已部署的 Prometheus 服务器",
+		remoteDesc: "连接到已部署的 Bambao 服务器",
 		starting: "正在启动本机服务…首次启动可能需要数十秒",
 		startFailed: "本机服务启动失败：{e}",
 		unauthorized: "访问令牌无效或缺失",
@@ -24,7 +24,7 @@ const M = defineMessages({
 		token: "访问令牌",
 		tokenHint: "服务器端 PROMETHEUS_TOKEN 的值；仅本机访问时可留空",
 		loginPassword: "登录密码",
-		loginHint: "在运行 Prometheus 的电脑上「设置 → 网络访问」里设置的密码；留空则按访问令牌连接",
+		loginHint: "在运行 Bambao 的电脑上「设置 → 网络访问」里设置的密码；留空则按访问令牌连接",
 		needPassword: "这台服务器需要登录密码",
 		signingIn: "正在登录…",
 		badUrl: "服务器地址不合法",
@@ -37,9 +37,9 @@ const M = defineMessages({
 		badQr: "That QR code is not a valid server address",
 		subtitle: "Choose how to run",
 		local: "Local mode",
-		localDesc: "Start a Prometheus server on this device automatically; data stays local",
+		localDesc: "Start a Bambao server on this device automatically; data stays local",
 		remote: "Connect to server",
-		remoteDesc: "Connect to a deployed Prometheus server",
+		remoteDesc: "Connect to a deployed Bambao server",
 		starting: "Starting the local server… first launch may take a while",
 		startFailed: "Local server failed to start: {e}",
 		unauthorized: "Access token is invalid or missing",
@@ -47,7 +47,7 @@ const M = defineMessages({
 		token: "Access token",
 		tokenHint: "Value of PROMETHEUS_TOKEN on the server; may be empty for loopback-only servers",
 		loginPassword: "Login password",
-		loginHint: "The password set under Settings → Network access on the computer running Prometheus. Leave empty to connect with an access token instead",
+		loginHint: "The password set under Settings → Network access on the computer running Bambao. Leave empty to connect with an access token instead",
 		needPassword: "This server needs a login password",
 		signingIn: "Signing in…",
 		badUrl: "Invalid server URL",
@@ -153,9 +153,9 @@ export function ConnectScreen({ unauthorized, error, onConnect, onSetup, wantsPa
 		<div className="forge-bg flex h-full overflow-y-auto p-5 md:p-6">
 			<div className="m-auto w-full max-w-md animate-rise space-y-6">
 				<div className="flex items-center gap-3">
-					<Flame className="size-11" />
+					<BrandMark className="size-11" />
 					<div>
-						<h1 className="font-display text-3xl font-semibold tracking-tight">Prometheus</h1>
+						<h1 className="font-display text-3xl font-semibold tracking-tight">Bambao</h1>
 						<p className="text-sm text-ink-400">{isTauri() ? t("subtitle") : t("webSubtitle")}</p>
 					</div>
 				</div>

@@ -1,4 +1,4 @@
-// UI smoke test: starts a Prometheus server with the built web app, opens it in a (separate) headless browser
+// UI smoke test: starts a Bambao server with the built web app, opens it in a (separate) headless browser
 // driven by this plugin's own core, opens the built-in browser panel and saves screenshots.
 // Usage: node plugins/browser/test/ui-smoke.ts <outDir>   (needs apps/web/dist: pnpm --filter @prometheus/web build)
 import { spawn } from "node:child_process";

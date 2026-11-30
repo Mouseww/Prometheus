@@ -2,7 +2,7 @@
  * Placeholder ↔ plaintext store.
  *
  * veil keys the store by a hashed credential so two different API keys never share placeholders.
- * Prometheus is a single-user app whose requests all carry the user's own credentials, so this
+ * Bambao is a single-user app whose requests all carry the user's own credentials, so this
  * store keys purely on the plaintext: the same secret always yields the same placeholder, no
  * matter which gateway, model or session it appears in.
  *

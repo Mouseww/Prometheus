@@ -1,4 +1,4 @@
-// Translates Codex app-server notifications into Prometheus wire events and ChatMessages.
+// Translates Codex app-server notifications into Bambao wire events and ChatMessages.
 // Codex reports whole items (message, reasoning, command, file change, MCP call, ...); each becomes one assistant
 // message so tool calls and results line up the way the existing renderers expect (docs §3, §4.3, §4.4).
 import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@prometheus/protocol";
@@ -41,7 +41,7 @@ export class CodexMapper {
 	private turnOpen = false;
 	private readonly items = new Map<string, Live>();
 	private readonly ended = new Set<string>();
-	/** Prometheus MCP calls seen from Codex but not yet bound to a bus call, and the reverse. */
+	/** Bambao MCP calls seen from Codex but not yet bound to a bus call, and the reverse. */
 	private pendingMcp: { id: string; tool: string; key: string }[] = [];
 	private waitingBus: { busId: string; tool: string; key: string }[] = [];
 	private readonly busToItem = new Map<string, string>();

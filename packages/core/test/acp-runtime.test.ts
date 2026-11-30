@@ -1,5 +1,5 @@
 // ACP runtime against a scripted agent (test/support/fake-acp-agent.mjs): handshake, streaming, tool calls,
-// the single permission gate, Prometheus tools over the bus (HTTP and the stdio bridge), queueing, abort, resume.
+// the single permission gate, Bambao tools over the bus (HTTP and the stdio bridge), queueing, abort, resume.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -96,7 +96,7 @@ afterAll(async () => {
 });
 
 describe("ACP mapping helpers", () => {
-	it("normalizes the agent's tool kinds to the tools Prometheus renders", () => {
+	it("normalizes the agent's tool kinds to the tools Bambao renders", () => {
 		expect(canonicalAcpTool({ toolCallId: "1", kind: "execute", title: "ls", rawInput: { command: "ls -la" } })).toEqual({ name: "bash", args: { command: "ls -la" } });
 		expect(canonicalAcpTool({ toolCallId: "1", kind: "read", locations: [{ path: "/a.ts" }] }).args.path).toBe("/a.ts");
 		expect(canonicalAcpTool({ toolCallId: "1", kind: "edit", content: [{ type: "diff", path: "/a", oldText: "x", newText: "y" }] })).toEqual({ name: "edit", args: { path: "/a", edits: [{ oldText: "x", newText: "y" }] } });
@@ -105,7 +105,7 @@ describe("ACP mapping helpers", () => {
 		expect(canonicalAcpTool({ toolCallId: "1", kind: "search", rawInput: { pattern: "foo" } }).name).toBe("grep");
 	});
 
-	it("drops the context Prometheus sent beside a prompt", () => {
+	it("drops the context Bambao sent beside a prompt", () => {
 		expect(stripHidden("<prometheus-context>\nsecret\n</prometheus-context>\n\nhello")).toBe("hello");
 		expect(stripHidden("<previous_conversation>\nold\n</previous_conversation>\nhi")).toBe("hi");
 	});
@@ -184,7 +184,7 @@ describe("ACP runtime with a scripted agent", { timeout: 60_000 }, () => {
 	});
 
 	for (const http of [true, false]) {
-		it(`a Prometheus tool round-trips through the bus (${http ? "HTTP" : "stdio bridge"}) without a second permission prompt`, async () => {
+		it(`a Bambao tool round-trips through the bus (${http ? "HTTP" : "stdio bridge"}) without a second permission prompt`, async () => {
 			asked.length = 0;
 			const h = await open(runtime({ FAKE_ACP_HTTP: http ? "1" : "0" }), "default", "allow");
 			await h.session.prompt({ text: "use tool" }, "send");
@@ -242,7 +242,7 @@ describe("ACP runtime with a scripted agent", { timeout: 60_000 }, () => {
 		await h.session.dispose();
 	});
 
-	it("resumes a closed chat with the transcript Prometheus kept", async () => {
+	it("resumes a closed chat with the transcript Bambao kept", async () => {
 		const rt = runtime();
 		const h = await open(rt);
 		await h.session.prompt({ text: "hello" }, "send");
@@ -254,7 +254,7 @@ describe("ACP runtime with a scripted agent", { timeout: 60_000 }, () => {
 		expect(resumed.messages().map((m) => m.role)).toEqual(["user", "assistant", "assistant"]);
 		expect(resumed.nativeId).toBe(ref.nativeId);
 		await resumed.dispose();
-		// without Prometheus' copy, the agent's own replay is used (and the hidden context stays hidden)
+		// without Bambao's copy, the agent's own replay is used (and the hidden context stays hidden)
 		await rm(acpMirrorPath(root, ref.id), { force: true });
 		const replayed = await rt.resume({ ...ref, cwd }, { permission: new PermissionGate(), ui: new UIBridge({ request: () => {}, resolved: () => {} }) });
 		const text = JSON.stringify(replayed.messages());

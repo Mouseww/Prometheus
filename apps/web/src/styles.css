@@ -16,7 +16,7 @@
 html[data-chat-resizing] .chat-col { transition: none; }
 html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 
-/* Brand tokens: fork these to re-skin Prometheus. */
+/* Brand tokens: fork these to re-skin Bambao. */
 @theme {
 	/* Apple / OpenAI language: the system UI font everywhere (no webfont), SF Mono-style code. */
 	--font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -431,8 +431,8 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	background-color: var(--color-ink-850);
 }
 
-/* Title-bar flame: brighter while the agent works, one flare when a turn ends. */
-.brand-flame::before {
+/* Title-bar mark: glows while the agent works, one pop when a turn ends. */
+.brand-mark::before {
 	content: "";
 	position: absolute;
 	inset: -6px;
@@ -441,10 +441,9 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	opacity: 0;
 	transition: opacity 0.4s;
 }
-.brand-flame.is-live::before { opacity: 0.7; animation: halo 1.6s ease-in-out infinite; }
-.brand-flame.is-live svg path { animation-duration: 1.1s; }
-.brand-flame.is-flare svg { animation: flare 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.brand-flame.is-flare::before { animation: flare-glow 1.1s ease-out; }
+.brand-mark.is-live::before { opacity: 0.7; animation: halo 1.6s ease-in-out infinite; }
+.brand-mark.is-flare svg { animation: flare 0.9s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.brand-mark.is-flare::before { animation: flare-glow 1.1s ease-out; }
 @keyframes flare {
 	0% { transform: none; }
 	30% { transform: scale(1.35) translateY(-1px); filter: brightness(1.3) drop-shadow(0 0 6px rgb(var(--glow) / 0.9)); }

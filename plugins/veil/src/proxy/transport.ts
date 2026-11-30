@@ -1,6 +1,6 @@
 /**
  * Outbound proxy plumbing built on `node:http` / `node:https`, with no third-party dependency
- * (a Prometheus plugin may only import Node built-ins).
+ * (a Bambao plugin may only import Node built-ins).
  *
  * Two shapes are needed:
  *  - `http-proxy`: a plain `CONNECT` tunnel to the proxy, then TLS to the origin.

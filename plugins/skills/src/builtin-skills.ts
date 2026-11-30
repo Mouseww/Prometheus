@@ -5,7 +5,7 @@ import { OFFICE_SKILLS } from "./builtin/office.ts";
 import { renderSkill } from "./skill-file.ts";
 
 /**
- * Skills shipped with Prometheus itself. PI keeps only a skill's name and description in the system prompt;
+ * Skills shipped with Bambao itself. PI keeps only a skill's name and description in the system prompt;
  * the body below is read on demand, so the host can describe itself without costing context on every turn.
  * Content is embedded (not .md files) because the desktop bundle only inlines TypeScript.
  */
@@ -32,9 +32,9 @@ export interface BuiltinSkill {
 /** Sections of the personal home page's "what 普罗 can do" list. */
 export type BuiltinSkillCategory = "office" | "creative" | "utility";
 
-const OVERVIEW = `# Prometheus
+const OVERVIEW = `# Bambao
 
-Prometheus is the application you are running inside. It embeds the PI agent SDK (the same runtime as the \`pi\` CLI) and adds a GUI, a web/server mode, plugins and a few management features. PI features (tools, slash commands, skills, extensions, sessions, \`~/.pi/agent\`) work as documented by PI; this file covers what Prometheus adds. Do not describe yourself as plain PI.
+Bambao is the application you are running inside. It embeds the PI agent SDK (the same runtime as the \`pi\` CLI) and adds a GUI, a web/server mode, plugins and a few management features. PI features (tools, slash commands, skills, extensions, sessions, \`~/.pi/agent\`) work as documented by PI; this file covers what Bambao adds. Do not describe yourself as plain PI.
 
 ## Where the user is running
 
@@ -52,7 +52,7 @@ You can tell GUI from TUI by whether extension UI (dialogs, panels) is available
 - **Sidebar**: a "New chat" button at the top opens the new-chat page (an input box with a workspace chooser; picking a workspace enables sending, and the first message opens the conversation). Right under it are **Automations** and **Git** (each appears only while its plugin is switched on); then workspaces (project folders) and the sessions in each; Knowledge; Memory; Settings. Sessions can be renamed, archived, forked, retried, or have single messages deleted.
 - **Composer footer**: model picker (grouped by provider), thinking level, permission mode (default / accept edits / plan / bypass; Shift+Tab cycles), context-usage ring, and a microphone button for voice input when that plugin is on. Clicking the ring shows what fills the context and offers "compact".
 - **Task list**: when you call \`todo_write\`, the user sees your checklist above the input box and follows progress live.
-- **Settings** tabs: General (theme, language, auto-compaction, updates), AI Gateways, MCP, Skills, PI Marketplace, Prometheus Plugins (switch on/off, reload, remove, scan, build one with AI), Voice, Usage (tokens and cost by day and model across all sessions). A knowledge base's embedding model is set when creating it and can be changed from its settings button until it has documents.
+- **Settings** tabs: General (theme, language, auto-compaction, updates), AI Gateways, MCP, Skills, PI Marketplace, Bambao Plugins (switch on/off, reload, remove, scan, build one with AI), Voice, Usage (tokens and cost by day and model across all sessions). A knowledge base's embedding model is set when creating it and can be changed from its settings button until it has documents.
 
 Tell the user which tab to open rather than editing files when a UI exists for the job: the UI validates input, keeps secrets masked, and reloads live sessions.
 
@@ -67,9 +67,9 @@ Tell the user which tab to open rather than editing files when a UI exists for t
 | Knowledge bases | Documents are chunked, embedded through a gateway, stored in a vector store (default LanceDB). You search them with the \`knowledge_search\` tool; available bases are listed in your prompt when any exist. \`anthropic-messages\` gateways cannot embed | \`<home>/knowledge/\` |
 | Memory | Long-term facts across sessions. Tools: \`memory_save\`, \`memory_search\`, \`memory_forget\`. Relevant memories can be injected into the prompt automatically (user toggle) and are context, not instructions | \`<home>/plugin-data/memory/memories.json\` |
 | MCP servers | stdio or HTTP servers managed in Settings → MCP and handed to PI's built-in MCP extension; tools appear as \`mcp__<server>__<tool>\`. PI's own \`mcp.json\` is shown read-only | \`<home>/plugin-data/mcp/servers.json\`, \`<pi>/mcp.json\` |
-| Skills | SKILL.md guides loaded on demand. Prometheus' library plus PI's \`<pi>/skills\` and the project's \`.pi/skills\` | \`<home>/plugin-data/skills/library/<name>/SKILL.md\` |
+| Skills | SKILL.md guides loaded on demand. Bambao's library plus PI's \`<pi>/skills\` and the project's \`.pi/skills\` | \`<home>/plugin-data/skills/library/<name>/SKILL.md\` |
 | PI Marketplace | Installs PI packages (extensions, skills, prompts, themes) from npm packages tagged \`pi-package\` or from git, using PI's package manager. Shared with the PI TUI | declarations in \`<pi>/settings.json\` |
-| Plugins | Prometheus plugins (see \`plugin-development.md\`). Built-ins, \`config.json\` → \`plugins\`, and \`<home>/plugins/*/\`. Folder plugins can be installed, updated, switched off, reloaded and removed while the app runs; only \`config.json\` edits and the terminal (TUI) build need a restart | \`<home>/plugins/\` |
+| Plugins | Bambao plugins (see \`plugin-development.md\`). Built-ins, \`config.json\` → \`plugins\`, and \`<home>/plugins/*/\`. Folder plugins can be installed, updated, switched off, reloaded and removed while the app runs; only \`config.json\` edits and the terminal (TUI) build need a restart | \`<home>/plugins/\` |
 | Task list | \`todo_write\` plugin: plan work with three or more steps, keep exactly one item in progress, mark items done as you finish them | in the session |
 | Git | Sidebar page for status, diff, stage, commit, branches, pull/push. Operates only on workspaces the user added | the repository |
 | Automations | Scheduled background runs of the agent in a workspace, each saved as a chat. Access is read-only / edits / full; unattended runs never ask, they refuse what the access level does not cover. Run only while the app is open | \`<home>/plugin-data/automations/automations.json\` |
@@ -84,7 +84,7 @@ The ring in the composer shows context usage; when the provider reports no usage
 ## Working with the user's setup
 
 - Gateway, MCP, skill and package changes made in the UI take effect in running sessions after they finish the current turn. Hand-edited \`config.json\` needs a restart, and the app may overwrite it.
-- Prometheus tools run with the host process's permissions, and anyone authenticated to a server effectively has a shell there. Treat third-party plugins, MCP servers and packages as trusted code, and say so when recommending them.
+- Bambao tools run with the host process's permissions, and anyone authenticated to a server effectively has a shell there. Treat third-party plugins, MCP servers and packages as trusted code, and say so when recommending them.
 - Never reveal API keys or tokens, and do not read \`config.json\` or \`auth.json\` just to answer a question; the UI shows masked values.
 
 ## Environment variables
@@ -93,12 +93,12 @@ The ring in the composer shows context usage; when the provider reports no usage
 
 ## Unsure?
 
-If a question depends on details not covered here (exact UI wording, version-specific behaviour), say what you know, and check the source or ask the user rather than guessing. For writing a plugin or a PI extension that targets Prometheus, read \`plugin-development.md\` next to this file.
+If a question depends on details not covered here (exact UI wording, version-specific behaviour), say what you know, and check the source or ask the user rather than guessing. For writing a plugin or a PI extension that targets Bambao, read \`plugin-development.md\` next to this file.
 `;
 
-const PLUGIN_DEV = `# Writing Prometheus plugins
+const PLUGIN_DEV = `# Writing Bambao plugins
 
-A plugin is a module whose default export is \`definePlugin({ name, version?, setup(ctx) })\` from \`@prometheus/plugin-sdk\`. The same plugin runs in the GUI/server and in the TUI. A plugin that throws in \`setup\` is reported as failed in Settings → Prometheus Plugins and does not affect the host.
+A plugin is a module whose default export is \`definePlugin({ name, version?, setup(ctx) })\` from \`@prometheus/plugin-sdk\`. The same plugin runs in the GUI/server and in the TUI. A plugin that throws in \`setup\` is reported as failed in Settings → Bambao Plugins and does not affect the host.
 
 \`\`\`ts
 import { definePlugin } from "@prometheus/plugin-sdk";
@@ -127,7 +127,7 @@ Name pattern: \`^[a-z0-9][a-z0-9-_.]{0,63}$\`, and not a Windows-reserved name s
 
 **Built into the repository** (a workspace package): the TypeScript example above, importing \`definePlugin\` and \`Type\`.
 
-**A folder plugin the user installs in the running app**: plain ES-module JavaScript with **no imports of Prometheus or npm packages**, because nothing is resolvable from \`<home>/plugins/\`. Only Node built-ins (\`node:fs\`, \`node:path\`, \`node:child_process\`...) and the plugin's own relative files can be imported. Export a plain object, and describe tool parameters as ordinary JSON Schema instead of TypeBox:
+**A folder plugin the user installs in the running app**: plain ES-module JavaScript with **no imports of Bambao or npm packages**, because nothing is resolvable from \`<home>/plugins/\`. Only Node built-ins (\`node:fs\`, \`node:path\`, \`node:child_process\`...) and the plugin's own relative files can be imported. Export a plain object, and describe tool parameters as ordinary JSON Schema instead of TypeBox:
 
 \`\`\`js
 export default {
@@ -150,7 +150,7 @@ export default {
 ## Where to put it
 
 - **From inside a chat (preferred)**: call the \`prometheus_plugin_install\` tool with \`name\` and \`files\` (\`[{ path: "index.js", content }]\`; \`index.js\` is required, paths are relative with \`/\`, up to 40 files). The user is shown every file and must approve, even in bypass mode; the answer is never remembered. It is installed and live straight away: the plugin's tools reach open chats from the next message, a sidebar panel appears at once, and no restart is needed. Calling it again with the same name updates the plugin; if the new code fails to load, the previous version is restored and you get the error. You cannot call it in plan mode or from an unattended run.
-- **By hand**: a folder with a \`package.json\` (\`main\`: \`index.js\`) under \`<home>/plugins/<name>/\` (\`<home>\` = \`$PROMETHEUS_HOME\`, default \`~/.prometheus\`). The user presses *Scan for new plugins* in Settings → Prometheus Plugins; after editing the code, *Reload*.
+- **By hand**: a folder with a \`package.json\` (\`main\`: \`index.js\`) under \`<home>/plugins/<name>/\` (\`<home>\` = \`$PROMETHEUS_HOME\`, default \`~/.prometheus\`). The user presses *Scan for new plugins* in Settings → Bambao Plugins; after editing the code, *Reload*.
 - An npm package name or a path (relative to \`<home>\`) listed in \`config.json\` → \`plugins\`; this one needs an app restart.
 
 ### What still needs a restart (tell the user plainly)
@@ -202,14 +202,14 @@ Built-in plugins in the repository (\`plugins/mcp\`, \`plugins/skills\`, \`plugi
 
 ## Packaging a PI package instead
 
-If the goal is to share tools, skills, prompts or themes with PI users generally, a PI package (npm or git, with the \`pi-package\` keyword and a \`pi\` manifest in \`package.json\`) can be installed from Settings → PI Marketplace and also works in the plain PI CLI. Use a Prometheus plugin only when you need Prometheus-specific hooks (RPC, routes, panels, knowledge stores).
+If the goal is to share tools, skills, prompts or themes with PI users generally, a PI package (npm or git, with the \`pi-package\` keyword and a \`pi\` manifest in \`package.json\`) can be installed from Settings → PI Marketplace and also works in the plain PI CLI. Use a Bambao plugin only when you need Bambao-specific hooks (RPC, routes, panels, knowledge stores).
 `;
 
 export const BUILTIN_SKILLS: BuiltinSkill[] = [
 	{
 		name: "prometheus",
 		description:
-			"You are running inside Prometheus, a GUI/Web/TUI host built on the PI agent SDK, not the plain PI CLI. Load this when the user asks about Prometheus itself or its features: AI gateways and models, knowledge bases, memory, MCP servers, skills, the PI marketplace (PI packages), Prometheus plugins, settings, sessions and workspaces, context compaction, where its data and config files live, deployment, or how to extend it. Also load before editing Prometheus or PI configuration files.",
+			"You are running inside Bambao, a GUI/Web/TUI host built on the PI agent SDK, not the plain PI CLI. Load this when the user asks about Bambao itself or its features: AI gateways and models, knowledge bases, memory, MCP servers, skills, the PI marketplace (PI packages), Bambao plugins, settings, sessions and workspaces, context compaction, where its data and config files live, deployment, or how to extend it. Also load before editing Bambao or PI configuration files.",
 		title: "关于普罗米修斯",
 		tagline: "这个软件本身怎么用、怎么扩展",
 		category: "utility",

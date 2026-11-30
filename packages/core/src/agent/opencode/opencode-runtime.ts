@@ -1,5 +1,5 @@
 // OpenCodeRuntime: opencode through `opencode serve` (docs/agent-runtime.md §12.3).
-// Its own login and configuration (`opencode auth login`, opencode.json) work as they are; a Prometheus gateway is
+// Its own login and configuration (`opencode auth login`, opencode.json) work as they are; a Bambao gateway is
 // offered to it as a custom provider behind the local relay.
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -22,7 +22,7 @@ export class OpenCodeRuntime implements AgentRuntime {
 	private readonly env: () => Record<string, string>;
 	private readonly serverConfig: () => AgentServer | undefined;
 	private nativeModels: { at: number; key: string; models: ModelInfo[] } | undefined;
-	/** The server Prometheus started on a fixed port and shares between this agent's chats (server mode). */
+	/** The server Bambao started on a fixed port and shares between this agent's chats (server mode). */
 	private shared: { key: string; server?: OpenCodeServer; ready: Promise<OpenCodeEndpoint> } | undefined;
 
 	constructor(
@@ -108,7 +108,7 @@ export class OpenCodeRuntime implements AgentRuntime {
 
 	private async cli(args: string[], timeout = 15_000): Promise<string> {
 		const env = { ...process.env, ...this.env() };
-		// The agent's PATH (Prometheus-installed CLIs first), so an updated copy wins over an older one.
+		// The agent's PATH (Bambao-installed CLIs first), so an updated copy wins over an older one.
 		const { command, args: base, shell } = resolveOpenCodeCommand(this.executable(), { env });
 		const { stdout } = await run(command, [...base, ...args], { shell, timeout, windowsHide: true, env });
 		return stdout;
@@ -232,7 +232,7 @@ export class OpenCodeRuntime implements AgentRuntime {
 		return session;
 	}
 
-	/** Prometheus' own session index lists opencode sessions: they are stored per project in opencode's database. */
+	/** Bambao's own session index lists opencode sessions: they are stored per project in opencode's database. */
 	async listNative(): Promise<NativeSessionInfo[]> {
 		return [];
 	}

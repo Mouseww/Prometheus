@@ -1,4 +1,4 @@
-// Agent CLI updates through the host, against the real npm registry: an older OpenCode installed by Prometheus is
+// Agent CLI updates through the host, against the real npm registry: an older OpenCode installed by Bambao is
 // reported as outdated, `agent.install` upgrades it, and the runtime then runs the new copy.
 // Downloads packages, so it only runs with PROMETHEUS_TEST_UPDATES=1.
 import { execFileSync } from "node:child_process";
@@ -71,7 +71,7 @@ describe.skipIf(!enabled)("agent CLI updates", { timeout: 600_000 }, () => {
 			await host.call("agent.install", { agent: "codex" });
 			const [after] = await host.call("agent.checkUpdates", { id: "codex" });
 			expect(after).toMatchObject({ source: "path", current: before!.latest, updateAvailable: false });
-			// Nothing was added to Prometheus' own folder.
+			// Nothing was added to Bambao's own folder.
 			expect(npmPrefixOf("codex", join(agentInstallPrefix(join(root, "data")), "node_modules", "@openai", "codex", "package.json"))).toBeUndefined();
 		} finally {
 			process.env.PATH = saved;

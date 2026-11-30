@@ -74,7 +74,7 @@ async function runPostgres(url: string, sql: string, params: unknown[], readOnly
 		const name = "pg";
 		mod = (await import(name)) as typeof mod;
 	} catch {
-		throw new Error("使用 PostgreSQL 需要先安装驱动：在 Prometheus 目录执行 `pnpm add pg`");
+		throw new Error("使用 PostgreSQL 需要先安装驱动：在 Bambao 目录执行 `pnpm add pg`");
 	}
 	const client = new mod.Client({ connectionString: url, statement_timeout: 30_000 });
 	// Closing the socket aborts the running statement; the server rolls back the open transaction.

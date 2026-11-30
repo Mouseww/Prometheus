@@ -1,10 +1,10 @@
 /**
- * The ignition splash lives in index.html so it paints before the bundle loads. The app calls
+ * The launch animation lives in index.html so it paints before the bundle loads. The app calls
  * `dismissSplash()` once it has something to show; the splash then plays out its minimum length
- * (so the ignition never cuts off mid-flame) and hands over with the app rising in underneath.
+ * (so the panda never stops halfway up) and hands over with the app rising in underneath.
  */
 
-/** Long enough for the flame to light and the wordmark to settle. */
+/** Long enough for the panda to rise, blink and the wordmark to settle. */
 const MIN_MS = 1500;
 const OUT_MS = 520;
 

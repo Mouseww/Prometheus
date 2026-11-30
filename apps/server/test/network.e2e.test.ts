@@ -213,7 +213,7 @@ describe("network access (end to end)", () => {
 		expect(isConn(viaProxy)).toBe(true);
 		if (isConn(viaProxy)) viaProxy.ws.close();
 		const crossSite = await connect(LAN, { host: "agent.example.com", origin: "https://evil.example.com" });
-		// A share guest's own Prometheus runs at its own origin, so the socket opens; but from a foreign origin only a
+		// A share guest's own Bambao runs at its own origin, so the socket opens; but from a foreign origin only a
 		// share token can sign in. The owner's password and session token are refused there.
 		expect(isConn(crossSite)).toBe(true);
 		if (isConn(crossSite)) {

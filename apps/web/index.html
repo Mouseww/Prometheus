@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b1b1d" />
+    <meta name="theme-color" content="#141416" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Prometheus</title>
+    <title>Bambao</title>
     <script>
       // Shows startup errors on screen: in an old WebView a script failure otherwise leaves only the dark window background.
       (function () {
@@ -15,7 +15,7 @@
           shown = true;
           var d = document.createElement("pre");
           d.style.cssText = "position:fixed;inset:0;margin:0;padding:24px;overflow:auto;white-space:pre-wrap;background:#1b1b1d;color:#f2c9a0;font:13px/1.5 ui-monospace,Menlo,monospace;z-index:99999";
-          d.textContent = ["Prometheus failed to start", msg, navigator.userAgent].join(String.fromCharCode(10, 10));
+          d.textContent = ["Bambao failed to start", msg, navigator.userAgent].join(String.fromCharCode(10, 10));
           (document.body || document.documentElement).appendChild(d);
         }
         // The stylesheet is wrapped in cascade layers (Safari 15.4+); without them every style is dropped and the UI is unusable.
@@ -23,7 +23,7 @@
           if (typeof CSSLayerBlockRule !== "undefined") return;
           var d = document.createElement("div");
           d.style.cssText = "position:fixed;left:0;right:0;top:0;padding:16px 20px;background:#7a2e0e;color:#fff;font:14px/1.5 -apple-system,Helvetica,sans-serif;z-index:99999";
-          d.textContent = "This system's web engine is too old to display Prometheus correctly (needs Safari 15.4 or newer). On macOS 10.15 open Apple menu > About This Mac > Software Update and install the latest Safari update, then restart Prometheus. Engine: " + navigator.userAgent;
+          d.textContent = "This system's web engine is too old to display Bambao correctly (needs Safari 15.4 or newer). On macOS 10.15 open Apple menu > About This Mac > Software Update and install the latest Safari update, then restart Bambao. Engine: " + navigator.userAgent;
           document.body.appendChild(d);
         });
         window.addEventListener("error", function (e) { show((e.message || "error") + (e.filename ? String.fromCharCode(10) + e.filename + ":" + e.lineno + ":" + e.colno : "")); });
@@ -34,80 +34,78 @@
     <style>
       /* Dark from the very first frame, before any stylesheet arrives. */
       html, body { background: #1b1b1d; }
-      /* Ignition splash: plain HTML/CSS so it paints before the bundle loads; lib/splash.ts plays it out. */
-      #splash { --sp-a: #e0420f; --sp-b: #ff5a1f; --sp-c: #ffa055; --sp-d: #ffc061; --sp-bg: #1b1b1d; --sp-fg: #f3f3f5; --sp-glow: 255 90 31;
+      /* Launch animation: plain HTML/CSS so it paints before the bundle loads; lib/splash.ts plays it out.
+         The panda rises into its tile, twitches its ears and blinks; --sp-glow follows the saved skin. */
+      #splash { --sp-bg: #141416; --sp-fg: #f3f3f5; --sp-glow: 63 214 138;
         position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; overflow: hidden;
-        background: radial-gradient(600px 380px at 50% 58%, rgb(var(--sp-glow) / 0.16), transparent 70%), var(--sp-bg);
+        background: radial-gradient(560px 360px at 50% 48%, rgb(var(--sp-glow) / 0.10), transparent 70%), var(--sp-bg);
         transition: opacity 0.52s ease, visibility 0.52s; }
       #splash.sp-out { opacity: 0; visibility: hidden; pointer-events: none; }
-      #splash .sp-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px;
+      #splash .sp-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 26px;
         transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1), filter 0.52s; }
-      #splash.sp-out .sp-stage { transform: scale(1.12) translateY(-6px); filter: blur(6px); }
-      #splash .sp-mark { position: relative; width: 104px; height: 104px; }
-      #splash .sp-halo { position: absolute; inset: -60%; border-radius: 50%;
-        background: radial-gradient(circle, rgb(var(--sp-glow) / 0.42), rgb(var(--sp-glow) / 0.08) 45%, transparent 68%);
-        opacity: 0; transform: scale(0.4); animation: sp-halo 1.1s 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, sp-breathe 3s 1.7s ease-in-out infinite; }
-      #splash svg { position: relative; width: 100%; height: 100%; overflow: visible; }
-      #splash .sp-outline { fill: none; stroke: url(#sp-g); stroke-width: 0.7; stroke-linecap: round; stroke-linejoin: round;
-        stroke-dasharray: 1; stroke-dashoffset: 1; animation: sp-draw 0.75s 0.25s cubic-bezier(0.6, 0, 0.3, 1) forwards, sp-fadeout 0.4s 1s forwards; }
-      #splash .sp-fill { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: scaleY(0.2) scaleX(0.6);
-        animation: sp-ignite 0.6s 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) forwards, sp-flicker 2.6s 1.4s ease-in-out infinite; }
-      #splash .sp-spark { transform-box: fill-box; transform-origin: center; opacity: 0;
-        animation: sp-spark 0.75s 0.05s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
-      #splash .sp-base { transform-box: fill-box; transform-origin: center; transform: scaleX(0); animation: sp-base 0.55s 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-      #splash .sp-word { font: 600 20px/1 "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif; color: var(--sp-fg);
-        letter-spacing: 0.7em; margin-right: -0.7em; opacity: 0; animation: sp-word 0.8s 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-      #splash .sp-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgb(var(--sp-glow) / 0.12); opacity: 0;
+      #splash.sp-out .sp-stage { transform: scale(1.1) translateY(-6px); filter: blur(6px); }
+      #splash .sp-mark { width: 128px; height: 128px; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.45)); }
+      #splash .sp-svg { width: 100%; height: 100%; overflow: visible; }
+      /* Colours live here, not in style="" attributes: the desktop CSP (hashed inline styles) blocks those. */
+      #splash .sp-h0 { stop-color: rgb(var(--sp-glow)); stop-opacity: 0.55; }
+      #splash .sp-h1 { stop-color: rgb(var(--sp-glow)); stop-opacity: 0; }
+      #splash .sp-tile { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; transform: scale(0.82);
+        animation: sp-tile 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) forwards; }
+      #splash .sp-halo { opacity: 0; animation: sp-fadein 0.6s 0.25s ease-out forwards, sp-breathe 3.2s 1.6s ease-in-out infinite; }
+      #splash .sp-panda { transform: translateY(380px); animation: sp-rise 0.7s 0.38s cubic-bezier(0.25, 1.45, 0.45, 1) forwards; }
+      #splash .sp-ear { transform-box: fill-box; transform-origin: 50% 90%; animation: sp-twitch 0.45s 1.02s ease-in-out; }
+      #splash .sp-ear.r { animation-delay: 1.1s; }
+      #splash .sp-eye { transform-box: fill-box; transform-origin: 50% 50%; animation: sp-blink 0.28s 1.2s ease-in-out, sp-blink-loop 4s 2.6s infinite; }
+      #splash .sp-word { font: 600 22px/1 "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: var(--sp-fg);
+        letter-spacing: 0.5em; margin-right: -0.5em; opacity: 0; animation: sp-word 0.8s 1.05s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+      #splash .sp-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgb(var(--sp-glow) / 0.14); opacity: 0;
         animation: sp-fadein 0.4s 1.5s forwards; }
       #splash .sp-bar::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 2px;
-        background: linear-gradient(90deg, transparent, var(--sp-c), transparent); animation: sp-scan 1.3s ease-in-out infinite; }
-      /* Colours live here, not in style="" attributes: the desktop CSP (hashed inline styles) blocks those. */
-      #splash .sp-s0 { stop-color: var(--sp-b); }
-      #splash .sp-s1 { stop-color: var(--sp-d); }
-      #splash .sp-spark { fill: var(--sp-d); }
-      #splash .sp-base { fill: var(--sp-b); }
+        background: linear-gradient(90deg, transparent, rgb(var(--sp-glow)), transparent); animation: sp-scan 1.3s ease-in-out infinite; }
       #splash .sp-hint { position: absolute; top: calc(100% + 18px); left: 50%; transform: translateX(-50%); white-space: nowrap;
         font: 12px/1.4 "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: var(--sp-fg); opacity: 0;
         animation: sp-hint 0.6s 3.5s forwards; }
-      @keyframes sp-hint { to { opacity: 0.45; } }
-      #splash .sp-ember { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: var(--sp-d);
-        box-shadow: 0 0 6px 1px rgb(var(--sp-glow) / 0.8); opacity: 0; animation: sp-float linear infinite; }
       #splash.sp-still *, #splash.sp-still *::after { animation: none !important; }
-      #splash.sp-still .sp-outline, #splash.sp-still .sp-spark, #splash.sp-still .sp-ember { display: none; }
-      #splash.sp-still .sp-fill, #splash.sp-still .sp-word, #splash.sp-still .sp-bar, #splash.sp-still .sp-halo { opacity: 1; transform: none; }
-      #splash.sp-still .sp-word { letter-spacing: 0.32em; margin-right: -0.32em; }
-      #splash.sp-still .sp-base { transform: none; }
-      @keyframes sp-spark { 0% { opacity: 0; transform: translateY(6px) scale(0.2); } 35% { opacity: 1; transform: translateY(0) scale(1.4); }
-        100% { opacity: 0; transform: translateY(-9px) scale(0.4); } }
-      @keyframes sp-draw { to { stroke-dashoffset: 0; } }
-      @keyframes sp-fadeout { to { opacity: 0; } }
+      #splash.sp-still .sp-tile, #splash.sp-still .sp-panda { opacity: 1; transform: none; }
+      #splash.sp-still .sp-halo, #splash.sp-still .sp-word, #splash.sp-still .sp-bar { opacity: 1; }
+      #splash.sp-still .sp-word { letter-spacing: 0.24em; margin-right: -0.24em; }
+      @keyframes sp-tile { to { opacity: 1; transform: none; } }
       @keyframes sp-fadein { to { opacity: 1; } }
-      @keyframes sp-ignite { to { opacity: 1; transform: none; } }
-      @keyframes sp-flicker { 0%, 100% { transform: scaleY(1) skewX(0); } 30% { transform: scaleY(0.96) skewX(-1.5deg); } 60% { transform: scaleY(1.03) skewX(1deg); } }
-      @keyframes sp-base { to { transform: scaleX(1); } }
-      @keyframes sp-halo { to { opacity: 1; transform: scale(1); } }
-      @keyframes sp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
-      @keyframes sp-word { to { opacity: 1; letter-spacing: 0.32em; margin-right: -0.32em; } }
+      @keyframes sp-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+      @keyframes sp-rise { to { transform: none; } }
+      @keyframes sp-twitch { 35% { transform: rotate(-10deg); } 70% { transform: rotate(6deg); } }
+      @keyframes sp-blink { 50% { transform: scaleY(0.08); } }
+      @keyframes sp-blink-loop { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+      @keyframes sp-word { to { opacity: 1; letter-spacing: 0.24em; margin-right: -0.24em; } }
       @keyframes sp-scan { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
-      @keyframes sp-float { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--dx), -70vh); } }
+      @keyframes sp-hint { to { opacity: 0.45; } }
     </style>
   </head>
   <body>
     <div id="splash" aria-hidden="true">
       <div class="sp-stage">
         <div class="sp-mark">
-          <div class="sp-halo"></div>
-          <svg viewBox="0 0 32 32">
-            <defs>
-              <linearGradient id="sp-g" x1="0" y1="1" x2="0" y2="0"><stop class="sp-s0" offset="0" /><stop class="sp-s1" offset="1" /></linearGradient>
-            </defs>
-            <path class="sp-outline" pathLength="1" d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" />
-            <path class="sp-fill" fill="url(#sp-g)" d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z" />
-            <circle class="sp-spark" cx="16" cy="22" r="1.4" />
-            <rect class="sp-base" x="8" y="27" width="16" height="2.2" rx="1.1" opacity=".6" />
+          <svg viewBox="0 0 1024 1024" class="sp-svg"><defs>
+  <clipPath id="sp-tile"><path d="M1024.0 512.0L1023.9 631.2L1023.7 669.3L1023.4 697.0L1022.9 719.5L1022.2 738.8L1021.5 755.8L1020.6 771.1L1019.5 785.2L1018.3 798.1L1016.9 810.2L1015.5 821.5L1013.8 832.1L1012.0 842.1L1010.1 851.6L1008.0 860.7L1005.8 869.3L1003.4 877.5L1000.9 885.3L998.2 892.8L995.4 900.0L992.4 906.9L989.2 913.5L985.9 919.9L982.4 926.0L978.7 931.8L974.9 937.4L970.9 942.8L966.7 948.0L962.3 953.0L957.7 957.7L953.0 962.3L948.0 966.7L942.8 970.9L937.4 974.9L931.8 978.7L926.0 982.4L919.9 985.9L913.5 989.2L906.9 992.4L900.0 995.4L892.8 998.2L885.3 1000.9L877.5 1003.4L869.3 1005.8L860.7 1008.0L851.6 1010.1L842.1 1012.0L832.1 1013.8L821.5 1015.5L810.2 1016.9L798.1 1018.3L785.2 1019.5L771.1 1020.6L755.8 1021.5L738.8 1022.2L719.5 1022.9L697.0 1023.4L669.3 1023.7L631.2 1023.9L512.0 1024.0L392.8 1023.9L354.7 1023.7L327.0 1023.4L304.5 1022.9L285.2 1022.2L268.2 1021.5L252.9 1020.6L238.8 1019.5L225.9 1018.3L213.8 1016.9L202.5 1015.5L191.9 1013.8L181.9 1012.0L172.4 1010.1L163.3 1008.0L154.7 1005.8L146.5 1003.4L138.7 1000.9L131.2 998.2L124.0 995.4L117.1 992.4L110.5 989.2L104.1 985.9L98.0 982.4L92.2 978.7L86.6 974.9L81.2 970.9L76.0 966.7L71.0 962.3L66.3 957.7L61.7 953.0L57.3 948.0L53.1 942.8L49.1 937.4L45.3 931.8L41.6 926.0L38.1 919.9L34.8 913.5L31.6 906.9L28.6 900.0L25.8 892.8L23.1 885.3L20.6 877.5L18.2 869.3L16.0 860.7L13.9 851.6L12.0 842.1L10.2 832.1L8.5 821.5L7.1 810.2L5.7 798.1L4.5 785.2L3.4 771.1L2.5 755.8L1.8 738.8L1.1 719.5L0.6 697.0L0.3 669.3L0.1 631.2L0.0 512.0L0.1 392.8L0.3 354.7L0.6 327.0L1.1 304.5L1.8 285.2L2.5 268.2L3.4 252.9L4.5 238.8L5.7 225.9L7.1 213.8L8.5 202.5L10.2 191.9L12.0 181.9L13.9 172.4L16.0 163.3L18.2 154.7L20.6 146.5L23.1 138.7L25.8 131.2L28.6 124.0L31.6 117.1L34.8 110.5L38.1 104.1L41.6 98.0L45.3 92.2L49.1 86.6L53.1 81.2L57.3 76.0L61.7 71.0L66.3 66.3L71.0 61.7L76.0 57.3L81.2 53.1L86.6 49.1L92.2 45.3L98.0 41.6L104.1 38.1L110.5 34.8L117.1 31.6L124.0 28.6L131.2 25.8L138.7 23.1L146.5 20.6L154.7 18.2L163.3 16.0L172.4 13.9L181.9 12.0L191.9 10.2L202.5 8.5L213.8 7.1L225.9 5.7L238.8 4.5L252.9 3.4L268.2 2.5L285.2 1.8L304.5 1.1L327.0 0.6L354.7 0.3L392.8 0.1L512.0 0.0L631.2 0.1L669.3 0.3L697.0 0.6L719.5 1.1L738.8 1.8L755.8 2.5L771.1 3.4L785.2 4.5L798.1 5.7L810.2 7.1L821.5 8.5L832.1 10.2L842.1 12.0L851.6 13.9L860.7 16.0L869.3 18.2L877.5 20.6L885.3 23.1L892.8 25.8L900.0 28.6L906.9 31.6L913.5 34.8L919.9 38.1L926.0 41.6L931.8 45.3L937.4 49.1L942.8 53.1L948.0 57.3L953.0 61.7L957.7 66.3L962.3 71.0L966.7 76.0L970.9 81.2L974.9 86.6L978.7 92.2L982.4 98.0L985.9 104.1L989.2 110.5L992.4 117.1L995.4 124.0L998.2 131.2L1000.9 138.7L1003.4 146.5L1005.8 154.7L1008.0 163.3L1010.1 172.4L1012.0 181.9L1013.8 191.9L1015.5 202.5L1016.9 213.8L1018.3 225.9L1019.5 238.8L1020.6 252.9L1021.5 268.2L1022.2 285.2L1022.9 304.5L1023.4 327.0L1023.7 354.7L1023.9 392.8Z"/></clipPath>
+  <filter id="sp-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#000" flood-opacity=".28"/></filter>
+  <filter id="sp-soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".18"/></filter>
+  <linearGradient id="sp-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".08"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="sp-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f2f4"/></linearGradient>
+  <linearGradient id="sp-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141416"/><stop offset="1" stop-color="#000000"/></linearGradient>
+  <linearGradient id="sp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151517"/><stop offset="1" stop-color="#030304"/></linearGradient>
+  <linearGradient id="sp-earGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2f35"/><stop offset="1" stop-color="#0f0f11"/></linearGradient>
+  <radialGradient id="sp-innerEar" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".7" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sp-haloStrong"><stop class="sp-h0" offset="0"/><stop class="sp-h1" offset="1"/></radialGradient></defs>
+            <g class="sp-tile"><g clip-path="url(#sp-tile)">
+              <rect width="1024" height="1024" fill="url(#sp-g)"/><circle class="sp-halo" cx="512" cy="810" r="580" fill="url(#sp-haloStrong)"/>
+              <g class="sp-panda">
+    <g filter="url(#sp-shadow)"><g class="sp-ear l"><circle cx="179.2" cy="455.6" r="150.79999999999998" fill="url(#sp-earGrey)"/><circle cx="194.27999999999997" cy="473.696" r="93.496" fill="url(#sp-innerEar)"/></g><g class="sp-ear r"><circle cx="844.8" cy="455.6" r="150.79999999999998" fill="url(#sp-earGrey)"/><circle cx="829.7199999999999" cy="473.696" r="93.496" fill="url(#sp-innerEar)"/></g><ellipse cx="512" cy="960" rx="556.4" ry="499.2" fill="url(#sp-face)"/></g>
+    <g class="sp-eye"><g transform="translate(337.79999999999995 674) scale(1.68 1.68) rotate(-26)"><path d="M6 -98C58 -96 78 -30 70 24C62 82 20 112 -22 104C-66 95 -78 40 -64 -14C-50 -66 -36 -100 6 -98Z" fill="url(#sp-ink)"/><circle cx="10" cy="-20" r="28" fill="#fff"/><circle cx="13" cy="-33" r="15" fill="#141417"/><circle cx="18" cy="-39" r="5.5" fill="#fff"/></g></g><g class="sp-eye"><g transform="translate(686.2 674) scale(-1.68 1.68) rotate(-26)"><path d="M6 -98C58 -96 78 -30 70 24C62 82 20 112 -22 104C-66 95 -78 40 -64 -14C-50 -66 -36 -100 6 -98Z" fill="url(#sp-ink)"/><circle cx="10" cy="-20" r="28" fill="#fff"/><circle cx="13" cy="-33" r="15" fill="#141417"/><circle cx="18" cy="-39" r="5.5" fill="#fff"/></g></g><path d="M487.52 806.6c14.399999999999999 -8.64 34.56 -8.64 48.96 0c-2.88 15.84 -12.959999999999999 24.48 -24.48 25.919999999999998c-11.52 -1.44 -21.599999999999998 -10.08 -24.48 -25.919999999999998Z" fill="#141417"/></g>
+              <rect width="1024" height="1024" fill="url(#sp-light)"/>
+            </g><path d="M1024.0 512.0L1023.9 631.2L1023.7 669.3L1023.4 697.0L1022.9 719.5L1022.2 738.8L1021.5 755.8L1020.6 771.1L1019.5 785.2L1018.3 798.1L1016.9 810.2L1015.5 821.5L1013.8 832.1L1012.0 842.1L1010.1 851.6L1008.0 860.7L1005.8 869.3L1003.4 877.5L1000.9 885.3L998.2 892.8L995.4 900.0L992.4 906.9L989.2 913.5L985.9 919.9L982.4 926.0L978.7 931.8L974.9 937.4L970.9 942.8L966.7 948.0L962.3 953.0L957.7 957.7L953.0 962.3L948.0 966.7L942.8 970.9L937.4 974.9L931.8 978.7L926.0 982.4L919.9 985.9L913.5 989.2L906.9 992.4L900.0 995.4L892.8 998.2L885.3 1000.9L877.5 1003.4L869.3 1005.8L860.7 1008.0L851.6 1010.1L842.1 1012.0L832.1 1013.8L821.5 1015.5L810.2 1016.9L798.1 1018.3L785.2 1019.5L771.1 1020.6L755.8 1021.5L738.8 1022.2L719.5 1022.9L697.0 1023.4L669.3 1023.7L631.2 1023.9L512.0 1024.0L392.8 1023.9L354.7 1023.7L327.0 1023.4L304.5 1022.9L285.2 1022.2L268.2 1021.5L252.9 1020.6L238.8 1019.5L225.9 1018.3L213.8 1016.9L202.5 1015.5L191.9 1013.8L181.9 1012.0L172.4 1010.1L163.3 1008.0L154.7 1005.8L146.5 1003.4L138.7 1000.9L131.2 998.2L124.0 995.4L117.1 992.4L110.5 989.2L104.1 985.9L98.0 982.4L92.2 978.7L86.6 974.9L81.2 970.9L76.0 966.7L71.0 962.3L66.3 957.7L61.7 953.0L57.3 948.0L53.1 942.8L49.1 937.4L45.3 931.8L41.6 926.0L38.1 919.9L34.8 913.5L31.6 906.9L28.6 900.0L25.8 892.8L23.1 885.3L20.6 877.5L18.2 869.3L16.0 860.7L13.9 851.6L12.0 842.1L10.2 832.1L8.5 821.5L7.1 810.2L5.7 798.1L4.5 785.2L3.4 771.1L2.5 755.8L1.8 738.8L1.1 719.5L0.6 697.0L0.3 669.3L0.1 631.2L0.0 512.0L0.1 392.8L0.3 354.7L0.6 327.0L1.1 304.5L1.8 285.2L2.5 268.2L3.4 252.9L4.5 238.8L5.7 225.9L7.1 213.8L8.5 202.5L10.2 191.9L12.0 181.9L13.9 172.4L16.0 163.3L18.2 154.7L20.6 146.5L23.1 138.7L25.8 131.2L28.6 124.0L31.6 117.1L34.8 110.5L38.1 104.1L41.6 98.0L45.3 92.2L49.1 86.6L53.1 81.2L57.3 76.0L61.7 71.0L66.3 66.3L71.0 61.7L76.0 57.3L81.2 53.1L86.6 49.1L92.2 45.3L98.0 41.6L104.1 38.1L110.5 34.8L117.1 31.6L124.0 28.6L131.2 25.8L138.7 23.1L146.5 20.6L154.7 18.2L163.3 16.0L172.4 13.9L181.9 12.0L191.9 10.2L202.5 8.5L213.8 7.1L225.9 5.7L238.8 4.5L252.9 3.4L268.2 2.5L285.2 1.8L304.5 1.1L327.0 0.6L354.7 0.3L392.8 0.1L512.0 0.0L631.2 0.1L669.3 0.3L697.0 0.6L719.5 1.1L738.8 1.8L755.8 2.5L771.1 3.4L785.2 4.5L798.1 5.7L810.2 7.1L821.5 8.5L832.1 10.2L842.1 12.0L851.6 13.9L860.7 16.0L869.3 18.2L877.5 20.6L885.3 23.1L892.8 25.8L900.0 28.6L906.9 31.6L913.5 34.8L919.9 38.1L926.0 41.6L931.8 45.3L937.4 49.1L942.8 53.1L948.0 57.3L953.0 61.7L957.7 66.3L962.3 71.0L966.7 76.0L970.9 81.2L974.9 86.6L978.7 92.2L982.4 98.0L985.9 104.1L989.2 110.5L992.4 117.1L995.4 124.0L998.2 131.2L1000.9 138.7L1003.4 146.5L1005.8 154.7L1008.0 163.3L1010.1 172.4L1012.0 181.9L1013.8 191.9L1015.5 202.5L1016.9 213.8L1018.3 225.9L1019.5 238.8L1020.6 252.9L1021.5 268.2L1022.2 285.2L1022.9 304.5L1023.4 327.0L1023.7 354.7L1023.9 392.8Z" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="6"/></g>
           </svg>
         </div>
-        <div class="sp-word">PROMETHEUS</div>
+        <div class="sp-word">Bambao</div>
         <div class="sp-bar"></div>
         <div class="sp-hint"></div>
       </div>
@@ -130,20 +128,14 @@
         var skins = { ocean: ["#1f6fe0", "#2f8cff", "#7cb8ff", "#a9d0ff", "47 140 255"], forest: ["#1f9457", "#2fb36b", "#72d69c", "#a3e6be", "47 179 107"],
           violet: ["#7444e0", "#8b5cf6", "#b89afa", "#d4c2fc", "139 92 246"], rose: ["#d92a58", "#f43f6e", "#f88aa7", "#fbb6c8", "244 63 110"] };
         var s = skins[p.skin], st = el.style;
-        if (s) { st.setProperty("--sp-a", s[0]); st.setProperty("--sp-b", s[1]); st.setProperty("--sp-c", s[2]); st.setProperty("--sp-d", s[3]); st.setProperty("--sp-glow", s[4]); }
+        if (s) st.setProperty("--sp-glow", s[4]);
         var light = p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
         if (light) { st.setProperty("--sp-bg", "#ffffff"); st.setProperty("--sp-fg", "#0d0d0f"); document.documentElement.style.background = "#ffffff"; }
         // Android: the status bar follows the app theme, not the phone's system theme (the two can differ).
         try { if (window.PrometheusHost && window.PrometheusHost.theme) window.PrometheusHost.theme(!light); } catch (e) {}
         reveal();
         // Only the in-app switches stop it: Windows with "animation effects" off reports reduced motion on many machines.
-        if (p.motion === false || p.splash === false) return el.classList.add("sp-still");
-        for (var i = 0; i < 14; i++) {
-          var e = document.createElement("span");
-          e.className = "sp-ember";
-          e.style.cssText = "left:" + (30 + Math.random() * 40) + "%;--dx:" + (Math.random() * 80 - 40) + "px;animation-duration:" + (2.4 + Math.random() * 2.2) + "s;animation-delay:" + (0.6 + Math.random() * 2) + "s";
-          el.appendChild(e);
-        }
+        if (p.motion === false || p.splash === false) el.classList.add("sp-still");
       })();
     </script>
     <div id="root"></div>

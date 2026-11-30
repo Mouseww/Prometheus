@@ -1,4 +1,4 @@
-// How an ACP agent is pointed at a Prometheus gateway (through the local relay). ACP itself has no way to choose an
+// How an ACP agent is pointed at a Bambao gateway (through the local relay). ACP itself has no way to choose an
 // endpoint, so this is per agent: the environment and switches its CLI understands. Agents without an entry use their
 // own login only.
 import { basename, extname } from "node:path";

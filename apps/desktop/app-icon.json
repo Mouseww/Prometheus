@@ -1,6 +1,6 @@
 {
   "default": "app-icon.svg",
-  "bg_color": "#15120f",
+  "bg_color": "#0b0b0d",
   "android_fg": "app-icon-fg.svg",
   "android_bg": "app-icon-bg.svg"
 }

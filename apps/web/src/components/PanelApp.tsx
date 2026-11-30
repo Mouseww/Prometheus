@@ -6,7 +6,7 @@ import { PrometheusClient } from "../lib/client.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
-import { Flame } from "./ui.tsx";
+import { BrandMark } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -83,8 +83,8 @@ export function PanelApp() {
 	return (
 		<div className="forge-bg flex h-full flex-col overflow-hidden rounded-xl border border-ink-700">
 			<header className="flex items-center gap-2 border-b hairline px-4 py-3">
-				<Flame className="size-5" />
-				<span className="font-display text-sm font-semibold tracking-tight">Prometheus</span>
+				<BrandMark className="size-5" />
+				<span className="font-display text-sm font-semibold tracking-tight">Bambao</span>
 				<span className="ml-auto text-xs font-semibold tracking-wide text-ink-500">{t("title")}</span>
 			</header>
 			<div className="min-h-0 flex-1 overflow-y-auto p-2">

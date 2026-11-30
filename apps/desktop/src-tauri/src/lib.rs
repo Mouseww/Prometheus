@@ -340,7 +340,7 @@ fn node_env(prepend: Vec<PathBuf>, append: Vec<PathBuf>) -> Vec<(&'static str, s
 
 #[cfg(not(target_os = "android"))]
 fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
-    let entry = server_entry(app).ok_or("找不到 Prometheus 服务端入口（可设置 PROMETHEUS_SERVER_ENTRY）")?;
+    let entry = server_entry(app).ok_or("找不到 Bambao 服务端入口（可设置 PROMETHEUS_SERVER_ENTRY）")?;
     // Node.js is the one thing the server cannot start without. The PI agent is optional like any other agent runtime: when it
     // is installed (from the app) the server is told where, and without it the server starts and offers the install.
     let (node, mut prepend, append) = resolve_node(app)?;
@@ -682,7 +682,7 @@ pub fn run() {
         .manage(backend.clone())
         .manage(runtimes::Installs::default())
         .build(tauri::generate_context!())
-        .expect("failed to build Prometheus desktop");
+        .expect("failed to build Bambao desktop");
 
     app.run(move |_, event| {
         if let RunEvent::Exit = event {

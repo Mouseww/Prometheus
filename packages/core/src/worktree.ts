@@ -81,7 +81,7 @@ function slugOf(name: string): string {
 /** Commit identity only when the user has none configured, so a checkpoint can never fail on it. */
 async function identity(cwd: string): Promise<string[]> {
 	const email = await git(cwd, ["config", "user.email"]);
-	return ["-c", "commit.gpgsign=false", ...(email.stdout.trim() ? [] : ["-c", "user.name=Prometheus", "-c", "user.email=prometheus@localhost"])];
+	return ["-c", "commit.gpgsign=false", ...(email.stdout.trim() ? [] : ["-c", "user.name=Bambao", "-c", "user.email=prometheus@localhost"])];
 }
 
 function removeLink(path: string): void {

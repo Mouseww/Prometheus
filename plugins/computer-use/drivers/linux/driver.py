@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prometheus Computer Use driver for Linux (AT-SPI2).
+"""Bambao Computer Use driver for Linux (AT-SPI2).
 
 Protocol: JSON-RPC 2.0, one JSON object per line on stdin/stdout, same methods as the other drivers.
 Actions use the accessibility interfaces (Action, EditableText, Value, Selection, Component), so

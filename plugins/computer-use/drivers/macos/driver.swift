@@ -1,4 +1,4 @@
-// Prometheus Computer Use driver for macOS (Accessibility API).
+// Bambao Computer Use driver for macOS (Accessibility API).
 //
 // Protocol: JSON-RPC 2.0, one JSON object per line on stdin/stdout. Same methods as the Windows
 // driver. Actions go through AX actions and attributes, so they work on background apps without
@@ -206,7 +206,7 @@ func pumpRunLoop(_ seconds: Double = 0.02) {
 func requireTrust() throws {
     if !AXIsProcessTrusted() {
         throw DriverError(code: "permission_denied",
-                          message: "没有辅助功能权限。请在 系统设置 > 隐私与安全性 > 辅助功能 中允许启动本程序的应用（Prometheus 或终端），然后重试。")
+                          message: "没有辅助功能权限。请在 系统设置 > 隐私与安全性 > 辅助功能 中允许启动本程序的应用（Bambao 或终端），然后重试。")
     }
 }
 

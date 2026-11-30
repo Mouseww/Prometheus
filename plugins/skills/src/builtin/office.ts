@@ -18,7 +18,7 @@ const HOUSE = `## 通用约定（凡是产出文件都照做）
 7. **不要塞满**：PPT 每页一个观点，Word 每节一件事，Excel 一行一条记录。留白是设计的一部分。
 `;
 
-const ENV = `## 环境（Prometheus 桌面版）
+const ENV = `## 环境（Bambao 桌面版）
 
 - 系统里可能没有 Python。缺库时先试 \`python -m pip install python-docx python-pptx openpyxl\`（macOS/Linux 用 \`python3\`）。
 - 装不上就先装运行时：告诉用户「设置 → 运行时 → Python」，装好后重新执行命令。缺命令时界面也会自动提示安装。

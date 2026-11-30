@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { sessionSpace } from "../lib/spaces.ts";
-import { Collapse, Flame } from "./ui.tsx";
+import { Collapse, BrandMark } from "./ui.tsx";
 import { confirmDialog, promptDialog } from "../lib/dialogs.ts";
 import {
 	Archive,
@@ -589,7 +589,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
 			<div title={t("mainThreadHint")} className="mb-1 flex w-full items-center gap-2 px-2.5 py-1.5 text-sm text-ink-300">
-				<Flame className="size-4 shrink-0 text-ember-400" />
+				<BrandMark className="size-4 shrink-0" />
 				<span className="min-w-0 flex-1 truncate">{t("mainThread")}</span>
 				{main?.running && <span className="size-1.5 animate-breathe rounded-full bg-amber-400" />}
 				<button type="button" onClick={() => void startPersonalChat()} title={t("startChat")} className="rounded-md p-1 text-ink-400 hover:bg-ink-800 hover:text-ember-300">

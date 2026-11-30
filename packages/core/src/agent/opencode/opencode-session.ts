@@ -1,5 +1,5 @@
 // OpenCodeSession: one `opencode serve` process and one opencode session behind the runtime-neutral RuntimeSession.
-// Model traffic goes through the gateway relay (as a custom provider), Prometheus tools through the tool bus (as a
+// Model traffic goes through the gateway relay (as a custom provider), Bambao tools through the tool bus (as a
 // remote MCP server), permission requests through the single PermissionGate (docs/agent-runtime.md §4, §6, §7, §12.3).
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
@@ -29,7 +29,7 @@ export const OPENCODE_CAPABILITIES: RuntimeCapabilities = {
 
 /** opencode picks the model from its own configuration when none is named. */
 export const DEFAULT_MODEL = "default";
-/** Provider id Prometheus' gateway is registered under inside opencode. */
+/** Provider id Bambao's gateway is registered under inside opencode. */
 const GATEWAY_PROVIDER = "prometheus";
 /** The protocols opencode's bundled AI SDK providers speak, best first. */
 export const OPENCODE_FORMATS = ["openai-completions", "openai-responses", "anthropic-messages"] as const;
@@ -50,7 +50,7 @@ export interface OpenCodeSessionOptions {
 	/** Extra environment from the agent profile. */
 	env?: Record<string, string>;
 	/**
-	 * Server mode: the address of a long-lived `opencode serve` (the user's own, or one Prometheus shares between
+	 * Server mode: the address of a long-lived `opencode serve` (the user's own, or one Bambao shares between
 	 * chats) to use instead of a process of this session. It is read on every (re)connect.
 	 */
 	endpoint?: () => Promise<OpenCodeEndpoint>;
@@ -58,7 +58,7 @@ export interface OpenCodeSessionOptions {
 
 /**
  * What a session on a shared server may do. The session's own rules come last, so they win over the server's
- * configuration: everything that changes something is asked (the gate decides), and the tools of the Prometheus tool
+ * configuration: everything that changes something is asked (the gate decides), and the tools of the Bambao tool
  * buses other chats registered on the server are switched off. opencode turns a tool off only for a rule naming its
  * exact id (`<server>_<tool>`) with pattern `*`, so `foreign` lists those ids.
  */
@@ -184,7 +184,7 @@ export class OpenCodeSession implements RuntimeSession {
 		const config: Record<string, unknown> = {
 			autoupdate: false,
 			share: "disabled",
-			// Every action that changes something reaches the gate, which decides by Prometheus' permission mode.
+			// Every action that changes something reaches the gate, which decides by Bambao's permission mode.
 			permission: { edit: "ask", bash: "ask", webfetch: "ask", external_directory: "ask", doom_loop: "ask" },
 			mcp: { [PROMETHEUS_MCP_SERVER]: { type: "remote", url: this.busSession!.url, headers: { Authorization: "Bearer {env:PROMETHEUS_MCP_TOKEN}" }, enabled: true } },
 		};
@@ -204,7 +204,7 @@ export class OpenCodeSession implements RuntimeSession {
 				]),
 			);
 			config.provider = {
-				[GATEWAY_PROVIDER]: { npm: SDK_PACKAGE[route.format], name: "Prometheus", options: { baseURL: `${this.grant!.baseUrl}/v1`, apiKey: "{env:PROMETHEUS_GW_TOKEN}" }, models },
+				[GATEWAY_PROVIDER]: { npm: SDK_PACKAGE[route.format], name: "Bambao", options: { baseURL: `${this.grant!.baseUrl}/v1`, apiKey: "{env:PROMETHEUS_GW_TOKEN}" }, models },
 			};
 			// Only the relay is reachable: the user's own providers must not be used for this chat.
 			config.enabled_providers = [GATEWAY_PROVIDER];
@@ -284,12 +284,12 @@ export class OpenCodeSession implements RuntimeSession {
 		this.server = server;
 		const bus = this.busSession!;
 		if (!/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/i.test(endpoint.url)) {
-			this.services.log.warn(`[opencode ${this.id}] ${endpoint.url} is not on this machine: Prometheus tools are only reachable from a server on the same machine`);
+			this.services.log.warn(`[opencode ${this.id}] ${endpoint.url} is not on this machine: Bambao tools are only reachable from a server on the same machine`);
 		}
 		try {
 			await server.request("POST", "/mcp", { name: this.mcpName, config: { type: "remote", url: bus.url, headers: { Authorization: `Bearer ${bus.token}` }, enabled: true, oauth: false } });
 		} catch (err) {
-			this.services.log.warn(`[opencode ${this.id}] could not add the Prometheus tools to the server: ${err instanceof Error ? err.message : String(err)}`);
+			this.services.log.warn(`[opencode ${this.id}] could not add the Bambao tools to the server: ${err instanceof Error ? err.message : String(err)}`);
 		}
 		await this.openSession();
 		await this.lockTools(server);
@@ -448,7 +448,7 @@ export class OpenCodeSession implements RuntimeSession {
 		return this.server!;
 	}
 
-	/** Reasoning variants the current model offers, by Prometheus level (opencode's `none` is `off`), and the one the user picked. */
+	/** Reasoning variants the current model offers, by Bambao level (opencode's `none` is `off`), and the one the user picked. */
 	private variants = new Map<ThinkingLevel, string>();
 	private thinking: ThinkingLevel = "off";
 	private chosenVariant: string | undefined;

@@ -31,18 +31,18 @@ export type { CanonicalToolKind, GatewayChoice, RuntimeCapabilities, RuntimeHeal
 /** Identifies a persisted session of a given runtime. */
 export interface SessionRef {
 	runtime: RuntimeKind;
-	/** Prometheus session id. */
+	/** Bambao session id. */
 	id: string;
 	/** The runtime's own session / thread id (equal to `id` for PI). */
 	nativeId: string;
 	/** Native transcript file, when the runtime keeps one (PI's session .jsonl). */
 	path?: string;
-	/** Working directory and name from the Prometheus session index, for runtimes that cannot look them up themselves. */
+	/** Working directory and name from the Bambao session index, for runtimes that cannot look them up themselves. */
 	cwd?: string;
 	name?: string;
 }
 
-/** A session found in a runtime's native storage, before Prometheus opens it. */
+/** A session found in a runtime's native storage, before Bambao opens it. */
 export interface NativeSessionInfo {
 	ref: SessionRef;
 	name?: string;
@@ -54,7 +54,7 @@ export interface NativeSessionInfo {
 	firstMessage: string;
 }
 
-/** Prometheus services an external runtime plugs into (docs §4, §5, §7). PI does not need them: it runs in-process. */
+/** Bambao services an external runtime plugs into (docs §4, §5, §7). PI does not need them: it runs in-process. */
 export interface RuntimeServices {
 	bus: import("./bus/tool-bus.ts").ToolBus;
 	relay: import("./relay/gateway-relay.ts").GatewayRelay;
@@ -62,7 +62,7 @@ export interface RuntimeServices {
 	plugins: import("../plugin-host.ts").PluginHost;
 	/** A configured gateway by id (read per request by the relay, so edits apply to running sessions). */
 	gateway(id: string): import("@prometheus/protocol").GatewayConfig | undefined;
-	/** Prometheus data directory. */
+	/** Bambao data directory. */
 	dataDir: string;
 	log: { info(m: string): void; warn(m: string): void };
 }
@@ -81,7 +81,7 @@ export interface SessionHooks {
 	settled?(): void;
 }
 
-/** Everything a runtime needs to start or resume a session. Prometheus-owned services are shared, never duplicated. */
+/** Everything a runtime needs to start or resume a session. Bambao-owned services are shared, never duplicated. */
 export interface SessionInit {
 	/** Working directory of a new session; a resumed session takes it from its transcript (see `ResumeInit`). */
 	cwd: string;
@@ -91,7 +91,7 @@ export interface SessionInit {
 	permission: PermissionGate;
 	/** The session's UI bridge for dialogs, statuses and widgets. */
 	ui: UIBridge;
-	/** The session's subagent runtime (a Prometheus service the runtime wires in as a tool and restores from the transcript). */
+	/** The session's subagent runtime (a Bambao service the runtime wires in as a tool and restores from the transcript). */
 	subagents?: SubagentRuntime;
 	hooks?: SessionHooks;
 	/** Messages shown before the session's own (a conversation continued from another runtime). */
@@ -138,7 +138,7 @@ export interface AgentRuntime {
 
 /** A live session of some runtime, speaking the wire protocol's events and message shapes. */
 export interface RuntimeSession {
-	/** Prometheus session id. */
+	/** Bambao session id. */
 	readonly id: string;
 	/** The runtime's own session / thread id. */
 	readonly nativeId: string;

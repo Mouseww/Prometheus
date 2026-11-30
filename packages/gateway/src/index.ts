@@ -1,6 +1,6 @@
 import { AppError, encodeError, GATEWAY_FORMATS, type GatewayConfig, type GatewayFormat, type GatewayModel } from "@prometheus/protocol";
 
-/** Structural mirror of PI's ProviderConfig (only the fields Prometheus emits). */
+/** Structural mirror of PI's ProviderConfig (only the fields Bambao emits). */
 export interface PiProviderConfig {
 	name: string;
 	baseUrl: string;

@@ -55,9 +55,9 @@ export interface OptionalPackageStatus {
 	name: string;
 	version: string;
 	sizeMb: number;
-	/** Usable now: installed by Prometheus, or shipped with this build. */
+	/** Usable now: installed by Bambao, or shipped with this build. */
 	installed: boolean;
-	/** Installed by Prometheus (and so removable). */
+	/** Installed by Bambao (and so removable). */
 	managed: boolean;
 	/** Whether this machine can install it (npm is available, and a native binding exists for it). */
 	installable: boolean;

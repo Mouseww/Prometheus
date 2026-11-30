@@ -145,14 +145,14 @@ describe("conformance harness on Claude Code", { timeout: 90_000 }, () => {
 		// static context in the system prompt, turn context next to the user message
 		expect(req.system).toContain("KB-LIST-MARKER");
 		expect(JSON.stringify(req.body.messages)).toContain("TURN-MARKER for: say hi");
-		// Prometheus tools are offered under their MCP names
+		// Bambao tools are offered under their MCP names
 		const names = (req.body.tools ?? []).map((t: any) => t.name);
 		expect(names).toContain("mcp__prometheus__echo_tool");
 		expect(names).not.toContain("Task");
 		expect(exchanges.every((e) => e.sessionId === session.id)).toBe(true);
 	});
 
-	it("a Prometheus tool round-trips through the bus with canonical name and details", async () => {
+	it("a Bambao tool round-trips through the bus with canonical name and details", async () => {
 		llm.enqueue({ blocks: [{ type: "tool_use", name: "mcp__prometheus__echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
 		await session.prompt({ text: "use the tool" }, "send");
 		await settle();

@@ -11,7 +11,7 @@
 | 1 | 达到 Codex 的体验 | 按应用授权、后台语义操作（不抢鼠标）、操作后返回增量变化、结果可验证 |
 | 2 | 不依赖截屏 | 主通道用**系统无障碍树**（UIA / AX / AT-SPI / AccessibilityService），模型读的是结构化文本；截图只是最后的兜底，且可以关闭 |
 | 3 | 四端支持 | 只有一套与平台无关的工具和快照引擎（TypeScript），平台差异全部放在原生 **Driver** 里，Driver 之间用同一个 JSON-RPC 协议 |
-| 4 | 符合 Prometheus 插件体系 | 作为 `plugins/computer-use` 工作区插件，通过 `ctx.extension` 注册工具，用 `ctx.panel` 提供授权和审计页面，Driver 由工具商店（`runtimes.json`）分发 |
+| 4 | 符合 Bambao 插件体系 | 作为 `plugins/computer-use` 工作区插件，通过 `ctx.extension` 注册工具，用 `ctx.panel` 提供授权和审计页面，Driver 由工具商店（`runtimes.json`）分发 |
 | 5 | 安全 | 和权限模式联动，按应用白名单，密码框脱敏，全局急停，审计日志 |
 
 **为什么不用截屏**：截屏 + 视觉模型的方式每一步都要上千 token，坐标点击容易出错，还要求模型支持视觉。无障碍树能直接给出控件的角色、名称、值、状态和可执行的动作，用 `invoke` / `setValue` 操作，不需要猜坐标，大多数情况下也不需要把窗口切到前台。
@@ -24,7 +24,7 @@
 
 ```mermaid
 flowchart TB
-  subgraph Host["Prometheus Host（Node）"]
+  subgraph Host["Bambao Host（Node）"]
     Tools["LLM 工具层<br/>computer_* tools"]
     Engine["快照引擎<br/>归一化 / 裁剪 / 引用 / Diff / Token 预算"]
     Policy["策略层<br/>应用授权 / 权限模式 / 脱敏 / 审计"]
@@ -35,7 +35,7 @@ flowchart TB
     Win["cu-driver (Windows)<br/>UI Automation"]
     Mac["cu-driver (macOS)<br/>AXUIElement + AXObserver"]
     Lin["cu-driver (Linux)<br/>AT-SPI2 over D-Bus"]
-    And["Android AccessibilityService<br/>（Prometheus APK 内）"]
+    And["Android AccessibilityService<br/>（Bambao APK 内）"]
     Adb["adb 后端<br/>uiautomator（开发者模式）"]
   end
 
@@ -167,7 +167,7 @@ Driver 用 **Rust** 写成一个 crate（`crates/cu-driver`），按平台条件
 ### 5.2 macOS — Accessibility (AX)
 
 - 绑定：`objc2` + `ApplicationServices` FFI（`AXUIElementCreateApplication`、`AXUIElementCopyMultipleAttributeValues` 批量读取）。
-- 权限：辅助功能（TCC）。sidecar 由 Prometheus.app 启动，"负责进程"是 Prometheus，所以用户只需要给 Prometheus 授权一次。`hello` 时通过 `AXIsProcessTrustedWithOptions` 检查，未授权时在面板中引导用户打开系统设置。截图 / OCR 才需要"屏幕录制"权限，默认不申请。
+- 权限：辅助功能（TCC）。sidecar 由 Bambao.app 启动，"负责进程"是 Bambao，所以用户只需要给 Bambao 授权一次。`hello` 时通过 `AXIsProcessTrustedWithOptions` 检查，未授权时在面板中引导用户打开系统设置。截图 / OCR 才需要"屏幕录制"权限，默认不申请。
 - 动作：`AXPress`、`AXShowMenu`、`AXIncrement/Decrement`、`AXRaise`、设置 `kAXValueAttribute`/`kAXFocusedAttribute`/`kAXSelectedAttribute`，都可以在后台执行。
 - 后台按键：`CGEventPostToPid` 定向投递给目标进程，不影响用户当前的前台应用（Codex 后台操作的关键手段）。
 - 事件：每个目标应用一个 `AXObserver`（`kAXValueChangedNotification`、`kAXCreatedNotification`、`kAXUIElementDestroyedNotification`、`kAXFocusedUIElementChangedNotification`），放在 Driver 的 CFRunLoop 线程里。
@@ -190,7 +190,7 @@ Android 只有两种可行的方式，两种都支持：
 
 **A. APK 内置 AccessibilityService（主路径）**
 
-- 在 Prometheus APK 中加入 `PrometheusAccessibilityService`（Kotlin），用户在 系统设置 → 无障碍 中手动开启（系统强制要求，无法绕过）。
+- 在 Bambao APK 中加入 `PrometheusAccessibilityService`（Kotlin），用户在 系统设置 → 无障碍 中手动开启（系统强制要求，无法绕过）。
 - 读取：`getWindows()` + `AccessibilityNodeInfo` 遍历，取 `className`、`text`、`contentDescription`、`viewIdResourceName`、`isPassword`、`isEditable`、`getBoundsInScreen`。
 - 动作：`performAction(ACTION_CLICK / ACTION_LONG_CLICK / ACTION_SET_TEXT / ACTION_SCROLL_FORWARD / ACTION_SCROLL_BACKWARD / ACTION_FOCUS / ACTION_SELECT / ACTION_EXPAND)`；`performGlobalAction(GLOBAL_ACTION_BACK / HOME / RECENTS / NOTIFICATIONS)`；兜底用 `dispatchGesture` 按 bounds 点击或滑动。
 - 事件：`onAccessibilityEvent`（`TYPE_WINDOW_STATE_CHANGED`、`TYPE_WINDOW_CONTENT_CHANGED`、`TYPE_VIEW_TEXT_CHANGED`），用于计算稳定时机。
@@ -231,7 +231,7 @@ Android 只有两种可行的方式，两种都支持：
 
 ## 7. 安全与权限
 
-和 Codex 一样，**按应用授权**，并接入 Prometheus 现有的权限模式：
+和 Codex 一样，**按应用授权**，并接入 Bambao 现有的权限模式：
 
 | 模式 | 行为 |
 |------|------|
@@ -243,7 +243,7 @@ Android 只有两种可行的方式，两种都支持：
 
 其他措施：
 
-- **拒绝名单（默认）**：密码管理器、系统钥匙串和凭据管理器、系统安全和隐私设置、UAC/sudo 提权对话框、Prometheus 自身窗口（防止 Agent 修改自己的权限）。
+- **拒绝名单（默认）**：密码管理器、系统钥匙串和凭据管理器、系统安全和隐私设置、UAC/sudo 提权对话框、Bambao 自身窗口（防止 Agent 修改自己的权限）。
 - **脱敏**：密码框只能写不能读，往密码框写入前必须确认；快照中匹配到疑似密钥、验证码的值会被打码。
 - **急停**：全局热键（默认 `Ctrl/Cmd+Shift+Esc`，可以修改）和托盘/状态栏按钮会立即中止当前工具调用并暂停该会话的 Computer Use；Android 上使用常驻通知中的"停止"按钮。
 - **可见性**：Agent 操作期间，托盘图标切换状态，目标窗口显示细边框高亮（Windows/macOS 用透明置顶窗口实现，不截屏）。
@@ -305,7 +305,7 @@ TUI：工具一样可用；授权确认使用 `ctx.ui.confirm`；面板功能用
 | 方式 | 配置 | 覆盖范围 |
 |------|------|----------|
 | `registry` | `/computer decider registry [provider/model]`；不写模型时，自动选一个可用的决策模型（优先 Laya / Julia / Kev / Jev / Clef） | 通过 PI 的 `ctx.modelRegistry.classify()` 调用：llama.cpp 路由上的决策模型（Laya 等，走 `/v1/systemone`）和聊天模型、TypeSafe Jev、Cloudflare Clef、OpenAI Decisions API。凭证复用 PI 已有的 |
-| `gateway` | `/computer decider gateway <网关id> <模型>` | Prometheus 中任意一个 `openai-completions` 格式的 AI 网关 |
+| `gateway` | `/computer decider gateway <网关id> <模型>` | Bambao 中任意一个 `openai-completions` 格式的 AI 网关 |
 | `openai` | `/computer decider openai <baseUrl> <模型> [API_KEY_ENV]` | 任意 OpenAI 兼容端点（vLLM、Ollama、LM Studio、llama-server…）。每个标签只占一个 token，概率从 logprobs 读取；服务端不支持 logprobs 时退回只读答案文本 |
 
 用 `/computer decider test` 可以验证配置是否可用。配置保存在 `<home>/plugin-data/computer-use/settings.json`（仅所有者可读写）；也可以写在 `config.json` → `pluginSettings["computer-use"].decider`。
@@ -348,11 +348,11 @@ macOS 的做法：
 - 按键用 `CGEvent.postToPid` 直接投递给目标进程，用户可以继续用自己的应用。`ctrl` 在 macOS 上按 Command 处理（与其他平台的习惯一致），需要真正的 Control 键写 `control`。
 - 稳定判定用 AXObserver 事件（`ui.settle`）；没有事件能力的驱动仍然由主机轮询。Chromium / Electron 会自动打开 `AXManualAccessibility`。
 - 菜单栏作为窗口树的子树返回（默认折叠，`scope=<ref>` 展开）。
-- 权限：需要给启动驱动的应用（Prometheus 或终端）授予「辅助功能」。未授权时驱动会弹出系统提示，并返回 `permission_denied` 和具体的设置路径。
+- 权限：需要给启动驱动的应用（Bambao 或终端）授予「辅助功能」。未授权时驱动会弹出系统提示，并返回 `permission_denied` 和具体的设置路径。
 
 Linux 的限制：Wayland 不允许合成按键和指针，驱动会明确报 `input_blocked`，元素操作（点击 / 设置值 / 插入文本）仍然可用。
 
-Android 的限制（adb 后端）：每次读取 1–2 秒；没有变化事件；`input text` 不支持中文，需要在手机上装并启用 ADB Keyboard；密码框的文本不会出现在名称或值里。用「设置 → computer-use → `device: "adb"`」切换（可选 `adbPath`、`adbSerial`）。**仍未实现**：Prometheus APK 内的 AccessibilityService（不需要 adb、有事件、支持中文输入），以及手机反向连接服务器。
+Android 的限制（adb 后端）：每次读取 1–2 秒；没有变化事件；`input text` 不支持中文，需要在手机上装并启用 ADB Keyboard；密码框的文本不会出现在名称或值里。用「设置 → computer-use → `device: "adb"`」切换（可选 `adbPath`、`adbSerial`）。**仍未实现**：Bambao APK 内的 AccessibilityService（不需要 adb、有事件、支持中文输入），以及手机反向连接服务器。
 
 ## 13. 待决问题
 

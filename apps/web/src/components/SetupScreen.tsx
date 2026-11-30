@@ -4,12 +4,12 @@ import { type SetupComponent } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { cancelRuntime, initRuntimes, installRuntime, useRuntimes } from "../lib/runtimes.ts";
 import { JobView } from "./RuntimesSettings.tsx";
-import { Button, Flame } from "./ui.tsx";
+import { Button, BrandMark } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
 		title: "先装好 Node.js",
-		intro: "为了让安装包保持小巧，Prometheus 不再自带 Node.js，首次使用时在这里一键安装。只需要做一次。装好后再选择要用的智能体（PI、Claude Code、Codex 等）。",
+		intro: "为了让安装包保持小巧，Bambao 不再自带 Node.js，首次使用时在这里一键安装。只需要做一次。装好后再选择要用的智能体（PI、Claude Code、Codex 等）。",
 		node: "Node.js 22",
 		nodeDesc: "后端的运行环境，含 npm（约 35 MB）",
 		done: "已就绪",
@@ -23,7 +23,7 @@ const M = defineMessages({
 	},
 	en: {
 		title: "Install Node.js first",
-		intro: "To keep the installer small, Prometheus no longer ships Node.js. Install it here in one click the first time you use it; it only has to be done once. Afterwards you choose which agent to use (PI, Claude Code, Codex, ...).",
+		intro: "To keep the installer small, Bambao no longer ships Node.js. Install it here in one click the first time you use it; it only has to be done once. Afterwards you choose which agent to use (PI, Claude Code, Codex, ...).",
 		node: "Node.js 22",
 		nodeDesc: "Runs the backend, includes npm (about 35 MB)",
 		done: "Ready",
@@ -67,7 +67,7 @@ export function SetupScreen({ missing, onReady, onRemote }: { missing: SetupComp
 		<div className="flex h-full items-center justify-center overflow-y-auto px-4 py-8">
 			<div className="w-full max-w-lg space-y-5 rounded-2xl border hairline bg-pop p-6 sheen">
 				<div className="flex items-center gap-3">
-					<Flame className="size-9" />
+					<BrandMark className="size-9" />
 					<h1 className="font-display text-xl font-semibold text-ink-100">{t("title")}</h1>
 				</div>
 				<p className="text-sm leading-relaxed text-ink-400">{t("intro")}</p>

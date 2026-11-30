@@ -228,7 +228,7 @@ export function App() {
 	}, []);
 
 	useEffect(() => {
-		document.title = title ? `${title} · Prometheus` : "Prometheus";
+		document.title = title ? `${title} · Bambao` : "Bambao";
 	}, [title]);
 
 	if (target === undefined) return <div className="forge-bg h-full" />;

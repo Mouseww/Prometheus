@@ -1,4 +1,4 @@
-// Wire protocol shared by the Prometheus host and every client (web, desktop, android).
+// Wire protocol shared by the Bambao host and every client (web, desktop, android).
 // Zero runtime dependencies: types mirror the subset of PI shapes that cross the wire.
 
 export * from "./binary.ts";
@@ -192,27 +192,27 @@ export interface RuntimeHealth {
 	version?: string;
 	/** The CLI is not installed at all (as opposed to installed but failing to start). */
 	missing?: boolean;
-	/** Prometheus can install it here in one click (npm is available). */
+	/** Bambao can install it here in one click (npm is available). */
 	installable?: boolean;
-	/** The CLI Prometheus itself installed, if any. */
+	/** The CLI Bambao itself installed, if any. */
 	installed?: string;
 	/** Only meaningful for native-gateway mode. */
 	loggedIn?: boolean;
 	reason?: string;
 }
 
-/** Where model traffic goes: the runtime's own login/config, or a Prometheus gateway through the local relay. */
+/** Where model traffic goes: the runtime's own login/config, or a Bambao gateway through the local relay. */
 export type GatewayChoice = { mode: "native" } | { mode: "prometheus"; gatewayId: string; model: ModelRef };
 
 /**
  * A long-lived agent server to use instead of one process per chat (OpenCode's `opencode serve`).
- * `url` attaches to a server that is already running; without it, `port` makes Prometheus start one server on that
+ * `url` attaches to a server that is already running; without it, `port` makes Bambao start one server on that
  * port and share it between all chats of the agent (so other clients, e.g. `opencode attach`, can join it).
  */
 export interface AgentServer {
 	/** e.g. `http://127.0.0.1:4096`. */
 	url?: string;
-	/** Port of the server Prometheus starts when there is no `url`. */
+	/** Port of the server Bambao starts when there is no `url`. */
 	port?: number;
 	/** HTTP Basic credentials (`OPENCODE_SERVER_USERNAME` / `OPENCODE_SERVER_PASSWORD` of the server). */
 	username?: string;
@@ -285,21 +285,21 @@ export function agentPreset(id: string): AgentPreset | undefined {
 	return BUILTIN_AGENTS.find((a) => a.id === id) ?? ACP_PRESETS.find((a) => a.id === id);
 }
 
-/** An npm package installed on demand into Prometheus' own folder instead of shipping in the installer. */
+/** An npm package installed on demand into Bambao's own folder instead of shipping in the installer. */
 export interface OptionalPackageInfo {
 	id: "lancedb" | "claude-agent-sdk";
 	name: string;
 	version: string;
 	sizeMb: number;
-	/** Usable now: installed by Prometheus, or shipped with this build. */
+	/** Usable now: installed by Bambao, or shipped with this build. */
 	installed: boolean;
-	/** Installed by Prometheus (so removable from here). */
+	/** Installed by Bambao (so removable from here). */
 	managed: boolean;
 	/** This machine can install it (npm is available and a native library exists for it). */
 	installable: boolean;
 }
 
-/** Whether a newer version of an agent's CLI is published, and whether Prometheus can install it. */
+/** Whether a newer version of an agent's CLI is published, and whether Bambao can install it. */
 export interface AgentUpdateInfo {
 	/** Agent id. */
 	id: string;
@@ -310,17 +310,17 @@ export interface AgentUpdateInfo {
 	/** A newer version is published. */
 	updateAvailable: boolean;
 	/**
-	 * Prometheus can install it: the CLI is in its own folder or was installed with npm (it is then updated in place).
+	 * Bambao can install it: the CLI is in its own folder or was installed with npm (it is then updated in place).
 	 * False for a CLI from a standalone installer, Homebrew and the like; it has to be updated the way it was installed.
 	 */
 	canUpdate?: boolean;
 	/**
-	 * Where the CLI that runs now comes from: a copy Prometheus installed, one found on PATH, the one bundled with
-	 * Prometheus (Claude Code's SDK), an executable the profile names, a server the agent connects to, or none.
-	 * Updating a `path` or `bundled` CLI installs a copy into Prometheus' folder, which is used from then on.
+	 * Where the CLI that runs now comes from: a copy Bambao installed, one found on PATH, the one bundled with
+	 * Bambao (Claude Code's SDK), an executable the profile names, a server the agent connects to, or none.
+	 * Updating a `path` or `bundled` CLI installs a copy into Bambao's folder, which is used from then on.
 	 */
 	source: "prometheus" | "path" | "bundled" | "custom" | "server" | "missing";
-	/** Why there is nothing Prometheus can update: `noPackage` (not on npm), `custom`, `server`, `missing`. */
+	/** Why there is nothing Bambao can update: `noPackage` (not on npm), `custom`, `server`, `missing`. */
 	reason?: "noPackage" | "custom" | "server" | "missing";
 	/** The lookup of the latest version failed. */
 	error?: string;
@@ -767,7 +767,7 @@ export interface PiGatewayInfo {
 	baseUrl: string;
 	format: GatewayFormat;
 	models: number;
-	/** A gateway with this id already exists in Prometheus. */
+	/** A gateway with this id already exists in Bambao. */
 	exists: boolean;
 	/** The API key is a shell command or unset variable and must be entered by hand. */
 	missingKey: boolean;
@@ -1494,7 +1494,7 @@ export interface RpcMethods {
 	"agent.save": { params: { agent: AgentProfile }; result: AgentProfile };
 	"agent.delete": { params: { id: string }; result: null };
 	/** Installs or upgrades the CLI of a third-party runtime into the server's own folder. */
-	/** Brings the workspaces and conversations kept in an agent's own store (Claude Code, Codex, OpenCode) into Prometheus. */
+	/** Brings the workspaces and conversations kept in an agent's own store (Claude Code, Codex, OpenCode) into Bambao. */
 	"agent.syncSessions": { params: { id: string }; result: { found: number; added: number; workspaces: number } };
 	/** `agent` names the agent (built-in or preset id) whose npm package to install; `kind` is the older form (built-in id). */
 	"agent.install": { params: { kind?: RuntimeKind; agent?: string }; result: { command: string } };

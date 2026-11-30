@@ -52,7 +52,7 @@ export const CONTEXT_PROVIDER_TIMEOUT_MS = 4000;
 
 /** PI throws for any other section name, which would make every prompt of the session reject. */
 const SECTION_NAME = /^[a-z][a-z0-9_-]*$/;
-/** PI's own section names (system-prompt.js) plus the ones Prometheus writes itself after plugins run. */
+/** PI's own section names (system-prompt.js) plus the ones Bambao writes itself after plugins run. */
 export const RESERVED_SECTION_NAMES: ReadonlySet<string> = new Set([
 	"preamble",
 	"tools",
@@ -69,7 +69,7 @@ export const RESERVED_SECTION_NAMES: ReadonlySet<string> = new Set([
 ]);
 
 const TOOL_NAME = /^[a-zA-Z0-9_-]{1,64}$/;
-/** Tools PI or Prometheus provide; a plugin registering one of these would shadow or break it. */
+/** Tools PI or Bambao provide; a plugin registering one of these would shadow or break it. */
 export const RESERVED_TOOL_NAMES: ReadonlySet<string> = new Set([
 	"bash",
 	"powershell",

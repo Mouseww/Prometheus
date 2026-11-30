@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><clipPath id="t"><rect width="1024" height="1024" rx="232"/></clipPath><radialGradient id="orb" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#eafff2"/><stop offset=".45" stop-color="#5fdc95"/><stop offset="1" stop-color="#0b5e35"/></radialGradient>
+     <radialGradient id="halo"><stop offset=".55" stop-color="#3ccf83" stop-opacity=".35"/><stop offset="1" stop-color="#3ccf83" stop-opacity="0"/></radialGradient></defs><g clip-path="url(#t)">
+    <rect width="1024" height="1024" fill="#0c0d10"/>
+    <circle cx="512" cy="560" r="420" fill="url(#halo)"/>
+    <circle cx="300" cy="318" r="118" fill="#30343c"/><circle cx="724" cy="318" r="118" fill="#30343c"/>
+    <circle cx="512" cy="560" r="300" fill="url(#orb)"/>
+    <ellipse cx="452" cy="450" rx="120" ry="70" transform="rotate(-25 452 450)" fill="#ffffff" opacity=".35"/></g></svg>

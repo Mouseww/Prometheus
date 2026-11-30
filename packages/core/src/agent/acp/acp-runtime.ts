@@ -141,7 +141,7 @@ export class AcpRuntime implements AgentRuntime {
 		return session;
 	}
 
-	/** ACP chats are listed from Prometheus' own session index. */
+	/** ACP chats are listed from Bambao's own session index. */
 	async listNative(): Promise<NativeSessionInfo[]> {
 		return [];
 	}

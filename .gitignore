@@ -13,3 +13,8 @@ apps/desktop/src-tauri/gen/
 *.keystore
 .pi/
 .termux-cache/
+
+# Promo build intermediates: raw recordings and card images (the finished videos and posters are kept)
+docs/promo/video/*/*.webm
+docs/promo/video/*/assets/
+docs/mockups/accent/shots/

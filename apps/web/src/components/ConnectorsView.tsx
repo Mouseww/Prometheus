@@ -114,7 +114,7 @@ interface ProviderInfo {
 	category: string;
 	description: string;
 	auth: { kind: Kind; help?: string; label?: string }[];
-	/** Auth kinds whose OAuth app ships with Prometheus, so no client ID is asked for. */
+	/** Auth kinds whose OAuth app ships with Bambao, so no client ID is asked for. */
 	builtin?: string[];
 	/** Fixed loopback redirect URI the server uses when the app runs locally. */
 	callbackUrl?: string;

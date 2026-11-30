@@ -1,5 +1,5 @@
 // Isolated demo environment for product screenshots.
-// Starts a scripted OpenAI-compatible model on :7440 and a throwaway Prometheus server on :7430
+// Starts a scripted OpenAI-compatible model on :7440 and a throwaway Bambao server on :7430
 // whose data lives in a temp dir, so nothing from the real ~/.prometheus or ~/.pi leaks into shots.
 //   node scripts/promo/demo-env.mjs          (PROMO_LANG=en for English content)
 import { spawn, spawnSync } from "node:child_process";
@@ -17,7 +17,7 @@ const { WebSocket } = require("ws");
 const EN = process.env.PROMO_LANG === "en";
 const LLM_PORT = 7440;
 const PORT = Number(process.env.PROMO_PORT ?? 7430);
-const root = join(tmpdir(), "prometheus-promo");
+const root = process.env.PROMO_ROOT ?? join(tmpdir(), "bambao-promo");
 rmSync(root, { recursive: true, force: true });
 const home = join(root, "home");
 const piDir = join(root, "pi-agent");

@@ -1,4 +1,4 @@
-// Translates opencode server events into Prometheus wire events and ChatMessages (docs/agent-runtime.md §12.3).
+// Translates opencode server events into Bambao wire events and ChatMessages (docs/agent-runtime.md §12.3).
 // opencode reports an assistant message as a list of parts (text, reasoning, tool, step-finish, ...) that are
 // created and then updated; each text, reasoning and tool part becomes one assistant message here, so tool calls and
 // results line up the way the existing renderers expect (§3, §4.3, §4.4).
@@ -47,7 +47,7 @@ export interface CanonicalCall {
 	prometheus: boolean;
 }
 
-/** opencode's tool names and argument shapes -> the ones Prometheus already renders. */
+/** opencode's tool names and argument shapes -> the ones Bambao already renders. */
 export function canonicalTool(native: string, rawInput: unknown, prefix = MCP_PREFIX): CanonicalCall {
 	const input = obj(rawInput);
 	if (native.startsWith(prefix)) return { name: native.slice(prefix.length), args: input, prometheus: true };
@@ -104,7 +104,7 @@ export class OpenCodeMapper {
 	private readonly items = new Map<string, Live>();
 	private readonly ended = new Set<string>();
 	private readonly counted = new Set<string>();
-	/** Prometheus MCP calls seen from opencode but not yet bound to a bus call, and the reverse. */
+	/** Bambao MCP calls seen from opencode but not yet bound to a bus call, and the reverse. */
 	private pendingMcp: { id: string; tool: string; key: string }[] = [];
 	private waitingBus: { busId: string; tool: string; key: string }[] = [];
 	private readonly busToItem = new Map<string, string>();

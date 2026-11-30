@@ -1,4 +1,4 @@
-// Smoke test for a running Prometheus server: node scripts/smoke.ts [port]
+// Smoke test for a running Bambao server: node scripts/smoke.ts [port]
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
 

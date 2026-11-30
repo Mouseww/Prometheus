@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { type ComponentProps, createContext, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useContext, useEffect, useState } from "react";
+import { type ComponentProps, createContext, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useContext, useEffect, useId, useState } from "react";
 import { useStore } from "../lib/store.ts";
 
 const ModalClose = createContext<(() => void) | null>(null);
@@ -144,21 +144,45 @@ export function Empty({ icon, title, children }: { icon: ReactNode; title: strin
 	);
 }
 
-export function Flame({ className }: { className?: string }) {
+/** Teardrop eye patch of the Bambao panda, drawn for the left eye (docs/brand/bambao-small.svg). */
+const PANDA_PATCH = "M6 -98C58 -96 78 -30 70 24C62 82 20 112 -22 104C-66 95 -78 40 -64 -14C-50 -66 -36 -100 6 -98Z";
+
+function PandaEye({ x, mirror }: { x: number; mirror?: boolean }) {
 	return (
-		<svg viewBox="0 0 32 32" className={className} aria-hidden>
+		<g transform={`translate(${x} 674) scale(${mirror ? -1.85 : 1.85} 1.85) rotate(-26)`}>
+			<path d={PANDA_PATCH} fill="#000" />
+			<circle cx="10" cy="-20" r="32" fill="#fff" />
+			<circle cx="13" cy="-31" r="19" fill="#141416" />
+		</g>
+	);
+}
+
+/** The Bambao mark: the small-size icon (a panda peeking up into a dark tile), legible down to 16px. */
+export function BrandMark({ className }: { className?: string }) {
+	const id = useId().replace(/:/g, "");
+	return (
+		<svg viewBox="0 0 1024 1024" className={className} aria-hidden>
 			<defs>
-				<linearGradient id="flame-g" x1="0" y1="1" x2="0" y2="0">
-					<stop offset="0" style={{ stopColor: "var(--color-ember-500)" }} />
-					<stop offset="1" style={{ stopColor: "var(--flame-tip, var(--color-ember-200))" }} />
-				</linearGradient>
+				<clipPath id={`${id}-tile`}>
+					<rect width="1024" height="1024" rx="232" />
+				</clipPath>
+				<radialGradient id={`${id}-halo`}>
+					<stop offset="0" stopColor="#3fd68a" stopOpacity=".55" />
+					<stop offset="1" stopColor="#3fd68a" stopOpacity="0" />
+				</radialGradient>
 			</defs>
-			<path
-				className="origin-bottom animate-flicker"
-				d="M16 3c1.9 5 7.7 7.8 7.7 14.4A7.7 7.7 0 0 1 16 25.1a7.7 7.7 0 0 1-7.7-7.7c0-3.5 1.9-5.4 3.5-7.1.4 2.4 1.4 3.8 3 4.3C13.8 11 14.3 6.6 16 3Z"
-				fill="url(#flame-g)"
-			/>
-			<rect x="8" y="27" width="16" height="2.2" rx="1.1" style={{ fill: "var(--color-ember-400)" }} opacity=".55" />
+			<g clipPath={`url(#${id}-tile)`}>
+				<rect width="1024" height="1024" fill="#0b0b0d" />
+				<circle cx="512" cy="810" r="580" fill={`url(#${id}-halo)`} />
+				<circle cx="179" cy="456" r="151" fill="#232429" />
+				<circle cx="845" cy="456" r="151" fill="#232429" />
+				<ellipse cx="512" cy="960" rx="556" ry="499" fill="#fff" />
+				<PandaEye x={338} />
+				<PandaEye x={686} mirror />
+				<path d="M484.8 806.6c16-9.6 38.4-9.6 54.4 0c-3.2 17.6-14.4 27.2-27.2 28.8c-12.8-1.6-24-11.2-27.2-28.8Z" fill="#141416" />
+				{/* Light rim: keeps the dark tile readable on a dark theme. */}
+				<rect width="1024" height="1024" rx="232" fill="none" stroke="#fff" strokeOpacity=".34" strokeWidth="72" />
+			</g>
 		</svg>
 	);
 }

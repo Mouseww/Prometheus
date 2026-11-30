@@ -35,7 +35,7 @@ try {
 	await step("launch gedit", () => svc.launch(S, "gedit", undefined));
 	const out = await step("observe", () => svc.observe(S, "gedit", { maxTokens: 3000 }));
 	const doc = refOf(out, /\] document /);
-	const a = await step("set_value", () => svc.act(S, undefined, "gedit", [{ ref: doc, op: "set_value", value: "Hello from Prometheus Computer Use\n你好，世界" }]));
+	const a = await step("set_value", () => svc.act(S, undefined, "gedit", [{ ref: doc, op: "set_value", value: "Hello from Bambao Computer Use\n你好，世界" }]));
 	const b = await step("type", () => svc.act(S, undefined, "gedit", [{ ref: doc, op: "type", value: " (typed)" }]));
 	const back = await svc.observe(S, "gedit", { query: "Hello" });
 	console.log(`\n===== read back =====\n${back}`);

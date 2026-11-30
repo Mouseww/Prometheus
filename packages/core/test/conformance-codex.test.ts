@@ -137,7 +137,7 @@ describe("conformance harness on Codex", { timeout: 120_000 }, () => {
 		expect(exchanges.every((e) => e.sessionId === session!.id)).toBe(true);
 	});
 
-	it("a Prometheus tool round-trips through the bus with its canonical name and details", async () => {
+	it("a Bambao tool round-trips through the bus with its canonical name and details", async () => {
 		llm.enqueue({ blocks: [{ type: "mcp", tool: "echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
 		await session!.prompt({ text: "use the tool" }, "send");
 		await settle();

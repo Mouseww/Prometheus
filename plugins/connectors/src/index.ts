@@ -253,7 +253,7 @@ export default definePlugin({
 				res.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" });
 				res.end(`<!doctype html><meta charset="utf-8"><title>${html(title)}</title><body style="font:16px system-ui;padding:3rem;text-align:center"><h2>${html(title)}</h2><p>${html(body)}</p>`);
 			};
-			if (!flow || flow.method.kind !== "oauth-code" || !flow.verifier || !flow.redirectUri) return page("授权失败", "授权请求不存在或已过期，请回到 Prometheus 重新开始。", 400);
+			if (!flow || flow.method.kind !== "oauth-code" || !flow.verifier || !flow.redirectUri) return page("授权失败", "授权请求不存在或已过期，请回到 Bambao 重新开始。", 400);
 			const error = url.searchParams.get("error");
 			const code = url.searchParams.get("code");
 			try {
@@ -262,7 +262,7 @@ export default definePlugin({
 				const record = await finish(flow, token);
 				flow.result = { status: "done", connection: record.id };
 				await ctx.reloadSessions();
-				page("授权成功", "现在可以关闭此页面，回到 Prometheus。");
+				page("授权成功", "现在可以关闭此页面，回到 Bambao。");
 			} catch (err) {
 				const message = err instanceof Error ? err.message : String(err);
 				flow.result = { status: "error", error: message };

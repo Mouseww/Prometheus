@@ -1,4 +1,4 @@
-# Prometheus 架构设计
+# Bambao 架构设计
 
 > English: [docs/en/architecture.md](en/architecture.md)
 
@@ -15,7 +15,7 @@
 |---|------|------|
 | 1 | Runtime 核心为 PI Agent | 进程内嵌 PI SDK（`createAgentSession`），不 fork、不重写 agent loop |
 | 2 | Windows / macOS / Linux / Android | 桌面三端：Tauri 2 + Node sidecar；Android：Tauri 2 Mobile 瘦客户端连接 Server |
-| 3 | TUI + GUI | TUI 直接复用 PI 原生 `main()`，注入 Prometheus 插件；GUI = Tauri 壳 + 同一套 Web UI |
+| 3 | TUI + GUI | TUI 直接复用 PI 原生 `main()`，注入 Bambao 插件；GUI = Tauri 壳 + 同一套 Web UI |
 | 4 | 知识库 | `@prometheus/knowledge` 定义 Store/Embedder 抽象，默认 LanceDB 插件，可替换为 Qdrant/pgvector |
 | 5 | 自定义 AI 网关 | `@prometheus/gateway`：四种协议 × 多种鉴权，编译为 PI `ProviderConfig` |
 | 6 | 服务器部署 + Web 访问 | `apps/server`：HTTP + WebSocket，同时托管 Web UI 静态资源 |
@@ -37,7 +37,7 @@ flowchart TB
     Browser["浏览器<br/>apps/web"]
   end
 
-  subgraph Server["Prometheus Host（Node 进程）"]
+  subgraph Server["Bambao Host（Node 进程）"]
     WS["apps/server<br/>HTTP + WebSocket"]
     Core["@prometheus/core<br/>PrometheusHost / SessionHub / UIBridge"]
     PH["PluginHost"]

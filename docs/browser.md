@@ -25,7 +25,7 @@ Tauri 2 的 `Window::add_child`（`unstable` feature）会创建一个**操作�
 
 ```mermaid
 flowchart LR
-  subgraph Server["Prometheus 服务端（Node）"]
+  subgraph Server["Bambao 服务端（Node）"]
     Tools["Agent 工具<br/>browser_*"]
     Core["BrowserCore<br/>进程 / 标签 / 推流 / 输入 / 下载"]
     Engine["快照引擎<br/>（复用 computer-use）"]
@@ -182,7 +182,7 @@ src/
 
 ## 8. 手机
 
-**远程模式**（手机连电脑上的 Prometheus）：浏览器跑在电脑上。手机屏幕窄（≤700 px）且是触屏时，客户端上报 `mobile`，插件用 `Emulation.setDeviceMetricsOverride { mobile: true }`、`setTouchEmulationEnabled` 和手机版 User-Agent 排版，网页按手机版显示；手指以真实触摸事件（`Input.dispatchTouchEvent`）送给页面，点按、滑动、双指缩放都由 Chromium 自己合成。设置里可以关掉（`mobile`）。
+**远程模式**（手机连电脑上的 Bambao）：浏览器跑在电脑上。手机屏幕窄（≤700 px）且是触屏时，客户端上报 `mobile`，插件用 `Emulation.setDeviceMetricsOverride { mobile: true }`、`setTouchEmulationEnabled` 和手机版 User-Agent 排版，网页按手机版显示；手指以真实触摸事件（`Input.dispatchTouchEvent`）送给页面，点按、滑动、双指缩放都由 Chromium 自己合成。设置里可以关掉（`mobile`）。
 
 **本机模式**（服务端跑在手机上，Termux Node）：下载的文件不能直接执行，所以 Chromium 作为按需运行时 `chromium`（见 `apps/desktop/src-tauri/runtimes.json`）装进应用已有的 PRoot Ubuntu 里（Chrome for Testing 的 `chrome-headless-shell` linux-arm64，约 125 MB，外加 apt 装的几个系统库和字体），由服务端通过 `guestrun` 启动：
 

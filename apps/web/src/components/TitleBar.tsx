@@ -7,12 +7,12 @@ import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
-import { Flame } from "./ui.tsx";
+import { BrandMark } from "./ui.tsx";
 import { ShareDialog } from "./share/ShareDialog.tsx";
 import { setPrefs, usePrefs } from "../lib/prefs.ts";
 
-/** The brand flame burns brighter while the agent works and flares once when a turn finishes. */
-function BrandFlame({ live }: { live: boolean }) {
+/** The brand mark glows while the agent works and pops once when a turn finishes. */
+function LiveBrandMark({ live }: { live: boolean }) {
 	const [flare, setFlare] = useState(0);
 	useEffect(() => {
 		const on = () => setFlare((n) => n + 1);
@@ -20,8 +20,8 @@ function BrandFlame({ live }: { live: boolean }) {
 		return () => window.removeEventListener(TURN_DONE_EVENT, on);
 	}, []);
 	return (
-		<span key={flare} className={clsx("brand-flame pointer-events-none relative grid place-items-center", live && "is-live", flare > 0 && "is-flare")}>
-			<Flame className="size-5" />
+		<span key={flare} className={clsx("brand-mark pointer-events-none relative grid place-items-center", live && "is-live", flare > 0 && "is-flare")}>
+			<BrandMark className="size-5" />
 		</span>
 	);
 }
@@ -410,8 +410,8 @@ export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void
 		<div className="titlebar glass box-content flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
 			{isMac() && <span className="w-[56px] shrink-0" data-tauri-drag-region />}
 			<span className="flex min-w-0 flex-1 items-center gap-2" data-tauri-drag-region>
-				<Flame className="size-[18px] shrink-0 text-ember-500" />
-				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight">Prometheus</span>
+				<BrandMark className="size-[18px] shrink-0" />
+				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight">Bambao</span>
 			</span>
 			<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("toggleSidebar")} title={t("toggleSidebar")}>
 				<PanelLeft className="size-4" />
@@ -477,8 +477,8 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 				</button>
 			)}
 			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
-				{bare && <BrandFlame live={Boolean(session?.isStreaming)} />}
-				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Prometheus</span>}
+				{bare && <LiveBrandMark live={Boolean(session?.isStreaming)} />}
+				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Bambao</span>}
 			</span>
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}

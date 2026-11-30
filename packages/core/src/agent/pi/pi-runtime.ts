@@ -37,7 +37,7 @@ const builtInExtensions: InlineExtension[] = [
 ];
 
 export interface PiRuntimeOptions {
-	/** The bootstrapped Prometheus runtime: plugins, dynamic extension and gateway config. */
+	/** The bootstrapped Bambao runtime: plugins, dynamic extension and gateway config. */
 	runtime: Runtime;
 	/** Working directory for host-level settings. */
 	cwd: string;
@@ -106,7 +106,7 @@ export class PiRuntime implements AgentRuntime {
 		return this.modelRuntime.completeSimple(...args);
 	}
 
-	/** Ids of the Prometheus gateways currently registered as PI providers. */
+	/** Ids of the Bambao gateways currently registered as PI providers. */
 	get registeredGateways(): ReadonlySet<string> {
 		return this.registered;
 	}
@@ -136,7 +136,7 @@ export class PiRuntime implements AgentRuntime {
 		}
 	}
 
-	/** Registers the enabled Prometheus gateways as PI providers and drops the ones that went away. */
+	/** Registers the enabled Bambao gateways as PI providers and drops the ones that went away. */
 	syncGateways(): void {
 		const next = new Set<string>();
 		for (const g of this.runtime.config.gateways()) {

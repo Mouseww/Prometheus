@@ -1,4 +1,4 @@
-// Translates ACP `session/update` notifications into Prometheus wire events and ChatMessages.
+// Translates ACP `session/update` notifications into Bambao wire events and ChatMessages.
 // Text and thought chunks stream into one assistant message each (a new one whenever the kind changes or a tool call
 // comes in between); every tool call becomes its own assistant message followed by a tool result, which is the shape
 // the existing renderers expect (docs/agent-runtime.md §3, §4.3, §4.4).
@@ -23,7 +23,7 @@ export interface AcpMapperOptions {
 	provider: string;
 	model: () => string;
 	emit(event: SessionEvent): void;
-	/** Names of the Prometheus tools the bus serves, to recognise them among the agent's tool calls. */
+	/** Names of the Bambao tools the bus serves, to recognise them among the agent's tool calls. */
 	busTools(): string[];
 	now?: () => number;
 }
@@ -48,7 +48,7 @@ interface Item extends AcpToolCall {
 	ended: boolean;
 	name?: string;
 	args?: Record<string, unknown>;
-	/** Prometheus tool name when this is a call of the tool bus; null once known not to be. */
+	/** Bambao tool name when this is a call of the tool bus; null once known not to be. */
 	bus?: string | null;
 	busId?: string;
 }
@@ -82,7 +82,7 @@ function contentText(call: AcpToolCall): string {
 	return parts.filter(Boolean).join("\n");
 }
 
-/** The agent's tool call in the names and argument shapes Prometheus already renders. */
+/** The agent's tool call in the names and argument shapes Bambao already renders. */
 export function canonicalAcpTool(call: AcpToolCall): { name: string; args: Record<string, unknown> } {
 	const input = obj(call.rawInput);
 	const path = str(input.path) ?? str(input.file_path) ?? str(input.filePath) ?? str(input.absolute_path) ?? str(input.absolutePath) ?? call.locations?.[0]?.path;
@@ -122,7 +122,7 @@ export function canonicalAcpTool(call: AcpToolCall): { name: string; args: Recor
 	}
 }
 
-/** Text of a prompt as the user wrote it, without the context Prometheus put beside it. */
+/** Text of a prompt as the user wrote it, without the context Bambao put beside it. */
 export function stripHidden(text: string): string {
 	return text.replace(HIDDEN_RE, "");
 }
@@ -304,7 +304,7 @@ export class AcpMapper {
 		return item;
 	}
 
-	/** The Prometheus tool a call is, judging by its title (`memory_search (prometheus MCP Server)`, `mcp__prometheus__memory_search`, ...). */
+	/** The Bambao tool a call is, judging by its title (`memory_search (prometheus MCP Server)`, `mcp__prometheus__memory_search`, ...). */
 	private matchBus(call: AcpToolCall): string | null {
 		if (call.kind && NATIVE_KINDS.has(call.kind)) return null;
 		const words = (call.title ?? "").split(/[^A-Za-z0-9_.-]+/).filter(Boolean);

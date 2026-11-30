@@ -165,7 +165,7 @@ function requestAllowed(req: IncomingMessage, kind: Kind, access: Access): boole
 }
 
 /**
- * A share guest's own Prometheus runs at its own origin, so its socket arrives with a foreign Origin. The Origin rule guards
+ * A share guest's own Bambao runs at its own origin, so its socket arrives with a foreign Origin. The Origin rule guards
  * credentials a browser attaches by itself (cookies); a socket here signs in with its first frame instead, so a foreign
  * page could only get in with a share token it already holds. Such a socket is therefore let in for share tokens only.
  */

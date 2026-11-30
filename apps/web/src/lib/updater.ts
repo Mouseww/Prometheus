@@ -48,9 +48,9 @@ let pending: Update | null = null;
 /** Android: where the new APK is downloaded from (the system installer takes over from there). */
 let apkUrl: string | null = null;
 
-const RELEASES_API = "https://api.github.com/repos/Mouseww/Prometheus/releases/latest";
+const RELEASES_API = "https://api.github.com/repos/Mouseww/Bambao/releases/latest";
 /** Includes pre-releases, which `/releases/latest` never returns. */
-const RELEASES_LIST_API = "https://api.github.com/repos/Mouseww/Prometheus/releases?per_page=20";
+const RELEASES_LIST_API = "https://api.github.com/repos/Mouseww/Bambao/releases?per_page=20";
 
 interface GhRelease {
 	tag_name?: string;

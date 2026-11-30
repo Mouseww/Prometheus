@@ -90,7 +90,7 @@ jobs:
           # RPM versions cannot contain "-", so a preview tag (v1.2.3-1) skips the rpm bundle on Linux; deb and AppImage are fine.
           args: --config src-tauri/tauri.bundle.json --verbose ${{ contains(github.ref_name, '-') && matrix.os == 'ubuntu-22.04' && '--bundles deb,appimage' || '' }}
           tagName: ${{ github.ref_name }}
-          releaseName: Prometheus ${{ github.ref_name }}
+          releaseName: Bambao ${{ github.ref_name }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: false
           # v1.2.3-1 style tags (a numeric suffix, which WiX/MSI requires) are previews: GitHub keeps them out of releases/latest, so stable users never see them.

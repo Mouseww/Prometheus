@@ -4,7 +4,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const SCRIPT = `// Prometheus tool bus bridge: stdio MCP <-> Streamable HTTP. Generated; do not edit.
+const SCRIPT = `// Bambao tool bus bridge: stdio MCP <-> Streamable HTTP. Generated; do not edit.
 const url = process.env.PROMETHEUS_MCP_URL;
 const token = process.env.PROMETHEUS_MCP_TOKEN;
 if (!url || !token) { process.stderr.write("PROMETHEUS_MCP_URL and PROMETHEUS_MCP_TOKEN are required\\n"); process.exit(2); }
@@ -31,7 +31,7 @@ async function forward(line) {
     }
     out(JSON.parse(text));
   } catch (err) {
-    if (msg && msg.id !== undefined) out({ jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: "Prometheus tool bus unreachable: " + (err && err.message ? err.message : String(err)) } });
+    if (msg && msg.id !== undefined) out({ jsonrpc: "2.0", id: msg.id, error: { code: -32603, message: "Bambao tool bus unreachable: " + (err && err.message ? err.message : String(err)) } });
   }
 }
 process.stdin.setEncoding("utf8");

@@ -8,11 +8,11 @@
 
 const IMAGE_NOTE = `## 关于"画图"
 
-Prometheus 的模型只能**读图片，不能生成图片**。所以视觉产出按下面三条走，先说明再动手：
+Bambao 的模型只能**读图片，不能生成图片**。所以视觉产出按下面三条走，先说明再动手：
 
 1. **能编程画出来的就编程画**：海报、封面、图表、示意、图标组合，用 HTML/CSS、SVG 或 Python（matplotlib/Pillow）生成 —— 文字清晰可控，可无限改。
 2. **要真照片/真插画**：写一段可直接粘贴到 Midjourney / 即梦 / 通义万相 / DALL·E 的提示词（主体、风格、构图、光线、比例、负面词），并把版式留白位置一起给出，用户贴图后你负责排版。
-3. **要 AI 生图服务**：告诉用户 Prometheus 可以接生图网关，但那属于另一条链路，当前对话里没有这条工具。`;
+3. **要 AI 生图服务**：告诉用户 Bambao 可以接生图网关，但那属于另一条链路，当前对话里没有这条工具。`;
 
 const VIDEO_ENV = `## 环境
 
@@ -91,7 +91,7 @@ const POSTER = `# 做海报 / 封面 / 图文
 
 const RESEARCH = `# 上网查资料
 
-Prometheus 自带浏览器（\`browser_navigate\` / \`browser_snapshot\` / \`browser_act\`），用户能看见你打开的页面。没有独立的搜索引擎工具，所以检索这样走。
+Bambao 自带浏览器（\`browser_navigate\` / \`browser_snapshot\` / \`browser_act\`），用户能看见你打开的页面。没有独立的搜索引擎工具，所以检索这样走。
 
 ## 步骤
 

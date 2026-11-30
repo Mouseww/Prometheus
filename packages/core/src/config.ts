@@ -255,7 +255,7 @@ export class ConfigStore {
 	}
 }
 
-/** Keeps a usable server setting: an http(s) URL, or a TCP port Prometheus can listen on. Empty means none. */
+/** Keeps a usable server setting: an http(s) URL, or a TCP port Bambao can listen on. Empty means none. */
 export function normalizeServer(raw: AgentServer | undefined): AgentServer | undefined {
 	if (!raw || typeof raw !== "object") return undefined;
 	const out: AgentServer = {};

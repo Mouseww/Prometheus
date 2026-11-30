@@ -1,4 +1,4 @@
-// Normalizes Claude Code's tools to the names and argument shapes Prometheus already renders (docs §4.4).
+// Normalizes Claude Code's tools to the names and argument shapes Bambao already renders (docs §4.4).
 import type { CanonicalToolKind } from "../types.ts";
 
 /** Claude Code shows MCP tools as `mcp__<server>__<tool>`. */

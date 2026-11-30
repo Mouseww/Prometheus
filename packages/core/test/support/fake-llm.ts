@@ -118,7 +118,7 @@ export class FakeLlm {
 export type FakeResponsesBlock =
 	| { type: "text"; text: string }
 	| { type: "shell"; command: string }
-	/** A tool of the Prometheus MCP server, looked up in the tools Codex offered. */
+	/** A tool of the Bambao MCP server, looked up in the tools Codex offered. */
 	| { type: "mcp"; tool: string; input: unknown }
 	| { type: "function"; name: string; input: unknown };
 

@@ -36,7 +36,7 @@ const refOf = (out: string, re: RegExp) => {
 try {
 	const launched = await step("launch notepad", () => svc.launch(S, "notepad.exe", undefined));
 	const doc = refOf(launched, /\] (document|textbox) /);
-	await step("set_value", () => svc.act(S, undefined, undefined, [{ ref: doc, op: "set_value", value: "Hello from Prometheus Computer Use\n你好，世界" }]));
+	await step("set_value", () => svc.act(S, undefined, undefined, [{ ref: doc, op: "set_value", value: "Hello from Bambao Computer Use\n你好，世界" }]));
 	const saveDlg = await step("ctrl+s", () => svc.keys(S, undefined, undefined, "ctrl+s", undefined));
 	// The Save dialog is its own window; find its file-name box and the Save button there.
 	const dlgId = saveDlg.match(/新窗口：窗口 \[(\d+)\]/)?.[1] ?? "另存为";

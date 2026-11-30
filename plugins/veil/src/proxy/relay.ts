@@ -1,7 +1,7 @@
 /**
  * The local relay used by "出口代理" mode.
  *
- * Prometheus hands this a request that was meant for an upstream API. The relay
+ * Bambao hands this a request that was meant for an upstream API. The relay
  *  1. desensitises the body (JSON or text) against the rule set,
  *  2. rewrites the region-bearing headers,
  *  3. forwards it through the configured proxy,

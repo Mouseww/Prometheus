@@ -46,7 +46,7 @@ try {
 		out = await step("observe", () => svc.observe(S, "TextEdit", {}));
 	}
 	const doc = refOf(out, /\] document /);
-	const act = await step("set_value", () => svc.act(S, undefined, "TextEdit", [{ ref: doc, op: "set_value", value: "Hello from Prometheus Computer Use\n你好，世界" }]));
+	const act = await step("set_value", () => svc.act(S, undefined, "TextEdit", [{ ref: doc, op: "set_value", value: "Hello from Bambao Computer Use\n你好，世界" }]));
 	const typed = await step("type", () => svc.act(S, undefined, "TextEdit", [{ ref: doc, op: "type", value: " (typed)" }]));
 	const after = await svc.observe(S, "TextEdit", { query: "Hello" });
 	console.log(`\n===== read back =====\n${after}`);

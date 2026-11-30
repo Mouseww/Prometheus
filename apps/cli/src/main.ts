@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prometheus TUI: PI's native interactive mode with Prometheus gateways, knowledge and plugins injected.
+// Bambao TUI: PI's native interactive mode with Bambao gateways, knowledge and plugins injected.
 import { main } from "@earendil-works/pi-coding-agent";
 import { bootstrap, gatewayExtension } from "@prometheus/core";
 import { builtinPlugins } from "@prometheus/builtin-plugins";

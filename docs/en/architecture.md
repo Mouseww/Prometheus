@@ -1,4 +1,4 @@
-# Prometheus Architecture
+# Bambao Architecture
 
 > A high-performance, good-looking, plugin-based agent framework built on PI Agent. Anyone can quickly build their own agent on top of it.
 
@@ -13,7 +13,7 @@
 |---|-------------|----------|
 | 1 | PI Agent as the runtime core | Embed the PI SDK in-process (`createAgentSession`); no fork, no rewritten agent loop |
 | 2 | Windows / macOS / Linux / Android | Desktop: Tauri 2 + Node sidecar; Android: Tauri 2 Mobile thin client connecting to a server |
-| 3 | TUI + GUI | The TUI reuses PI's native `main()` and injects Prometheus plugins; the GUI = Tauri shell + the same web UI |
+| 3 | TUI + GUI | The TUI reuses PI's native `main()` and injects Bambao plugins; the GUI = Tauri shell + the same web UI |
 | 4 | Knowledge base | `@prometheus/knowledge` defines Store/Embedder abstractions; LanceDB plugin by default, replaceable with Qdrant/pgvector |
 | 5 | Custom AI gateways | `@prometheus/gateway`: four protocols × several auth modes, compiled into PI `ProviderConfig` |
 | 6 | Server deployment + web access | `apps/server`: HTTP + WebSocket, also serving the web UI static assets |
@@ -35,7 +35,7 @@ flowchart TB
     Browser["Browser<br/>apps/web"]
   end
 
-  subgraph Server["Prometheus Host (Node process)"]
+  subgraph Server["Bambao Host (Node process)"]
     WS["apps/server<br/>HTTP + WebSocket"]
     Core["@prometheus/core<br/>PrometheusHost / SessionHub / UIBridge"]
     PH["PluginHost"]

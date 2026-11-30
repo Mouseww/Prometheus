@@ -76,7 +76,7 @@ export class ClaudeCodeRuntime implements AgentRuntime {
 
 	/**
 	 * Services start lazily: listing runtimes must not open the tool bus and relay. `version` is the version of the
-	 * chosen executable when the host knows it (a copy Prometheus installed); without an executable it is the SDK's own.
+	 * chosen executable when the host knows it (a copy Bambao installed); without an executable it is the SDK's own.
 	 */
 	constructor(getServices: () => Promise<RuntimeServices>, executable: () => string | undefined = () => undefined, env: () => Record<string, string> = () => ({}), version: (executable: string) => string | undefined | Promise<string | undefined> = () => undefined) {
 		this.getServices = getServices;

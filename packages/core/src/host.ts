@@ -191,7 +191,7 @@ interface LiveSession {
 
 type Handlers = { [M in Exclude<RpcMethod, ServerRpcMethod>]: (params: RpcParams<M>, caller?: Caller) => Promise<RpcResult<M>> | RpcResult<M> };
 
-/** Embeddable Prometheus host: one agent runtime, many sessions, all exposed through the RPC surface. */
+/** Embeddable Bambao host: one agent runtime, many sessions, all exposed through the RPC surface. */
 export class PrometheusHost {
 	readonly runtime: Runtime;
 	/** Null when the PI agent is not installed: the other runtimes keep working and PI is offered for install. */
@@ -446,7 +446,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		let canUpdate = true;
 		const running = agentEntry(dataDir, pkgAgent, { ...process.env, ...(agent.env ?? {}) });
 		if (running) {
-			// Whatever is found first on PATH runs. Only a copy in Prometheus' own folder can be replaced from here.
+			// Whatever is found first on PATH runs. Only a copy in Bambao's own folder can be replaced from here.
 			source = isManaged(dataDir, running) ? "prometheus" : "path";
 			canUpdate = npmPrefixOf(pkgAgent, running) !== undefined;
 			current = await cliVersion(running);
@@ -474,7 +474,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		if (rt.dispose) this.retiredRuntimes.push(rt);
 	}
 
-	/** Where a chosen model's traffic goes: a Prometheus gateway when the model's provider is one, else the agent's own login. */
+	/** Where a chosen model's traffic goes: a Bambao gateway when the model's provider is one, else the agent's own login. */
 	private gatewayFromModel(model: ModelRef | undefined, fallback?: GatewayChoice): GatewayChoice {
 		if (model) {
 			const g = this.runtime.config.gateways().find((x) => x.id === model.provider);
@@ -578,7 +578,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}
 	}
 
-	/** Builds the per-session Prometheus services, starts the session through `start`, and registers it as live. */
+	/** Builds the per-session Bambao services, starts the session through `start`, and registers it as live. */
 	private async attach(start: (init: ResumeInit) => Promise<RuntimeSession>, gateway?: GatewayChoice): Promise<LiveSession> {
 		const gate = new PermissionGate();
 		let session: RuntimeSession | undefined;
@@ -1570,12 +1570,12 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			this.retireRuntime(id);
 			return null;
 		},
-		/** Installs (or upgrades to the latest) a third-party CLI into Prometheus' own folder; it is used from the next chat on. */
+		/** Installs (or upgrades to the latest) a third-party CLI into Bambao's own folder; it is used from the next chat on. */
 		"agent.install": async ({ kind, agent }) => {
 			const id = this.packageAgent(agent ?? kind);
 			try {
 				// A CLI that is already installed with npm is updated where it is, whoever installed it; otherwise it goes
-				// into Prometheus' own folder.
+				// into Bambao's own folder.
 				// Claude Code is driven through the Agent SDK, which the installer does not carry either.
 				if (id === "claude-code" && !(await optionalPackageStatus(this.runtime.dataDir, "claude-agent-sdk")).installed) await installOptionalPackage(this.runtime.dataDir, "claude-agent-sdk");
 				const profile = this.profileOf(agent ?? kind ?? id);
@@ -1883,7 +1883,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		"snapshot.import": async ({ data, dir }) => {
 			const bundle = unpackBundle(data);
 			const wanted = dir?.trim();
-			const target = wanted ? normalizeDir(wanted) : join(homedir(), "Documents", "Prometheus Snapshots", `${snapshotSlug(bundle.name)}-${Date.now().toString(36)}`);
+			const target = wanted ? normalizeDir(wanted) : join(homedir(), "Documents", "Bambao Snapshots", `${snapshotSlug(bundle.name)}-${Date.now().toString(36)}`);
 			await mkdir(target, { recursive: true });
 			await writeFiles(target, bundle.files);
 			await this.workspaces.add(target);

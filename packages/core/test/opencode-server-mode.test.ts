@@ -1,5 +1,5 @@
 // OpenCode server mode: chats attach to one long-lived `opencode serve` (the user's own, reached by URL, or one
-// Prometheus starts on a fixed port) instead of a process each. The server's own provider talks to a scripted fake
+// Bambao starts on a fixed port) instead of a process each. The server's own provider talks to a scripted fake
 // LLM. Needs the opencode CLI (PATH or PROMETHEUS_TEST_OPENCODE); the suite skips itself when it is missing.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -135,7 +135,7 @@ describe("agent server settings", () => {
 		expect(() => normalizeServer({ url: "ftp://x" })).toThrow();
 	});
 
-	it("limits each chat on a shared server to its own Prometheus tools", () => {
+	it("limits each chat on a shared server to its own Bambao tools", () => {
 		const rules = sessionPermissions(["prometheus-other_echo_tool"]);
 		expect(rules.at(-1)).toEqual({ permission: "prometheus-other_echo_tool", pattern: "*", action: "deny" });
 		expect(rules.find((r) => r.permission === "bash")?.action).toBe("ask");
@@ -208,7 +208,7 @@ describe("OpenCode server mode", { timeout: 180_000 }, () => {
 		await a.session.dispose();
 		await b.session.dispose();
 		await rt.dispose();
-		// the server Prometheus started stops with the runtime
+		// the server Bambao started stops with the runtime
 		const after = await fetch(`http://127.0.0.1:${port}/global/health`).then(() => "up", () => "down");
 		expect(after).toBe("down");
 	});

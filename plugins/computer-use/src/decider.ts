@@ -9,7 +9,7 @@ import type { GatewayConfig } from "@prometheus/protocol";
  * - `registry`: any classifier PI knows, through `ctx.modelRegistry.classify()`. This covers
  *   llama.cpp decision models (Laya, Julia, Kev, Jev… via `/v1/systemone`), llama.cpp chat models,
  *   TypeSafe Jev, Cloudflare Clef and OpenAI's Decisions API, with the credentials PI already has.
- * - `gateway`: a model on one of the user's Prometheus AI gateways (openai-completions format).
+ * - `gateway`: a model on one of the user's Bambao AI gateways (openai-completions format).
  * - `openai`: any OpenAI-compatible endpoint (vLLM, Ollama, LM Studio, llama-server…).
  *
  * Decisions are advisory and may only make the plugin *more* careful: they can ask for a

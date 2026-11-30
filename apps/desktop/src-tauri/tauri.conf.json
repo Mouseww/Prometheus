@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Prometheus",
+        "title": "Bambao",
         "width": 1280,
         "height": 820,
         "minWidth": 880,
@@ -49,8 +49,8 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYwRDk1QzU5NUU1RTBBQUIKUldTckNsNWVXVnpaWUZGb1NmeUlYSDFkdHBDWkxNVXRMZGFnMkdZVDJyZlZGdHQyTUtNVlA1SjcK",
       "endpoints": [
-        "https://github.com/Mouseww/Prometheus/releases/latest/download/latest.json",
-        "https://ghfast.top/https://github.com/Mouseww/Prometheus/releases/latest/download/latest.json"
+        "https://github.com/Mouseww/Bambao/releases/latest/download/latest.json",
+        "https://ghfast.top/https://github.com/Mouseww/Bambao/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

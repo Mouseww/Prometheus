@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Bambao 图标方案 v2</title>
+<style>
+body{margin:0;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;background:#0f0d0b;color:#e8e2d8;padding:32px 40px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:#9a9184;margin:0 0 28px}
+.row{display:grid;grid-template-columns:200px 1fr 1fr;gap:20px;margin-bottom:28px;align-items:stretch}
+.label h2{font-size:16px;margin:0 0 6px}.label p{margin:0;color:#9a9184;font-size:13px}
+.pane{border-radius:14px;padding:18px;display:flex;align-items:flex-end;gap:22px}
+.dark{background:#1c1916}.light{background:#f2efe9}
+.pane img{display:block}
+.bar{margin-top:10px;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border-radius:10px;font-size:13px}
+.bar.dark{background:#171411;color:#d8d0c4}.bar.light{background:#fff;color:#333;border:1px solid #e3ded5}
+.task{display:flex;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:#202020;width:max-content}
+.task img{width:24px;height:24px}
+</style>
+<h1>Bambao 图标方案 v2</h1><p class="sub">每行一个方向。左边深色背景，右边浅色背景；从左到右依次是 512 / 128 / 64 / 32 / 16 像素。下方是标题栏和任务栏里的样子。</p>
+<div id="rows"></div>
+<script>
+const C=[["m1-face.svg","M1 熊猫脸（浅）","只用耳朵、眼圈、鼻子四个几何形状，耳朵被圆角裁掉一半，平面、克制。"],
+["m2-bamboo-b.svg","M2 竹节 B","两节竹子叠起来就是大写 B，中间的竹节是缝。不画熊猫，靠名字和形状说话。"]];
+const sizes=[160,128,64,32,16];
+document.getElementById("rows").innerHTML=C.map(([f,t,d])=>{
+ const imgs=sizes.map(s=>`<img src="${f}" width="${s}" height="${s}">`).join("");
+ const bar=(k)=>`<div class="bar ${k}"><img src="${f}" width="18" height="18"><b>Bambao</b><span style="opacity:.5">/ 个人 / 新对话</span></div>`;
+ return `<div class="row"><div class="label"><h2>${t}</h2><p>${d}</p></div>
+ <div><div class="pane dark">${imgs}</div>${bar("dark")}<div class="task"><img src="${f}"><img src="${f}" style="opacity:.35;filter:grayscale(1)"></div></div>
+ <div><div class="pane light">${imgs}</div>${bar("light")}</div></div>`}).join("");
+</script></html>

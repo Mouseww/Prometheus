@@ -143,7 +143,7 @@ describe("conformance harness on opencode", { timeout: 120_000 }, () => {
 		expect(session!.usage().contextTokens).toBeGreaterThan(0);
 	});
 
-	it("a Prometheus tool round-trips through the bus with its canonical name and details", async () => {
+	it("a Bambao tool round-trips through the bus with its canonical name and details", async () => {
 		llm.enqueue({ blocks: [{ type: "tool", name: "prometheus_echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
 		await session!.prompt({ text: "use the tool" }, "send");
 		await settle();

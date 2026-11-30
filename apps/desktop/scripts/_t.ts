@@ -425,7 +425,7 @@ class KeepAliveService : Service() {
     val open = packageManager.getLaunchIntentForPackage(packageName)?.let { PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE) }
     val on = held()
     return Notification.Builder(this, channel)
-      .setContentTitle("Prometheus")
+      .setContentTitle("Bambao")
       .setContentText(if (on) "Wakelock held, keeping connections alive" else "Wakelock released")
       .setSmallIcon(applicationInfo.icon)
       .setOngoing(true)

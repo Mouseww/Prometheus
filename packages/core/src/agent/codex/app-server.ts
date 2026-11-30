@@ -78,7 +78,7 @@ export class AppServer {
 			this.rejectAll(new Error(`codex app-server exited (${code})${this.stderr ? `: ${this.stderr.trim().split("\n").at(-1)}` : ""}`));
 			this.options.onExit(code, this.stderr);
 		});
-		await this.request("initialize", { clientInfo: { name: "prometheus", title: "Prometheus", version: "1" }, capabilities: { experimentalApi: false, requestAttestation: false } });
+		await this.request("initialize", { clientInfo: { name: "prometheus", title: "Bambao", version: "1" }, capabilities: { experimentalApi: false, requestAttestation: false } });
 		this.write({ method: "initialized" });
 	}
 

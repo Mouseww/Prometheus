@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><clipPath id="t"><rect width="1024" height="1024" rx="232"/></clipPath><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff9f43"/></linearGradient></defs><g clip-path="url(#t)">
+    <rect width="1024" height="1024" fill="url(#g)"/>
+    <g transform="rotate(-8 512 540)">
+      <g fill="#ffffff"><circle cx="300" cy="330" r="140"/><circle cx="724" cy="330" r="140"/><circle cx="512" cy="560" r="350"/></g>
+      <circle cx="300" cy="330" r="104" fill="#121214"/><circle cx="724" cy="330" r="104" fill="#121214"/>
+      <circle cx="512" cy="560" r="314" fill="#ffffff"/>
+      
+  <ellipse cx="392" cy="548" rx="63" ry="88.2" transform="rotate(30 392 548)" fill="#121214"/>
+  <ellipse cx="632" cy="548" rx="63" ry="88.2" transform="rotate(-30 632 548)" fill="#121214"/>
+  <circle cx="402.5" cy="531.2" r="17.85" fill="#ffffff"/>
+  <circle cx="621.5" cy="531.2" r="17.85" fill="#ffffff"/><path d="M488 670q24 -11.200000000000001 48 0q-7.2 22.400000000000002 -24 26.400000000000002q-16.8 -4 -24 -26.400000000000002Z" fill="#121214"/>
+    </g></g></svg>

@@ -23,9 +23,9 @@ import voice from "@prometheus/plugin-voice";
 import workbench from "@prometheus/plugin-workbench";
 
 /**
- * Plugins every Prometheus host ships with; each is an ordinary plugin and can serve as a template.
+ * Plugins every Bambao host ships with; each is an ordinary plugin and can serve as a template.
  *
- * The order is the order Settings → Prometheus Plugins lists them, so it is grouped by purpose:
+ * The order is the order Settings → Bambao Plugins lists them, so it is grouped by purpose:
  * knowledge and tools the agent can reach, then how a chat behaves, then workspace tooling.
  * `modes` stays last on purpose: it rewrites the whole system prompt from `before_agent_start`, so
  * every extension that adds a prompt section (memory, connectors, workbench) has to run before it.

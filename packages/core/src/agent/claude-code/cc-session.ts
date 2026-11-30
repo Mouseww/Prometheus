@@ -1,5 +1,5 @@
 // ClaudeCodeSession: one Claude Agent SDK `query` (streaming input) behind the runtime-neutral RuntimeSession.
-// Model traffic goes through the gateway relay, Prometheus tools through the tool bus, permissions through
+// Model traffic goes through the gateway relay, Bambao tools through the tool bus, permissions through
 // the single PermissionGate (docs/agent-runtime.md §4, §6, §7, §12.1).
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
@@ -30,12 +30,12 @@ export const CC_CAPABILITIES: RuntimeCapabilities = {
 	nativeTools: ["exec", "read", "edit", "write", "search", "fetch", "plan_exit"],
 };
 
-/** Tools Claude Code ships that Prometheus does not want (docs §4.4); the rest of the default set is allow-listed explicitly. */
+/** Tools Claude Code ships that Bambao does not want (docs §4.4); the rest of the default set is allow-listed explicitly. */
 const NATIVE_TOOLS = ["Bash", "Read", "Edit", "MultiEdit", "Write", "Grep", "Glob", "WebFetch", "WebSearch", "ExitPlanMode", "NotebookEdit"];
 /**
- * Prometheus tools that Claude Code covers natively and that are therefore not exported on the bus. Empty on
+ * Bambao tools that Claude Code covers natively and that are therefore not exported on the bus. Empty on
  * purpose: Claude Code 2.1.310 disables TodoWrite (it moved to task tools), so the todo panel is fed by
- * Prometheus' own todo_write instead.
+ * Bambao's own todo_write instead.
  */
 const NATIVE_COVERED = new Set<string>();
 

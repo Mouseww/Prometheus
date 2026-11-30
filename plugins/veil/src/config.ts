@@ -1,7 +1,7 @@
 /**
  * Plugin configuration, persisted as JSON in the plugin's data dir.
  *
- * Kept separate from Prometheus' `pluginSettings` so the panel can change everything at runtime
+ * Kept separate from Bambao's `pluginSettings` so the panel can change everything at runtime
  * without a host restart, and so the file can hold proxy credentials at mode 0600.
  */
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";

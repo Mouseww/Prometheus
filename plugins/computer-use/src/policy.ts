@@ -2,11 +2,11 @@ import type { WindowInfo } from "./protocol.ts";
 
 /**
  * Apps the agent never touches, whatever the permission mode: credential stores, elevation and
- * security prompts, and Prometheus itself (an agent able to click its own permission dialogs has no
+ * security prompts, and Bambao itself (an agent able to click its own permission dialogs has no
  * permission model). Matched against the lower-cased process / bundle / package name.
  */
 export const DEFAULT_DENY_APPS = [
-	// Prometheus
+	// Bambao
 	"prometheus",
 	"prometheus-desktop",
 	"dev.prometheus.desktop",
@@ -48,9 +48,10 @@ export const DEFAULT_DENY_APPS = [
 	"com.android.settings.password",
 ];
 
-/** Window titles that are always off limits even inside an allowed app (e.g. the Prometheus web UI in a browser). */
-// The web UI titles itself "Prometheus" or "<chat> · Prometheus"; browsers append " - Edge", "和另外 N 个页面" and the like.
-const DENY_TITLES = [/^Prometheus($|\s[-–—]\s|\s和另外)/, /\s·\sPrometheus($|\s[-–—]\s|\s和另外)/];
+/** Window titles that are always off limits even inside an allowed app (e.g. the Bambao web UI in a browser). */
+// The web UI titles itself "Bambao" or "<chat> · Bambao"; browsers append " - Edge", "和另外 N 个页面" and the like.
+// The former name stays on the list: an older server can still be open in a browser tab.
+const DENY_TITLES = [/^(Bambao|Prometheus)($|\s[-–—]\s|\s和另外)/, /\s·\s(Bambao|Prometheus)($|\s[-–—]\s|\s和另外)/];
 
 export interface PolicySettings {
 	/** When non-empty, only these apps may be operated. */
@@ -66,10 +67,10 @@ export type AppVerdict = { ok: true } | { ok: false; reason: string };
 export function appVerdict(win: Pick<WindowInfo, "app" | "title" | "pid" | "bundleId">, settings: PolicySettings, selfPids: ReadonlySet<number>): AppVerdict {
 	// An app is known by its name and, on macOS / Android, by its bundle id or package; either may be listed.
 	const names = [norm(win.app), ...(win.bundleId ? [norm(win.bundleId)] : [])];
-	if (selfPids.has(win.pid)) return { ok: false, reason: "这是 Prometheus 自身的进程" };
+	if (selfPids.has(win.pid)) return { ok: false, reason: "这是 Bambao 自身的进程" };
 	const deny = [...DEFAULT_DENY_APPS, ...settings.denyApps].map(norm);
 	if (names.some((n) => deny.includes(n))) return { ok: false, reason: `应用「${win.app}」在禁止列表中` };
-	if (DENY_TITLES.some((re) => re.test(win.title))) return { ok: false, reason: "这是 Prometheus 自身的窗口" };
+	if (DENY_TITLES.some((re) => re.test(win.title))) return { ok: false, reason: "这是 Bambao 自身的窗口" };
 	const allow = settings.allowApps.map(norm).filter(Boolean);
 	if (allow.length && !names.some((n) => allow.includes(n))) return { ok: false, reason: `应用「${win.app}」不在允许列表中（设置 → computer-use → allowApps）` };
 	return { ok: true };

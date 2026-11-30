@@ -1,4 +1,4 @@
-// CodexRuntime: Codex through `codex app-server` (docs/agent-runtime.md §12.2). Prometheus gateway mode only for now.
+// CodexRuntime: Codex through `codex app-server` (docs/agent-runtime.md §12.2). Bambao gateway mode only for now.
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
@@ -89,7 +89,7 @@ export class CodexRuntime implements AgentRuntime {
 		return session;
 	}
 
-	/** Prometheus' own session index lists Codex sessions: `thread/list` hides non-interactive threads (§12.2). */
+	/** Bambao's own session index lists Codex sessions: `thread/list` hides non-interactive threads (§12.2). */
 	async listNative(): Promise<NativeSessionInfo[]> {
 		return [];
 	}

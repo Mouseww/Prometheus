@@ -6,14 +6,14 @@ import { defineMessages, useT } from "../lib/i18n.ts";
 import { initRuntimes, installRuntime, useRuntimes } from "../lib/runtimes.ts";
 import { call, refreshRuntimes, resetDraftAgent, toast, useStore } from "../lib/store.ts";
 import { JobView } from "./RuntimesSettings.tsx";
-import { Button, Flame } from "./ui.tsx";
+import { Button, BrandMark } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
 		title: "选一个智能体开始",
-		intro: "Prometheus 不再强制自带 PI Agent，它和 Claude Code、Codex 等一样，是可选的智能体引擎。现在一个都还不能用，请至少安装一个（默认选中 PI），之后随时可以在 设置 → Agent 里增减。",
+		intro: "Bambao 不再强制自带 PI Agent，它和 Claude Code、Codex 等一样，是可选的智能体引擎。现在一个都还不能用，请至少安装一个（默认选中 PI），之后随时可以在 设置 → Agent 里增减。",
 		pi: "PI Agent",
-		piDesc: "Prometheus 默认的智能体引擎，支持全部功能（约 70 MB，通过 npm 安装）",
+		piDesc: "Bambao 默认的智能体引擎，支持全部功能（约 70 MB，通过 npm 安装）",
 		install: "安装并开始",
 		installing: "正在安装…",
 		retry: "重试",
@@ -25,9 +25,9 @@ const M = defineMessages({
 	},
 	en: {
 		title: "Pick an agent to get started",
-		intro: "Prometheus no longer forces the PI Agent on you: it is an optional agent engine like Claude Code or Codex. None of them is usable yet, so install at least one (PI is preselected). You can add or remove agents any time under Settings -> Agents.",
+		intro: "Bambao no longer forces the PI Agent on you: it is an optional agent engine like Claude Code or Codex. None of them is usable yet, so install at least one (PI is preselected). You can add or remove agents any time under Settings -> Agents.",
 		pi: "PI Agent",
-		piDesc: "Prometheus' default agent engine with every feature (about 70 MB, installed with npm)",
+		piDesc: "Bambao's default agent engine with every feature (about 70 MB, installed with npm)",
 		install: "Install and start",
 		installing: "Installing…",
 		retry: "Retry",
@@ -113,7 +113,7 @@ export function AgentSetup({ local, onRestartBackend, onSkip }: { local: boolean
 		<div className="flex h-full items-center justify-center overflow-y-auto px-4 py-8">
 			<div className="w-full max-w-lg space-y-5 rounded-2xl border hairline bg-pop p-6 sheen">
 				<div className="flex items-center gap-3">
-					<Flame className="size-9" />
+					<BrandMark className="size-9" />
 					<h1 className="font-display text-xl font-semibold text-ink-100">{t("title")}</h1>
 				</div>
 				<p className="text-sm leading-relaxed text-ink-400">{t("intro")}</p>

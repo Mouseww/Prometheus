@@ -58,10 +58,10 @@ const TEXT = {
 
 /** Called when an agent turn settles. Honours the user's switch and, by default, stays quiet while the window is in front. */
 export function notifyTurnDone(sessionName: string): void {
-	// In-app cue (the title-bar flame flares), independent of the system notification switch.
+	// In-app cue (the title-bar mark pops), independent of the system notification switch.
 	window.dispatchEvent(new Event(TURN_DONE_EVENT));
 	const p = usePrefs.getState();
 	if (!p.notifyOnDone) return;
 	if (p.notifyBackgroundOnly && !document.hidden && document.hasFocus()) return;
-	void sendNotification("Prometheus", TEXT[p.lang](sessionName || "Prometheus"));
+	void sendNotification("Bambao", TEXT[p.lang](sessionName || "Bambao"));
 }

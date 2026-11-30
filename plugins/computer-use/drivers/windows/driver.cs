@@ -1,4 +1,4 @@
-// Prometheus Computer Use driver for Windows (UI Automation).
+// Bambao Computer Use driver for Windows (UI Automation).
 //
 // Compiled at runtime by Windows PowerShell's Add-Type against .NET Framework 4.x, so it needs
 // nothing beyond a stock Windows install. Keep it to C# 5 syntax: no string interpolation, no

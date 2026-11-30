@@ -1,6 +1,6 @@
-// Prometheus' own index of sessions that live in a runtime other than PI (docs/agent-runtime.md §3.1).
+// Bambao's own index of sessions that live in a runtime other than PI (docs/agent-runtime.md §3.1).
 // PI keeps its sessions on disk and the host lists them from there; Claude Code and Codex keep theirs in their own
-// stores, which cannot represent "created but empty", a Prometheus name, or which gateway a session uses. The index does.
+// stores, which cannot represent "created but empty", a Bambao name, or which gateway a session uses. The index does.
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";

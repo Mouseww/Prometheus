@@ -31,9 +31,9 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /**
  * The phone's local server (Termux Node, process.platform "android") has no Chromium it can start: the Chrome app is
- * an APK, and Chrome for Testing has no Linux ARM build. Use the browser from a computer's Prometheus instead.
+ * an APK, and Chrome for Testing has no Linux ARM build. Use the browser from a computer's Bambao instead.
  */
-export const UNSUPPORTED_HERE = process.platform === ("android" as NodeJS.Platform) && !guestInfo() ?  "此安装包缺少运行浏览器所需的组件，手机本机模式暂时无法使用内置浏览器。请更新应用，或连接电脑上的 Prometheus 使用。" : undefined;
+export const UNSUPPORTED_HERE = process.platform === ("android" as NodeJS.Platform) && !guestInfo() ?  "此安装包缺少运行浏览器所需的组件，手机本机模式暂时无法使用内置浏览器。请更新应用，或连接电脑上的 Bambao 使用。" : undefined;
 
 /** What the address bar turns into a URL: a URL, a host name, or a search. */
 export function toUrl(input: string, searchUrl: string): string {

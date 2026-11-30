@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Bambao 图标方案 v6（特写 + 耳朵处理）</title>
+<style>
+  body { margin: 0; padding: 32px 40px 48px; background: #0f0f11; color: #e9e7e2; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: #8f8c86; margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: #1a1a1d; border-radius: 16px; padding: 16px; }
+  .hero { display: grid; place-items: center; height: 220px; border-radius: 12px; background: #f1efea; }
+  .hero img { width: 180px; height: 180px; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.18)); }
+  .small { display: flex; gap: 8px; margin-top: 10px; }
+  .small div { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; height: 76px; border-radius: 10px; }
+  .small .d { background: #232326; } .small .l { background: #f1efea; }
+  .meta { margin-top: 12px; }
+  .meta b { font-size: 16px; } .meta .n { display: inline-block; min-width: 30px; color: #3ccf83; font-weight: 700; }
+  .meta p { margin: 4px 0 0; color: #8f8c86; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Bambao 图标方案 v6（特写 + 耳朵处理）</h1>
+<p class="sub">按编号挑。每张卡：上面是大图，下面左边深色、右边浅色背景，依次是 64 / 32 / 16 像素。</p>
+<div class="grid" id="grid"></div>
+<script src="meta.js"></script>
+<script>
+  const meta = window.META;
+  const sizes = [64, 32, 16];
+  const strip = (f, cls) => `<div class="${cls}">${sizes.map((s) => `<img src="${f}.svg" width="${s}" height="${s}">`).join("")}</div>`;
+  document.getElementById("grid").innerHTML = meta.map(([f, name, desc], i) => `
+    <div class="card">
+      <div class="hero"><img src="${f}.svg"></div>
+      <div class="small">${strip(f, "d")}${strip(f, "l")}</div>
+      <div class="meta"><span class="n">${String(i + 1).padStart(2, "0")}</span><b>${name}</b><p>${desc}</p></div>
+    </div>`).join("");
+</script>
+</body>
+</html>

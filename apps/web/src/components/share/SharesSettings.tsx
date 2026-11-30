@@ -17,7 +17,7 @@ const M = defineMessages({
 	zh: {
 		title: "共享",
 		subtitle: "不经过团队 Hub，把工作区或会话直接分享给别人。在侧边栏工作区或会话的「…」菜单里点「分享」创建。",
-		remote: "共享只能在运行 Prometheus 的这台电脑上管理。",
+		remote: "共享只能在运行 Bambao 的这台电脑上管理。",
 		empty: "还没有分享过任何东西",
 		emptyHint: "在侧边栏工作区或会话的「…」菜单里点「分享」。",
 		workspace: "工作区",
@@ -43,7 +43,7 @@ const M = defineMessages({
 	en: {
 		title: "Sharing",
 		subtitle: "Share a workspace or a chat directly, without a team Hub. Create one from the “…” menu of a workspace or chat in the sidebar.",
-		remote: "Sharing can only be managed on the computer running Prometheus.",
+		remote: "Sharing can only be managed on the computer running Bambao.",
 		empty: "Nothing shared yet",
 		emptyHint: "Use “Share” in the “…” menu of a workspace or chat in the sidebar.",
 		workspace: "Workspace",

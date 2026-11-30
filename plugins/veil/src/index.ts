@@ -7,7 +7,7 @@
  *  - **出口代理**: a local relay that forwards to the real upstream through a proxy, so the
  *    request leaves from a different IP. Turning it on points the gateway at the relay.
  *
- * Neither touches Prometheus' own code: everything happens through extension hooks, RPC and routes.
+ * Neither touches Bambao's own code: everything happens through extension hooks, RPC and routes.
  */
 import { definePlugin, type RpcHandler } from "@prometheus/plugin-sdk";
 import { ConfigFile, type VeilConfig } from "./config.ts";
@@ -154,7 +154,7 @@ export default definePlugin({
 		/**
 		 * Points every enabled gateway at the local relay, so requests physically leave through the
 		 * configured proxy. `registerProvider` with only a `baseUrl` overrides an existing provider's
-		 * address; the API key and models stay as Prometheus registered them.
+		 * address; the API key and models stay as Bambao registered them.
 		 */
 		const syncGatewayRoutes = (pi: {
 			registerProvider: (name: string, config: Record<string, unknown>) => void;

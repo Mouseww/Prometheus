@@ -19,22 +19,23 @@ const want = (n) => !only || only.includes(n);
 const L = {
 	zh: {
 		locale: ["zh", "CN"].join("-"),
-		home: "想做什么", pickWs: "选择工作区", pickModel: "选择模型", placeholder: /向 Agent 下达任务/,
+		home: "想做点什么", pickWs: "选择工作区", pickModel: "选择模型", placeholder: /向 Agent 下达任务/,
 		task: "写一个 FizzBuzz 脚本并运行验证", taskShort: "写一个 FizzBuzz", allow: "允许", done: "需要我再补",
-		steps: /已完成 \d+ 个步骤/, settings: "设置", gateways: "AI 网关", plugins: "Prometheus 插件", skills: "技能", veil: "隐私面罩",
-		agentTitle: "选择由哪个 Agent|切换后在当前会话里继续", ocHint: "本机安装 OpenCode CLI 后可用",
+		steps: /已完成 \d+ 个步骤/, settings: "设置", gateways: "AI 网关", plugins: "Bambao 插件", skills: "技能", veil: "隐私面罩",
+		agentTitle: "选择由哪个 Agent|切换后在当前会话里继续", ocHint: "本机安装对应命令行后可用",
 	},
 	en: {
 		locale: "en-US",
-		home: "What do you want to do", pickWs: "Choose workspace", pickModel: "Choose model", placeholder: /Give the agent a task/,
+		home: "What shall we do", pickWs: "Choose workspace", pickModel: "Choose model", placeholder: /Give the agent a task/,
 		task: "Write a FizzBuzz script and run it", taskShort: "Write a FizzBuzz", allow: "Allow", done: "Want me to add",
-		steps: /\d+ steps completed/, settings: "Settings", gateways: "AI Gateways", plugins: "Prometheus Plugins", skills: "Skills", veil: "Privacy Mask",
-		agentTitle: "Pick which agent does the work|Switching continues in this chat", ocHint: "Available after installing the OpenCode CLI",
+		steps: /\d+ steps completed/, settings: "Settings", gateways: "AI Gateways", plugins: "Bambao Plugins", skills: "Skills", veil: "Privacy Mask",
+		agentTitle: "Pick which agent does the work|Switching continues in this chat", ocHint: "Available after installing its CLI",
 	},
 }[LANG];
 
 const browser = await chromium.launch({ channel: "chrome" });
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: L.locale, colorScheme: "dark" });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: L.locale, colorScheme: "light" });
+await ctx.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 const page = await ctx.newPage();
 const shot = async (name, target = page) => { await page.waitForTimeout(400); await target.screenshot({ path: join(out, `${name}.png`) }); console.log("shot", name); };
 const dump = async (label) => console.log(`--- ${label}\n${(await page.locator("body").innerText()).slice(0, 1200)}`);
@@ -76,6 +77,7 @@ const fixOpenCode = (p) => p.evaluate((hint) => {
 
 try {
 	await page.goto(URL_);
+	await page.getByRole("button", { name: /^(先跳过|Skip.*)$/ }).click({ timeout: 4000 }).catch(() => {});
 	await page.getByText(L.home).waitFor();
 	if (want("home")) await shot("home");
 
@@ -93,7 +95,7 @@ try {
 	await page.waitForTimeout(600);
 	if (want("permission")) {
 		await shot("permission");
-		await crop("permission-card", "def fizzbuzz", 520, 360, 0);
+		await page.screenshot({ path: join(out, "permission-card.png"), clip: { x: 500, y: 700, width: 720, height: 190 } }); console.log("shot permission-card");
 	}
 	await page.getByRole("button", { name: L.allow, exact: true }).first().click();
 	await page.getByRole("button", { name: L.allow, exact: true }).first().waitFor({ timeout: 30000 });
@@ -108,16 +110,32 @@ try {
 	if (want("agents")) {
 		await page.getByRole("button", { name: /^PI/ }).last().click();
 		await page.waitForTimeout(600);
+		// Run settings popover: open its Agent row to list the runtimes.
+		await page.getByText("Agent", { exact: true }).last().locator("xpath=following::button[1]").click();
+		await page.waitForTimeout(600);
 		await fixOpenCode(page);
 		await shot("chat-agents");
-		await crop("agents-menu", L.agentTitle, 280, 260, 0);
+		await page.screenshot({ path: join(out, "agents-menu.png"), clip: { x: 500, y: 330, width: 760, height: 560 } });
+		console.log("shot agents-menu");
+		await page.keyboard.press("Escape");
+		await page.waitForTimeout(300);
+	}
+
+	// Git panel with a diff open
+	if (want("git")) {
+		await page.getByText(/^(更多|More)$/).first().click();       // Git sits under More in the Work space
+		await page.getByText("Git", { exact: true }).first().click();
+		await page.waitForTimeout(1200); if (process.env.DUMP) { await dump("git"); await page.screenshot({ path: "D:/bambao-promo-en/dbg-git.png" }); }
+		await page.getByText("fizzbuzz.py", { exact: true }).and(page.locator(":not(code)")).first().click();
+		await page.waitForTimeout(900);
+		await shot("git");
 		await page.keyboard.press("Escape");
 		await page.waitForTimeout(300);
 	}
 
 	// Settings pages
 	const settings = async (tab, name, then) => {
-		await page.getByText(L.settings, { exact: true }).first().click();
+		await page.getByRole("button", { name: L.settings, exact: true }).first().click();
 		await page.getByText(tab, { exact: true }).first().click();
 		await page.waitForTimeout(900);
 		if (then) await then();
@@ -143,10 +161,12 @@ try {
 
 	// Mobile: same session on a phone-sized viewport
 	if (want("mobile")) {
-		const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: L.locale, colorScheme: "dark" });
+		const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: L.locale, colorScheme: "light" });
+		await m.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 		const mp = await m.newPage();
 		await mp.goto(URL_);
 		await mp.waitForTimeout(2000);
+		await mp.getByRole("button", { name: /^(先跳过|Skip.*)$/ }).click({ timeout: 3000 }).catch(() => {});
 		if (!(await mp.getByText("demo", { exact: true }).first().isVisible().catch(() => false))) await mp.getByRole("button").first().click();
 		await mp.getByText("demo", { exact: true }).first().click();
 		await mp.getByText(L.taskShort).first().click();
