@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>Prometheus · 左下角三个入口 mockup</title>
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+--bg:#fff;--raise:#f4f4f5;--line:rgba(0,0,0,.09);--fg:#111;--fg2:#5b5b63;--fg3:#8b8b93;--ember:#5b7cf0}
+*{box-sizing:border-box}body{margin:0;background:#e9e9ec;color:#222;font:14px/1.5 var(--font);padding:24px}
+h1{font-size:15px;margin:0 0 4px}p.lead{margin:0 0 20px;color:#666;font-size:13px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end}.col{display:flex;flex-direction:column;gap:8px}.cap{font-size:12px;color:#666}
+.side{width:268px;background:var(--bg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.12);overflow:hidden}
+.pop{margin:8px;padding:4px;border-radius:12px;border:1px solid var(--line);background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.it{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px}.it:hover,.it.sel{background:rgba(0,0,0,.05)}
+.it small{margin-left:auto;color:var(--fg3);font-size:12px}.hr{height:1px;background:var(--line);margin:4px 8px}
+.foot{border-top:1px solid var(--line);padding:8px;display:flex;align-items:center;gap:2px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--ember);color:#fff;display:grid;place-items:center;font-weight:600;position:relative;flex:none}
+.av i{position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#2f9e44;box-shadow:0 0 0 2px #fff}
+.btn{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px;min-height:44px}.btn:hover,.btn.on{background:rgba(0,0,0,.06)}
+.who{flex:1;min-width:0;line-height:1.25}.who b{display:block;font-weight:500}.who span{color:var(--fg3);font-size:12px;display:flex;align-items:center;gap:5px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.gear{width:36px;height:36px;justify-content:center;padding:0;color:var(--fg2)}
+.tag{position:absolute;font-size:11px;color:#fff;background:#111;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.wrap{position:relative}
+</style></head><body>
+<h1>左下角：头像、机器、设置各开各的</h1>
+<p class="lead">一行里三个独立的点击区域。头像打开「个人资料」，「本机」打开服务器菜单，右侧齿轮打开设置。</p>
+<svg style="display:none"><symbol id="pc" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol><symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol></svg>
+<div class="row">
+ <div class="col"><div class="cap">默认</div>
+  <div class="side"><div style="height:36px"></div>
+   <div class="foot">
+    <div class="btn"><span class="av">W<i></i></span></div>
+    <div class="btn who"><span><b>Webber</b></span><span><svg style="width:13px;height:13px"><use href="#pc"/></svg>本机 · 已连接</span></div>
+    <div class="btn gear"><svg><use href="#gear"/></svg></div>
+   </div></div></div>
+
+ <div class="col"><div class="cap">点头像 → 直接弹出个人资料（改名字、头像颜色）</div>
+  <div class="side"><div style="height:8px"></div>
+   <div class="pop" style="padding:14px"><b style="font-size:14px">个人资料</b>
+    <div style="display:flex;align-items:center;gap:10px;margin:10px 0"><span class="av" style="width:40px;height:40px">W</span><span style="display:flex;gap:6px"><i style="width:16px;height:16px;border-radius:50%;background:#5b7cf0;outline:2px solid #111;outline-offset:1px"></i><i style="width:16px;height:16px;border-radius:50%;background:#e8622c"></i><i style="width:16px;height:16px;border-radius:50%;background:#16a34a"></i><i style="width:16px;height:16px;border-radius:50%;background:#9333ea"></i></span></div>
+    <div style="border:1px solid var(--line);border-radius:8px;padding:5px 8px">Webber</div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;font-size:12px"><span style="padding:3px 10px;border-radius:7px;background:#f1f1f3">取消</span><span style="padding:3px 10px;border-radius:7px;background:#111;color:#fff">保存</span></div></div>
+   <div class="foot"><div class="btn on"><span class="av">W<i></i></span></div><div class="btn who"><span><b>Webber</b></span><span>本机 · 已连接</span></div><div class="btn gear"><svg><use href="#gear"/></svg></div></div></div></div>
+
+ <div class="col"><div class="cap">点「本机」→ 服务器菜单（切换平台、断开）</div>
+  <div class="side">
+   <div class="pop">
+    <div class="it sel"><svg><use href="#pc"/></svg>本机<small>当前</small></div>
+    <div class="it"><svg><use href="#pc"/></svg>公司服务器</div>
+    <div class="hr"></div>
+    <div class="it">管理平台…</div><div class="it">断开连接</div>
+   </div>
+   <div class="foot"><div class="btn"><span class="av">W<i></i></span></div><div class="btn who on"><span><b>Webber</b></span><span>本机 · 已连接</span></div><div class="btn gear"><svg><use href="#gear"/></svg></div></div></div></div>
+
+ <div class="col"><div class="cap">点齿轮 → 直接打开设置页（「关于」放在设置里）</div>
+  <div class="side"><div style="height:60px;display:grid;place-items:center;color:#8b8b93;font-size:12px">设置页整页打开</div>
+   <div class="foot"><div class="btn"><span class="av">W<i></i></span></div><div class="btn who"><span><b>Webber</b></span><span>本机 · 已连接</span></div><div class="btn gear on"><svg><use href="#gear"/></svg></div></div></div></div>
+</div>
+</body></html>

@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { Bot, ChevronDown, FolderOpen, User } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Bot, ChevronDown, FolderOpen, GitBranch, User } from "lucide-react";
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import { chooseWorkspace, pluginActive, useStore } from "../lib/store.ts";
+import { chooseWorkspace, draftWorktreeOn, pluginActive, useStore } from "../lib/store.ts";
 import { BranchPicker } from "./BranchPicker.tsx";
 import { ModePicker } from "./ModePicker.tsx";
 import { RuntimeMenu, useSelectedRuntime } from "./RuntimeMenu.tsx";
@@ -17,6 +18,8 @@ const M = defineMessages({
 		hint: "在哪里做、由谁来做",
 		workspace: "工作区",
 		branch: "分支",
+		worktree: "工作树",
+		worktreeHint: "这次对话会在独立的 git 工作树里工作",
 		engine: "Agent",
 		mode: "模式",
 		pick: "选择工作区",
@@ -27,6 +30,8 @@ const M = defineMessages({
 		hint: "Where the work happens and who does it",
 		workspace: "Workspace",
 		branch: "Branch",
+		worktree: "worktree",
+		worktreeHint: "This chat will work in its own git worktree",
 		engine: "Agent",
 		mode: "Mode",
 		pick: "Choose workspace",
@@ -55,10 +60,31 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 	const hasModes = useStore((s) => pluginActive(s.plugins, "modes"));
 	const hasGit = useStore((s) => pluginActive(s.plugins, "git"));
 	const { open, setOpen, ref } = usePopover();
+	const place = usePlacement(open, ref.current);
+	const panelRef = useRef<HTMLDivElement>(null);
+	const listRef = useRef<HTMLDivElement>(null);
+	const [listMax, setListMax] = useState<number | null>(null);
+	// The workspace list is the one part that can give: it takes whatever height the rest of the panel leaves on that side.
+	useLayoutEffect(() => {
+		const panel = panelRef.current;
+		const list = listRef.current;
+		if (!place || !panel || !list) return setListMax(null);
+		const rest = panel.offsetHeight - list.offsetHeight;
+		setListMax(Math.max(LIST_MIN, place.room - rest));
+	}, [place]);
 	// Outside the popover: the folder dialog is a portal and would otherwise count as an outside click.
 	const [addingFolder, setAddingFolder] = useState(false);
 	// In an open chat the title bar names the workspace, so the button shows what it changes there: the agent.
 	const existing = !newChat && !personal;
+	// Whether the chat about to start gets its own worktree, said on the button so it is known before sending.
+	// Same order as the server: the project's own override, then the global setting and the new-chat switch.
+	const worktree = useStore((s) => {
+		if (personal || !newChat || !workspace) return false;
+		const override = workspace.worktree ?? "inherit";
+		if (override !== "inherit") return override === "on";
+		const mode = s.hostSettings?.worktreeMode ?? "ask";
+		return mode === "on" || (mode === "ask" && draftWorktreeOn(s));
+	});
 	const label = personal ? t("personal") : existing ? (runtime?.name ?? t("title")) : (workspace?.name ?? t("pick"));
 	const Icon = personal ? User : existing ? Bot : FolderOpen;
 
@@ -70,17 +96,26 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 				aria-expanded={open}
 				title={workspace?.path ?? t("title")}
 				className={clsx(
-					"flex min-w-0 max-w-[min(16rem,100%)] items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
+					"flex min-w-0 max-w-[min(20rem,100%)] items-center gap-1.5 rounded-full px-2.5 py-1 text-sm transition-colors",
 					open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100",
 				)}
 			>
 				<Icon className="size-3.5 shrink-0" />
 				<span className="min-w-0 truncate">{label}</span>
+				{worktree && (
+					<span title={t("worktreeHint")} className="flex shrink-0 items-center gap-1 text-ink-500">
+						· <GitBranch className="size-3" />
+						<span className="@max-[40rem]:hidden">{t("worktree")}</span>
+					</span>
+				)}
 				{runtime && !existing && <span className="min-w-0 shrink-[2] truncate text-ink-500 @max-[40rem]:hidden">· {runtime.name}</span>}
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
-			{open && (
-				<div className="absolute bottom-full left-0 z-40 mb-2 w-[min(22rem,calc(100vw-2rem))] animate-rise rounded-xl border border-ink-700 bg-pop py-2 sheen">
+			{open &&
+				place &&
+				createPortal(
+				// Portalled and fixed to the window: the new-chat page scrolls inside its own box, which clipped the panel's top.
+				<div ref={panelRef} data-floating-menu style={place.style} className="fixed z-50 w-[min(22rem,calc(100vw-2rem))] animate-rise rounded-xl border border-ink-700 bg-pop py-2 sheen">
 					<div className="px-3.5 pb-2">
 						<div className="text-sm font-medium text-ink-100">{t("title")}</div>
 						<div className="text-xs text-ink-500">{t("hint")}</div>
@@ -88,13 +123,16 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 					{!personal && newChat && (
 						<>
 							<div className="px-3.5 pb-1 text-xs text-ink-500">{t("workspace")}</div>
-							<WorkspaceList
-								onPicked={() => setOpen(false)}
-								onAdd={() => {
-									setOpen(false);
-									setAddingFolder(true);
-								}}
-							/>
+							{/* Only the list scrolls: the Agent, mode and branch menus below open outside the panel and must not be clipped. */}
+							<div ref={listRef} className="overflow-y-auto" style={listMax !== null ? { maxHeight: listMax } : undefined}>
+								<WorkspaceList
+									onPicked={() => setOpen(false)}
+									onAdd={() => {
+										setOpen(false);
+										setAddingFolder(true);
+									}}
+								/>
+							</div>
 							<div className="mx-3.5 my-1.5 h-px bg-ink-800" />
 							{workspace && hasGit && (
 								<Row label={t("branch")}>
@@ -116,9 +154,34 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 							<ModePicker />
 						</Row>
 					)}
-				</div>
+				</div>,
+				document.body,
 			)}
 			{addingFolder && <WorkspaceFolders onClose={() => setAddingFolder(false)} onDone={(w) => void chooseWorkspace(w.path)} />}
 		</div>
 	);
+}
+
+const GAP = 8;
+const EDGE = 12;
+/** The workspace list never shrinks below about three rows. */
+const LIST_MIN = 104;
+
+/** Where the panel goes: on the side of the button with more room (below on the new-chat page, above in a chat), never past the window. */
+function usePlacement(open: boolean, anchor: HTMLElement | null): { style: CSSProperties; room: number } | null {
+	const [style, setStyle] = useState<{ style: CSSProperties; room: number } | null>(null);
+	useLayoutEffect(() => {
+		if (!open || !anchor) return setStyle(null);
+		const measure = () => {
+			const r = anchor.getBoundingClientRect();
+			const above = r.top - GAP - EDGE;
+			const below = window.innerHeight - r.bottom - GAP - EDGE;
+			const left = Math.max(EDGE, Math.min(r.left, window.innerWidth - EDGE - Math.min(352, window.innerWidth - 32)));
+			setStyle(below > above ? { style: { top: r.bottom + GAP, left }, room: below } : { style: { bottom: window.innerHeight - r.top + GAP, left }, room: above });
+		};
+		measure();
+		window.addEventListener("resize", measure);
+		return () => window.removeEventListener("resize", measure);
+	}, [open, anchor]);
+	return style;
 }

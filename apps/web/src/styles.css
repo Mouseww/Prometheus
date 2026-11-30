@@ -565,3 +565,15 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 :root[data-theme="light"] .diff-code .hljs-built_in, :root[data-theme="light"] .diff-code .hljs-type, :root[data-theme="light"] .diff-code .hljs-attribute, :root[data-theme="light"] .diff-code .hljs-selector-class, :root[data-theme="light"] .diff-code .hljs-selector-id { color: #953800; }
 :root[data-theme="light"] .diff-code .hljs-comment, :root[data-theme="light"] .diff-code .hljs-quote { color: #6e7781; font-style: italic; }
 :root[data-theme="light"] .diff-code .hljs-addition, :root[data-theme="light"] .diff-code .hljs-deletion { background: transparent; }
+
+/* Windows 10 desktop app: the window is clipped to a rounded region with no system border or shadow, so its edge is drawn
+   here (lib/native.ts sets data-frame). The radius matches the region's 8px; a maximized window has no edge. */
+html[data-frame="drawn"]:not([data-maximized="true"]) body::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	border: 1px solid rgb(var(--hair) / 0.22);
+	border-radius: 8px;
+	pointer-events: none;
+	z-index: 2147483647;
+}

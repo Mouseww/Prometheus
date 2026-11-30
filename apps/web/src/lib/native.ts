@@ -35,8 +35,33 @@ export function syncNativeTheme(dark: boolean): void {
 	if (frameDark === dark || window.PrometheusHost || !("__TAURI_INTERNALS__" in window)) return;
 	frameDark = dark;
 	void import("@tauri-apps/api/core")
-		.then(({ invoke }) => invoke("frame_theme", { dark }))
+		.then(({ invoke }) => invoke<boolean>("frame_theme", { dark }))
+		.then((drawn) => {
+			if (drawn) drawFrame();
+		})
 		.catch(() => {
 			// An older shell without the command keeps its default border.
 		});
+}
+
+let framed = false;
+
+/**
+ * Windows 10 rounds the window by clipping it, which leaves no system border or shadow: the page draws a 1px edge instead
+ * (styles.css, `data-frame`). A maximized window fills the screen and has no edge to draw.
+ */
+function drawFrame(): void {
+	if (framed) return;
+	framed = true;
+	const root = document.documentElement;
+	root.dataset.frame = "drawn";
+	const sync = () =>
+		void import("@tauri-apps/api/window")
+			.then(({ getCurrentWindow }) => getCurrentWindow().isMaximized())
+			.then((max) => {
+				root.dataset.maximized = max ? "true" : "false";
+			})
+			.catch(() => undefined);
+	sync();
+	window.addEventListener("resize", sync);
 }

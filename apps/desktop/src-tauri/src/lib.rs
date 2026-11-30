@@ -532,13 +532,20 @@ async fn start_local_backend(app: tauri::AppHandle, state: tauri::State<'_, Back
 }
 
 /// Stops the bundled server so an installer can replace its files (Windows locks them while running).
-/// The page reports its resolved theme so the native window border matches it (Windows 11; a no-op elsewhere).
+/// The page reports its resolved theme so the native window border matches it (Windows 11). Returns true when the window
+/// has no system edge at all (Windows 10's rounded region), so the page draws one itself.
 #[tauri::command]
-fn frame_theme<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, dark: bool) {
+fn frame_theme<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, dark: bool) -> bool {
     #[cfg(windows)]
-    win_frame::set_theme(&window, dark);
+    {
+        win_frame::set_theme(&window, dark);
+        win_frame::uses_region()
+    }
     #[cfg(not(windows))]
-    let _ = (window, dark);
+    {
+        let _ = (window, dark);
+        false
+    }
 }
 
 #[tauri::command]

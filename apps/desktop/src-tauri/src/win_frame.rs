@@ -81,6 +81,12 @@ pub fn set_theme<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>, dark: bool
     }
 }
 
+/// True where the corners come from a window region (Windows 10): there is no system border or shadow, so the page draws
+/// its own edge.
+pub fn uses_region() -> bool {
+    USE_REGION.load(Ordering::SeqCst)
+}
+
 /// Keeps the Windows 10 region in step with the window size; a no-op where DWM does the rounding.
 pub fn on_resized<R: tauri::Runtime>(window: &tauri::Window<R>) {
     if let Ok(hwnd) = window.hwnd() {

@@ -1583,7 +1583,10 @@ export function bindClient(client: PrometheusClient): () => void {
 }
 
 async function onConnected(): Promise<void> {
-	await Promise.all([refreshSessions(), refreshModels(), refreshWorkspaces(), refreshPlugins(), refreshHostSettings(), refreshHostInfo(), refreshPackageJobs(), refreshRuntimes(), refreshGateways()]);
+	// The agent list is the one slow answer: the server starts every agent to check it is usable (a handshake takes seconds), and
+	// the first screen does not need it. It fills in afterwards and the untouched new-chat page then re-picks its agent.
+	void refreshRuntimes().then(resetDraftAgent);
+	await Promise.all([refreshSessions(), refreshModels(), refreshWorkspaces(), refreshPlugins(), refreshHostSettings(), refreshHostInfo(), refreshPackageJobs(), refreshGateways()]);
 	await refreshAssistant();
 	const current = get().session;
 	const target = current?.id ?? (get().booted ? null : localStorage.getItem("prometheus.lastSession"));
