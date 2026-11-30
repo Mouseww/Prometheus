@@ -1008,7 +1008,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						/>
 					</AddMenu>
 					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
-						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
 						<ModelPicker />
 						<EffortPicker />
 					</div>
@@ -1037,17 +1036,17 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						</div>
 					</div>
 				</div>
+				<div className="flex items-center gap-x-1 border-t border-ink-800/70 px-2 py-1">
+					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
+						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
+						<PermissionPicker />
+						<ModePicker />
+					</div>
+					<ContextMeter />
+				</div>
 			</div>
 
 			{foldersOpen && workspaceInfo && <WorkspaceFolders existing={workspaceInfo} onClose={() => setFoldersOpen(false)} />}
-			{/* Quiet status line under the box: how much the agent may do on its own, and how full the context is. */}
-			<div className="mt-1 flex items-center gap-1 px-2">
-				<div className="rail-x flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto md:overflow-visible">
-					<PermissionPicker />
-					<ModePicker />
-				</div>
-				<ContextMeter />
-			</div>
 
 			{/* The expanded editor owns only layout; the draft, suggestions and actions stay here so both boxes agree. It
 			    follows the visual viewport so a phone keyboard cannot cover the suggestions at its bottom. */}
