@@ -76,6 +76,7 @@ import { toModelRef } from "./events.ts";
 import { GoalTracker, type GoalView } from "./goal.ts";
 import { listExternalApps, openInExternalApp, openUrlNative, pickFolderNative } from "./native-dialog.ts";
 import { checkImages, imageOnlyTitle, titleWithoutNote } from "./images.ts";
+import { cleanTitle, TITLE_TIMEOUT_MS, titleRequest } from "./session-title.ts";
 import { extraRoots, issuePanelTicket, issueTicket, panelTicketValid, readChunk, resolveDownload, takeTicket } from "./downloads.ts";
 import { UPLOAD_ROOT, pruneUploads, removeSessionUploads, saveAttachments } from "./uploads.ts";
 import { fullResultContent, slimMessage, slimMessages } from "./slim.ts";
@@ -200,6 +201,8 @@ export class PrometheusHost {
 	private readonly opening = new Map<string, Promise<LiveSession>>();
 	private readonly paths = new Map<string, string>();
 	private readonly pendingReload = new Set<string>();
+	/** Chats whose title is being written, so a quick second message does not start another request. */
+	private readonly titling = new Set<string>();
 	private readonly listener: HostListener;
 	private readonly workspaces: WorkspaceStore;
 	private readonly worktrees: WorktreeManager;
@@ -493,6 +496,49 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		if (ref.runtime === "pi") return;
 		const state = live.session.snapshotState();
 		this.index.patch(id, { name: state.name, modified: new Date().toISOString(), messageCount: state.messages.length, firstMessage: titleWithoutNote(firstUserText(state.messages)).slice(0, 200) });
+	}
+
+	/** A chat gets a written title once: before its first message, and only if nobody named it. */
+	private needsTitle(sessionId: string): boolean {
+		const live = this.live.get(sessionId);
+		if (!live || this.titling.has(sessionId)) return false;
+		const state = live.session.snapshotState();
+		return !state.name?.trim() && !state.messages.some((m) => m.role === "user");
+	}
+
+	/** The chat's own model when it can be called directly, else the first model of a configured gateway. */
+	private titleModel(live: LiveSession) {
+		const pi = this.pi;
+		if (!pi) return undefined;
+		const own = live.session.snapshotState().model;
+		const candidates = [...(own ? [own] : []), ...this.runtime.config.gateways().flatMap((g) => (g.models[0] ? [{ provider: g.id, id: g.models[0].id }] : []))];
+		for (const c of candidates) {
+			const model = pi.getModel(c.provider, c.id);
+			if (model) return model;
+		}
+		return undefined;
+	}
+
+	/** Runs beside the first turn; on any failure the chat keeps the cut-off first message as its title. */
+	private async autoTitle(sessionId: string, firstMessage: string): Promise<void> {
+		const live = this.live.get(sessionId);
+		const model = live && this.titleModel(live);
+		if (!live || !model || !firstMessage.trim() || !this.pi) return;
+		this.titling.add(sessionId);
+		try {
+			const reply = await this.pi.completeSimple(model, titleRequest(firstMessage), { signal: AbortSignal.timeout(TITLE_TIMEOUT_MS) });
+			if (reply.stopReason === "error") throw new Error(reply.errorMessage ?? "title request failed");
+			const title = cleanTitle(reply.content.map((c) => (c.type === "text" ? c.text : "")).join(""));
+			// The user may have renamed the chat, or closed it, while the title was being written.
+			const current = this.live.get(sessionId);
+			if (!title || current !== live || current.session.snapshotState().name?.trim()) return;
+			current.session.setName(title);
+			this.listener.sessionsChanged();
+		} catch (err) {
+			console.warn(`[prometheus] session title not generated: ${err instanceof Error ? err.message : String(err)}`);
+		} finally {
+			this.titling.delete(sessionId);
+		}
 	}
 
 	private async createExternal(kind: RuntimeKind, agent: string | undefined, dir: string, gateway: GatewayChoice | undefined, seed?: ChatMessage[]): Promise<LiveSession> {
@@ -1422,7 +1468,13 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			const body = withAttachmentNote(text, saved);
 			const goal = !saved.length && !images?.length ? await this.goalCommand(sessionId, text) : null;
 			if (goal) return { disposition: goal };
+			const untitled = this.needsTitle(sessionId);
 			const disposition = await this.prompt(sessionId, body, images, delivery);
+			if (untitled) {
+				// The list refreshed at agent_start, before the message was in it; show the message now, the title follows.
+				this.listener.sessionsChanged();
+				void this.autoTitle(sessionId, typed);
+			}
 			return { disposition };
 		},
 		"goal.set": async ({ sessionId, objective, maxTurns }) => {
