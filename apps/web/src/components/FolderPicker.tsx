@@ -223,7 +223,7 @@ export function FolderPicker({ onPick, onClose }: { onPick: (path: string) => vo
 				)}
 
 				<div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[200px_1fr] md:grid-rows-1">
-					<aside className="flex min-h-0 gap-1 overflow-x-auto border-b hairline px-2 py-2 md:block md:overflow-x-visible md:overflow-y-auto md:border-r md:border-b-0 [&>button]:max-md:w-auto [&>button]:max-md:shrink-0 [&>button]:max-md:bg-ink-850 [&>button]:max-md:px-3">
+					<aside className="flex min-h-0 gap-1 overflow-x-auto border-b hairline px-2 py-2 rail-x-phone md:block md:overflow-x-visible md:overflow-y-auto md:border-r md:border-b-0 [&>button]:max-md:w-auto [&>button]:max-md:shrink-0 [&>button]:max-md:bg-ink-850 [&>button]:max-md:px-3">
 						<p className="px-2 pt-1 pb-1.5 text-xs font-semibold tracking-wide text-ink-500 max-md:hidden">{t("places")}</p>
 						{listing?.workspaceRoot && (
 							<button

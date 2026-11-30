@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { useRailX } from "../lib/railX.ts";
 import { requestNotifyPermission } from "../lib/notify.ts";
 import { switchLook } from "../lib/look.ts";
 import { spaceOf } from "../lib/spaces.ts";
@@ -993,6 +994,8 @@ export function SettingsView() {
 	}, []);
 	const GROUP_TITLES = ["groupBase", "groupCaps", "groupExt", "groupNet", "groupOther"] as const;
 	const groups = TAB_GROUPS.map((g, gi) => ({ gi, items: g.filter((x) => (!x.plugin || pluginActive(plugins, x.plugin)) && (!x.local || localShell)) })).filter((g) => g.items.length > 0);
+	const rail = useRef<HTMLElement>(null);
+	useRailX(rail, tab);
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => e.key === "Escape" && !useStore.getState().uiQueue.length && setView("chat");
 		window.addEventListener("keydown", onKey);
@@ -1009,7 +1012,7 @@ export function SettingsView() {
 				<b className="font-semibold text-ink-100">{t(tab)}</b>
 			</div>
 			<div className="flex min-h-0 flex-1 flex-col @2xl:flex-row">
-			<nav className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 @2xl:block @2xl:min-h-0 @2xl:w-60 @2xl:space-y-0 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
+			<nav ref={rail} className="flex shrink-0 gap-1 overflow-x-auto border-b hairline p-2 rail-x-narrow @2xl:block @2xl:min-h-0 @2xl:w-60 @2xl:space-y-0 @2xl:overflow-x-hidden @2xl:overflow-y-auto @2xl:border-r @2xl:border-b-0 @2xl:p-3">
 				{groups.map((group, i) => (
 					<div key={group.items[0]?.id} className={clsx("flex shrink-0 gap-1 @2xl:block @2xl:space-y-0.5", i > 0 && "border-l hairline pl-1 @2xl:mt-3 @2xl:border-l-0 @2xl:pl-0")}>
 						<div className="hidden px-2.5 pt-1 pb-1.5 text-xs font-semibold text-ink-500 @2xl:block">{t(GROUP_TITLES[group.gi] ?? "groupOther")}</div>
@@ -1017,6 +1020,7 @@ export function SettingsView() {
 							<button
 								key={id}
 								type="button"
+								data-active={tab === id}
 								onClick={() => openSettings(id)}
 								className={clsx(
 									"flex min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] whitespace-nowrap transition-colors max-md:min-h-11 @2xl:w-full",

@@ -1,11 +1,12 @@
 import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { ArrowUpCircle, CircleAlert, CircleCheck, Download, ExternalLink, LoaderCircle, Package, RefreshCw, Search, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PackageInfo, PackageJob, PackageListing, PackageSearchPage, PackageUpdateInfo } from "@prometheus/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { dismissPackageJob, pluginCall, refreshPackageJobs, startPackageJob, toast, useStore } from "../lib/store.ts";
 import { Badge, Button, Empty, Input, PageHeader } from "./ui.tsx";
+import { useRailX } from "../lib/railX.ts";
 
 const M = defineMessages({
 	zh: {
@@ -184,6 +185,8 @@ function JobRow({ job }: { job: PackageJob }) {
 }
 
 export function MarketView() {
+	const rail = useRef<HTMLDivElement>(null);
+	useRailX(rail);
 	const t = useT(M);
 	const [tab, setTab] = useState<Tab>("installed");
 	const [installed, setInstalled] = useState<PackageInfo[]>([]);
@@ -280,7 +283,7 @@ export function MarketView() {
 					) : undefined
 				}
 			/>
-			<div className="flex gap-1 overflow-x-auto border-b hairline px-4 py-2 @3xl:px-6">
+			<div ref={rail} className="rail-x flex gap-1 overflow-x-auto border-b hairline px-4 py-2 @3xl:px-6">
 				<button type="button" className={tabClass(tab === "installed")} onClick={() => setTab("installed")}>
 					{t("installedTab")}
 					{installed.length > 0 && <span className="ml-1.5 font-mono text-[11px] text-ink-500">{installed.length}</span>}

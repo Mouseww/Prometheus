@@ -220,9 +220,20 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 * { scrollbar-width: thin; scrollbar-color: var(--color-ink-600) transparent; }
 
 /* A single-line rail that scrolls sideways without showing a scrollbar (the cut-off pill is the affordance).
-   Needs !important: the `*` rule above is the same specificity and would win on source order. */
+   Needs !important: the `*` rule above is the same specificity and would win on source order.
+   Desktop strips also need useRailX (lib/railX.ts) so a mouse wheel scrolls them. */
 .rail-x { scrollbar-width: none !important; }
 .rail-x::-webkit-scrollbar { display: none; }
+/* Same, only while the nearest @container is narrower than 2xl (42rem): for a strip that becomes a column when wide. */
+@container (width < 42rem) {
+	.rail-x-narrow { scrollbar-width: none !important; }
+	.rail-x-narrow::-webkit-scrollbar { display: none; }
+}
+/* Same below md, for a strip that becomes a column on larger screens. */
+@media (width < 48rem) {
+	.rail-x-phone { scrollbar-width: none !important; }
+	.rail-x-phone::-webkit-scrollbar { display: none; }
+}
 
 /* Markdown */
 .prose-forge { line-height: 1.7; font-size: 0.95rem; overflow-wrap: anywhere; min-width: 0; max-width: 100%; }

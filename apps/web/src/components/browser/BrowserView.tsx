@@ -13,6 +13,7 @@ import { CrashedPage, FileChooser, PageDialog, StartPage, StatusScreen } from ".
 import type { BrowserSettings, TabInfo, ViewMessage } from "./types.ts";
 import { browserCall, InputQueue, useBrowser } from "./useBrowser.ts";
 import { Viewport, type ViewportHandle } from "./Viewport.tsx";
+import { useRailX } from "../../lib/railX.ts";
 
 const M = defineMessages({
 	zh: {
@@ -94,6 +95,8 @@ function tabLabel(tab: TabInfo, fallback: string): string {
 const isBlank = (url: string) => url === "about:blank" || url === "";
 
 export function BrowserView() {
+	const rail = useRef<HTMLDivElement>(null);
+	useRailX(rail);
 	const t = useT(M);
 	const lang = usePrefs((p) => p.lang);
 	const wide = useStore((s) => s.workbench.wide ?? false);
@@ -167,7 +170,7 @@ export function BrowserView() {
 	return (
 		<div className="flex h-full flex-col bg-ink-950">
 			{/* Tabs */}
-			<div className="flex shrink-0 items-center gap-0.5 overflow-x-auto border-b hairline px-1 pt-1">
+			<div ref={rail} className="rail-x flex shrink-0 items-center gap-0.5 overflow-x-auto border-b hairline px-1 pt-1">
 				{state?.tabs.map((x) => (
 					<div
 						key={x.id}

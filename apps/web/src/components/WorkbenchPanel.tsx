@@ -14,6 +14,7 @@ import { activateWorkbenchTab, closeWorkbenchTab, pluginCall, toast, toggleWorkb
 import { Markdown } from "./Markdown.tsx";
 import { FolderView } from "./FolderView.tsx";
 import { TerminalView } from "./TerminalView.tsx";
+import { useRailX } from "../lib/railX.ts";
 
 const DocumentPreview = lazy(() => import("./DocumentPreview.tsx"));
 const BrowserView = lazy(() => import("./browser/BrowserView.tsx").then((m) => ({ default: m.BrowserView })));
@@ -57,6 +58,8 @@ const M = defineMessages({
 
 /** Right-hand viewer for files and terminals. Renders nothing until a tab exists. */
 export function WorkbenchPanel() {
+	const rail = useRef<HTMLDivElement>(null);
+	useRailX(rail);
 	const t = useT(M);
 	const tabs = useStore((s) => s.workbench.tabs);
 	const active = useStore((s) => s.workbench.active);
@@ -85,7 +88,7 @@ export function WorkbenchPanel() {
 			aria-label={t("title")}
 		>
 			{resizable && <ResizeHandle panel={pw} />}
-			<div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b hairline px-1.5 py-1">
+			<div ref={rail} className="rail-x flex shrink-0 items-center gap-1 overflow-x-auto border-b hairline px-1.5 py-1">
 				{tabs.map((x) => (
 					<div key={x.id} className={clsx("group flex max-w-48 shrink-0 items-center gap-1.5 rounded-md py-1 pl-2 pr-1 text-xs", x.id === tab.id ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:bg-ink-850")}>
 						<button type="button" onClick={() => activateWorkbenchTab(x.id)} className="flex min-w-0 items-center gap-1.5" title={x.kind === "file" ? x.path : t(x.kind)}>

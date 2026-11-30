@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Check, Download, LoaderCircle, RotateCw, Search, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { APT_CATALOG, APT_CATEGORIES, type AptCategory, type AptEntry, idsFor, matchesApt, storePlatform } from "../lib/aptCatalog.ts";
 import { isAndroid } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -8,6 +8,7 @@ import { usePrefs } from "../lib/prefs.ts";
 import { APT_JOB, type AptHit, cancelRuntime, installApt, searchApt, uninstallApt, useRuntimes } from "../lib/runtimes.ts";
 import { JobView } from "./RuntimesSettings.tsx";
 import { Button } from "./ui.tsx";
+import { useRailX } from "../lib/railX.ts";
 
 const M = defineMessages({
 	zh: {
@@ -111,6 +112,8 @@ function StoreRow({ id, name, desc, packages, sizeMb, installed, busy }: { id: s
 
 /** Android: an app-store style list of what the PRoot Ubuntu can install, with search and a fallback to the whole package index. */
 export function ToolStore() {
+	const rail = useRef<HTMLDivElement>(null);
+	useRailX(rail);
 	const t = useT(M);
 	const lang = usePrefs((p) => p.lang);
 	const apt = useRuntimes((s) => s.apt);
@@ -173,7 +176,7 @@ export function ToolStore() {
 					</button>
 				)}
 			</div>
-			<div className="flex gap-1.5 overflow-x-auto pb-1">
+			<div ref={rail} className="rail-x flex gap-1.5 overflow-x-auto pb-1">
 				{categories.map((c) => (
 					<button
 						key={c.id}
