@@ -37,8 +37,10 @@ jobs:
           NO_STRIP: "true"
         run: pnpm tauri build --config src-tauri/tauri.bundle.json
 
+      # A report only: a missing package folder or an empty grep must not fail the build.
       - name: Sizes and contents
         shell: bash
+        continue-on-error: true
         run: |
           echo "## Installer" >> "$GITHUB_STEP_SUMMARY"
           find apps/desktop/src-tauri/target/release/bundle -type f \( -name '*.exe' -o -name '*.msi' \) -exec ls -l {} \; | awk '{printf "- %s: %.1f MB\n", $NF, $5/1048576}' | tee -a "$GITHUB_STEP_SUMMARY"
