@@ -73,7 +73,7 @@ export function GoalBar() {
 					<span className="min-w-0 truncate text-xs text-ink-200">{goal.objective}</span>
 					<ChevronDown className={clsx("size-3 shrink-0 text-ink-500 transition-transform", open && "rotate-180")} />
 				</button>
-				<span className="hidden shrink-0 font-mono text-[10.5px] text-ink-500 sm:inline">{t("turns", { n: goal.turns, max: goal.maxTurns })}</span>
+				<span className="hidden shrink-0 font-mono text-xs text-ink-500 sm:inline">{t("turns", { n: goal.turns, max: goal.maxTurns })}</span>
 				{goal.status === "active" && (
 					<button type="button" onClick={() => void controlGoal("pause")} className={clsx(btn, "text-ink-400 hover:bg-ink-800 hover:text-ink-100")}>
 						<CircleStop className="size-3.5" /> <span className="hidden sm:inline">{t("pause")}</span>

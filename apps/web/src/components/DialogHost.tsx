@@ -107,7 +107,7 @@ function PermissionDialog({ sessionId, id, prompt }: { sessionId: string; id: st
 					</>
 				) : (
 					<>
-						<pre className="mt-3 max-h-[30dvh] shrink-0 overflow-auto rounded-lg border hairline bg-ink-950/60 px-3.5 py-2.5 font-mono text-[13px] break-all whitespace-pre-wrap text-ink-100">{prompt.summary}</pre>
+						<pre className="mt-3 max-h-[30dvh] shrink-0 overflow-auto rounded-lg border hairline bg-ink-950/60 px-3.5 py-2.5 font-mono text-sm break-all whitespace-pre-wrap text-ink-100">{prompt.summary}</pre>
 						{prompt.detail && (
 							<pre className="mt-2 max-h-[min(16rem,28dvh)] min-h-0 overflow-auto rounded-lg border hairline bg-ink-950/40 px-3.5 py-2.5 font-mono text-xs break-all whitespace-pre-wrap text-ink-400">{prompt.detail}</pre>
 						)}

@@ -237,7 +237,7 @@ function TaskDialog({ initial, onClose, onSaved }: { initial: (AutomationInput &
 						<Field label={t("flowInput")} hint={t("flowInputHint")}>
 							<Textarea rows={3} value={draft.flowInput ?? ""} onChange={(e) => set({ flowInput: e.target.value })} />
 						</Field>
-						<p className="text-[11px] text-ink-500">{t("flowNote")}</p>
+						<p className="text-xs text-ink-500">{t("flowNote")}</p>
 					</>
 				) : (
 					<>
@@ -310,11 +310,11 @@ function TaskDialog({ initial, onClose, onSaved }: { initial: (AutomationInput &
 								className={clsx("rounded-xl border p-3 text-left transition-colors", draft.access === a ? "border-ember-500/60 bg-ember-500/10" : "border-ink-700 hover:border-ink-500", a === "full" && draft.access === a && "border-rose-400/60 bg-rose-400/10")}
 							>
 								<span className="block text-sm font-medium text-ink-100">{t(a)}</span>
-								<span className="mt-0.5 block text-[11px] leading-snug text-ink-500">{t(`${a}Desc`)}</span>
+								<span className="mt-0.5 block text-xs leading-snug text-ink-500">{t(`${a}Desc`)}</span>
 							</button>
 						))}
 					</div>
-					<p className="text-[11px] text-ink-500">{t("unattended")}</p>
+					<p className="text-xs text-ink-500">{t("unattended")}</p>
 				</div>
 
 				<Field label={t("model")}>

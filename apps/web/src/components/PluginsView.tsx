@@ -156,7 +156,7 @@ export function PluginsView() {
 				<div className="flex flex-wrap items-center gap-2">
 					<span className={clsx("size-2 shrink-0 rounded-full", p.status === "loaded" ? "bg-moss-400" : p.status === "disabled" ? "bg-ink-600" : "bg-rose-400")} />
 					<span className={clsx("font-mono text-sm font-medium", p.status === "disabled" && "text-ink-500")}>{p.name}</span>
-					{p.version && <span className="font-mono text-[11px] text-ink-500">v{p.version}</span>}
+					{p.version && <span className="font-mono text-xs text-ink-500">v{p.version}</span>}
 					{p.status === "disabled" && <Badge>{t("disabled")}</Badge>}
 					<span className="flex-1" />
 					<Badge tone={p.source === "builtin" ? "muted" : "ember"}>{t(`source_${p.source}`)}</Badge>
@@ -199,7 +199,7 @@ export function PluginsView() {
 							{p.status === "disabled" ? t("enable") : t("disable")}
 						</Button>
 					) : (
-						<span className="text-[11px] text-ink-600">{t("stateBuiltin")}</span>
+						<span className="text-xs text-ink-600">{t("stateBuiltin")}</span>
 					)}
 					{p.status !== "disabled" && p.source !== "builtin" && (
 						<Button variant="ghost" className="px-2.5 py-1 text-xs" disabled={working} onClick={() => void act(p.id, () => call((c) => c.rpc("plugin.reload", { id: p.id })), t("reloaded", { name: p.name }))}>

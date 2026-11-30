@@ -161,7 +161,7 @@ function JobRow({ job }: { job: PackageJob }) {
 					<LoaderCircle className="size-4 shrink-0 animate-spin text-ember-400" />
 				)}
 				<span className="font-medium text-ink-100">{action}</span>
-				<span className="min-w-0 truncate font-mono text-[13px] text-ink-200" title={job.source}>
+				<span className="min-w-0 truncate font-mono text-sm text-ink-200" title={job.source}>
 					{name}
 				</span>
 				<span className="shrink-0 text-xs text-ink-500">
@@ -179,7 +179,7 @@ function JobRow({ job }: { job: PackageJob }) {
 				</span>
 			</div>
 			{job.error && <p className="mt-2 break-words text-sm text-rose-300">{job.error}</p>}
-			{open && <pre className="mt-2 max-h-48 overflow-auto rounded-lg border hairline bg-ink-950 p-2.5 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink-400">{lines.length ? lines.join("\n") : t("noOutput")}</pre>}
+			{open && <pre className="mt-2 max-h-48 overflow-auto rounded-lg border hairline bg-ink-950 p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink-400">{lines.length ? lines.join("\n") : t("noOutput")}</pre>}
 		</div>
 	);
 }
@@ -286,7 +286,7 @@ export function MarketView() {
 			<div ref={rail} className="rail-x flex gap-1 overflow-x-auto border-b hairline px-4 py-2 @3xl:px-6">
 				<button type="button" className={tabClass(tab === "installed")} onClick={() => setTab("installed")}>
 					{t("installedTab")}
-					{installed.length > 0 && <span className="ml-1.5 font-mono text-[11px] text-ink-500">{installed.length}</span>}
+					{installed.length > 0 && <span className="ml-1.5 font-mono text-xs text-ink-500">{installed.length}</span>}
 				</button>
 				<button type="button" className={tabClass(tab === "discover")} onClick={() => setTab("discover")}>
 					{t("discoverTab")}
@@ -321,7 +321,7 @@ export function MarketView() {
 											<div key={`${p.scope}:${p.source}`} className="animate-rise rounded-xl border hairline bg-ink-900/60 p-4">
 												<div className="flex flex-wrap items-center gap-2">
 													<span className="font-mono text-sm font-medium">{p.name}</span>
-													{p.version && <span className="font-mono text-[11px] text-ink-500">v{p.version}</span>}
+													{p.version && <span className="font-mono text-xs text-ink-500">v{p.version}</span>}
 													<Kinds kinds={p.kinds} />
 													{p.filtered && <Badge>{t("filtered")}</Badge>}
 													{updatable.has(p.source) && <Badge tone="moss">{t("update")}</Badge>}
@@ -337,7 +337,7 @@ export function MarketView() {
 													</span>
 												</div>
 												{p.description && <p className="mt-1.5 text-sm text-ink-400">{p.description}</p>}
-												<p className="mt-1.5 truncate font-mono text-[11px] text-ink-600">
+												<p className="mt-1.5 truncate font-mono text-xs text-ink-600">
 													{p.scope} · {p.source}
 												</p>
 												{!p.installed && <p className="mt-1 text-xs text-rose-400">{t("notInstalled")}</p>}
@@ -399,8 +399,8 @@ export function MarketView() {
 										<div key={r.name} className="animate-rise rounded-xl border hairline bg-ink-900/60 p-4">
 											<div className="flex flex-wrap items-center gap-2">
 												<span className="font-mono text-sm font-medium">{r.name}</span>
-												<span className="font-mono text-[11px] text-ink-500">v{r.version}</span>
-												{r.author && <span className="text-[11px] text-ink-500">· {r.author}</span>}
+												<span className="font-mono text-xs text-ink-500">v{r.version}</span>
+												{r.author && <span className="text-xs text-ink-500">· {r.author}</span>}
 												<span className="ml-auto flex items-center gap-1">
 													{(r.links.homepage ?? r.links.npm) && (
 														<a

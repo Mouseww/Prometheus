@@ -84,11 +84,11 @@ export function SessionChanges() {
 									type="button"
 									onClick={() => setReview({ initial: f.path })}
 									title={f.path}
-									className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] text-ink-300 hover:bg-ink-800 hover:text-ink-100"
+									className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm text-ink-300 hover:bg-ink-800 hover:text-ink-100"
 								>
 									<span className="min-w-0 flex-1 truncate">
 										{f.path.slice(slash + 1)}
-										{slash >= 0 && <span className="ml-1.5 text-[11px] text-ink-500">{f.path.slice(0, slash)}</span>}
+										{slash >= 0 && <span className="ml-1.5 text-xs text-ink-500">{f.path.slice(0, slash)}</span>}
 									</span>
 									<LineCounts added={f.added} deleted={f.deleted} binary={f.binary} />
 								</button>

@@ -25,7 +25,7 @@ export function SubagentCard({ callId, fallback }: { callId: string; fallback: R
 	const live = runs.filter(isLive).length;
 	return (
 		<div className="overflow-hidden rounded-xl border hairline bg-ink-900/70">
-			<div className="flex items-center gap-2 border-b hairline px-3 py-1.5 text-[11px] text-ink-500">
+			<div className="flex items-center gap-2 border-b hairline px-3 py-1.5 text-xs text-ink-500">
 				<span className="font-medium text-ink-300">{t("title")}</span>
 				<span className={clsx("font-mono", live > 0 && "text-ember-300")}>{live > 0 ? t("live", { n: live }) : t("done", { n: runs.length })}</span>
 			</div>
@@ -39,9 +39,9 @@ export function SubagentCard({ callId, fallback }: { callId: string; fallback: R
 							className={clsx("flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-ink-850", selected === r.id && "bg-ember-500/8")}
 						>
 							<StateIcon state={r.state} />
-							<span className="shrink-0 font-mono text-[13px] font-medium text-ink-100">{r.agent}</span>
+							<span className="shrink-0 font-mono text-sm font-medium text-ink-100">{r.agent}</span>
 							<span className="min-w-0 flex-1 truncate text-xs text-ink-400">{r.task || localizeError(r.error ?? "") || "—"}</span>
-							<span className="shrink-0 font-mono text-[11px] text-ink-500 tabular-nums">{formatElapsed((r.endedAt ?? Date.now()) - r.startedAt)}</span>
+							<span className="shrink-0 font-mono text-xs text-ink-500 tabular-nums">{formatElapsed((r.endedAt ?? Date.now()) - r.startedAt)}</span>
 							<ChevronRight className="size-3.5 shrink-0 text-ink-600" />
 						</button>
 					</li>

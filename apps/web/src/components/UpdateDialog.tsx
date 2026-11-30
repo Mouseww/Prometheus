@@ -56,7 +56,7 @@ export function UpdateDialog({ remote = false }: { remote?: boolean }) {
 				<div className="mb-1 text-xs font-semibold tracking-wide text-ember-400">{t("heading")}</div>
 				<h2 className="font-display text-lg font-semibold">
 					{t("title", { v: version ?? "" })}
-					{preview && <span className="ml-2 rounded-full bg-ember-500/12 px-2 py-0.5 align-middle text-[11.5px] font-medium text-ember-400">{t("preview")}</span>}
+					{preview && <span className="ml-2 rounded-full bg-ember-500/12 px-2 py-0.5 align-middle text-xs font-medium text-ember-400">{t("preview")}</span>}
 				</h2>
 				{preview && <p className="mt-1 text-xs text-ink-400">{t("previewHint")}</p>}
 				{notes && <p className="mt-2 max-h-40 overflow-y-auto text-sm whitespace-pre-wrap text-ink-300">{notes}</p>}
@@ -76,7 +76,7 @@ export function UpdateDialog({ remote = false }: { remote?: boolean }) {
 								style={pct !== null || downloaded ? { width: `${downloaded ? 100 : pct}%` } : undefined}
 							/>
 						</div>
-						<div className="mt-1.5 flex justify-between font-mono text-[11px] text-ink-500">
+						<div className="mt-1.5 flex justify-between font-mono text-xs text-ink-500">
 							<span>{downloaded ? t("finishing") : t("downloading")}</span>
 							<span>{downloaded ? "" : total ? `${mb(received)} / ${mb(total)} MB · ${pct}%` : `${mb(received)} MB`}</span>
 						</div>

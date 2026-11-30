@@ -252,7 +252,7 @@ export function BrowserView() {
 				{active?.loading && <div className="browser-loading absolute right-0 bottom-0 left-0 h-0.5" />}
 			</div>
 
-			{state?.mode === "window" && running && local && <div className="shrink-0 border-b hairline bg-sky-400/10 px-3 py-1 text-[11px] text-sky-300">{t("windowMode")}</div>}
+			{state?.mode === "window" && running && local && <div className="shrink-0 border-b hairline bg-sky-400/10 px-3 py-1 text-xs text-sky-300">{t("windowMode")}</div>}
 
 			{/* Page */}
 			<div className={clsx("relative min-h-0 flex-1", agentBusy && "browser-agent")}>

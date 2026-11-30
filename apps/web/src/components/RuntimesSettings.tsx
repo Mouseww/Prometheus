@@ -158,7 +158,7 @@ export function JobView({ job, compact }: { job: RuntimeJob; compact?: boolean }
 						{open ? t("hideDetails") : t("details")}
 					</button>
 					{open && (
-						<pre className="max-h-40 overflow-auto rounded-lg bg-ink-950 p-2 text-[11px] leading-relaxed whitespace-pre-wrap text-ink-400">
+						<pre className="max-h-40 overflow-auto rounded-lg bg-ink-950 p-2 text-xs leading-relaxed whitespace-pre-wrap text-ink-400">
 							{job.logs.length ? job.logs.join("\n") : t("noLog")}
 						</pre>
 					)}
@@ -192,12 +192,12 @@ function Row({ item }: { item: RuntimeItem }) {
 					<div className="flex items-center gap-2">
 						<h3 className="text-sm font-medium text-ink-100">{item.name}</h3>
 						{item.installed ? (
-							<span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[11px] text-emerald-400">
+							<span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-400">
 								<Check className="size-3" />
 								{t("installed", { v: item.installed })}
 							</span>
 						) : (
-							<span className="rounded-full bg-ink-800 px-2 py-0.5 text-[11px] text-ink-400">{item.supported ? t("notInstalled") : t("unsupported")}</span>
+							<span className="rounded-full bg-ink-800 px-2 py-0.5 text-xs text-ink-400">{item.supported ? t("notInstalled") : t("unsupported")}</span>
 						)}
 					</div>
 					<p className="mt-1 text-xs leading-relaxed text-ink-400">{item.description}</p>

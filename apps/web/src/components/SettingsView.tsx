@@ -859,14 +859,14 @@ function AppearanceSettings() {
 					</Section>
 					<Section title={`${t("previewTitle")} · ${t("previewTag")}`}>
 						<div className="space-y-3 p-4">
-							<div className="ml-auto w-fit max-w-[80%] rounded-[18px] rounded-br-md bg-ink-800 px-3.5 py-2 text-[13.5px] text-ink-100">{t("previewMe")}</div>
-							<div className="flex items-start gap-2.5 text-[13.5px] text-ink-200">
+							<div className="ml-auto w-fit max-w-[80%] rounded-[18px] rounded-br-md bg-ink-800 px-3.5 py-2 text-sm text-ink-100">{t("previewMe")}</div>
+							<div className="flex items-start gap-2.5 text-sm text-ink-200">
 								<span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-ember-500">
 									<span className="size-2 rounded-full bg-white/90" />
 								</span>
 								<span>{t("previewAi")}</span>
 							</div>
-							<div className="flex items-center gap-2 rounded-full border border-ink-700 bg-pop py-1.5 pr-1.5 pl-4 text-[13px] text-ink-500">
+							<div className="flex items-center gap-2 rounded-full border border-ink-700 bg-pop py-1.5 pr-1.5 pl-4 text-sm text-ink-500">
 								<span className="min-w-0 flex-1 truncate">{t("previewInput")}</span>
 								<span className="grid size-7 place-items-center rounded-full bg-ember-500 text-white">
 									<ArrowUp className="size-4" strokeWidth={2.5} />
@@ -1003,7 +1003,7 @@ export function SettingsView() {
 	}, []);
 	return (
 		<div className="@container flex min-h-0 flex-1 flex-col overflow-hidden bg-ink-950">
-			<div className="flex shrink-0 items-center gap-2 border-b hairline px-3 py-2 text-[13.5px]">
+			<div className="flex shrink-0 items-center gap-2 border-b hairline px-3 py-2 text-sm">
 				<button type="button" onClick={() => setView("chat")} className="grid size-8 place-items-center rounded-lg text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 max-md:size-10" aria-label={t("backToChat")} title={t("backToChat")}>
 					<ChevronLeft className="size-4" />
 				</button>
@@ -1023,7 +1023,7 @@ export function SettingsView() {
 								data-active={tab === id}
 								onClick={() => openSettings(id)}
 								className={clsx(
-									"flex min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] whitespace-nowrap transition-colors max-md:min-h-11 @2xl:w-full",
+									"flex min-h-9 shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors max-md:min-h-11 @2xl:w-full",
 									tab === id ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100",
 								)}
 							>

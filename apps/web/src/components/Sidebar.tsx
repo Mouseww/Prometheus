@@ -170,7 +170,7 @@ const M = defineMessages({
 	},
 });
 
-const menuItem = "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] max-md:py-2.5";
+const menuItem = "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm max-md:py-2.5";
 
 /**
  * Dropdown rendered in a portal with fixed coordinates: the sidebar list scrolls and clips (overflow, Collapse, the mobile drawer's
@@ -335,13 +335,13 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 			)}
 		>
 						<div className="min-w-0 flex-1">
-				<div className="flex items-center gap-1.5 truncate text-[13px] text-ink-200">
-					{delegated && <span className="shrink-0 rounded bg-ember-500/15 px-1 text-[10px] leading-4 text-ember-300">{t("delegated")}</span>}
-					{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-[10px] leading-4 text-amber-300">{t("asking")}</span>}
+				<div className="flex items-center gap-1.5 truncate text-sm text-ink-200">
+					{delegated && <span className="shrink-0 rounded bg-ember-500/15 px-1 text-xs leading-4 text-ember-300">{t("delegated")}</span>}
+					{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-xs leading-4 text-amber-300">{t("asking")}</span>}
 					<span className="truncate">{title}</span>
 					{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ember-400" aria-label={s.worktree.branch} />}
 				</div>
-				<div className="flex items-center gap-1.5 text-[10.5px] text-ink-500">
+				<div className="flex items-center gap-1.5 text-xs text-ink-500">
 					{loading ? (
 			<LoaderCircle className="size-2.5 animate-spin text-ember-400" />
 			) : s.running ? (
@@ -462,9 +462,9 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 				<button type="button" onClick={() => open.toggle()} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" title={w.path}>
 					{open.isOpen ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
 					<FolderOpen className={clsx("size-4 shrink-0", current ? "text-ink-100" : "text-ink-400")} />
-					<span className="truncate text-[13px] font-medium text-ink-200">{displayName(w)}</span>
-					{live.length > 0 && <span className="ml-1 font-mono text-[10px] text-ink-600">{live.length}</span>}
-					{!open.isOpen && askingCount > 0 && <span className="shrink-0 rounded-full bg-ember-500/15 px-1.5 text-[10px] leading-4 text-ember-400" title={t("askingN", { n: askingCount })}>{t("asking")}</span>}
+					<span className="truncate text-sm font-medium text-ink-200">{displayName(w)}</span>
+					{live.length > 0 && <span className="ml-1 font-mono text-xs text-ink-600">{live.length}</span>}
+					{!open.isOpen && askingCount > 0 && <span className="shrink-0 rounded-full bg-ember-500/15 px-1.5 text-xs leading-4 text-ember-400" title={t("askingN", { n: askingCount })}>{t("asking")}</span>}
 					{!open.isOpen && runningCount > 0 && <LoaderCircle className="size-3 shrink-0 animate-spin text-ember-400" aria-label={t("runningN", { n: runningCount })} />}
 				</button>
 				<div ref={menu.ref} className="relative flex items-center">
@@ -549,14 +549,14 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 						<button
 							type="button"
 							onClick={() => setLimit(live.length > limit + PAGE * 4 ? live.length : limit + PAGE)}
-							className="w-full rounded-md px-3 py-1 text-left text-[11px] text-ink-500 hover:bg-ink-850 hover:text-ink-300"
+							className="w-full rounded-md px-3 py-1 text-left text-xs text-ink-500 hover:bg-ink-850 hover:text-ink-300"
 						>
 							{limit >= live.length ? t("showLess") : live.length - limit > PAGE * 4 ? t("showAll", { n: live.length }) : t("showMore", { n: Math.min(PAGE, live.length - limit) })}
 						</button>
 					)}
 					{archived.length > 0 && (
 						<>
-							<button type="button" onClick={() => setShowArchived(!showArchived)} className="flex items-center gap-1 px-2 py-1 text-[11px] text-ink-500 hover:text-ink-300">
+							<button type="button" onClick={() => setShowArchived(!showArchived)} className="flex items-center gap-1 px-2 py-1 text-xs text-ink-500 hover:text-ink-300">
 								{showArchived ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
 								<Archive className="size-3" /> {t("archived", { n: archived.length })}
 							</button>
@@ -586,7 +586,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 	const groups = useMemo(() => groupByAge(live), [live]);
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-			<div title={t("mainThreadHint")} className="mb-1 flex w-full items-center gap-2 px-2.5 py-1.5 text-[13px] text-ink-300">
+			<div title={t("mainThreadHint")} className="mb-1 flex w-full items-center gap-2 px-2.5 py-1.5 text-sm text-ink-300">
 				<Flame className="size-4 shrink-0 text-ember-400" />
 				<span className="min-w-0 flex-1 truncate">{t("mainThread")}</span>
 				{main?.running && <span className="size-1.5 animate-breathe rounded-full bg-amber-400" />}
@@ -607,7 +607,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 			))}
 			{archived.length > 0 && (
 				<>
-					<button type="button" onClick={() => setShowArchived(!showArchived)} className="mt-2 flex items-center gap-1 px-2 py-1 text-[11px] text-ink-500 hover:text-ink-300">
+					<button type="button" onClick={() => setShowArchived(!showArchived)} className="mt-2 flex items-center gap-1 px-2 py-1 text-xs text-ink-500 hover:text-ink-300">
 						{showArchived ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
 						<Archive className="size-3" /> {t("archived", { n: archived.length })}
 					</button>
@@ -653,7 +653,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 
 	const mod = /Mac|iPhone|iPad/i.test(navigator.platform) ? "⌘" : "Ctrl";
 	const navClass = (on: boolean) =>
-		clsx("flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors max-md:min-h-11", on ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-200 hover:bg-[rgb(var(--hair)/0.05)]");
+		clsx("flex min-h-8 w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors max-md:min-h-11", on ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-200 hover:bg-[rgb(var(--hair)/0.05)]");
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
 	const tools = [
 		...(space === "personal" ? [{ view: "home" as const, label: t("home"), icon: Home }] : []),
@@ -699,7 +699,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 				<button type="button" onClick={() => openPalette()} className={clsx(navClass(false), "mt-0.5 border border-ink-700 bg-[rgb(var(--hair)/0.04)] hover:border-ink-600")}>
 					<Search className="size-4 text-ink-400" />
 					<span className="flex-1 text-left">{t("searchCommands")}</span>
-					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-[11px] text-ink-500 max-md:hidden">{mod} K</kbd>
+					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-xs text-ink-500 max-md:hidden">{mod} K</kbd>
 				</button>
 				{home && (
 					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
@@ -790,13 +790,13 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 			</nav>
 
 			<div className="flex items-center gap-2.5 border-t hairline px-3 py-2.5 text-xs text-ink-500">
-				<span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-ember-500 text-[13px] font-semibold text-white" aria-hidden>
+				<span className="relative grid size-8 shrink-0 place-items-center rounded-full bg-ember-500 text-sm font-semibold text-white" aria-hidden>
 					普
 					<span className={clsx("absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full ring-2 ring-ink-950", conn === "open" ? "bg-moss-400" : "animate-breathe bg-ember-400")} />
 				</span>
 				<span className="flex min-w-0 flex-1 flex-col leading-tight" title={target.httpBase}>
 					<PlatformSwitcher target={target} />
-					<button type="button" onClick={() => openSettings("general")} className="w-fit font-mono text-[11px] text-ink-500 hover:text-ink-300" title={t("about")}>
+					<button type="button" onClick={() => openSettings("general")} className="w-fit font-mono text-xs text-ink-500 hover:text-ink-300" title={t("about")}>
 						v{__APP_VERSION__}
 					</button>
 				</span>

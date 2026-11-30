@@ -86,7 +86,7 @@ function Table({ head, rows }: { head: string[]; rows: { key: string; label: str
 						))}
 					</tr>
 				</thead>
-				<tbody className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] font-mono text-[13px] text-ink-200">
+				<tbody className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] font-mono text-sm text-ink-200">
 					{rows.map((r) => (
 						<tr key={r.key}>
 							<td className="max-w-64 truncate px-4 py-2 text-ink-100">{r.label}</td>

@@ -43,13 +43,13 @@ export function SpaceSwitcher() {
 						title={n ? t("waiting", { n }) : undefined}
 						onClick={() => void setSpace(id)}
 						className={clsx(
-							"relative flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[13px] font-medium transition-colors max-md:min-h-10",
+							"relative flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium transition-colors max-md:min-h-10",
 							on ? "bg-ink-950 text-ink-100 shadow-[0_1px_2px_rgb(0_0_0/0.18)]" : "text-ink-400 hover:text-ink-200",
 						)}
 					>
 						<Icon className="size-3.5" />
 						{label}
-						{n > 0 && <span className="absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-[9.5px] leading-4 font-semibold text-white">{n}</span>}
+						{n > 0 && <span className="absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-xs leading-4 font-semibold text-white">{n}</span>}
 					</button>
 				);
 			})}

@@ -304,11 +304,11 @@ function ModeEditor({ mode, isCurrent, onChanged, onToggleDefault }: { mode: Mod
 	return (
 		<div className="mx-auto max-w-4xl animate-rise space-y-4 p-4 @3xl:p-6">
 			<div className="flex flex-wrap items-center gap-2">
-				<h2 className="font-display text-xl font-semibold">{mode.title}</h2>
+				<h2 className="font-display text-lg font-semibold">{mode.title}</h2>
 				<Badge tone={builtin ? "sky" : "muted"}>{builtin ? t("builtin") : t("custom")}</Badge>
 				{isCurrent && <Badge tone="moss">{t("active")}</Badge>}
 				{!mode.enabled && <Badge tone="rose">{t("disabled")}</Badge>}
-				<span className="ml-auto font-mono text-[11px] text-ink-500">{mode.file ?? ""}</span>
+				<span className="ml-auto font-mono text-xs text-ink-500">{mode.file ?? ""}</span>
 			</div>
 
 			<div className="grid gap-3 @xl:grid-cols-2">
@@ -349,7 +349,7 @@ function ModeEditor({ mode, isCurrent, onChanged, onToggleDefault }: { mode: Mod
 								key={name}
 								type="button"
 								onClick={() => toggleTool(name)}
-								className="inline-flex items-center gap-1 rounded-md bg-ember-500/12 px-1.5 py-0.5 font-mono text-[11px] text-ember-300 hover:bg-ember-500/20"
+								className="inline-flex items-center gap-1 rounded-md bg-ember-500/12 px-1.5 py-0.5 font-mono text-xs text-ember-300 hover:bg-ember-500/20"
 								title={t("delete")}
 							>
 								{name} ×
@@ -380,7 +380,7 @@ function ModeEditor({ mode, isCurrent, onChanged, onToggleDefault }: { mode: Mod
 									type="button"
 									onClick={() => toggleTool(name)}
 									className={clsx(
-										"rounded-md px-1.5 py-0.5 font-mono text-[11px] transition-colors",
+										"rounded-md px-1.5 py-0.5 font-mono text-xs transition-colors",
 										on ? "bg-ember-500/20 text-ember-200" : "bg-ink-800 text-ink-400 hover:bg-ink-700",
 									)}
 								>
@@ -399,7 +399,7 @@ function ModeEditor({ mode, isCurrent, onChanged, onToggleDefault }: { mode: Mod
 					disabled={!draft}
 					onChange={(e) => set("body", e.target.value)}
 					spellCheck={false}
-					className="min-h-[42vh] font-mono text-[13px] leading-relaxed"
+					className="min-h-[42vh] font-mono text-sm leading-relaxed"
 					placeholder={draft ? "" : t("loading")}
 				/>
 			</Field>

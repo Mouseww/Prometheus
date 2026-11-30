@@ -264,7 +264,7 @@ export function MemoryView() {
 							<input type="checkbox" checked={draft.pinned} onChange={(e) => setDraft({ ...draft, pinned: e.target.checked })} className="accent-ember-500" />
 							{t("pinned")}
 						</label>
-						<span className={clsx("ml-auto font-mono text-[11px]", draft.content.length >= MAX ? "text-rose-400" : "text-ink-500")}>
+						<span className={clsx("ml-auto font-mono text-xs", draft.content.length >= MAX ? "text-rose-400" : "text-ink-500")}>
 							{draft.content.length}/{MAX}
 						</span>
 					</div>
@@ -331,7 +331,7 @@ function MemoryCard({
 						{e.tags.map((t) => (
 							<Badge key={t}>#{t}</Badge>
 						))}
-						<span className="ml-auto text-[11px] text-ink-500" title={new Date(e.updatedAt).toLocaleString("zh-CN")}>
+						<span className="ml-auto text-xs text-ink-500" title={new Date(e.updatedAt).toLocaleString("zh-CN")}>
 							{ago(e.updatedAt, t)}
 						</span>
 					</div>

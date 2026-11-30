@@ -71,7 +71,7 @@ export function FolderView({ cwd }: { cwd: string }) {
 				{l.entries.map((e) =>
 					e.dir ? (
 						<div key={e.path}>
-							<button type="button" onClick={() => toggle(e.path)} className="flex w-full items-center gap-1.5 rounded px-2 py-[3px] text-left text-[13px] text-ink-200 hover:bg-ink-800" style={{ paddingLeft: 8 + depth * 14 }}>
+							<button type="button" onClick={() => toggle(e.path)} className="flex w-full items-center gap-1.5 rounded px-2 py-[3px] text-left text-sm text-ink-200 hover:bg-ink-800" style={{ paddingLeft: 8 + depth * 14 }}>
 								<ChevronRight className={clsx("size-3 shrink-0 text-ink-500 transition-transform", open.has(e.path) && "rotate-90")} />
 								{open.has(e.path) ? <FolderOpen className="size-3.5 shrink-0 text-ember-400" /> : <Folder className="size-3.5 shrink-0 text-ember-400" />}
 								<span className="truncate">{e.name}</span>
@@ -80,14 +80,14 @@ export function FolderView({ cwd }: { cwd: string }) {
 						</div>
 					) : (
 						<div key={e.path} className="group flex w-full items-center rounded text-ink-300 hover:bg-ink-800 hover:text-ink-100">
-							<button type="button" onClick={() => openFile(e.path, cwd)} className="flex min-w-0 flex-1 items-center gap-1.5 py-[3px] pr-1 text-left text-[13px] max-md:py-2" style={{ paddingLeft: 8 + depth * 14 + 16 }} title={e.path}>
+							<button type="button" onClick={() => openFile(e.path, cwd)} className="flex min-w-0 flex-1 items-center gap-1.5 py-[3px] pr-1 text-left text-sm max-md:py-2" style={{ paddingLeft: 8 + depth * 14 + 16 }} title={e.path}>
 								<File className="size-3.5 shrink-0 text-ink-500" />
 								<span className="truncate">{e.name}</span>
 							</button>
 						</div>
 					),
 				)}
-				{l.truncated && <p className="px-3 py-1 text-[11px] text-ink-500">{t("truncated")}</p>}
+				{l.truncated && <p className="px-3 py-1 text-xs text-ink-500">{t("truncated")}</p>}
 			</>
 		);
 	};

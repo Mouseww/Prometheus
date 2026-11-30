@@ -106,8 +106,8 @@ export function PanelApp() {
 						>
 							<span className="size-2 shrink-0 animate-breathe rounded-full bg-moss-400" />
 							<span className="min-w-0 flex-1">
-								<span className="block truncate text-[13px] text-ink-100">{s.name || localizeError(s.firstMessage ?? "") || t("untitled")}</span>
-								<span className="block truncate text-[10.5px] text-ink-500">
+								<span className="block truncate text-sm text-ink-100">{s.name || localizeError(s.firstMessage ?? "") || t("untitled")}</span>
+								<span className="block truncate text-xs text-ink-500">
 									{baseName(s.cwd)} · {relativeTime(s.modified, lang)}
 								</span>
 							</span>

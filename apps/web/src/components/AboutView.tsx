@@ -90,7 +90,7 @@ export function AboutView() {
 									{starred ? t("starred") : t("starCta")}
 									{typeof stars === "number" && <Badge>{t("starCount", { n: starsText(stars) })}</Badge>}
 								</h2>
-								<p className="mt-1 text-[12.5px] leading-relaxed text-ink-400">{starred ? t("starHintDone") : t("starHint")}</p>
+								<p className="mt-1 text-sm leading-relaxed text-ink-400">{starred ? t("starHintDone") : t("starHint")}</p>
 								<div className="mt-3 flex flex-wrap items-center gap-2">
 									<Button variant="primary" onClick={() => void openExternal(REPO_URL)}>
 										{t("open")}
@@ -107,7 +107,7 @@ export function AboutView() {
 					</section>
 
 					{/* One compact table, like the rows on the General tab: label left, value right. */}
-					<dl className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] overflow-hidden rounded-xl border hairline bg-ink-900/60 text-[13px]">
+					<dl className="divide-y divide-[rgb(var(--hair)/var(--hair-a))] overflow-hidden rounded-xl border hairline bg-ink-900/60 text-sm">
 						<Row label={t("version")}>
 							<span className="font-mono text-ink-100">v{client}</span>
 						</Row>
@@ -132,7 +132,7 @@ export function AboutView() {
 							</Button>
 						</Row>
 					</dl>
-					<p className="text-[12px] leading-relaxed text-ink-500">{t("openSource")}</p>
+					<p className="text-xs leading-relaxed text-ink-500">{t("openSource")}</p>
 				</div>
 			</div>
 		</div>
@@ -144,7 +144,7 @@ function Row({ label, note, children }: { label: string; note?: string; children
 	return (
 		<div className="flex items-center gap-3 px-4 py-2.5">
 			<dt className="shrink-0 text-ink-500">{label}</dt>
-			{note && <span className="shrink-0 text-[11px] text-ember-400">{note}</span>}
+			{note && <span className="shrink-0 text-xs text-ember-400">{note}</span>}
 			<dd className="ml-auto flex min-w-0 justify-end">{children}</dd>
 		</div>
 	);

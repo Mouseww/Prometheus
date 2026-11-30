@@ -164,7 +164,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 		<SharePanel label={t("title", { name })} onClose={onClose}>
 				<div className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
 					<div className="min-w-0">
-						<h2 className="flex items-center gap-2 font-display text-[15px] font-semibold tracking-tight">
+						<h2 className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight">
 							<Share2 className="size-4 text-ink-400" />
 							<span className="truncate">{t("title", { name })}</span>
 						</h2>
@@ -188,7 +188,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 										disabled={h === "snapshot" && scope.kind !== "session"}
 										onClick={() => setHow(h)}
 										className={clsx(
-											"flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-10",
+											"flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-10",
 											how === h ? "bg-ink-800 text-ink-100 shadow-sm" : "text-ink-400 hover:text-ink-200",
 										)}
 									>
@@ -268,7 +268,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 											className={clsx("flex w-full items-start gap-3 px-3 py-2.5 text-left transition-colors", level === l ? "bg-[rgb(var(--hair)/0.06)]" : "hover:bg-[rgb(var(--hair)/0.04)]")}
 										>
 											<span className="min-w-0 flex-1">
-												<span className="block text-[13.5px] font-medium text-ink-100">{tx(`level_${l}`)}</span>
+												<span className="block text-sm font-medium text-ink-100">{tx(`level_${l}`)}</span>
 												<span className="block text-xs text-ink-500">{tx(`level_${l}_desc`)}</span>
 											</span>
 											<Check className={clsx("mt-0.5 size-4 shrink-0 text-ember-500", level === l ? "opacity-100" : "opacity-0")} aria-hidden />
@@ -326,7 +326,7 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 							)}
 							<Field label={t("credential")}>
 								<div className="flex items-start gap-2">
-									<code className="min-w-0 flex-1 rounded-lg border border-ink-700 bg-ink-950 p-2 font-mono text-[11px] break-all text-ink-200 select-all">{credential}</code>
+									<code className="min-w-0 flex-1 rounded-lg border border-ink-700 bg-ink-950 p-2 font-mono text-xs break-all text-ink-200 select-all">{credential}</code>
 									<Button variant="outline" onClick={copy} aria-label={t("copy")} title={t("copy")}>
 										<Copy className="size-4" />
 									</Button>

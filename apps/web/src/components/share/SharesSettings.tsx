@@ -188,7 +188,7 @@ function GrantRow({ grant, onUpdate, onRevoke }: { grant: ShareGrantView; onUpda
 					{grant.scope.kind === "workspace" ? t("workspace") : t("session")} · {target || t("unknown")}
 				</span>
 			</div>
-			<div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-500">
+			<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-500">
 				<span>{t("created", { t: relativeTime(iso(grant.createdAt), lang) })}</span>
 				<span>{grant.lastSeenAt ? t("seen", { t: relativeTime(iso(grant.lastSeenAt), lang) }) : t("never")}</span>
 				{grant.expiresAt !== undefined && <span>{t("expires", { t: new Date(grant.expiresAt).toLocaleString(lang === "zh" ? "zh-CN" : "en-US") })}</span>}

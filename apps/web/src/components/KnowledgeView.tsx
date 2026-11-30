@@ -155,7 +155,7 @@ export function KnowledgeView() {
 							className={`w-full rounded-lg px-3 py-2.5 text-left transition-colors ${b.id === selected && !creating ? "bg-ink-850" : "hover:bg-ink-900"}`}
 						>
 							<div className="truncate text-sm font-medium text-ink-100">{b.name}</div>
-							<div className="mt-0.5 text-[11px] text-ink-500">
+							<div className="mt-0.5 text-xs text-ink-500">
 								{t("baseStats", { docs: b.documentCount, chunks: b.chunkCount, store: b.store })}
 							</div>
 						</button>
@@ -268,7 +268,7 @@ function CreateBase({ onDone }: { onDone: (id?: string) => void }) {
 
 	return (
 		<form onSubmit={submit} className="mx-auto max-w-xl animate-rise space-y-5 p-4 md:p-8">
-			<h2 className="font-display text-xl font-semibold">{t("newBase")}</h2>
+			<h2 className="font-display text-lg font-semibold">{t("newBase")}</h2>
 			<Field label={t("name")}>
 				<Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t("namePlaceholder")} />
 			</Field>
@@ -488,7 +488,7 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 									<span className="font-medium text-ink-200">{h.title}</span>
 									<span className="ml-auto font-mono text-ember-300">{h.score.toFixed(3)}</span>
 								</div>
-								<p className="line-clamp-4 text-[13px] whitespace-pre-wrap text-ink-400">{h.text}</p>
+								<p className="line-clamp-4 text-sm whitespace-pre-wrap text-ink-400">{h.text}</p>
 							</div>
 						))}
 					</div>
@@ -503,7 +503,7 @@ function BaseDetail({ base, onChanged }: { base: KnowledgeBaseInfo; onChanged: (
 						<div key={d.id} className="flex items-center gap-3 px-4 py-2.5">
 							<FileText className="size-4 text-ink-500" />
 							<span className="min-w-0 flex-1 truncate text-sm text-ink-200">{localizeError(d.title)}</span>
-							<span className="font-mono text-[11px] text-ink-500">{t("chunks", { n: d.chunks })}</span>
+							<span className="font-mono text-xs text-ink-500">{t("chunks", { n: d.chunks })}</span>
 							<Button
 								variant="danger"
 								onClick={async () => {

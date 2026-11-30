@@ -208,7 +208,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 
 	const blocker = streaming ? null : status.blocked === "worktreeMainDirty" ? (
 		<div className="m-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-			<p className="text-[13px] text-ink-100">{t("dirtyTitle", { n: status.mainDirty.length })}</p>
+			<p className="text-sm text-ink-100">{t("dirtyTitle", { n: status.mainDirty.length })}</p>
 			<p className="mb-2 text-xs text-ink-400">{t("dirtyBody")}</p>
 			<div className="flex flex-wrap gap-2">
 				<Button variant="primary" disabled={busy} onClick={() => void merging("overwrite")}>{t("useMine")}</Button>
@@ -217,18 +217,18 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 		</div>
 	) : status.blocked === "worktreeLanded" ? (
 		<div className="m-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-			<p className="mb-2 text-[13px] text-ink-100">{t("landed", { ref: status.remote?.ref ?? "" })}</p>
+			<p className="mb-2 text-sm text-ink-100">{t("landed", { ref: status.remote?.ref ?? "" })}</p>
 			<Button variant="primary" disabled={busy} onClick={() => void act(() => worktreePullBase(id!))}>{t("pullLanded")}</Button>
 		</div>
 	) : status.blocked === "worktreeBaseMoved" ? (
 		<div className="m-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2">
-			<p className="text-[13px] text-ink-100">{t("movedTitle", { branch: status.blockedDetail ?? "", base: wt.baseBranch })}</p>
+			<p className="text-sm text-ink-100">{t("movedTitle", { branch: status.blockedDetail ?? "", base: wt.baseBranch })}</p>
 			<p className="mb-2 text-xs text-ink-400">{t("movedBody", { base: wt.baseBranch })}</p>
 			<Button variant="primary" disabled={busy} onClick={() => void merging("switchBase")}>{t("switchBase", { base: wt.baseBranch })}</Button>
 		</div>
 	) : status.blocked === "worktreeConflict" ? (
 		<div className="m-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2">
-			<p className="text-[13px] text-ink-100">{t("conflictTitle", { files: status.blockedDetail ?? "" })}</p>
+			<p className="text-sm text-ink-100">{t("conflictTitle", { files: status.blockedDetail ?? "" })}</p>
 			<p className="mb-2 text-xs text-ink-400">{t("conflictBody")}</p>
 			<div className="flex flex-wrap gap-2">
 				<Button variant="primary" disabled={busy} onClick={() => void sendPrompt(t("aiPrompt", { base: wt.baseBranch, files: status.conflicts.join(", ") }))}>{t("aiFix")}</Button>
@@ -277,11 +277,11 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 										onClick={() => setReview({ initial: f.path })}
 										title={f.path}
 										className={clsx(
-											"flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13px] hover:bg-ink-800 hover:text-ink-100",
+											"flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-ink-800 hover:text-ink-100",
 											status.conflicts.includes(f.path) ? "text-rose-400" : "text-ink-300",
 										)}
 									>
-										<span className="w-3 shrink-0 font-mono text-[11px] text-ink-500">{f.status}</span>
+										<span className="w-3 shrink-0 font-mono text-xs text-ink-500">{f.status}</span>
 										<span className="min-w-0 flex-1 truncate">{f.path}</span>
 										<LineCounts added={f.added} deleted={f.deleted} binary={f.binary} />
 									</button>
@@ -341,14 +341,14 @@ const S = defineMessages({
 });
 
 /** New-chat switch (shown when the setting is "ask"): whether the chat gets its own worktree. */
-export function WorktreeSwitch() {
+export function WorktreeSwitch({ block = false }: { block?: boolean }) {
 	const t = useT(S);
 	const ask = useStore((s) => s.hostSettings?.worktreeMode === "ask");
 	const on = useStore((s) => draftWorktreeOn(s));
 	if (!ask) return null;
 	return (
-		<div title={t(on ? "on" : "off")} className="flex shrink-0 items-center gap-2 text-xs">
-			<span className={clsx("flex items-center gap-1.5", on ? "text-ember-300" : "text-ink-400")}>
+		<div title={t(on ? "on" : "off")} className={clsx("flex shrink-0 items-center gap-2", block ? "w-full justify-between text-sm" : "text-xs")}>
+			<span className={clsx("flex items-center gap-1.5", on ? "text-ink-100" : "text-ink-400")}>
 				<GitBranch className="size-3.5" />
 				{t("label")}
 			</span>
@@ -358,9 +358,9 @@ export function WorktreeSwitch() {
 				aria-checked={on}
 				aria-label={t("label")}
 				onClick={() => void setDraftWorktree(!on)}
-				className={clsx("relative h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-ember-500" : "bg-ink-700")}
+				className={clsx("relative h-4 w-7 shrink-0 rounded-full transition-colors", on ? "bg-ink-100" : "bg-ink-700")}
 			>
-				<span className={clsx("absolute top-0.5 left-0.5 size-3 rounded-full bg-white shadow transition-transform", on && "translate-x-3")} />
+				<span className={clsx("absolute top-0.5 left-0.5 size-3 rounded-full shadow transition-transform", on ? "translate-x-3 bg-ink-950" : "bg-white")} />
 			</button>
 		</div>
 	);

@@ -261,7 +261,7 @@ export function NetworkSettings() {
 							<div className="space-y-1.5">
 								<div className="text-xs text-ink-400">{t("reach")}</div>
 								{urls.map((u) => (
-									<div key={u} className="flex items-center gap-2 rounded-lg bg-ink-950 px-3 py-1.5 font-mono text-[13px] text-ink-200">
+									<div key={u} className="flex items-center gap-2 rounded-lg bg-ink-950 px-3 py-1.5 font-mono text-sm text-ink-200">
 										<span className="min-w-0 flex-1 truncate">{u}</span>
 										<button type="button" onClick={() => void copy(u)} className="text-ink-500 hover:text-ink-100" title={t("copy")} aria-label={t("copy")}>
 											<Copy className="size-3.5" />
@@ -334,7 +334,7 @@ export function NetworkSettings() {
 						{status.tunnel.state === "error" && <p className="text-xs break-words text-rose-400">{t("tunnelFailed", { e: status.tunnel.error ?? "" })}</p>}
 						{status.tunnel.state === "error" && status.tunnel.network && <p className="text-xs text-ember-300">{t("tunnelNetworkHint")}</p>}
 						{status.tunnel.state === "on" && status.tunnel.url && (
-							<div className="flex items-center gap-2 rounded-lg bg-ink-950 px-3 py-1.5 font-mono text-[13px] text-ink-200">
+							<div className="flex items-center gap-2 rounded-lg bg-ink-950 px-3 py-1.5 font-mono text-sm text-ink-200">
 								<span className="min-w-0 flex-1 truncate">{status.tunnel.url}</span>
 								<button type="button" onClick={() => void copy(status.tunnel.url as string)} className="text-ink-500 hover:text-ink-100" title={t("copy")} aria-label={t("copy")}>
 									<Copy className="size-3.5" />
@@ -351,7 +351,7 @@ export function NetworkSettings() {
 					</Section>
 
 					<Section title={t("hosts")} hint={t("hostsHint")}>
-						<Textarea rows={4} value={hosts} disabled={!editable} onChange={(e) => setHosts(e.target.value)} placeholder={t("hostsPlaceholder")} spellCheck={false} className="font-mono text-[13px]" />
+						<Textarea rows={4} value={hosts} disabled={!editable} onChange={(e) => setHosts(e.target.value)} placeholder={t("hostsPlaceholder")} spellCheck={false} className="font-mono text-sm" />
 						<div className="flex items-end gap-4">
 							<Field label={t("port")} hint={t("portHint")}>
 								<Input value={port} disabled={!editable} inputMode="numeric" onChange={(e) => setPort(e.target.value.replace(/\D/g, ""))} className="w-28 font-mono" />
@@ -373,7 +373,7 @@ export function NetworkSettings() {
 					{status.lan && (
 						<Section title={t("nginx")} hint={t("nginxHint")}>
 							<div className="relative">
-								<pre className="overflow-x-auto rounded-lg bg-ink-950 p-3 font-mono text-[12px] leading-relaxed text-ink-300">{nginxSample(status.port, firstHost)}</pre>
+								<pre className="overflow-x-auto rounded-lg bg-ink-950 p-3 font-mono text-xs leading-relaxed text-ink-300">{nginxSample(status.port, firstHost)}</pre>
 								<button type="button" onClick={() => void copy(nginxSample(status.port, firstHost))} className="absolute top-2 right-2 rounded-md p-1.5 text-ink-500 hover:bg-ink-800 hover:text-ink-100" title={t("copy")} aria-label={t("copy")}>
 									<Copy className="size-3.5" />
 								</button>

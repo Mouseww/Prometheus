@@ -60,10 +60,10 @@ export function DelegationCard({ card, fallback }: { card: Delegation; fallback:
 			<div className="overflow-hidden rounded-xl border hairline bg-ink-900/70">
 				<div className="flex items-center gap-2.5 px-3 py-2">
 					<Icon className={clsx("size-4 shrink-0", card.status === "success" ? "text-emerald-400" : card.status === "refused" ? "text-ink-500" : card.status === "asking" || card.status === "running" ? "text-amber-400" : "text-rose-400")} />
-					<span className="shrink-0 text-[11px] text-ink-500">{t("title")}</span>
-					<span className="min-w-0 flex-1 truncate font-mono text-[13px] font-medium text-ink-100">{card.project}</span>
+					<span className="shrink-0 text-xs text-ink-500">{t("title")}</span>
+					<span className="min-w-0 flex-1 truncate font-mono text-sm font-medium text-ink-100">{card.project}</span>
 					<span className="shrink-0 text-xs text-ink-400">{t(card.status)}</span>
-					<span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-[11px] text-ink-300">{t(card.access)}</span>
+					<span className="shrink-0 rounded bg-ink-800 px-1.5 py-0.5 text-xs text-ink-300">{t(card.access)}</span>
 					{card.sessionId && (
 						<button type="button" onClick={() => void openSession(card.sessionId!)} title={t("open")} className="shrink-0 rounded p-0.5 text-ink-500 hover:bg-ink-800 hover:text-ember-300">
 							<ChevronRight className="size-4" />
@@ -71,7 +71,7 @@ export function DelegationCard({ card, fallback }: { card: Delegation; fallback:
 					)}
 				</div>
 				{lowered && (
-					<div className="flex items-center gap-1.5 border-t hairline px-3 py-1.5 text-[11px] text-amber-400">
+					<div className="flex items-center gap-1.5 border-t hairline px-3 py-1.5 text-xs text-amber-400">
 						<ShieldAlert className="size-3.5 shrink-0" />
 						{t("lowered", { to: t(card.access), from: t(card.requested) })}
 					</div>

@@ -360,7 +360,7 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 	return (
 		<div className="mx-auto max-w-4xl animate-rise space-y-5 p-4 @3xl:p-6">
 			<div className="flex flex-wrap items-center gap-2">
-				<h2 className="font-mono text-xl font-semibold">{full.name}</h2>
+				<h2 className="font-mono text-lg font-semibold">{full.name}</h2>
 				<Badge tone={custom ? "ember" : "sky"}>{custom ? t("custom") : t("builtin")}</Badge>
 				{full.shadows && <Badge tone="muted">{t("shadows")}</Badge>}
 				{full.modified && <Badge tone="muted">{t("modified")}</Badge>}
@@ -387,7 +387,7 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 			</Field>
 
 			<Field label={t("prompt")}>
-				<Textarea value={draft.prompt} onChange={(e) => set("prompt", e.target.value)} spellCheck={false} className="min-h-[34vh] font-mono text-[13px] leading-relaxed" />
+				<Textarea value={draft.prompt} onChange={(e) => set("prompt", e.target.value)} spellCheck={false} className="min-h-[34vh] font-mono text-sm leading-relaxed" />
 			</Field>
 
 			<div className="grid gap-3 @xl:grid-cols-3">
@@ -441,7 +441,7 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 						{[...new Set([...known, ...draft.tools])].sort().map((tool) => {
 							const on = draft.tools.includes(tool);
 							return (
-								<button key={tool} type="button" onClick={() => toggleTool(tool)} className={clsx("rounded-md px-1.5 py-0.5 font-mono text-[11px] transition-colors", on ? "bg-ember-500/20 text-ember-200" : "bg-ink-800 text-ink-400 hover:bg-ink-700")}>
+								<button key={tool} type="button" onClick={() => toggleTool(tool)} className={clsx("rounded-md px-1.5 py-0.5 font-mono text-xs transition-colors", on ? "bg-ember-500/20 text-ember-200" : "bg-ink-800 text-ink-400 hover:bg-ink-700")}>
 									{tool}
 								</button>
 							);
@@ -499,7 +499,7 @@ function AgentEditor({ name, clis, onChanged, onDuplicate, onRemoved }: { name: 
 				<p className="pl-6 text-xs text-ink-500">{t("advertiseHint")}</p>
 			</div>
 
-			<p className="font-mono text-[11px] break-all text-ink-600">{custom ? `${t("fileNote")}: ${full.file}` : t("fromSettings")}</p>
+			<p className="font-mono text-xs break-all text-ink-600">{custom ? `${t("fileNote")}: ${full.file}` : t("fromSettings")}</p>
 
 			<div className="flex flex-wrap items-center gap-2">
 				{custom && (

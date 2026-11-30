@@ -51,7 +51,7 @@ export function TaskPanel() {
 				<Collapse open={!closed}>
 					<ul className="max-h-[30dvh] space-y-0.5 overflow-y-auto border-t hairline px-3.5 py-2 md:max-h-48">
 						{todos.map((item, i) => (
-							<li key={i} className="flex items-start gap-2 py-0.5 text-[13px]">
+							<li key={i} className="flex items-start gap-2 py-0.5 text-sm">
 								<span className="mt-0.5 grid size-4 shrink-0 place-items-center">
 									{item.status === "completed" ? (
 										<Check className="size-3.5 text-moss-400" strokeWidth={3} />

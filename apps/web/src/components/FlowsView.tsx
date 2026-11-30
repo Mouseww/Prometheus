@@ -197,7 +197,7 @@ function TemplateGrid({ onPick, onBlank }: { onPick: (tpl: FlowTemplate) => void
 							<span className="font-medium text-ink-100">{tpl.name[l]}</span>
 						</div>
 						<p className="text-xs leading-relaxed text-ink-400">{tpl.desc[l]}</p>
-						<span className="mt-auto text-[11px] text-ink-500">{t("steps", { n: steps })}</span>
+						<span className="mt-auto text-xs text-ink-500">{t("steps", { n: steps })}</span>
 					</button>
 				);
 			})}
@@ -415,7 +415,7 @@ export function FlowsView() {
 												<button type="button" className="font-medium text-ink-200 hover:underline" onClick={openInstance}>
 													{r.flowName}
 												</button>
-												<span className="font-mono text-[11px] text-ink-600">{r.id}</span>
+												<span className="font-mono text-xs text-ink-600">{r.id}</span>
 												<span className="text-xs text-ink-500">{when(r.startedAt)}</span>
 												{r.loopCount ? <span className="text-xs text-ink-500">{t("looped", { n: r.loopCount })}</span> : null}
 												{r.location && <Badge>{placeLabel(lang2, r.location)}</Badge>}

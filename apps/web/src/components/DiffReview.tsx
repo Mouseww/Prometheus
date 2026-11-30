@@ -54,9 +54,9 @@ export function DiffView({ diff }: { diff: GitDiff | null }) {
 }
 
 export function LineCounts({ added, deleted, binary }: { added: number; deleted: number; binary?: boolean }) {
-	if (binary) return <span className="font-mono text-[11px] text-ink-500">bin</span>;
+	if (binary) return <span className="font-mono text-xs text-ink-500">bin</span>;
 	return (
-		<span className="shrink-0 font-mono text-[11px]">
+		<span className="shrink-0 font-mono text-xs">
 			<span className="text-moss-400">+{added}</span> <span className="text-rose-400">-{deleted}</span>
 		</span>
 	);
@@ -143,12 +143,12 @@ export function DiffReview({
 										type="button"
 										onClick={() => setPicked(f.path)}
 										title={f.path}
-										className={clsx("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px]", picked === f.path ? "bg-ink-800 text-ink-100" : "text-ink-300 hover:bg-ink-850")}
+										className={clsx("flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm", picked === f.path ? "bg-ink-800 text-ink-100" : "text-ink-300 hover:bg-ink-850")}
 									>
 										<span className={clsx("w-3 shrink-0 text-center font-mono text-xs", LETTER[f.status] ?? "text-ink-400")}>{f.status}</span>
 										<span className="min-w-0 flex-1 truncate">
 											{f.path.slice(slash + 1)}
-											{slash >= 0 && <span className="ml-1.5 text-[11px] text-ink-500">{f.path.slice(0, slash)}</span>}
+											{slash >= 0 && <span className="ml-1.5 text-xs text-ink-500">{f.path.slice(0, slash)}</span>}
 										</span>
 										<LineCounts added={f.added} deleted={f.deleted} binary={f.binary} />
 									</button>

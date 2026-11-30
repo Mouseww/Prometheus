@@ -24,7 +24,7 @@ export function SlashCommands({ items, cursor, onPick }: { items: CommandInfo[];
 				>
 					<span className="font-mono text-sm text-ember-300">/{c.name}</span>
 					<span className="min-w-0 flex-1 truncate text-xs text-ink-400">{c.description}</span>
-					<span className="text-[11px] font-semibold text-ink-600">{c.source}</span>
+					<span className="text-xs font-semibold text-ink-600">{c.source}</span>
 				</button>
 			))}
 		</>

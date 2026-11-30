@@ -159,7 +159,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 						onPaste={p.onPaste}
 						placeholder={p.placeholder}
 						spellCheck={false}
-						className="min-h-0 w-full flex-1 resize-none bg-transparent px-5 py-4 text-[15px] leading-7 text-ink-100 placeholder:text-ink-500 focus:outline-none md:px-6 md:py-5"
+						className="min-h-0 w-full flex-1 resize-none bg-transparent px-5 py-4 text-lg leading-7 text-ink-100 placeholder:text-ink-500 focus:outline-none md:px-6 md:py-5"
 					/>
 					{p.suggestions}
 					{dragging && (

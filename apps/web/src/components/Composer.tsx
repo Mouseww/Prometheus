@@ -17,16 +17,14 @@ import { useVisualViewport } from "../lib/viewport.ts";
 import { ComposerSheet, isSheetSendChord } from "./ComposerSheet.tsx";
 import { ContextMeter } from "./ContextMeter.tsx";
 import { ModePicker } from "./ModePicker.tsx";
-import { RuntimeMenu } from "./RuntimeMenu.tsx";
+import { RunSettings } from "./RunSettings.tsx";
 import { GoalBar } from "./GoalBar.tsx";
 import { nextPermissionMode, PermissionPicker } from "./PermissionPicker.tsx";
 import { VoiceButton } from "./VoiceButton.tsx";
 import { usePopover } from "./TitleBar.tsx";
 import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
-import { BranchPicker } from "./BranchPicker.tsx";
 import { SessionChanges } from "./SessionChanges.tsx";
-import { WorktreePanel, WorktreeSwitch } from "./WorktreePanel.tsx";
-import { PersonalChip, WorkspaceChip, WorkspacePicker } from "./WorkspacePicker.tsx";
+import { WorktreePanel } from "./WorktreePanel.tsx";
 import { useSharedGrant } from "../lib/remotes.ts";
 import { modesFor, settingsLocked } from "../lib/share.ts";
 
@@ -180,7 +178,7 @@ function Attachments({
 					<FileText className="size-5 shrink-0 text-ember-300" />
 					<span className="min-w-0">
 						<span className="block truncate text-xs text-ink-200">{d.name}</span>
-						<span className="block font-mono text-[10.5px] text-ink-500">{formatSize(d.size)}</span>
+						<span className="block font-mono text-xs text-ink-500">{formatSize(d.size)}</span>
 					</span>
 					<button
 						type="button"
@@ -255,14 +253,14 @@ function ModelPicker() {
 				onClick={() => setOpen(!open)}
 				className={clsx(
 					"flex w-full min-w-0 max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors disabled:cursor-default",
-					current ? "text-ink-300 enabled:hover:bg-ink-800 enabled:hover:text-ink-100" : "bg-ember-500/10 text-ember-300 enabled:hover:bg-ember-500/15",
+					current ? "text-ink-300 enabled:hover:bg-ink-800 enabled:hover:text-ink-100" : "text-ink-400 underline decoration-dotted underline-offset-4 enabled:hover:bg-ink-800 enabled:hover:text-ink-100",
 				)}
 				title={locked ? t("sharedLocked") : current ? `${channel} / ${info?.name ?? current.id}
 ${current.provider}/${current.id}` : undefined}
 			>
 				<Cpu className="size-3.5 shrink-0" />
 				{/* The channel first and kept short, so a long model name cannot push it out of sight. */}
-				{current && <span className="max-w-24 shrink-0 truncate rounded bg-ink-800 px-1 py-px text-[10.5px] text-ink-400 @max-[28rem]:hidden">{channel}</span>}
+				{current && <span className="max-w-24 shrink-0 truncate rounded bg-ink-800 px-1 py-px text-xs text-ink-400 @max-[28rem]:hidden">{channel}</span>}
 				<span className="min-w-0 truncate">{label}</span>
 				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
@@ -339,12 +337,12 @@ ${m.provider}/${m.id}`}
 												<span className="min-w-0 flex-1">
 													{/* Long names wrap (two lines at most) instead of being cut off. */}
 													<span className="line-clamp-2 break-all">{alias || m.name}</span>
-													{alias && <span className="block truncate font-mono text-[10.5px] text-ink-500">{m.name}</span>}
+													{alias && <span className="block truncate font-mono text-xs text-ink-500">{m.name}</span>}
 												</span>
 												<span className="mt-0.5 flex shrink-0 items-center gap-1.5">
-													{m.reasoning && <span className="font-mono text-[10px] text-sky-400">{t("thinking")}</span>}
-													{m.vision && <span className="font-mono text-[10px] text-moss-400">{t("vision")}</span>}
-													<span className="font-mono text-[10px] text-ink-600">{Math.round(m.contextWindow / 1000)}k</span>
+													{m.reasoning && <span className="font-mono text-xs text-sky-400">{t("thinking")}</span>}
+													{m.vision && <span className="font-mono text-xs text-moss-400">{t("vision")}</span>}
+													<span className="font-mono text-xs text-ink-600">{Math.round(m.contextWindow / 1000)}k</span>
 												</span>
 											</button>
 											<button
@@ -485,7 +483,7 @@ function EffortPicker() {
 				type="button"
 				disabled={locked}
 				onClick={() => setOpen(!open)}
-				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors enabled:hover:bg-ink-800 disabled:cursor-default", level === "off" ? "text-ink-400 enabled:hover:text-ink-200" : "text-ember-300")}
+				className={clsx("flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors enabled:hover:bg-ink-800 disabled:cursor-default", "text-ink-400 enabled:hover:text-ink-200")}
 				title={locked ? t("sharedLocked") : t("effort")}
 			>
 				<Brain className="size-3.5" />
@@ -498,7 +496,7 @@ function EffortPicker() {
 						<span className="text-sm font-medium text-ink-100">{t("effort")}</span>
 						<span className="font-mono text-xs text-ember-300">{t(level)}</span>
 					</div>
-					<p className="mt-0.5 text-[11px] text-ink-500">{t("effortHint")}</p>
+					<p className="mt-0.5 text-xs text-ink-500">{t("effortHint")}</p>
 					<div className="mx-3 mt-5">
 						<div className="relative h-1.5 rounded-full bg-ink-800">
 							<div className="effort-track absolute inset-y-0 left-0 rounded-full transition-all duration-300" style={{ width: `${pos(index)}%` }} />
@@ -523,7 +521,7 @@ function EffortPicker() {
 									type="button"
 									onClick={() => void setThinking(l)}
 									style={{ left: `${pos(i)}%` }}
-									className={clsx("absolute -translate-x-1/2 text-[10.5px] whitespace-nowrap", l === level ? "font-medium text-ember-300" : "text-ink-500 hover:text-ink-200")}
+									className={clsx("absolute -translate-x-1/2 text-xs whitespace-nowrap", l === level ? "font-medium text-ember-300" : "text-ink-500 hover:text-ink-200")}
 								>
 									{t(l)}
 								</button>
@@ -944,23 +942,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			{!newChat && <GoalBar />}
 			{session?.worktree ? <WorktreePanel /> : <SessionChanges />}
 
-			<div className="mb-2 px-1">
-				{newChat && personalSpace ? (
-					<PersonalChip />
-				) : newChat ? (
-					<div className="flex min-w-0 items-center gap-2">
-						<WorkspacePicker>
-							<BranchPicker />
-						</WorkspacePicker>
-						<WorktreeSwitch />
-					</div>
-				) : (
-					<div className="flex min-w-0 items-center gap-2">
-						<WorkspaceChip />
-					</div>
-				)}
-			</div>
-
 			<div
 				className={clsx(
 					"@container rounded-[22px] border bg-pop shadow-[0_2px_12px_rgb(0_0_0/0.08)] transition-[border-color,box-shadow]",
@@ -979,7 +960,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 						className="px-3 pt-3"
 					/>
 				)}
-				{lacksVision && <div className="px-4 pt-2 text-[11px] text-ember-300">{t("noVision")}</div>}
+				{lacksVision && <div className="px-4 pt-2 text-xs text-ember-300">{t("noVision")}</div>}
 				<div className="group/ta relative">
 				<button
 					type="button"
@@ -1004,7 +985,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					rows={1}
 					disabled={mirrored}
 					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : t("placeholder")}
-					className="block max-h-64 w-full resize-none bg-transparent py-3.5 pr-9 pb-2 pl-4 text-[15px] text-ink-100 placeholder:text-ink-500 focus:outline-none"
+					className="block max-h-64 w-full resize-none bg-transparent py-3.5 pr-9 pb-2 pl-4 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
 				/>
 				</div>
 				<div className="flex items-center gap-1 px-2 pb-2">
@@ -1022,9 +1003,15 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 							}}
 						/>
 					</AddMenu>
+					{/* One row: where and who on the left, model and send on the right; everything else opens from a chip. */}
 					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
+						{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}
+						<PermissionPicker />
+					</div>
+					<div className="flex min-w-0 shrink items-center justify-end gap-x-0.5">
 						<ModelPicker />
 						<EffortPicker />
+						<ContextMeter />
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
 						<VoiceButton onText={insertDictation} />
@@ -1040,7 +1027,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 								disabled={!canSend}
 								title={session ? (streaming ? t("sendAs", { mode: t(sendMode) }) : undefined) : t("needWorkspace")}
 								className={clsx(
-									"grid h-8 place-items-center bg-ink-100 text-ink-950 transition hover:opacity-85 disabled:bg-ink-800 disabled:text-ink-600 max-md:h-10",
+									"grid h-8 place-items-center bg-ember-500 text-white transition hover:bg-ember-400 disabled:bg-ink-800 disabled:text-ink-600 max-md:h-10",
 									streaming ? "w-8 rounded-l-full max-md:w-10" : "w-8 rounded-full max-md:w-10",
 								)}
 								aria-label={t("send")}
@@ -1050,14 +1037,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 							{streaming && <SendModePicker />}
 						</div>
 					</div>
-				</div>
-				<div className="flex items-center gap-x-1 border-t border-ink-800/70 px-2 py-1">
-					<div className="rail-x flex min-w-0 flex-1 items-center gap-x-0.5 overflow-x-auto md:overflow-visible">
-						{newChat ? <RuntimeMenu mode="draft" /> : session ? <RuntimeMenu mode="session" /> : null}
-						<PermissionPicker />
-						<ModePicker />
-					</div>
-					<ContextMeter />
 				</div>
 			</div>
 

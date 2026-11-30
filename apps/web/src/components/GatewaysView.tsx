@@ -293,7 +293,7 @@ export function GatewaysView() {
 									<div className="flex items-center gap-2">
 										<span className={clsx("size-2 rounded-full", g.enabled === false ? "bg-ink-600" : "bg-moss-400")} />
 										<span className="font-display font-semibold">{g.name}</span>
-										<span className="ml-auto font-mono text-[11px] text-ink-500">{g.id}</span>
+										<span className="ml-auto font-mono text-xs text-ink-500">{g.id}</span>
 									</div>
 									<div className="mt-1 truncate font-mono text-xs text-ink-500">{g.baseUrl}</div>
 									<div className="mt-3 flex flex-wrap gap-1.5">
@@ -366,7 +366,7 @@ function PiImport({ onClose, onDone }: { onClose: () => void; onDone: () => Prom
 			<div className="mx-auto max-w-2xl space-y-5 p-4 @3xl:p-6">
 				<div className="flex items-center justify-between">
 					<div>
-						<h2 className="font-display text-xl font-semibold">{t("piTitle")}</h2>
+						<h2 className="font-display text-lg font-semibold">{t("piTitle")}</h2>
 						<p className="mt-1 text-sm text-ink-500">{t("piHint")}</p>
 					</div>
 					<Button onClick={onClose}>{t("close")}</Button>
@@ -384,7 +384,7 @@ function PiImport({ onClose, onDone }: { onClose: () => void; onDone: () => Prom
 									<div className="min-w-0 flex-1">
 										<div className="flex items-center gap-2">
 											<span className="font-display font-semibold">{g.name}</span>
-											<span className="font-mono text-[11px] text-ink-500">{g.id}</span>
+											<span className="font-mono text-xs text-ink-500">{g.id}</span>
 										</div>
 										<div className="truncate font-mono text-xs text-ink-500">{g.baseUrl}</div>
 										<div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -416,7 +416,7 @@ function PresetPicker({ existing, onPick, onClose }: { existing: GatewayConfig[]
 			<div className="mx-auto max-w-2xl space-y-5 p-4 @3xl:p-6">
 				<div className="flex items-center justify-between">
 					<div>
-						<h2 className="font-display text-xl font-semibold">{t("pickTitle")}</h2>
+						<h2 className="font-display text-lg font-semibold">{t("pickTitle")}</h2>
 						<p className="mt-1 text-sm text-ink-500">{t("pickHint")}</p>
 					</div>
 					<Button onClick={onClose}>{t("close")}</Button>
@@ -549,7 +549,7 @@ function GatewayEditor({ initial, isNew, preset, onClose, onSaved }: { initial: 
 		<div className="min-h-0 flex-1 overflow-y-auto">
 			<div className="mx-auto max-w-2xl space-y-6 p-4 @3xl:p-6">
 				<div className="flex items-center justify-between">
-					<h2 className="font-display text-xl font-semibold">{isNew ? t("newGateway") : g.name}</h2>
+					<h2 className="font-display text-lg font-semibold">{isNew ? t("newGateway") : g.name}</h2>
 					<Button onClick={onClose}>{t("close")}</Button>
 				</div>
 
@@ -790,7 +790,7 @@ function ModelCatalogue({ list, selected, onToggle, onClose }: { list: GatewayMo
 			<div className="flex items-center gap-2 border-b hairline px-3">
 				<Search className="size-3.5 text-ink-500" />
 				<input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchModels", { n: list.length })} className="w-full bg-transparent py-2 text-sm focus:outline-none" />
-				<span className="font-mono text-[11px] whitespace-nowrap text-ink-500">{t("selected", { n: selected.filter((m) => m.id.trim()).length })}</span>
+				<span className="font-mono text-xs whitespace-nowrap text-ink-500">{t("selected", { n: selected.filter((m) => m.id.trim()).length })}</span>
 				<button type="button" onClick={onClose} className="rounded p-1 text-ink-500 hover:bg-ink-800 hover:text-ink-100" aria-label={t("close")}>
 					<X className="size-3.5" />
 				</button>
@@ -800,11 +800,11 @@ function ModelCatalogue({ list, selected, onToggle, onClose }: { list: GatewayMo
 				{filtered.map((m) => (
 					<label key={m.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-1.5 hover:bg-ink-850">
 						<input type="checkbox" checked={chosen.has(m.id)} onChange={() => onToggle(m)} className="accent-ember-500" />
-						<span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink-100">{m.id}</span>
+						<span className="min-w-0 flex-1 truncate font-mono text-sm text-ink-100">{m.id}</span>
 						{m.name && m.name !== m.id && <span className="hidden max-w-40 truncate text-xs text-ink-500 @xl:inline">{m.name}</span>}
 						{m.reasoning && <Badge tone="sky">{t("reasoning")}</Badge>}
 						{m.vision && <Badge tone="moss">{t("vision")}</Badge>}
-						{m.contextWindow && <span className="font-mono text-[10.5px] text-ink-600">{Math.round(m.contextWindow / 1000)}k</span>}
+						{m.contextWindow && <span className="font-mono text-xs text-ink-600">{Math.round(m.contextWindow / 1000)}k</span>}
 					</label>
 				))}
 			</div>

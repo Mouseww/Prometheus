@@ -41,7 +41,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 			<div role="dialog" aria-modal aria-label={title} className="max-h-full w-full max-w-lg animate-pop sheen space-y-4 overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 max-md:rounded-b-none max-md:rounded-t-[22px] max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<i className="mx-auto -mt-2 mb-1 hidden h-1 w-9 rounded-full bg-ink-600 max-md:block" aria-hidden />
 				<div className="flex items-center justify-between gap-3">
-					<h2 className="font-display text-[15px] font-semibold tracking-tight">{title}</h2>
+					<h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
 					<CloseButton onClose={onClose} className="-mr-1.5" />
 				</div>
 				{children}
@@ -64,7 +64,7 @@ export function Button({ variant = "ghost", className, ...props }: ComponentProp
 			type="button"
 			{...props}
 			className={clsx(
-				"inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[13.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-11",
+				"inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-11",
 				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 				variant === "primary" && "btn-glow bg-ink-100 text-ink-950 hover:opacity-85",
 				variant === "accent" && "btn-glow bg-ember-500 text-white hover:bg-ember-400",
@@ -79,7 +79,7 @@ export function Button({ variant = "ghost", className, ...props }: ComponentProp
 }
 
 const fieldClass =
-	"w-full rounded-[10px] border border-ink-700 bg-ink-950 px-3 py-2 text-[13.5px] text-ink-100 placeholder:text-ink-500 transition-colors focus:border-ember-500 focus:outline-none focus:ring-4 focus:ring-ember-500/15 max-md:min-h-11";
+	"w-full rounded-[10px] border border-ink-700 bg-ink-950 px-3 py-2 text-sm text-ink-100 placeholder:text-ink-500 transition-colors focus:border-ember-500 focus:outline-none focus:ring-4 focus:ring-ember-500/15 max-md:min-h-11";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
 	return <input {...props} className={clsx(fieldClass, className)} />;
@@ -121,7 +121,7 @@ export function Badge({ children, tone = "muted" }: { children: ReactNode; tone?
 	return (
 		<span
 			className={clsx(
-				"inline-flex items-center rounded-full px-2 py-0.5 text-[11.5px] font-medium",
+				"inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
 				tone === "muted" && "bg-ink-800 text-ink-300",
 				tone === "ember" && "bg-ember-500/12 text-ember-400",
 				tone === "moss" && "bg-moss-400/12 text-moss-400",
@@ -138,7 +138,7 @@ export function Empty({ icon, title, children }: { icon: ReactNode; title: strin
 	return (
 		<div className="flex flex-col items-center justify-center gap-3 px-4 py-20 text-center">
 			<div className="grid size-11 place-items-center rounded-[14px] bg-ink-850 text-ink-400">{icon}</div>
-			<h3 className="font-display text-[15px] font-semibold">{title}</h3>
+			<h3 className="font-display text-lg font-semibold">{title}</h3>
 			{children && <div className="max-w-sm text-sm text-ink-400">{children}</div>}
 		</div>
 	);

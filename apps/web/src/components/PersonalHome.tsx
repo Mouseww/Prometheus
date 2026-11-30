@@ -156,7 +156,7 @@ function Card({ icon, title, hint, children }: { icon: React.ReactNode; title: s
 			<h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-100">
 				{icon}
 				{title}
-				{hint && <span className="ml-auto text-[11px] font-normal text-ink-500">{hint}</span>}
+				{hint && <span className="ml-auto text-xs font-normal text-ink-500">{hint}</span>}
 			</h2>
 			{children}
 		</section>
@@ -173,13 +173,13 @@ function QuestionRow({ q, project, title }: { q: PendingQuestion; project: strin
 	};
 	return (
 		<li className="rounded-lg border border-amber-500/30 bg-amber-500/[0.06] p-3">
-			<div className="mb-1 flex items-center gap-2 text-[11px] text-ink-500">
+			<div className="mb-1 flex items-center gap-2 text-xs text-ink-500">
 				<button type="button" onClick={() => void openSession(q.sessionId)} className="truncate hover:text-ember-300">
 					{title}
 				</button>
 				<span className="font-mono">{project}</span>
 			</div>
-			<p className="mb-2 text-[13px] whitespace-pre-wrap text-ink-100">{q.question}</p>
+			<p className="mb-2 text-sm whitespace-pre-wrap text-ink-100">{q.question}</p>
 			{q.options.length > 0 && (
 				<div className="mb-2 flex flex-wrap gap-1.5">
 					{q.options.map((o) => (
@@ -224,7 +224,7 @@ function StarCard({ onAnswer }: { onAnswer: (starred: boolean) => void }) {
 				</span>
 				<div className="min-w-0 flex-1">
 					<h2 className="text-sm font-medium text-ink-100">{t("starTitle")}</h2>
-					<p className="mt-1 text-[12.5px] leading-relaxed text-ink-400">{t("starBody")}</p>
+					<p className="mt-1 text-sm leading-relaxed text-ink-400">{t("starBody")}</p>
 					<div className="mt-3 flex flex-wrap items-center gap-2">
 						<Button
 							variant="primary"
@@ -262,7 +262,7 @@ function SkillRail({ cards, onPick }: { cards: SkillCard[]; onPick: (text: strin
 					onClick={() => onPick(c.examples[0] ?? c.title)}
 					title={c.examples[0] ?? c.tagline}
 					className={clsx(
-						"flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-[12.5px] text-ink-300 transition-colors",
+						"flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-sm text-ink-300 transition-colors",
 						"hover:border-ink-500 hover:bg-ember-500/10 hover:text-ember-200",
 						"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 					)}
@@ -485,8 +485,8 @@ export function PersonalHome() {
 		<li key={s.id}>
 			<button type="button" onClick={() => void openSession(s.id)} className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-ink-800/70">
 				{live ? <span className="size-2 shrink-0 animate-breathe rounded-full bg-amber-400" /> : <span className="size-2 shrink-0 rounded-full bg-emerald-500/70" />}
-				<span className="min-w-0 flex-1 truncate text-[13px] text-ink-100">{delegationTitle(s.name) || s.firstMessage}</span>
-				<span className="shrink-0 font-mono text-[11px] text-ink-500">{projectOf(s.workspaceId)}</span>
+				<span className="min-w-0 flex-1 truncate text-sm text-ink-100">{delegationTitle(s.name) || s.firstMessage}</span>
+				<span className="shrink-0 font-mono text-xs text-ink-500">{projectOf(s.workspaceId)}</span>
 				<ChevronRight className="size-3.5 shrink-0 text-ink-600" aria-label={t("open")} />
 			</button>
 		</li>
@@ -511,8 +511,8 @@ export function PersonalHome() {
 					{/* The workbench centre: the way in is the input, not a pitch. The panel below is the page's main object —
 					    wide and tall like a real composer, with the skill rail on top of it and its own toolbar at the bottom. */}
 					<div className="mx-auto w-full max-w-3xl pt-2 @3xl:pt-6">
-						<h2 className="text-center font-display text-[17px] font-semibold tracking-tight text-ink-100">{t("hello")}</h2>
-						<p className="mt-1 text-center text-[12px] leading-relaxed text-ink-500">{t("helloHint")}</p>
+						<h2 className="text-center font-display text-lg font-semibold tracking-tight text-ink-100">{t("hello")}</h2>
+						<p className="mt-1 text-center text-xs leading-relaxed text-ink-500">{t("helloHint")}</p>
 						<div className="mt-3.5">
 							<SkillRail
 							cards={cards}
@@ -600,7 +600,7 @@ export function PersonalHome() {
 								placeholder={t("composerHint")}
 								rows={2}
 								aria-label={t("composerHint")}
-								className="min-h-[4.5rem] w-full flex-1 resize-none bg-transparent text-[14.5px] leading-relaxed text-ink-100 outline-none placeholder:text-ink-500"
+								className="min-h-[4.5rem] w-full flex-1 resize-none bg-transparent text-base leading-relaxed text-ink-100 outline-none placeholder:text-ink-500"
 							/>
 							{showMention && (
 								<SuggestionPanel>
@@ -630,7 +630,7 @@ export function PersonalHome() {
 										</span>
 									))}
 									{docs.map((d, i) => (
-										<span key={`doc-${i}`} className="flex h-7 max-w-52 items-center gap-1.5 rounded-full border hairline bg-ink-950/50 px-2 text-[11.5px] text-ink-300">
+										<span key={`doc-${i}`} className="flex h-7 max-w-52 items-center gap-1.5 rounded-full border hairline bg-ink-950/50 px-2 text-xs text-ink-300">
 											<FileText className="size-3.5 shrink-0 text-ember-400" />
 											<span className="truncate">{d.name}</span>
 											<span className="shrink-0 text-ink-600">{formatSize(d.size)}</span>
@@ -639,7 +639,7 @@ export function PersonalHome() {
 											</button>
 										</span>
 									))}
-									{reading > 0 && <span className="flex h-7 items-center gap-1.5 rounded-full border hairline px-2 text-[11.5px] text-ink-500"><LoaderCircle className="size-3.5 animate-spin" />{t("reading")}</span>}
+									{reading > 0 && <span className="flex h-7 items-center gap-1.5 rounded-full border hairline px-2 text-xs text-ink-500"><LoaderCircle className="size-3.5 animate-spin" />{t("reading")}</span>}
 								</div>
 							)}
 							{/* The composer's own bottom bar: attach, the shortcut hint, then send. */}
@@ -655,7 +655,7 @@ export function PersonalHome() {
 								>
 									<Plus className="size-4" />
 								</button>
-								<span className="text-[11.5px] text-ink-600">{t("composerTools")}</span>
+								<span className="text-xs text-ink-600">{t("composerTools")}</span>
 								<button
 									type="submit"
 									disabled={(!draft.trim() && !pictures.length && !docs.length) || sending || reading > 0}
@@ -675,7 +675,7 @@ export function PersonalHome() {
 					{/* What already happened: quieter, and only shown when there is something to say. */}
 					<div className="grid gap-3 @2xl:grid-cols-2">
 						<Card icon={<Flame className="size-4 text-ember-300" />} title={t("briefing")} hint={overview ? (overview.settings.enabled ? t("briefingOn", { time: overview.settings.time }) : t("briefingOff")) : undefined}>
-							{overview?.briefing ? <pre className="max-h-64 overflow-y-auto font-sans text-[13px] leading-relaxed whitespace-pre-wrap text-ink-200">{overview.briefing.text}</pre> : <Empty text={t("noBriefing")} />}
+							{overview?.briefing ? <pre className="max-h-64 overflow-y-auto font-sans text-sm leading-relaxed whitespace-pre-wrap text-ink-200">{overview.briefing.text}</pre> : <Empty text={t("noBriefing")} />}
 						</Card>
 						<Card icon={<Share2 className="size-4 text-ember-300" />} title={t("delegations")} hint={t("delegationsHint")}>
 					{runs.running.length + runs.done.length === 0 ? (
@@ -704,8 +704,8 @@ export function PersonalHome() {
 						<ul className="space-y-1">
 							{tasks.map((a) => (
 								<li key={a.id} className="flex items-center gap-2 px-2 py-1">
-									<span className="min-w-0 flex-1 truncate text-[13px] text-ink-100">{a.name}</span>
-									{a.enabled && a.nextRunAt ? <span className="shrink-0 text-[11px] text-ink-500">{t("next", { at: new Date(a.nextRunAt).toLocaleString() })}</span> : <Badge>{t("paused")}</Badge>}
+									<span className="min-w-0 flex-1 truncate text-sm text-ink-100">{a.name}</span>
+									{a.enabled && a.nextRunAt ? <span className="shrink-0 text-xs text-ink-500">{t("next", { at: new Date(a.nextRunAt).toLocaleString() })}</span> : <Badge>{t("paused")}</Badge>}
 								</li>
 							))}
 						</ul>

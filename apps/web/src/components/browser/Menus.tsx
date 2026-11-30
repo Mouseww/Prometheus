@@ -111,7 +111,7 @@ function Popover({ children, onClose, className }: { children: React.ReactNode; 
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
 	return (
-		<label className="flex cursor-pointer items-center justify-between gap-3 py-1 text-[13px] text-ink-200">
+		<label className="flex cursor-pointer items-center justify-between gap-3 py-1 text-sm text-ink-200">
 			<span>{label}</span>
 			<input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-ember-500" />
 		</label>
@@ -123,7 +123,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 		<div className="space-y-1">
 			<div className="text-xs font-medium text-ink-300">{label}</div>
 			{children}
-			{hint && <div className="text-[11px] text-ink-500">{hint}</div>}
+			{hint && <div className="text-xs text-ink-500">{hint}</div>}
 		</div>
 	);
 }
@@ -144,7 +144,7 @@ export function SettingsPopover({ settings, state, onSave, onClose }: { settings
 				<h3 className="text-sm font-semibold">{t("settings")}</h3>
 				{local && !state.guest && (
 					<Row label={t("display")} hint={settings.mode === "window" ? t("windowHint") : undefined}>
-						<Select value={settings.mode} onChange={(e) => void onSave({ mode: e.target.value as BrowserSettings["mode"] })} className="py-1.5 text-[13px]">
+						<Select value={settings.mode} onChange={(e) => void onSave({ mode: e.target.value as BrowserSettings["mode"] })} className="py-1.5 text-sm">
 							<option value="headless">{t("headless")}</option>
 							<option value="window">{t("window")}</option>
 						</Select>
@@ -158,7 +158,7 @@ export function SettingsPopover({ settings, state, onSave, onClose }: { settings
 							setCustom(!hit);
 							if (hit) void onSave({ searchUrl: hit.url });
 						}}
-						className="py-1.5 text-[13px]"
+						className="py-1.5 text-sm"
 					>
 						{ENGINES.map((e) => (
 							<option key={e.id} value={e.id}>
@@ -176,7 +176,7 @@ export function SettingsPopover({ settings, state, onSave, onClose }: { settings
 						<input type="range" min={30} max={95} step={5} value={settings.quality} onChange={(e) => void onSave({ quality: Number(e.target.value) })} className="w-full accent-ember-500" />
 					</Row>
 					<Row label={t("fps")}>
-						<Select value={String(settings.maxFps)} onChange={(e) => void onSave({ maxFps: Number(e.target.value) })} className="py-1.5 text-[13px]">
+						<Select value={String(settings.maxFps)} onChange={(e) => void onSave({ maxFps: Number(e.target.value) })} className="py-1.5 text-sm">
 							{[10, 15, 30, 60].map((n) => (
 								<option key={n} value={n}>
 									{n} fps
@@ -195,7 +195,7 @@ export function SettingsPopover({ settings, state, onSave, onClose }: { settings
 					<Input value={draft.downloadDir} onChange={(e) => setDraft((d) => ({ ...d, downloadDir: e.target.value }))} onBlur={() => commit("downloadDir")} className="py-1.5 font-mono text-xs" />
 				</Row>}
 				<Row label={t("idle")}>
-					<Select value={String(settings.idleMinutes)} onChange={(e) => void onSave({ idleMinutes: Number(e.target.value) })} className="py-1.5 text-[13px]">
+					<Select value={String(settings.idleMinutes)} onChange={(e) => void onSave({ idleMinutes: Number(e.target.value) })} className="py-1.5 text-sm">
 						{[5, 15, 30, 60, 0].map((n) => (
 							<option key={n} value={n}>
 								{n ? t("minutes", { n }) : t("never")}
@@ -287,7 +287,7 @@ export function DownloadsPopover({ downloads, onClose }: { downloads: DownloadIn
 						<li key={d.id} className="group rounded-lg border hairline p-2">
 							<div className="flex items-center gap-2">
 								<Download className={clsx("size-3.5 shrink-0", d.state === "completed" ? "text-moss-400" : d.state === "canceled" ? "text-ink-600" : "text-ember-400")} />
-								<span className="min-w-0 flex-1 truncate text-[13px] text-ink-200" title={d.path || d.url}>
+								<span className="min-w-0 flex-1 truncate text-sm text-ink-200" title={d.path || d.url}>
 									{d.name}
 								</span>
 								<button type="button" onClick={() => void browserCall("download.forget", { id: d.id })} className="rounded p-0.5 text-ink-500 opacity-0 group-hover:opacity-100 hover:text-ink-200" title={t("remove")}>
@@ -299,15 +299,15 @@ export function DownloadsPopover({ downloads, onClose }: { downloads: DownloadIn
 									<div className="h-1 flex-1 overflow-hidden rounded-full bg-ink-800">
 										<div className="h-full bg-ember-500" style={{ width: `${d.total ? pct : 30}%` }} />
 									</div>
-									<span className="font-mono text-[10.5px] text-ink-500">{size(d.received)}</span>
-									<button type="button" onClick={() => void browserCall("download.cancel", { id: d.id })} className="text-[11px] text-ink-400 hover:text-rose-400">
+									<span className="font-mono text-xs text-ink-500">{size(d.received)}</span>
+									<button type="button" onClick={() => void browserCall("download.cancel", { id: d.id })} className="text-xs text-ink-400 hover:text-rose-400">
 										{t("cancel")}
 									</button>
 								</div>
 							)}
-							{d.state === "canceled" && <div className="mt-1 text-[11px] text-ink-500">{t("canceled")}</div>}
+							{d.state === "canceled" && <div className="mt-1 text-xs text-ink-500">{t("canceled")}</div>}
 							{d.state === "completed" && (
-								<div className="mt-1.5 flex items-center gap-1 text-[11px]">
+								<div className="mt-1.5 flex items-center gap-1 text-xs">
 									<span className="mr-auto font-mono text-ink-500">{size(d.total || d.received)}</span>
 									{local && (
 										<button type="button" onClick={() => void call((c) => c.rpc("system.openIn", { app: "files", path: dirOf(d.path) }))} className="flex items-center gap-1 rounded px-1.5 py-0.5 text-ink-300 hover:bg-ink-800" title={t("reveal")}>

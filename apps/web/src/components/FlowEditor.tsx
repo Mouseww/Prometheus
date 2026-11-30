@@ -842,7 +842,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 
 				<div className="flex flex-wrap items-center gap-2 border-b hairline bg-ink-900/60 px-3 py-1.5">
 					<div className="flex flex-wrap items-center gap-1.5">
-						<span className="px-1 text-[11px] text-ink-500">{t("palette")}</span>
+						<span className="px-1 text-xs text-ink-500">{t("palette")}</span>
 						<Button variant="outline" onClick={() => addNode("agent")}>
 							<Bot className="size-3.5" /> {t("addAgent")}
 						</Button>
@@ -939,7 +939,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 										)}
 										style={{ left: n.x, top: n.y, width: NODE_W, height: NODE_H }}
 									>
-										<div className="flex items-center gap-1.5 text-[11px] text-ink-400">
+										<div className="flex items-center gap-1.5 text-xs text-ink-400">
 											<Icon className={clsx("size-3.5", n.kind === "agent" ? "text-ember-300" : n.kind === "condition" ? "text-sky-400" : n.kind === "subflow" ? "text-ember-200" : n.kind === "start" ? "text-moss-400" : "text-ink-300")} />
 											{t(n.kind === "start" ? "kindStart" : n.kind === "agent" ? "kindAgent" : n.kind === "condition" ? "kindCondition" : n.kind === "subflow" ? "kindSubflow" : "kindEnd")}
 											<span className="ml-auto flex items-center gap-1">
@@ -951,10 +951,10 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 											</span>
 										</div>
 										<div className="mt-1 truncate text-sm font-medium text-ink-100">{n.title}</div>
-										{(n.kind === "agent" || n.kind === "condition") && <div className="truncate text-[11px] text-ink-500">{preview}</div>}
-										{n.kind === "subflow" && <div className="truncate text-[11px] text-ink-500">{childLine(n, nr)}</div>}
+										{(n.kind === "agent" || n.kind === "condition") && <div className="truncate text-xs text-ink-500">{preview}</div>}
+										{n.kind === "subflow" && <div className="truncate text-xs text-ink-500">{childLine(n, nr)}</div>}
 										{problems && !st && (
-											<span title={problems.join("\n")} className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-ember-500 text-[11px] font-bold text-white">
+											<span title={problems.join("\n")} className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-ember-500 text-xs font-bold text-white">
 												!
 											</span>
 										)}
@@ -975,7 +975,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 					</div>
 				</div>
 
-				<p className="pointer-events-none absolute bottom-2 left-3 hidden text-[11px] text-ink-600 lg:block">{t("dragHint")}</p>
+				<p className="pointer-events-none absolute bottom-2 left-3 hidden text-xs text-ink-600 lg:block">{t("dragHint")}</p>
 
 				{showIssues && issues.length > 0 && (
 					<div className="absolute bottom-3 left-3 z-10 max-h-48 w-[min(26rem,calc(100%-1.5rem))] overflow-auto rounded-xl border border-rose-400/50 bg-pop p-2 sheen max-md:hidden">
@@ -1104,7 +1104,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 										<Field label={t("subflowInput")}>
 											<Textarea rows={3} value={selNode.prompt ?? ""} onChange={(e) => patchNode(selNode.id, { prompt: e.target.value }, "prompt")} placeholder={t("subflowInputPh")} />
 										</Field>
-										<p className="text-[11px] text-ink-500">{t("subflowOutput")}</p>
+										<p className="text-xs text-ink-500">{t("subflowOutput")}</p>
 										{flows.find((f) => f.id === selNode.flowId) && (
 											<Button variant="outline" onClick={() => void openSub(flows.find((f) => f.id === selNode.flowId)!)}>
 												<Workflow className="size-4" /> {t("subflowOpen")}
@@ -1178,7 +1178,7 @@ export function FlowEditor({ initial, runs, flows, inspectRunId, onClose, onSave
 										</Field>
 									</div>
 								)}
-								<p className="text-[11px] text-ink-500">{t("nodeId", { id: selNode.id, ref: `{{${selNode.id}}}` })}</p>
+								<p className="text-xs text-ink-500">{t("nodeId", { id: selNode.id, ref: `{{${selNode.id}}}` })}</p>
 								{nodeRun(selNode.id) && nodeRun(selNode.id)!.status !== "pending" && (
 									<div className="space-y-1.5 rounded-lg border border-ink-700 p-2.5">
 										<div className="flex items-center gap-2">

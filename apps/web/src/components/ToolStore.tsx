@@ -74,14 +74,14 @@ function StoreRow({ id, name, desc, packages, sizeMb, installed, busy }: { id: s
 					<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
 						<h4 className="text-sm font-medium break-all text-ink-100">{name}</h4>
 						{installed && (
-							<span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[11px] text-emerald-400">
+							<span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-xs text-emerald-400">
 								<Check className="size-3" />
 								{t("installed")}
 							</span>
 						)}
 					</div>
 					<p className="mt-0.5 text-xs leading-relaxed text-ink-400">{desc}</p>
-					<p className="mt-0.5 truncate font-mono text-[11px] text-ink-600">
+					<p className="mt-0.5 truncate font-mono text-xs text-ink-600">
 						{packages.join(" ")}
 						{sizeMb ? ` · ${t("size", { n: sizeMb })}` : ""}
 					</p>

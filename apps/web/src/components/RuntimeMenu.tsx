@@ -49,7 +49,7 @@ function Mark({ kind, name, dim, small }: { kind: RuntimeKind; name?: string; di
 		<span
 			className={clsx(
 				"flex shrink-0 items-center justify-center font-mono font-semibold",
-				small ? "size-4 rounded text-[9px]" : "size-7 rounded-lg text-[11px]",
+				small ? "size-4 rounded text-xs" : "size-7 rounded-lg text-xs",
 				dim ? "bg-ink-800 text-ink-500" : TINT[kind],
 			)}
 		>
@@ -62,15 +62,22 @@ function Mark({ kind, name, dim, small }: { kind: RuntimeKind; name?: string; di
  * Chooser of the agent that drives a chat. On the new-chat page it sets the draft; in an open chat it continues
  * the conversation with another agent. Models are picked in the model picker, which lists what the agent can use.
  */
-export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
-	const t = useT(M);
+/** The agent a new chat (draft) or the open session runs on; undefined until the runtimes list has loaded. */
+export function useSelectedRuntime(mode: "draft" | "session"): RuntimeInfo | undefined {
 	const agents = useStore((s) => s.runtimes);
 	const draftAgentId = useStore((s) => s.draftAgentId);
 	const session = useStore((s) => s.session);
+	const selectedId = mode === "draft" ? draftAgentId : (session?.agent ?? session?.runtime ?? "pi");
+	return agents.find((a) => a.id === selectedId) ?? agents.find((a) => a.kind === (session?.runtime ?? "pi"));
+}
+
+export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
+	const t = useT(M);
+	const agents = useStore((s) => s.runtimes);
+	const session = useStore((s) => s.session);
 	const { open, setOpen, ref } = usePopover();
 
-	const selectedId = mode === "draft" ? draftAgentId : (session?.agent ?? session?.runtime ?? "pi");
-	const selected = agents.find((a) => a.id === selectedId) ?? agents.find((a) => a.kind === (session?.runtime ?? "pi"));
+	const selected = useSelectedRuntime(mode);
 	const busy = mode === "session" && (session?.isStreaming ?? false);
 	if (agents.length === 0) return null;
 
@@ -120,14 +127,14 @@ export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
 									<span className="min-w-0 flex-1">
 										<span className="flex items-baseline gap-1.5">
 											<span className={clsx("truncate text-sm font-medium", on ? "text-ember-200" : ok ? "text-ink-100" : "text-ink-500")}>{a.name}</span>
-											{a.health.version && <span className="font-mono text-[10.5px] text-ink-500">{a.health.version}</span>}
+											{a.health.version && <span className="font-mono text-xs text-ink-500">{a.health.version}</span>}
 										</span>
 										{reason ? (
-											<span className="block truncate text-[11px] text-ink-500" title={reason}>
+											<span className="block truncate text-xs text-ink-500" title={reason}>
 												{reason}
 											</span>
 										) : a.kind === "pi" ? (
-											<span className="block text-[11px] text-ink-500">{t("builtin")}</span>
+											<span className="block text-xs text-ink-500">{t("builtin")}</span>
 										) : null}
 									</span>
 									{on && <Check className="size-4 shrink-0 text-ember-300" />}

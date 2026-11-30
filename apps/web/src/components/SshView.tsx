@@ -210,7 +210,7 @@ function HostEditor({
 		<div className="min-h-0 flex-1 overflow-y-auto">
 			<div className="mx-auto max-w-2xl space-y-5 p-4 @3xl:p-6">
 				<div className="flex items-center justify-between">
-					<h2 className="font-display text-xl font-semibold">
+					<h2 className="font-display text-lg font-semibold">
 						{isNew ? (
 							t("newHost")
 						) : (

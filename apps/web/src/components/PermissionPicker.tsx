@@ -45,10 +45,11 @@ const M = defineMessages({
 const ICONS = { default: Hand, acceptEdits: FilePen, plan: ClipboardList, bypassPermissions: ShieldAlert, auto: Bot } as const;
 const TONE: Record<PermissionMode, string> = {
 	default: "text-ink-400 hover:text-ink-200",
-	acceptEdits: "text-moss-400",
-	plan: "text-sky-400",
+	acceptEdits: "text-ink-400 hover:text-ink-200",
+	plan: "text-ink-400 hover:text-ink-200",
+	// The one mode that can do damage unasked keeps its warning color.
 	bypassPermissions: "text-rose-400",
-	auto: "text-amber-400",
+	auto: "text-ink-400 hover:text-ink-200",
 };
 
 /** The mode after `mode` among those allowed (a shared chat may allow fewer); stays put when none are. */
@@ -88,9 +89,9 @@ export function PermissionPicker() {
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
 					<div className="flex items-baseline justify-between px-3.5 pt-3 pb-1.5">
 						<span className="text-sm font-medium text-ink-100">{t("title")}</span>
-						<span className="font-mono text-[10.5px] text-ink-500">{t("hint")}</span>
+						<span className="font-mono text-xs text-ink-500">{t("hint")}</span>
 					</div>
-					{grant && <p className="px-3.5 pb-1 text-[11px] text-sky-300">{t("sharedCeiling")}</p>}
+					{grant && <p className="px-3.5 pb-1 text-xs text-sky-300">{t("sharedCeiling")}</p>}
 					<div className="pb-1.5">
 						{allowed.map((m) => {
 							const ModeIcon = ICONS[m];

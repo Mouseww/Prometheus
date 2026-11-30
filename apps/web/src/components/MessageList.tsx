@@ -115,16 +115,16 @@ function GoalMarker({ turn, maxTurns, objective }: { turn: number; maxTurns: num
 		return (
 			<div className="flex justify-end animate-rise">
 				<div className="flex max-w-[85%] flex-col items-end gap-1.5">
-					<div className="flex items-center gap-1.5 font-mono text-[11px] text-ember-300">
+					<div className="flex items-center gap-1.5 font-mono text-xs text-ember-300">
 						<Target className="size-3.5" /> /goal
 					</div>
-					<div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{objective}</div>
+					<div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-base whitespace-pre-wrap text-ink-100">{objective}</div>
 				</div>
 			</div>
 		);
 	}
 	return (
-		<div className="flex items-center gap-3 text-[11px] text-ink-500" title={objective}>
+		<div className="flex items-center gap-3 text-xs text-ink-500" title={objective}>
 			<span className="h-px flex-1 bg-ink-800" />
 			<span className="flex items-center gap-1.5">
 				<Target className="size-3 text-ember-400/70" /> {t("goalTurn", { n: turn, max: maxTurns })}
@@ -145,7 +145,7 @@ function FileChips({ files }: { files: { name: string; size: number; path?: stri
 				<div key={i} className={`flex max-w-60 items-center gap-2 rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1.5 ${viewer && f.path ? "cursor-pointer hover:border-ink-600" : ""}`} title={f.name} onClick={viewer && f.path ? () => openFile(f.path!, cwd) : undefined}>
 					<FileText className="size-4 shrink-0 text-ember-300" />
 					<span className="min-w-0 truncate text-xs text-ink-200">{f.name}</span>
-					<span className="shrink-0 font-mono text-[10.5px] text-ink-500">{formatSize(f.size)}</span>
+					<span className="shrink-0 font-mono text-xs text-ink-500">{formatSize(f.size)}</span>
 					{f.path && <DownloadButton path={f.path} name={f.name} />}
 				</div>
 			))}
@@ -164,7 +164,7 @@ function UserBubble({ text, images, files = [], skill }: { text: string; images:
 			{skill && <div className="rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-1 font-mono text-xs text-ember-300">/skill:{skill}</div>}
 			<ImageStrip images={images} align="end" />
 			<FileChips files={files} />
-			{text && <div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink-100">{text}</div>}
+			{text && <div className="rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-base whitespace-pre-wrap text-ink-100">{text}</div>}
 		</div>
 	);
 }
@@ -196,7 +196,7 @@ function UserEditor({ index, initial, files, skillRaw = "", onClose }: { index: 
 						void send();
 					}
 				}}
-				className="w-full resize-none rounded-[18px] border border-ink-700 bg-ink-950 px-4 py-2.5 text-[15px] text-ink-100 outline-none focus:border-ember-500 focus:ring-4 focus:ring-ember-500/15"
+				className="w-full resize-none rounded-[18px] border border-ink-700 bg-ink-950 px-4 py-2.5 text-base text-ink-100 outline-none focus:border-ember-500 focus:ring-4 focus:ring-ember-500/15"
 			/>
 			<div className="flex gap-2 text-xs">
 				<button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
@@ -238,7 +238,7 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 				{open ? <ChevronDown className="ml-auto size-3.5" /> : <ChevronRight className="ml-auto size-3.5" />}
 			</button>
 			<Collapse open={open}>
-				<div className="border-t hairline px-3.5 py-3 text-[13px] leading-relaxed whitespace-pre-wrap text-ink-400 italic">{text}</div>
+				<div className="border-t hairline px-3.5 py-3 text-sm leading-relaxed whitespace-pre-wrap text-ink-400 italic">{text}</div>
 			</Collapse>
 		</div>
 	);
@@ -285,19 +285,13 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	const cwd = useStore((s) => s.session?.cwd ?? "");
 	const filePath = ["read", "write", "edit"].includes(call.name) && typeof call.arguments?.path === "string" ? call.arguments.path : undefined;
 	return (
-		<div className={clsx("overflow-hidden rounded-xl border bg-ink-900/50 transition-colors duration-500", status === "error" ? "border-rose-400/30" : status === "running" ? "tool-running border-ember-500/30" : "hairline")}>
-			<button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left">
-				<span
-					className={clsx(
-						"grid size-6 shrink-0 place-items-center rounded-md",
-						status === "running" && "bg-ember-500/15 text-ember-300",
-						status === "done" && "bg-moss-400/12 text-moss-400",
-						status === "error" && "bg-rose-400/12 text-rose-400",
-					)}
-				>
+		// A step is one quiet line (status, tool, argument); its input and output open underneath on demand.
+		<div className={clsx("tool-step min-w-0 rounded-lg transition-colors [.tool-step+&]:-mt-2.5", open && "bg-ink-900/60")}>
+			<button type="button" onClick={() => setOpen(!open)} className="group/step flex w-full min-w-0 items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-ink-900/60">
+				<span className={clsx("grid size-4 shrink-0 place-items-center", status === "running" ? "text-ink-300" : status === "error" ? "text-rose-400" : "text-ink-500")}>
 					{status === "running" ? <LoaderCircle className="size-3.5 animate-spin" /> : status === "error" ? <CircleAlert className="icon-pop size-3.5" /> : <Check className="icon-pop size-3.5" />}
 				</span>
-				<span className="shrink-0 font-mono text-[13px] font-medium text-ink-100">{call.name || run?.toolName}</span>
+				<span className={clsx("shrink-0 font-mono text-xs", status === "error" ? "text-rose-400" : "text-ink-300")}>{call.name || run?.toolName}</span>
 				<span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-500">{argSummary(call.name, call.arguments)}</span>
 				{filePath && status === "done" && <DownloadButton path={filePath} />}
 				{viewer && filePath && (
@@ -315,13 +309,13 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 						<Eye className="size-3.5" />
 					</span>
 				)}
-				{run?.durationMs !== undefined && <span className="shrink-0 font-mono text-[11px] text-ink-600">{(run.durationMs / 1000).toFixed(1)}s</span>}
-				{open ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
+				{run?.durationMs !== undefined && <span className="shrink-0 font-mono text-xs text-ink-600">{(run.durationMs / 1000).toFixed(1)}s</span>}
+				<ChevronRight className={clsx("size-3.5 shrink-0 text-ink-600 opacity-0 transition group-hover/step:opacity-100", open && "rotate-90 opacity-100")} />
 			</button>
 			<Collapse open={open}>
-				<div className="space-y-2 border-t hairline px-3 py-3">
-					<pre className="max-h-[35dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-[11.5px] text-ink-300 md:max-h-48">{JSON.stringify(call.arguments, null, 2)}</pre>
-					{output && <pre className="max-h-[45dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-[11.5px] break-words whitespace-pre-wrap text-ink-300 md:max-h-80">{output}</pre>}
+				<div className="space-y-2 px-2 pt-1 pb-2">
+					<pre className="max-h-[35dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-xs text-ink-300 md:max-h-48">{JSON.stringify(call.arguments, null, 2)}</pre>
+					{output && <pre className="max-h-[45dvh] overflow-auto rounded-lg bg-ink-950 p-2.5 font-mono text-xs break-words whitespace-pre-wrap text-ink-300 md:max-h-80">{output}</pre>}
 					{cut > 0 && (
 						<div className="flex items-center gap-2 text-xs text-ink-500">
 							<span>{t("cut", { n: cut })}</span>
@@ -456,7 +450,7 @@ function TurnStats({ group, sessionId }: { group: { message: AssistantMessage; i
 		...(ttft != null ? [t("statTtft", { v: ttft < 1000 ? `${Math.round(ttft)} ms` : `${(ttft / 1000).toFixed(1)} s` })] : []),
 	];
 	return (
-		<div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10.5px] text-ink-500" title={t("statTitle")}>
+		<div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-ink-500" title={t("statTitle")}>
 			{parts.map((p) => (
 				<span key={p}>{p}</span>
 			))}
@@ -558,11 +552,10 @@ function TurnBody({
 					type="button"
 					onClick={() => setOpen(!open)}
 					aria-expanded={open}
-					className="flex w-full items-center gap-2 rounded-xl border hairline bg-ink-900/50 px-3.5 py-2 text-left text-xs text-ink-400 transition-colors hover:text-ink-200"
+					className="flex items-center gap-1.5 py-0.5 text-left text-sm text-ink-500 transition-colors hover:text-ink-100"
 				>
-					<Check className="size-3.5 text-moss-400" />
+					<ChevronRight className={clsx("size-3.5 transition-transform", open && "rotate-90")} />
 					<span>{t("stepsDone", { n: steps })}</span>
-					<ChevronRight className={clsx("ml-auto size-3.5 transition-transform", open && "rotate-90")} />
 				</button>
 				<Collapse open={open}>
 					<div className="flex flex-col gap-3 pt-3">{render("steps")}</div>

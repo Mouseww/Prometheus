@@ -256,7 +256,7 @@ export function GitView() {
 		const name = f.path.split("/").pop();
 		const dir = f.path.slice(0, f.path.length - (name?.length ?? 0));
 		return (
-			<li key={`${isStaged}:${f.path}`} className={clsx("group flex items-center gap-2 rounded-md px-2 py-1 text-[13px]", on ? "bg-ink-800" : "hover:bg-ink-850")}>
+			<li key={`${isStaged}:${f.path}`} className={clsx("group flex items-center gap-2 rounded-md px-2 py-1 text-sm", on ? "bg-ink-800" : "hover:bg-ink-850")}>
 				<button type="button" onClick={() => setPicked({ file: f, staged: isStaged })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
 					<span className={clsx("w-3 shrink-0 text-center font-mono text-xs font-bold", LETTER[letter] ?? "text-ink-400")} title={letter === "U" ? t("conflict") : undefined}>
 						{letter === "?" ? "U" : letter}
@@ -364,13 +364,13 @@ export function GitView() {
 								</button>
 							)}
 							{status.ahead > 0 && (
-								<span className="flex items-center font-mono text-[11px] text-ink-400" title={t("ahead", { n: status.ahead })}>
+								<span className="flex items-center font-mono text-xs text-ink-400" title={t("ahead", { n: status.ahead })}>
 									<ArrowUp className="size-3" />
 									{status.ahead}
 								</span>
 							)}
 							{status.behind > 0 && (
-								<span className="flex items-center font-mono text-[11px] text-ink-400" title={t("behind", { n: status.behind })}>
+								<span className="flex items-center font-mono text-xs text-ink-400" title={t("behind", { n: status.behind })}>
 									<ArrowDown className="size-3" />
 									{status.behind}
 								</span>
@@ -422,14 +422,14 @@ export function GitView() {
 												<button
 													type="button"
 													onClick={() => setReview({ commit: c })}
-													className="flex w-full items-start gap-2 rounded-md px-2 py-1 text-left text-[13px] hover:bg-ink-850"
+													className="flex w-full items-start gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-ink-850"
 													title={`${c.author} · ${c.hash}
 ${t("viewCommit")}`}
 												>
 													<GitCommitHorizontal className="mt-0.5 size-3.5 shrink-0 text-ink-500" />
 													<span className="min-w-0 flex-1">
 														<span className="block truncate text-ink-200">{c.subject}</span>
-														<span className="block truncate font-mono text-[10.5px] text-ink-500">
+														<span className="block truncate font-mono text-xs text-ink-500">
 															{c.short} · {c.author} · {relativeTime(c.date, lang)}
 														</span>
 													</span>

@@ -128,7 +128,7 @@ export function TerminalView({ tab }: { tab: Extract<WorkbenchTab, { kind: "term
 					const el = e.currentTarget;
 					stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
 				}}
-				className="min-h-0 flex-1 select-text overflow-auto whitespace-pre-wrap break-all px-3 py-2 font-mono text-[12px] leading-5 text-ink-200"
+				className="min-h-0 flex-1 select-text overflow-auto whitespace-pre-wrap break-all px-3 py-2 font-mono text-xs leading-5 text-ink-200"
 			>
 				{text}
 			</pre>

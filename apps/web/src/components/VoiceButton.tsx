@@ -49,7 +49,7 @@ export function VoiceButton({ onText }: { onText: (text: string, final: boolean)
 	return (
 		<span className="mr-1 flex items-center gap-1">
 			{recording && (
-				<button type="button" onClick={cancel} className="rounded px-1.5 py-0.5 font-mono text-[11px] text-ink-400 hover:text-ink-100" aria-label="cancel">
+				<button type="button" onClick={cancel} className="rounded px-1.5 py-0.5 font-mono text-xs text-ink-400 hover:text-ink-100" aria-label="cancel">
 					<span className="mr-1.5 inline-block size-1.5 animate-breathe rounded-full bg-rose-400 align-middle" />
 					{fmt(seconds)}
 				</button>

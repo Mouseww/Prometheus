@@ -1,11 +1,10 @@
-import { Bug, FileCode2, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
+import { LoaderCircle, RotateCcw } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { loadEarlier, useStore } from "../lib/store.ts";
 import { ChatWidthControls } from "./ChatWidthControls.tsx";
 import { Composer } from "./Composer.tsx";
-import { Flame } from "./ui.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
 
@@ -186,7 +185,7 @@ function ChatBody() {
 			>
 				{session.preview && (
 					<div className="sticky top-0 z-10 flex h-0 justify-center">
-						<span className="mt-2 flex h-6 items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/90 px-2.5 text-[11px] text-ink-400 sheen">
+						<span className="mt-2 flex h-6 items-center gap-1.5 rounded-full border border-ink-700 bg-ink-900/90 px-2.5 text-xs text-ink-400 sheen">
 							<LoaderCircle className="size-3 animate-spin" /> {t("syncing")}
 						</span>
 					</div>
@@ -236,10 +235,10 @@ function greetingKey(): "night" | "morning" | "noon" | "afternoon" | "evening" {
 }
 
 const SUGGESTIONS = [
-	{ title: "s1t", text: "s1", icon: FolderTree },
-	{ title: "s2t", text: "s2", icon: Bug },
-	{ title: "s3t", text: "s3", icon: ScanSearch },
-	{ title: "s4t", text: "s4", icon: FileCode2 },
+	{ title: "s1t", text: "s1" },
+	{ title: "s2t", text: "s2" },
+	{ title: "s3t", text: "s3" },
+	{ title: "s4t", text: "s4" },
 ] as const;
 
 /** Landing page for a chat that has no messages yet: branding plus the shared composer with a workspace chooser. */
@@ -249,27 +248,25 @@ function NewChat() {
 	return (
 		<>
 			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
-			<div className="flex flex-col items-center gap-4 px-4 pt-6 pb-5 text-center md:px-6">
-				<Flame className="size-14 animate-pop" />
-								<h2 className="animate-rise font-display text-[28px] leading-tight font-semibold tracking-[-0.02em] [animation-delay:120ms] md:text-[32px]">{t("headlineAsk", { hi: t(greeting) })}</h2>
-				<p className="max-w-md animate-rise text-[13.5px] text-ink-400 [animation-delay:180ms]">{t("tagline")}</p>
-				<div className="mt-2 flex w-full max-w-2xl flex-wrap justify-center gap-2">
-					{SUGGESTIONS.map((s, i) => (
-						<button
-							key={s.title}
-							type="button"
-							onClick={() => useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } })}
-							style={{ animationDelay: `${240 + i * 60}ms` }}
-							title={t(s.text)}
-							className="suggest-card group flex animate-rise items-center gap-1.5 rounded-full border border-ink-700 px-3.5 py-1.5 text-left max-md:min-h-11"
-						>
-							<s.icon className="size-3.5 text-ink-400" />
-							<span className="text-[13px] font-medium text-ink-200">{t(s.title)}</span>
-						</button>
-					))}
-				</div>
+			{/* One thing on screen: a short greeting and the composer. Suggestions are quiet text under it. */}
+			<div className="flex flex-col items-center px-4 pt-6 pb-3 text-center md:px-6">
+				<h2 className="animate-rise font-display text-xl font-semibold tracking-[-0.01em] [animation-delay:80ms]">{t("headlineAsk", { hi: t(greeting) })}</h2>
 			</div>
 			<Composer newChat />
+			<div className="flex flex-wrap justify-center gap-x-5 gap-y-1 px-4 pb-6">
+				{SUGGESTIONS.map((s, i) => (
+					<button
+						key={s.title}
+						type="button"
+						onClick={() => useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } })}
+						style={{ animationDelay: `${160 + i * 40}ms` }}
+						title={t(s.text)}
+						className="animate-rise rounded-md px-1 py-0.5 text-sm text-ink-500 transition-colors hover:text-ink-100 max-md:min-h-11"
+					>
+						{t(s.title)}
+					</button>
+				))}
+			</div>
 			</div>
 		</>
 	);

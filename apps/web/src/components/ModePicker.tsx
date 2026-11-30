@@ -109,7 +109,7 @@ export function ModePicker() {
 				onClick={() => setOpen(!open)}
 				className={clsx(
 					"flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-ink-800",
-					effect?.id ? "text-ember-300" : "text-ink-400 hover:text-ink-200",
+					effect?.id ? "text-ink-200" : "text-ink-400 hover:text-ink-200",
 				)}
 				title={t("title")}
 			>
@@ -121,7 +121,7 @@ export function ModePicker() {
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 max-h-[70vh] overflow-y-auto md:left-0 md:right-auto md:w-96 animate-rise rounded-xl border border-ink-700 bg-pop sheen">
 					<div className="flex items-baseline justify-between px-3.5 pt-3 pb-1">
 						<span className="text-sm font-medium text-ink-100">{t("title")}</span>
-						<span className="font-mono text-[10.5px] text-ink-500">{t("hint")}</span>
+						<span className="font-mono text-xs text-ink-500">{t("hint")}</span>
 					</div>
 
 					<div className="px-2 pb-1">
@@ -150,7 +150,7 @@ export function ModePicker() {
 								{defaultEnabled ? t("on") : t("off")}
 							</button>
 						</div>
-						<p className="mt-1 text-[11px] text-ink-500">{t("offHint")}</p>
+						<p className="mt-1 text-xs text-ink-500">{t("offHint")}</p>
 						<div className="mt-2 flex items-center justify-between gap-2">
 							<span className="text-xs text-ink-400">{t("workspace")}</span>
 							<select
@@ -168,7 +168,7 @@ export function ModePicker() {
 						</div>
 					</div>
 
-					<div className="border-t hairline px-3.5 py-2 text-[11px] text-ink-500">
+					<div className="border-t hairline px-3.5 py-2 text-xs text-ink-500">
 						{effect?.applied?.at
 							? `${t("applied")}: ${[effect.applied.identity ? "identity" : "", effect.applied.docs ? "docs" : ""].filter(Boolean).join(" + ") || "—"}`
 							: t("notYet")}
@@ -186,7 +186,7 @@ function Row({ on, icon, title, desc, tag, onClick }: { on: boolean; icon: React
 			<span className="min-w-0 flex-1">
 				<span className={clsx("flex items-center gap-1.5 text-sm", on ? "text-ember-200" : "text-ink-100")}>
 					<span className="truncate">{title}</span>
-					{tag && <span className="shrink-0 rounded bg-ink-800 px-1 py-px text-[10px] text-ink-400">{tag}</span>}
+					{tag && <span className="shrink-0 rounded bg-ink-800 px-1 py-px text-xs text-ink-400">{tag}</span>}
 				</span>
 				<span className="mt-0.5 line-clamp-2 block text-xs text-ink-500">{desc}</span>
 			</span>

@@ -101,7 +101,7 @@ export function BranchPicker({ down = false }: { down?: boolean }) {
 				<GitBranch className="size-3.5 shrink-0 text-ember-400" />
 				<span className="truncate">{label}</span>
 				{(status.ahead > 0 || status.behind > 0) && (
-					<span className="shrink-0 font-mono text-[10px] text-ink-500">
+					<span className="shrink-0 font-mono text-xs text-ink-500">
 						{status.ahead > 0 && `↑${status.ahead}`}
 						{status.behind > 0 && `↓${status.behind}`}
 					</span>
@@ -122,7 +122,7 @@ export function BranchPicker({ down = false }: { down?: boolean }) {
 								className={clsx("flex w-full items-center gap-2 px-3.5 py-1.5 text-left text-sm disabled:opacity-40", b.current ? "bg-ember-500/10 text-ember-200" : "text-ink-200 hover:bg-ink-800")}
 							>
 								<span className="w-3.5 shrink-0">{b.current && <Check className="size-3.5" />}</span>
-								<span className="min-w-0 flex-1 truncate font-mono text-[13px]">{b.name}</span>
+								<span className="min-w-0 flex-1 truncate font-mono text-sm">{b.name}</span>
 							</button>
 						))}
 					</div>
@@ -134,7 +134,7 @@ export function BranchPicker({ down = false }: { down?: boolean }) {
 					>
 						<RefreshCw className={clsx("size-4", syncing && "animate-spin")} />
 						<span className="min-w-0 flex-1 truncate">{syncing ? t("syncing") : t("sync")}</span>
-						{status.behind > 0 && <span className="font-mono text-[11px] text-ink-500">↓{status.behind}</span>}
+						{status.behind > 0 && <span className="font-mono text-xs text-ink-500">↓{status.behind}</span>}
 					</button>
 					<button
 						type="button"

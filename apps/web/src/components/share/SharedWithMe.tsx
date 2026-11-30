@@ -101,7 +101,7 @@ function StatusDot({ remote }: { remote: RemoteShare }) {
 	if (remote.conn === "connecting" || remote.conn === "idle") return <LoaderCircle className="size-3 shrink-0 animate-spin text-ink-500" aria-label={t("connecting")} />;
 	const refused = remote.conn === "refused";
 	return (
-		<span className={clsx("shrink-0 rounded px-1 text-[10px] leading-4", refused ? "bg-rose-400/15 text-rose-300" : "bg-ink-800 text-ink-400")} title={refused ? t("refusedHint") : undefined}>
+		<span className={clsx("shrink-0 rounded px-1 text-xs leading-4", refused ? "bg-rose-400/15 text-rose-300" : "bg-ink-800 text-ink-400")} title={refused ? t("refusedHint") : undefined}>
 			{refused ? t("refused") : t("offline")}
 		</span>
 	);
@@ -128,8 +128,8 @@ function RemoteGroup({ remote, activeId }: { remote: RemoteShare; activeId?: str
 				<button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" title={remote.url}>
 					{open ? <ChevronDown className="size-3.5 shrink-0 text-ink-500" /> : <ChevronRight className="size-3.5 shrink-0 text-ink-500" />}
 					<Link2 className="size-4 shrink-0 text-sky-400" />
-					<span className="truncate text-[13px] font-medium text-ink-200">{remote.name}</span>
-					{grant && remote.conn === "open" && <span className="shrink-0 rounded bg-sky-400/10 px-1 text-[10px] leading-4 text-sky-300">{tx(`level_${grant.level}`)}</span>}
+					<span className="truncate text-sm font-medium text-ink-200">{remote.name}</span>
+					{grant && remote.conn === "open" && <span className="shrink-0 rounded bg-sky-400/10 px-1 text-xs leading-4 text-sky-300">{tx(`level_${grant.level}`)}</span>}
 					<StatusDot remote={remote} />
 				</button>
 				<button ref={anchor} type="button" onClick={() => setMenu(!menu)} className="rounded p-0.5 text-ink-500 opacity-0 group-hover:opacity-100 hover:bg-ink-700 hover:text-ink-100 nohover:opacity-100" aria-label="menu">
@@ -186,7 +186,7 @@ function SharedWorkspace({ remote, w, sessions, activeId }: { remote: RemoteShar
 		<div>
 			<div className="group flex items-center gap-1.5 rounded-lg px-1.5 py-1 hover:bg-ink-850" title={w.path}>
 				<FolderOpen className="size-3.5 shrink-0 text-ink-400" />
-				<span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-300">{w.name}</span>
+				<span className="min-w-0 flex-1 truncate text-sm text-ink-300">{w.name}</span>
 				{canStart && (
 					<button type="button" disabled={busy} onClick={() => void start()} className="rounded p-0.5 text-ink-500 hover:bg-ink-700 hover:text-ember-300 disabled:opacity-40" title={t("newChat")} aria-label={t("newChat")}>
 						{busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />}
@@ -214,8 +214,8 @@ function SharedSession({ s, active }: { s: SessionSummary; active: boolean }) {
 		>
 			{active && <span className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-sky-400" />}
 			<span className="min-w-0 flex-1">
-				<span className="block truncate text-[13px] text-ink-200">{title}</span>
-				<span className="flex items-center gap-1.5 text-[10.5px] text-ink-500">
+				<span className="block truncate text-sm text-ink-200">{title}</span>
+				<span className="flex items-center gap-1.5 text-xs text-ink-500">
 					{s.running && <span className="size-1.5 animate-breathe rounded-full bg-amber-400" />}
 					{relativeTime(s.modified, lang)}
 				</span>
@@ -242,7 +242,7 @@ function RemoteMenu({ anchor, items, onClose }: { anchor: React.RefObject<HTMLBu
 						key={item.label}
 						type="button"
 						onClick={item.run}
-						className={clsx("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px]", item.danger ? "text-rose-400 hover:bg-rose-400/10" : "text-ink-200 hover:bg-ink-800")}
+						className={clsx("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm", item.danger ? "text-rose-400 hover:bg-rose-400/10" : "text-ink-200 hover:bg-ink-800")}
 					>
 						<item.icon className="size-3.5" /> {item.label}
 					</button>
@@ -269,7 +269,7 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 			<div className="space-y-4 overflow-y-auto p-5">
 				<div className="flex items-start justify-between gap-3">
 					<div>
-						<h2 className="font-display text-[15px] font-semibold tracking-tight">{t("addTitle")}</h2>
+						<h2 className="font-display text-lg font-semibold tracking-tight">{t("addTitle")}</h2>
 						<p className="mt-0.5 text-xs text-ink-500">{t("addHint")}</p>
 					</div>
 					<button type="button" onClick={onClose} className="-mr-1.5 shrink-0 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100" aria-label={t("cancel")}>
@@ -284,7 +284,7 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 							setError(null);
 						}}
 						rows={4}
-						className="font-mono text-[11px]"
+						className="font-mono text-xs"
 						placeholder="prometheus-share:…"
 						autoFocus
 					/>

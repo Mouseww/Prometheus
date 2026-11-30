@@ -284,7 +284,7 @@ function McpEditor({ initial, isNew, onClose, onSaved }: { initial: McpServerInf
 		<div className="min-h-0 flex-1 overflow-y-auto">
 			<div className="mx-auto max-w-2xl space-y-6 p-4 @3xl:p-6">
 				<div className="flex items-center justify-between gap-2">
-					<h2 className="flex items-center gap-2 font-display text-xl font-semibold">
+					<h2 className="flex items-center gap-2 font-display text-lg font-semibold">
 						{isNew ? t("newServer") : initial.name}
 						{readOnly && <Badge tone="sky">PI</Badge>}
 					</h2>
@@ -382,7 +382,7 @@ function McpEditor({ initial, isNew, onClose, onSaved }: { initial: McpServerInf
 						{test.tools.length > 0 && (
 							<div className="mt-2 flex flex-wrap gap-1.5">
 								{test.tools.map((tool) => (
-									<span key={tool.name} title={tool.description} className="rounded-md bg-ink-800 px-1.5 py-0.5 font-mono text-[11px] text-ink-300">
+									<span key={tool.name} title={tool.description} className="rounded-md bg-ink-800 px-1.5 py-0.5 font-mono text-xs text-ink-300">
 										{tool.name}
 									</span>
 								))}

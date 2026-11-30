@@ -161,17 +161,17 @@ function Row({ run, selected, now }: { run: SubagentRun; selected: boolean; now:
 				<StateIcon state={run.state} className="mt-0.5" />
 				<span className="min-w-0 flex-1">
 					<span className="flex items-center gap-2">
-						<span className="truncate font-mono text-[13px] font-medium text-ink-100">{run.agent}</span>
-						{run.background && <span className="shrink-0 rounded bg-sky-400/12 px-1.5 py-px text-[10px] text-sky-400">{t("background")}</span>}
-						<span className="ml-auto shrink-0 font-mono text-[11px] text-ink-500 tabular-nums">{elapsed}</span>
+						<span className="truncate font-mono text-sm font-medium text-ink-100">{run.agent}</span>
+						{run.background && <span className="shrink-0 rounded bg-sky-400/12 px-1.5 py-px text-xs text-sky-400">{t("background")}</span>}
+						<span className="ml-auto shrink-0 font-mono text-xs text-ink-500 tabular-nums">{elapsed}</span>
 					</span>
 					<span className="mt-0.5 line-clamp-2 text-xs break-words text-ink-400">{run.task || "—"}</span>
-					<span className="mt-1 flex items-center gap-1.5 truncate text-[11px] text-ink-500">
+					<span className="mt-1 flex items-center gap-1.5 truncate text-xs text-ink-500">
 						<span className={clsx(run.state === "failed" && "text-rose-400", run.state === "running" && "text-ember-300")}>{label(run.state)}</span>
 						{run.state === "running" && run.currentTool && <span className="truncate font-mono text-ink-400">· {run.currentTool}</span>}
 						{stats && <span className="truncate">· {stats}</span>}
 					</span>
-					{run.error && run.state !== "completed" && <span className="mt-1 line-clamp-2 block text-[11px] text-rose-400/90">{localizeError(run.error)}</span>}
+					{run.error && run.state !== "completed" && <span className="mt-1 line-clamp-2 block text-xs text-rose-400/90">{localizeError(run.error)}</span>}
 				</span>
 			</button>
 			{run.stoppable && (
@@ -209,10 +209,10 @@ function ListRegion({ runs, selected }: { runs: SubagentRun[]; selected: string 
 			<RegionHeader onClose={() => closeSubagentRegion("list")}>
 				<Bot className="size-3.5 text-ember-400" />
 				<span className="text-xs font-medium text-ink-200">{t("title")}</span>
-				{live > 0 && <span className="font-mono text-[11px] text-ember-300">{t("running", { n: live })}</span>}
+				{live > 0 && <span className="font-mono text-xs text-ember-300">{t("running", { n: live })}</span>}
 			</RegionHeader>
 			<div className="flex shrink-0 items-center gap-1 border-b hairline px-3 py-1.5" role="radiogroup" aria-label={t("sortBy")}>
-				<span className="mr-1 text-[11px] text-ink-500">{t("sortBy")}</span>
+				<span className="mr-1 text-xs text-ink-500">{t("sortBy")}</span>
 				{options.map((o) => (
 					<button
 						key={o.id}
@@ -220,7 +220,7 @@ function ListRegion({ runs, selected }: { runs: SubagentRun[]; selected: string 
 						role="radio"
 						aria-checked={sort === o.id}
 						onClick={() => setSubagentSort(o.id)}
-						className={clsx("rounded-md px-2 py-0.5 text-[11px] transition-colors", sort === o.id ? "bg-ember-500/15 text-ember-300" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100")}
+						className={clsx("rounded-md px-2 py-0.5 text-xs transition-colors", sort === o.id ? "bg-ember-500/15 text-ember-300" : "text-ink-400 hover:bg-ink-800 hover:text-ink-100")}
 					>
 						{o.label}
 					</button>
@@ -246,7 +246,7 @@ function StepView({ step }: { step: SubagentStep }) {
 	const [open, setOpen] = useState(false);
 	if (step.kind === "text") {
 		return (
-			<div className="text-[13px] leading-relaxed text-ink-200">
+			<div className="text-sm leading-relaxed text-ink-200">
 				<Markdown text={step.text} />
 			</div>
 		);
@@ -264,22 +264,22 @@ function StepView({ step }: { step: SubagentStep }) {
 		<div className={clsx("overflow-hidden rounded-lg border bg-ink-950/50", step.isError ? "border-rose-400/25" : "hairline")}>
 			<button type="button" onClick={() => hasMore && setOpen(!open)} className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left" disabled={!hasMore}>
 				<Wrench className={clsx("size-3 shrink-0", step.isError ? "text-rose-400" : "text-ink-500")} />
-				<span className="shrink-0 font-mono text-[12px] font-medium text-ink-200">{step.tool}</span>
-				<span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink-500">{oneLine(step.args ?? "")}</span>
+				<span className="shrink-0 font-mono text-xs font-medium text-ink-200">{step.tool}</span>
+				<span className="min-w-0 flex-1 truncate font-mono text-xs text-ink-500">{oneLine(step.args ?? "")}</span>
 				{hasMore && (open ? <ChevronDown className="size-3 shrink-0 text-ink-500" /> : <ChevronRight className="size-3 shrink-0 text-ink-500" />)}
 			</button>
 			<Collapse open={open}>
 				<div className="space-y-1.5 border-t hairline px-2.5 py-2">
 					{step.args && (
 						<div>
-							<div className="mb-0.5 text-[10px] tracking-wide text-ink-600 uppercase">{t("args")}</div>
-							<pre className="max-h-32 overflow-auto font-mono text-[11px] whitespace-pre-wrap text-ink-400">{step.args}</pre>
+							<div className="mb-0.5 text-xs tracking-wide text-ink-600 uppercase">{t("args")}</div>
+							<pre className="max-h-32 overflow-auto font-mono text-xs whitespace-pre-wrap text-ink-400">{step.args}</pre>
 						</div>
 					)}
 					{step.result && (
 						<div>
-							<div className="mb-0.5 text-[10px] tracking-wide text-ink-600 uppercase">{t("result")}</div>
-							<pre className={clsx("max-h-48 overflow-auto font-mono text-[11px] whitespace-pre-wrap", step.isError ? "text-rose-400" : "text-ink-300")}>{step.result}</pre>
+							<div className="mb-0.5 text-xs tracking-wide text-ink-600 uppercase">{t("result")}</div>
+							<pre className={clsx("max-h-48 overflow-auto font-mono text-xs whitespace-pre-wrap", step.isError ? "text-rose-400" : "text-ink-300")}>{step.result}</pre>
 						</div>
 					)}
 				</div>
@@ -340,12 +340,12 @@ function DetailBody({ run }: { run: SubagentRun }) {
 			className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3"
 		>
 			<section>
-				<div className="mb-1 text-[10px] tracking-wide text-ink-600 uppercase">{t("task")}</div>
+				<div className="mb-1 text-xs tracking-wide text-ink-600 uppercase">{t("task")}</div>
 				<p className="max-h-28 overflow-y-auto text-xs leading-relaxed break-words whitespace-pre-wrap text-ink-300">{detail?.task || run.task || "—"}</p>
 			</section>
 			<section className="space-y-2">
 				<div className="flex items-center gap-2">
-					<span className="text-[10px] tracking-wide text-ink-600 uppercase">{t("process")}</span>
+					<span className="text-xs tracking-wide text-ink-600 uppercase">{t("process")}</span>
 					{live && <LoaderCircle className="size-3 animate-spin text-ember-400" />}
 				</div>
 				{error && <div className="rounded-lg border border-rose-400/25 bg-rose-400/8 px-2.5 py-1.5 text-xs text-rose-400">{error}</div>}
@@ -354,12 +354,12 @@ function DetailBody({ run }: { run: SubagentRun }) {
 				{steps.map((s, i) => (
 					<StepView key={i} step={s} />
 				))}
-				{detail && !detail.complete && live && steps.length > 0 && <div className="text-[11px] text-ink-600">{t("partial")}</div>}
+				{detail && !detail.complete && live && steps.length > 0 && <div className="text-xs text-ink-600">{t("partial")}</div>}
 			</section>
 			{showOutput && detail?.output && (
 				<section>
-					<div className="mb-1 text-[10px] tracking-wide text-ink-600 uppercase">{t("output")}</div>
-					<div className="rounded-lg border hairline bg-ink-950/50 px-3 py-2 text-[13px]">
+					<div className="mb-1 text-xs tracking-wide text-ink-600 uppercase">{t("output")}</div>
+					<div className="rounded-lg border hairline bg-ink-950/50 px-3 py-2 text-sm">
 						<Markdown text={detail.output} />
 					</div>
 				</section>
@@ -380,8 +380,8 @@ function DetailRegion({ run, listOpen }: { run: SubagentRun | undefined; listOpe
 					<>
 						<StateIcon state={run.state} />
 						<span className="truncate font-mono text-xs font-medium text-ink-100">{run.agent}</span>
-						<span className={clsx("shrink-0 text-[11px]", run.state === "failed" ? "text-rose-400" : run.state === "running" ? "text-ember-300" : "text-ink-500")}>{label(run.state)}</span>
-						<span className="shrink-0 font-mono text-[11px] text-ink-500 tabular-nums">{formatElapsed((run.endedAt ?? now) - run.startedAt)}</span>
+						<span className={clsx("shrink-0 text-xs", run.state === "failed" ? "text-rose-400" : run.state === "running" ? "text-ember-300" : "text-ink-500")}>{label(run.state)}</span>
+						<span className="shrink-0 font-mono text-xs text-ink-500 tabular-nums">{formatElapsed((run.endedAt ?? now) - run.startedAt)}</span>
 					</>
 				) : (
 					<span className="text-xs font-medium text-ink-200">{t("process")}</span>

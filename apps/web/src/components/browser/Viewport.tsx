@@ -421,7 +421,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ ta
 					>
 						{select.options.map((o, i) => (
 							<div key={i}>
-								{o.group && o.group !== select.options[i - 1]?.group && <div className="px-3 pt-1.5 pb-0.5 text-[11px] font-semibold text-ink-500">{o.group}</div>}
+								{o.group && o.group !== select.options[i - 1]?.group && <div className="px-3 pt-1.5 pb-0.5 text-xs font-semibold text-ink-500">{o.group}</div>}
 								<button
 									type="button"
 									disabled={o.disabled}
@@ -444,7 +444,7 @@ export const Viewport = forwardRef<ViewportHandle, Props>(function Viewport({ ta
 				<>
 					<div className="absolute inset-0 z-10" onMouseDown={close} onContextMenu={(e) => (e.preventDefault(), close())} />
 					<div
-						className="absolute z-20 w-56 animate-rise rounded-lg border border-ink-700 bg-pop p-1 text-[13px] sheen"
+						className="absolute z-20 w-56 animate-rise rounded-lg border border-ink-700 bg-pop p-1 text-sm sheen"
 						style={{ left: Math.min(menuAt.x, (size.current.w || 300) - 232), top: Math.min(menuAt.y, Math.max(8, (size.current.h || 300) - 260)) }}
 					>
 						{menu.link && (

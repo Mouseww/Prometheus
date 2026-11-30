@@ -141,7 +141,7 @@ export function SkillsView() {
 						if (items.length === 0) return null;
 						return (
 							<div key={scope} className="space-y-1">
-								<div className="px-3 pt-1 pb-1 text-[11px] font-medium tracking-wide text-ink-500">{t(title)}</div>
+								<div className="px-3 pt-1 pb-1 text-xs font-medium tracking-wide text-ink-500">{t(title)}</div>
 								{items.map((s) => (
 									<button
 										key={keyOf(s)}
@@ -209,7 +209,7 @@ function ReadOnlySkill({ skill, onChanged }: { skill: SkillInfo; onChanged: () =
 	return (
 		<div className="mx-auto max-w-2xl animate-rise space-y-5 p-4 @3xl:p-8">
 			<div className="flex items-center gap-2">
-				<h2 className="font-mono text-xl font-semibold">{skill.name}</h2>
+				<h2 className="font-mono text-lg font-semibold">{skill.name}</h2>
 				{skill.title && <span className="text-base text-ink-300">{skill.title}</span>}
 				<Badge tone="sky">{skill.scope === "builtin" ? t("builtin") : skill.scope === "user" ? t("user") : t("project")}</Badge>
 				{!skill.enabled && <Badge tone="rose">{t("disabled")}</Badge>}
@@ -266,11 +266,11 @@ function SkillEditor({ skill, onChanged }: { skill: SkillInfo; onChanged: () => 
 	return (
 		<div className="mx-auto max-w-4xl animate-rise space-y-4 p-6">
 			<div className="flex items-center gap-2">
-				<h2 className="font-mono text-xl font-semibold">{skill.name}</h2>
+				<h2 className="font-mono text-lg font-semibold">{skill.name}</h2>
 				{skill.title && <span className="text-base text-ink-300">{skill.title}</span>}
 				{!skill.enabled && <Badge tone="rose">{t("disabled")}</Badge>}
 				{!skill.modelInvocation && <Badge>{t("manualOnly")}</Badge>}
-				<span className="ml-auto truncate font-mono text-[11px] text-ink-500" title={skill.path}>
+				<span className="ml-auto truncate font-mono text-xs text-ink-500" title={skill.path}>
 					{skill.path}
 				</span>
 			</div>
@@ -279,7 +279,7 @@ function SkillEditor({ skill, onChanged }: { skill: SkillInfo; onChanged: () => 
 				disabled={content === null}
 				onChange={(e) => setContent(e.target.value)}
 				spellCheck={false}
-				className="min-h-[60vh] font-mono text-[13px] leading-relaxed"
+				className="min-h-[60vh] font-mono text-sm leading-relaxed"
 				placeholder={t("loading")}
 			/>
 			<div className="flex items-center gap-2">
@@ -326,7 +326,7 @@ function CreateSkill({ onDone }: { onDone: (name?: string) => Promise<void> }) {
 
 	return (
 		<form onSubmit={submit} className="mx-auto max-w-2xl animate-rise space-y-5 p-4 @3xl:p-8">
-			<h2 className="font-display text-xl font-semibold">{t("newSkill")}</h2>
+			<h2 className="font-display text-lg font-semibold">{t("newSkill")}</h2>
 			<Field label={t("name")} hint={form.name && !nameOk ? <span className="text-rose-400">{t("nameInvalid")}</span> : t("nameHint")}>
 				<Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="pdf-tools" className="font-mono" />
 			</Field>
@@ -334,7 +334,7 @@ function CreateSkill({ onDone }: { onDone: (name?: string) => Promise<void> }) {
 				<Textarea required rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={t("descriptionPlaceholder")} />
 			</Field>
 			<Field label={t("body")}>
-				<Textarea rows={12} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder={t("bodyPlaceholder")} className="font-mono text-[13px]" />
+				<Textarea rows={12} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} placeholder={t("bodyPlaceholder")} className="font-mono text-sm" />
 			</Field>
 			<label className="flex items-center gap-2 text-sm text-ink-300">
 				<input type="checkbox" checked={form.modelInvocation} onChange={(e) => setForm({ ...form, modelInvocation: e.target.checked })} className="accent-ember-500" />

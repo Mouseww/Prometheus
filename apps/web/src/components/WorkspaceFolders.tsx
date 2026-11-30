@@ -86,7 +86,7 @@ export function WorkspaceFolders({ existing, onClose, onDone }: { existing?: Wor
 								<Folder className="size-4 shrink-0 text-ember-400" />
 								<span className="min-w-0 flex-1">
 									<span className="block truncate text-sm text-ink-100">{leaf(p)}</span>
-									<span className="block truncate font-mono text-[10.5px] text-ink-500" title={p}>{p}</span>
+									<span className="block truncate font-mono text-xs text-ink-500" title={p}>{p}</span>
 								</span>
 								{i === 0 ? (
 									<span className="flex shrink-0 items-center gap-1 text-xs text-ink-300">

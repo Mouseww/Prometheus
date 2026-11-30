@@ -146,7 +146,7 @@ export function ScheduleDialog({ flow, value, nextRunAt, lang, onClose, onApply 
 					{bad && <p className="text-xs text-rose-400">{t("badMinutes")}</p>}
 				</div>
 				{nextRunAt && value.scheduleEnabled && <p className="text-xs text-ember-300">{t("next", { when: new Date(nextRunAt).toLocaleString() })}</p>}
-				<p className="text-[11px] leading-relaxed text-ink-500">
+				<p className="text-xs leading-relaxed text-ink-500">
 					{t("saveHint")} {t("unattended")}
 				</p>
 			</div>

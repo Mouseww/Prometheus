@@ -142,7 +142,7 @@ export function ContextMeter() {
 					if (!open) void refreshStats();
 					setOpen(!open);
 				}}
-				className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-[11px] text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100"
+				className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100"
 				title={t("title")}
 			>
 				<Ring percent={stats.contextPercent} />
@@ -181,7 +181,7 @@ export function ContextMeter() {
 
 					<div className="mt-3 border-t hairline pt-2.5">
 						<div className="text-xs font-medium text-ink-200">{t("speed")}</div>
-						<ul className="mt-1.5 space-y-1 font-mono text-[11px] text-ink-400">
+						<ul className="mt-1.5 space-y-1 font-mono text-xs text-ink-400">
 							{live?.tps != null && <li className="text-ember-300">{t("speedNow", { v: fmtRate(live.tps) })}</li>}
 							{summary.last ? (
 								<>
@@ -193,15 +193,15 @@ export function ContextMeter() {
 								!live?.tps && <li className="text-ink-500">{t("speedNone")}</li>
 							)}
 						</ul>
-						<p className="mt-1.5 text-[10.5px] leading-snug text-ink-500">{t("speedNote")}</p>
+						<p className="mt-1.5 text-xs leading-snug text-ink-500">{t("speedNote")}</p>
 					</div>
 
-					<p className="mt-3 text-[11px] leading-snug text-ink-500">{stats.contextEstimated ? t("unknown") : t("estimate")}</p>
-					<p className="mt-1 font-mono text-[11px] text-ink-500">
+					<p className="mt-3 text-xs leading-snug text-ink-500">{stats.contextEstimated ? t("unknown") : t("estimate")}</p>
+					<p className="mt-1 font-mono text-xs text-ink-500">
 						{t("io", { i: fmt(stats.inputTokens), o: fmt(stats.outputTokens) })}
 						{stats.totalCost > 0 && ` · $${stats.totalCost.toFixed(4)}`}
 					</p>
-					<p className="mt-1 font-mono text-[11px] text-ink-500">
+					<p className="mt-1 font-mono text-xs text-ink-500">
 						{t("cacheHit", {
 							r: fmtPercent(cacheRate({ input: stats.inputTokens, cacheRead: stats.cacheReadTokens, cacheWrite: stats.cacheWriteTokens })),
 							c: fmt(stats.cacheReadTokens),

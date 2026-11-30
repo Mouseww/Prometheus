@@ -258,7 +258,7 @@ function FileView({ tab }: { tab: Extract<WorkbenchTab, { kind: "file" }> }) {
 					<HtmlFrame key={reloads} path={file.path ?? tab.path} name={file.name} text={file.text ?? ""} />
 				)}
 				{file?.kind === "text" && !((isMd || isHtml) && rendered) && (
-					<table className={clsx("code-view w-full border-collapse font-mono text-[12px] leading-5", colored && "hljs")}>
+					<table className={clsx("code-view w-full border-collapse font-mono text-xs leading-5", colored && "hljs")}>
 						<tbody>
 							{lines.map((line, i) => (
 								<tr key={i} ref={tab.line === i + 1 ? lineRef : undefined} className={clsx(tab.line === i + 1 && "bg-ember-500/15")}>
@@ -273,7 +273,7 @@ function FileView({ tab }: { tab: Extract<WorkbenchTab, { kind: "file" }> }) {
 						</tbody>
 					</table>
 				)}
-				{file?.truncated && <p className="border-t hairline px-3 py-1.5 text-[11px] text-ink-500">{t("truncated")}</p>}
+				{file?.truncated && <p className="border-t hairline px-3 py-1.5 text-xs text-ink-500">{t("truncated")}</p>}
 			</div>
 		</div>
 	);

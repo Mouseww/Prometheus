@@ -180,7 +180,7 @@ export function CommandPalette() {
 			<div role="dialog" aria-modal aria-label={t("placeholder")} className="sheen flex max-h-[70vh] w-full max-w-xl animate-pop flex-col overflow-hidden rounded-2xl border border-ink-700 bg-pop" onKeyDown={onKey}>
 				<div className="flex items-center gap-2.5 border-b hairline px-4">
 					<Search className="size-4 shrink-0 text-ink-500" />
-					<input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("placeholder")} className="w-full bg-transparent py-3.5 text-[15px] text-ink-100 placeholder:text-ink-500 focus:outline-none" />
+					<input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("placeholder")} className="w-full bg-transparent py-3.5 text-base text-ink-100 placeholder:text-ink-500 focus:outline-none" />
 				</div>
 				<div className="min-h-0 flex-1 overflow-y-auto p-1.5">
 					{shown.length === 0 && <div className="px-3 py-8 text-center text-sm text-ink-500">{t("empty")}</div>}
@@ -194,7 +194,7 @@ export function CommandPalette() {
 									type="button"
 									onClick={it.run}
 									onMouseMove={() => setIndex(i)}
-									className={clsx("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13.5px] max-md:min-h-11", i === index ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300")}
+									className={clsx("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm max-md:min-h-11", i === index ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300")}
 								>
 									<it.icon className="size-4 shrink-0 text-ink-400" />
 									<span className="min-w-0 flex-1 truncate">{it.label}</span>
