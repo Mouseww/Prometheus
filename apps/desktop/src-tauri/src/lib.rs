@@ -8,6 +8,8 @@ use serde::Serialize;
 use tauri::{Manager, RunEvent};
 
 mod runtimes;
+#[cfg(windows)]
+mod win_frame;
 
 /// What the updater plugin's own `check` returns, so the JS `Update` class can drive the download and install.
 #[cfg(desktop)]
@@ -539,6 +541,10 @@ pub fn run() {
         .on_window_event(tray::on_window_event)
         .setup(|app| {
             tray::init(app.handle())?;
+            #[cfg(windows)]
+            if let Some(w) = app.get_webview_window("main") {
+                win_frame::soften(&w);
+            }
             // The page normally reveals the window within a few hundred ms; this only covers a page that never loads.
             let handle = app.handle().clone();
             std::thread::spawn(move || {

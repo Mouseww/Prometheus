@@ -660,7 +660,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 						<SquarePen className="size-[18px]" />
 					</button>
 				</div>
-				<button type="button" onClick={() => openPalette()} className={navClass(false)}>
+				<button type="button" onClick={() => openPalette()} className={clsx(navClass(false), "mt-0.5 border border-ink-700 bg-[rgb(var(--hair)/0.04)] hover:border-ink-600")}>
 					<Search className="size-4 text-ink-400" />
 					<span className="flex-1 text-left">{t("searchCommands")}</span>
 					<kbd className="rounded bg-ink-800 px-1.5 font-mono text-[11px] text-ink-500 max-md:hidden">{mod} K</kbd>
