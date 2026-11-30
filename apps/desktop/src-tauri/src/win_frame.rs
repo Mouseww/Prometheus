@@ -145,7 +145,7 @@ pub fn page_frame<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> PageFr
             shadow = border;
         }
         // It is a drop shadow, below and beside the window; the top of a window already sits under its own frame.
-        let side = to_css((shadow / 2).clamp(border / 4, border));
+        let side = (shadow / 2).clamp(border / 4, border);
         PageFrame {
             corner: 8,
             border: to_css(border.min(10)).max(1),
