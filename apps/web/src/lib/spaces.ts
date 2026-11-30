@@ -25,6 +25,24 @@ const within = (path: string, root: string) => {
 	return p === r || p.startsWith(`${r}/`);
 };
 
+/**
+ * Folders whose conversations are internal plumbing and never listed: each bot of a group chat keeps a session in
+ * its group's folder, and the group page is where those are seen.
+ */
+let hiddenRoots: string[] = [];
+/** Returns whether the set changed, so callers refetch only then. */
+export function setHiddenRoots(roots: readonly string[]): boolean {
+	const next = roots.map(norm).filter(Boolean);
+	const changed = next.join("|") !== hiddenRoots.join("|");
+	hiddenRoots = next;
+	return changed;
+}
+
+/** Whether a folder (or a conversation's folder) is internal and kept out of every list. */
+export function isHiddenPath(path: string | null | undefined): boolean {
+	return Boolean(path) && hiddenRoots.some((r) => within(path as string, r));
+}
+
 /** The space a conversation or folder belongs to, given the assistant's home folder (null: no personal space). The home, its subfolders and the extra personal roots all count. */
 export function spaceOf(cwd: string, home: string | null): Space {
 	if (!home || !cwd) return "work";

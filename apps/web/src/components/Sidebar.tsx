@@ -19,6 +19,7 @@ import {
 	FolderPlus,
 	GitBranch,
 	Home,
+	Users,
 	LoaderCircle,
 	
 	MoreHorizontal,
@@ -88,6 +89,7 @@ const M = defineMessages({
 		newSession: "新会话",
 		startChat: "新对话",
 		home: "主页",
+		groups: "群组",
 		delegated: "委派",
 		asking: "等你回答",
 		mainThread: "普罗",
@@ -140,6 +142,7 @@ const M = defineMessages({
 		newSession: "New chat",
 		startChat: "New chat",
 		home: "Home",
+		groups: "Groups",
 		delegated: "Delegated",
 		asking: "Needs you",
 		mainThread: "Pro",
@@ -659,6 +662,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	// Plugin-backed entries come and go as plugins are switched on and off, with no restart.
 	const tools = [
 		...(space === "personal" ? [{ view: "home" as const, label: t("home"), icon: Home }] : []),
+		...(pluginActive(plugins, "groups") ? [{ view: "groups" as const, label: t("groups"), icon: Users }] : []),
 		...(pluginActive(plugins, "automations") ? [{ view: "automations" as const, label: t("automations"), icon: AlarmClock }] : []),
 		...(pluginActive(plugins, "flows") ? [{ view: "flows" as const, label: t("flows"), icon: Workflow }] : []),
 		...(space === "work" && pluginActive(plugins, "git") ? [{ view: "git" as const, label: t("git"), icon: GitBranch }] : []),
@@ -676,12 +680,13 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }];
 	// Everything else folds into "More": built-in tools and plugin panels alike, so a new plugin entry never makes the sidebar taller.
 	const extras = [
-		...tools.filter((x) => x.view !== "home").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
+		...tools.filter((x) => x.view !== "home" && x.view !== "groups").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
 		...panels.map((p) => ({ key: `${p.plugin}:${p.id}`, label: p.title, icon: PuzzleIcon, on: typeof view === "object" && view.panel === p.url, run: () => setView({ panel: p.url }) })),
 	];
 	const extraActive = extras.some((x) => x.on);
 	const more = usePopover();
 	const home = tools.find((x) => x.view === "home");
+	const groupsEntry = tools.find((x) => x.view === "groups");
 
 	return (
 		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full">
@@ -702,6 +707,12 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					<button type="button" onClick={() => setView("home")} className={navClass(view === "home")}>
 						<home.icon className={clsx("size-4", view === "home" ? "text-ink-100" : "text-ink-400")} />
 						{home.label}
+					</button>
+				)}
+				{groupsEntry && (
+					<button type="button" onClick={() => setView("groups")} className={navClass(view === "groups")}>
+						<groupsEntry.icon className={clsx("size-4", view === "groups" ? "text-ink-100" : "text-ink-400")} />
+						{groupsEntry.label}
 					</button>
 				)}
 				{nav.map((n) => (
