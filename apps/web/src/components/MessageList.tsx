@@ -1041,7 +1041,8 @@ export function MessageList({
 					});
 					return (
 						<div key={i + offset} className={clsx("group/msg flex animate-rise gap-3", far(i) && "msg-far")}>
-							<div className="min-w-0 flex-1">
+							{/* On a phone the column padding is tight; the reply has no bubble, so it gets a little extra air on the left. */}
+							<div className="min-w-0 flex-1 max-md:pl-1.5">
 								<TurnBody group={group} live={live} awaitingNext={awaitingNext} lastIndex={lastIndex} tools={tools} results={results} />
 								{!live && <TurnStats group={group} sessionId={sessionId} />}
 								{!live && (

@@ -350,9 +350,10 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 				</span>
 				{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ink-500" aria-label={s.worktree.branch} />}
 			</div>
-			<div className="relative flex h-6 min-w-9 shrink-0 items-center justify-end">
-				<span className="text-xs text-ink-500 group-hover:invisible nohover:visible">{relativeTime(s.modified, lang)}</span>
-				<div className="absolute inset-y-0 right-0 flex items-center">
+			{/* Touch screens have no hover, so the menu button sits beside the age instead of on top of it. */}
+			<div className="relative flex h-6 min-w-9 shrink-0 items-center justify-end nohover:gap-0.5">
+				<span className="whitespace-nowrap text-xs text-ink-500 group-hover:invisible nohover:visible">{relativeTime(s.modified, lang)}</span>
+				<div className="absolute inset-y-0 right-0 flex items-center nohover:static">
 					<SessionMenu s={s} onRename={startRename} />
 				</div>
 			</div>
@@ -683,7 +684,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	const home = tools.find((x) => x.view === "home");
 
 	return (
-		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full max-md:bg-ink-950">
+		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full">
 			{assistant && <div className="px-3 pt-2.5"><SpaceSwitcher /></div>}
 			{/* Where to go: the same quiet rows for a new chat, search, home, knowledge, memory and the rest. */}
 			<nav className="space-y-0.5 px-2 pt-2.5">

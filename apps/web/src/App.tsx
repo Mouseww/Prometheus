@@ -313,7 +313,7 @@ export function App() {
 						{/* The phone drawer covers the whole screen height, title bar included, and brings its own header (as on the desktop). */}
 						{sidebar && isMobile && <div className="fixed inset-0 z-50 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
 						{sidebar && isMobile && (
-							<div className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88%)] animate-slide-in flex-col bg-ink-950 sheen">
+							<div className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88%)] animate-slide-in flex-col sheen">
 								<SidebarHeader onToggleSidebar={toggle} />
 								<div className="flex min-h-0 flex-1">
 									<Sidebar target={target} onDisconnect={() => setTarget(null)} />
