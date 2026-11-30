@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 /**
- * Context-window variables for a Claude Code run against a Prometheus gateway.
+ * Context-window variables for a Claude Code run against a Bambao gateway.
  *
  * Claude Code does not know third-party model names and assumes 200k for them, and a gateway run skips the user's
  * ~/.claude/settings.json (its `env` would override the relay), which loses their auto-compact window too. So both are

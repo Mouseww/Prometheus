@@ -141,7 +141,7 @@ export default definePlugin({
 
 		/**
 		 * Links the enabled skills into another agent's skill directory (Claude Code: ~/.claude/skills), so agents that
-		 * discover skills by themselves get Prometheus' library without copying it. Only links this plugin creates are
+		 * discover skills by themselves get Bambao's library without copying it. Only links this plugin creates are
 		 * removed again; files the user put there are never touched.
 		 */
 		ctx.rpc("exportTo", async (params) => {
