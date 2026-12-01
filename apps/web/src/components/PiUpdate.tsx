@@ -85,7 +85,9 @@ export function PiUpdateAction({ info, onSettled }: PiUpdateActionProps) {
 	if (!info) return null;
 	if (info.error) return <p className="mt-1.5 text-xs text-ink-500">{t("checkFailed", { error: info.error })}</p>;
 	if (!info.updateAvailable || !info.latest) return null;
-	if (!info.managed) return <p className="mt-1.5 text-xs text-ink-500">{t("notManaged")}</p>;
+	// PI missing in the desktop app means its installed copy is older than this build needs (the shell no longer hands
+	// the server a PI it cannot run), so installing is the way out even though the server sees no managed PI.
+	if (!info.managed && !(!info.current && local)) return <p className="mt-1.5 text-xs text-ink-500">{t("notManaged")}</p>;
 	if (!local) return <p className="mt-1.5 text-xs text-ink-500">{t("remote")}</p>;
 
 	return (
