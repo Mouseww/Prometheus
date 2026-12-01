@@ -91,6 +91,9 @@ function useSpeed() {
 const fmtRate = (v: number) => (v >= 100 ? String(Math.round(v)) : v.toFixed(1));
 const fmtMs = (ms: number) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
 
+/** Any use at all shows as at least this much of the ring, so a young chat does not look empty. */
+const MIN_ARC = 4;
+
 function Ring({ percent }: { percent: number | null }) {
 	const p = Math.min(Math.max(percent ?? 0, 0), 100);
 	const r = 8;
@@ -99,7 +102,7 @@ function Ring({ percent }: { percent: number | null }) {
 	return (
 		<svg viewBox="0 0 20 20" className="size-4 -rotate-90">
 			<circle cx="10" cy="10" r={r} fill="none" stroke="var(--color-ink-700)" strokeWidth="2.5" />
-			<circle cx="10" cy="10" r={r} fill="none" stroke={color} strokeWidth="2.5" strokeDasharray={c} strokeDashoffset={c * (1 - p / 100)} strokeLinecap="round" />
+			{p > 0 && <circle cx="10" cy="10" r={r} fill="none" stroke={color} strokeWidth="2.5" strokeDasharray={c} strokeDashoffset={c * (1 - Math.max(p, MIN_ARC) / 100)} strokeLinecap="round" />}
 		</svg>
 	);
 }
@@ -112,8 +115,16 @@ export function ContextMeter() {
 	const [starting, setStarting] = useState(false);
 	const { summary, live } = useSpeed();
 	const stats = session?.stats;
-	// A fresh conversation has nothing to show yet: an empty ring is noise.
-	if (!session || !stats || !(stats.contextTokens > 0)) return null;
+	// Nothing used yet (a new chat, or an empty one): the ring stays, empty, so its place in the row never changes.
+	if (!session || !stats || !(stats.contextTokens > 0)) {
+		return (
+			<div className="shrink-0">
+				<span className="flex items-center rounded-lg px-2 py-1" title={t("title")} role="img" aria-label={t("title")}>
+					<Ring percent={0} />
+				</span>
+			</div>
+		);
+	}
 
 	const window_ = stats.contextWindow;
 	const used = stats.contextTokens;
@@ -144,13 +155,10 @@ export function ContextMeter() {
 					setOpen(!open);
 				}}
 				className="flex items-center gap-1.5 rounded-lg px-2 py-1 font-mono text-xs text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100"
-				title={t("title")}
+				title={`${t("title")} · ${stats.contextEstimated ? "~" : ""}${fmt(used)} / ${fmt(window_)}${stats.contextPercent != null ? ` · ${Math.round(stats.contextPercent)}%` : ""}`}
+				aria-label={t("title")}
 			>
 				<Ring percent={stats.contextPercent} />
-				<span className="hidden whitespace-nowrap sm:inline">
-					{stats.contextEstimated ? "~" : ""}{fmt(used)} / {fmt(window_)}
-				</span>
-				<span className="whitespace-nowrap sm:hidden">{stats.contextPercent != null ? `${Math.round(stats.contextPercent)}%` : fmt(used)}</span>
 			</button>
 			{open && (
 				<div className="absolute right-3 left-3 bottom-full z-40 mb-2 md:left-auto md:right-0 md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop p-3.5 sheen">
