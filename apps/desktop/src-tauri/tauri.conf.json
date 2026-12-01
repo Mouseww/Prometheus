@@ -1,7 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Bambao",
-  "version": "0.38.2",
+  "mainBinaryName": "Bambao",
+  "version": "0.38.3",
   "identifier": "dev.prometheus.desktop",
   "build": {
     "devUrl": "http://localhost:5173",

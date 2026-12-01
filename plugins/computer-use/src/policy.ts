@@ -7,6 +7,7 @@ import type { WindowInfo } from "./protocol.ts";
  */
 export const DEFAULT_DENY_APPS = [
 	// Bambao
+	"bambao",
 	"prometheus",
 	"prometheus-desktop",
 	"dev.prometheus.desktop",
