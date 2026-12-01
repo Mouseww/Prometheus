@@ -94,6 +94,7 @@ const M = defineMessages({
 		groups: "群组",
 		delegated: "委派",
 		asking: "等你回答",
+		worktreeHint: "独立工作树：这个对话在自己的 git 分支里改文件，不影响主目录",
 		mainThread: "Bambao",
 		mainThreadHint: "助理的长期对话：它有自己的家，需要时把活派到你的项目里",
 		conversations: "对话",
@@ -148,6 +149,7 @@ const M = defineMessages({
 		groups: "Groups",
 		delegated: "Delegated",
 		asking: "Needs you",
+		worktreeHint: "Own worktree: this chat edits files on its own git branch, leaving the main folder alone",
 		mainThread: "Bambao",
 		mainThreadHint: "The assistant's long-running chat: it has a home of its own and hands work to your projects when needed",
 		conversations: "Chats",
@@ -349,12 +351,17 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 				) : mark ? (
 					<span className={clsx("size-1.5 shrink-0 rounded-full", mark === "error" ? "bg-rose-400" : "bg-moss-400")} />
 				) : null}
+				{s.worktree?.state === "active" && (
+					<span className="flex shrink-0" title={`${t("worktreeHint")}
+${s.worktree.branch}`}>
+						<GitBranch className="size-3.5 text-ember-400" aria-label={s.worktree.branch} />
+					</span>
+				)}
 				{delegated && <span className="shrink-0 rounded bg-ink-800 px-1 text-xs leading-4 text-ink-300">{t("delegated")}</span>}
 				{asking && <span className="shrink-0 rounded bg-amber-500/20 px-1 text-xs leading-4 text-amber-300">{t("asking")}</span>}
 				<span className="truncate" title={t("messages", { n: s.messageCount })}>
 					{title}
 				</span>
-				{s.worktree?.state === "active" && <GitBranch className="size-3 shrink-0 text-ink-500" aria-label={s.worktree.branch} />}
 			</div>
 			{/* Touch screens have no hover, so the menu button sits beside the age instead of on top of it.
 			    The age is clipped rather than overlapping when the row is narrow: it may lose its left end, never run under the menu. */}

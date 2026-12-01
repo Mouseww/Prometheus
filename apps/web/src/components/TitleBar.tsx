@@ -42,6 +42,7 @@ const M = defineMessages({
 		foldOpen: "展开侧边栏",
 		subagents: "子代理",
 		toggleSidebar: "切换侧栏",
+		worktreeHint: "独立工作树：这个对话在自己的 git 分支里改文件，不影响主目录",
 		minimize: "最小化",
 		maximize: "最大化",
 		close: "关闭",
@@ -73,6 +74,7 @@ const M = defineMessages({
 		foldOpen: "Expand side panel",
 		subagents: "Subagents",
 		toggleSidebar: "Toggle sidebar",
+		worktreeHint: "Own worktree: this chat edits files on its own git branch, leaving the main folder alone",
 		minimize: "Minimize",
 		maximize: "Maximize",
 		close: "Close",
@@ -523,7 +525,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 					</span>
 				)}
 				{branch && (
-					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-xs text-ink-400 max-sm:hidden" data-tauri-drag-region>
+					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ember-500/15 px-2 py-0.5 font-mono text-xs text-ember-400 max-sm:hidden" title={t("worktreeHint")} data-tauri-drag-region>
 						<GitBranch className="size-3" />
 						{branch}
 					</span>
