@@ -374,6 +374,9 @@ function describeTool(t: (k: "toolRead" | "toolWrite" | "toolEdit" | "toolSearch
 	return t("toolOther", { x: (mcp ? `${mcp[1]} · ${mcp[2]}` : name).replace(/[_-]+/g, " ") });
 }
 
+/** Between the thoughts a merged block holds: a blank line, so each reads as its own paragraph. */
+const THOUGHT_BREAK = "\n\n";
+
 function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 	const t = useT(M);
 	const detailed = usePrefs((p) => p.showThinking);
@@ -550,11 +553,14 @@ function AssistantBlock({
 	const renderBlocks = () => {
 		const out: React.ReactNode[] = [];
 		let run: { call: ToolCallContent; key: string | number }[] = [];
-		// Thinking of the current stretch (up to the next text the agent writes): shown together, ahead of that stretch's tool list.
-		let held: React.ReactNode[] = [];
+		// Thinking of the current stretch (up to the next text the agent writes): merged into one block, ahead of that stretch's tool list.
+		let held: { key: number; text: string; live: boolean }[] = [];
 		const flush = () => {
-			out.push(...held);
-			held = [];
+			if (held.length > 0) {
+				const first = held[0];
+				out.push(<ThinkingBlock key={first?.key} text={held.map((h) => h.text.trim()).join(THOUGHT_BREAK)} live={held.some((h) => h.live)} />);
+				held = [];
+			}
 			if (run.length === 0) return;
 			const rows = run;
 			run = [];
@@ -584,8 +590,8 @@ function AssistantBlock({
 			if (block.type === "thinking" ? !block.thinking.trim() : !stripGoalStatus(block.text).trim()) return;
 			if (block.type === "thinking") {
 				// The calm view leaves thinking out. The detailed one gathers it: thinking 1, command, thinking 2, command reads as
-				// thinking 1, thinking 2, then one list of both commands; text written in between still starts a new stretch.
-				if (detailed) held.push(<ThinkingBlock key={i} text={block.thinking} live={live && i === last} />);
+				// one thinking block holding both, then one list of both commands; text written in between still starts a new stretch.
+				if (detailed) held.push({ key: i, text: block.thinking, live: live && i === last });
 				return;
 			}
 			flush();
