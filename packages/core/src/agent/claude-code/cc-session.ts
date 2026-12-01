@@ -446,10 +446,10 @@ export class ClaudeCodeSession implements RuntimeSession {
 		// Nothing is in the transcript before the first reply is stored, so there is nothing to go back to.
 		if (pos < 0 || !this.persisted) throw new AppError("messageNotFound");
 		const user = list[pos] as Extract<ChatMessage, { role: "user" }>;
-		const fromEnd = list.slice(pos + 1).filter((m) => m.role === "user").length;
+		const users = list.filter((m): m is Extract<ChatMessage, { role: "user" }> => m.role === "user");
 		const { getSessionMessages } = await import("@anthropic-ai/claude-agent-sdk");
 		const chain = chainOf((await getSessionMessages(this.native)) as never);
-		return { at: locatePrompt(chain, fromEnd, bodyText(user.content)), pos, user };
+		return { at: locatePrompt(chain, users.map((m) => bodyText(m.content)), users.indexOf(user)), pos, user };
 	}
 
 	/**

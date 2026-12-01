@@ -1,7 +1,9 @@
 // Finding a message of the chat in Claude Code's transcript, for regenerate, edit and fork.
-// The chat shows a list of messages; the transcript is a chain of entries with uuids. They are matched by counting
-// user prompts from the end (a chat continued from another agent starts with messages that have no entry), and
-// the match is checked against the text so a stale position is refused instead of cutting the wrong place.
+// The chat shows a list of messages; the transcript is a chain of entries with uuids. The two do not hold the same user
+// messages: the transcript also has user text the chat never shows (an interruption, a background task's notice), and a
+// chat continued from another agent starts with messages that have no entry. So the chat's messages are paired with the
+// transcript's prompts by their text, from the end, skipping what has no partner on either side; a message without a
+// partner is refused instead of cutting at the wrong place.
 import { AppError } from "@prometheus/protocol";
 
 /** One main-chain entry of a transcript (SDK `getSessionMessages`). */
@@ -52,17 +54,42 @@ export function chainOf(raw: RawEntry[]): ChainEntry[] {
 }
 
 /**
- * The prompt that is `fromEnd` prompts before the last one, with the entries around it.
- * `text` is what the chat shows for that message; a different transcript text means the chat and the transcript have drifted apart.
+ * The transcript prompt of the chat's user message number `at`, with the entries around it. `texts` are the chat's user
+ * messages in order, as it shows them. The exchange it starts runs up to the next chat message that has an entry, so the
+ * replies to an interruption or a task notice stay with the exchange the chat shows them in.
  */
-export function locatePrompt(chain: ChainEntry[], fromEnd: number, text: string): Located {
-	const at: number[] = [];
-	chain.forEach((e, i) => e.prompt && at.push(i));
-	const index = at[at.length - 1 - fromEnd];
-	if (index === undefined) throw new AppError("messageNotFound");
-	const prompt = chain[index]!;
-	if (prompt.text.trim() !== text.trim()) throw new AppError("messageChanged");
-	const next = at[at.length - fromEnd];
+export function locatePrompt(chain: ChainEntry[], texts: readonly string[], at: number): Located {
+	if (at < 0 || at >= texts.length) throw new AppError("messageNotFound");
+	const pairs = pairPrompts(chain, texts);
+	const index = pairs[at]!;
+	if (index < 0) {
+		// Ahead of everything the transcript holds, the chat began with another agent: there is nothing to go back to.
+		// Anywhere else the transcript no longer has that text, so the chat is out of date.
+		const first = pairs.findIndex((i) => i >= 0);
+		throw new AppError(first < 0 || at < first ? "messageNotFound" : "messageChanged");
+	}
+	const next = pairs.slice(at + 1).find((i) => i >= 0);
 	const turnEnd = chain[(next ?? chain.length) - 1]!;
-	return { prompt, beforeUuid: index > 0 ? chain[index - 1]!.uuid : undefined, turnEndUuid: turnEnd.uuid };
+	return { prompt: chain[index]!, beforeUuid: index > 0 ? chain[index - 1]!.uuid : undefined, turnEndUuid: turnEnd.uuid };
+}
+
+/**
+ * For each chat message, the index of its transcript prompt (-1 when it has none). Paired from the end by equal text,
+ * each prompt used once and in order, so repeated messages ("go on") keep their places.
+ */
+function pairPrompts(chain: ChainEntry[], texts: readonly string[]): number[] {
+	const pairs = texts.map(() => -1);
+	let free = chain.length;
+	for (let k = texts.length - 1; k >= 0; k--) {
+		const want = texts[k]!.trim();
+		for (let i = free - 1; i >= 0; i--) {
+			const entry = chain[i]!;
+			if (entry.prompt && entry.text.trim() === want) {
+				pairs[k] = i;
+				free = i;
+				break;
+			}
+		}
+	}
+	return pairs;
 }

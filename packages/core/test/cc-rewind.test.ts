@@ -22,29 +22,56 @@ describe("chainOf", () => {
 describe("locatePrompt", () => {
 	const raw = [user("u1", "one"), reply("a1"), user("u2", "two"), toolUse("a2"), toolResult("r2"), reply("a3"), user("u3", "three"), reply("a4")];
 	const chain = chainOf(raw);
+	const chat = ["one", "two", "three"];
 
-	it("counts prompts from the end and reports the entries around the one found", () => {
-		expect(locatePrompt(chain, 0, "three")).toEqual({ prompt: expect.objectContaining({ uuid: "u3" }), beforeUuid: "a3", turnEndUuid: "a4" });
+	it("finds the chat's message in the transcript and reports the entries around it", () => {
+		expect(locatePrompt(chain, chat, 2)).toEqual({ prompt: expect.objectContaining({ uuid: "u3" }), beforeUuid: "a3", turnEndUuid: "a4" });
 		// the middle exchange has a tool call: it ends at the last reply before the next prompt
-		expect(locatePrompt(chain, 1, "two")).toEqual({ prompt: expect.objectContaining({ uuid: "u2" }), beforeUuid: "a1", turnEndUuid: "a3" });
+		expect(locatePrompt(chain, chat, 1)).toEqual({ prompt: expect.objectContaining({ uuid: "u2" }), beforeUuid: "a1", turnEndUuid: "a3" });
 	});
 
 	it("has nothing before the first prompt", () => {
-		expect(locatePrompt(chain, 2, "one").beforeUuid).toBeUndefined();
+		expect(locatePrompt(chain, chat, 0).beforeUuid).toBeUndefined();
 	});
 
 	it("still finds the right prompt when the chat starts with messages that were never in the transcript", () => {
-		// the chat shows 5 prompts (two came from another agent); counting from the end lands on the same entry
-		expect(locatePrompt(chain, 1, "two").prompt.uuid).toBe("u2");
+		// the first two came from another agent; they have no entry, the rest line up
+		const seeded = ["from pi", "also from pi", ...chat];
+		expect(locatePrompt(chain, seeded, 3).prompt.uuid).toBe("u2");
+		expect(() => locatePrompt(chain, seeded, 1)).toThrowError(expect.objectContaining({ code: "messageNotFound" }));
 	});
 
-	it("refuses a position the transcript no longer agrees with", () => {
-		expect(() => locatePrompt(chain, 0, "something else")).toThrowError(expect.objectContaining({ code: "messageChanged" }));
-		expect(() => locatePrompt(chain, 5, "one")).toThrowError(expect.objectContaining({ code: "messageNotFound" }));
+	it("skips user entries the chat never shows: an interruption, a background task's notice", () => {
+		// Claude Code writes these as user text; counting them as prompts put every earlier message out of reach
+		const noisy = chainOf([
+			user("u1", "one"),
+			toolUse("a1"),
+			user("x1", "[Request interrupted by user]"),
+			user("u2", "two"),
+			reply("a2"),
+			user("x2", "<task-notification>\n<task-id>b1</task-id>\n</task-notification>"),
+			reply("a3"),
+			user("u3", "three"),
+			reply("a4"),
+		]);
+		expect(locatePrompt(noisy, chat, 0)).toEqual({ prompt: expect.objectContaining({ uuid: "u1" }), beforeUuid: undefined, turnEndUuid: "x1" });
+		// the reply to the task notice belongs to the exchange the chat shows it in, so a fork at it keeps it
+		expect(locatePrompt(noisy, chat, 1)).toEqual({ prompt: expect.objectContaining({ uuid: "u2" }), beforeUuid: "x1", turnEndUuid: "a3" });
+	});
+
+	it("tells repeated messages apart by their order", () => {
+		const repeated = chainOf([user("u1", "go on"), reply("a1"), user("u2", "two"), reply("a2"), user("x1", "[Request interrupted by user]"), user("u3", "go on"), reply("a3")]);
+		expect(locatePrompt(repeated, ["go on", "two", "go on"], 0).prompt.uuid).toBe("u1");
+		expect(locatePrompt(repeated, ["go on", "two", "go on"], 2).prompt.uuid).toBe("u3");
+	});
+
+	it("refuses a message the transcript no longer agrees with", () => {
+		expect(() => locatePrompt(chain, ["one", "two", "something else"], 2)).toThrowError(expect.objectContaining({ code: "messageChanged" }));
+		expect(() => locatePrompt(chain, chat, 5)).toThrowError(expect.objectContaining({ code: "messageNotFound" }));
 	});
 
 	it("ignores surrounding whitespace when comparing text", () => {
-		expect(locatePrompt(chain, 0, "  three\n").prompt.uuid).toBe("u3");
+		expect(locatePrompt(chain, ["one", "two", "  three\n"], 2).prompt.uuid).toBe("u3");
 	});
 });
 
