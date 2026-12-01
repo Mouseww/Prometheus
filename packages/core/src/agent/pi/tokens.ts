@@ -1,5 +1,5 @@
 // Pure helpers over a PI AgentSession: token estimates, context breakdown and message text.
-import { type AgentSession, calculateContextTokens } from "@earendil-works/pi-coding-agent";
+import type { AgentSession } from "@earendil-works/pi-coding-agent";
 import type { ContextBreakdown } from "@prometheus/protocol";
 
 const CJK = /[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/gu;
@@ -11,6 +11,20 @@ export function approxTokens(text: string): number {
 	const cjk = text.match(CJK)?.length ?? 0;
 	return cjk + Math.ceil((text.length - cjk) / 4);
 }
+
+interface Usage {
+	totalTokens?: number;
+	input: number;
+	output: number;
+	cacheRead: number;
+	cacheWrite: number;
+}
+
+/**
+ * Same arithmetic as the PI agent's own calculateContextTokens. Kept here so this module (loaded at server start) never imports
+ * the PI package at runtime: it is an optional install and may be absent.
+ */
+const contextTokens = (u: Usage): number => u.totalTokens || u.input + u.output + u.cacheRead + u.cacheWrite;
 
 interface Block {
 	type: string;
@@ -41,8 +55,8 @@ export function estimateTranscript(messages: readonly unknown[]): number {
 /** Whether any reply in the current context carries provider-reported usage (some gateways report none). */
 export function hasReportedUsage(s: AgentSession): boolean {
 	return s.messages.some((m) => {
-		const a = m as unknown as { role: string; stopReason?: string; usage?: Parameters<typeof calculateContextTokens>[0] };
-		return a.role === "assistant" && a.stopReason !== "aborted" && a.stopReason !== "error" && !!a.usage && calculateContextTokens(a.usage) > 0;
+		const a = m as unknown as { role: string; stopReason?: string; usage?: Usage };
+		return a.role === "assistant" && a.stopReason !== "aborted" && a.stopReason !== "error" && !!a.usage && contextTokens(a.usage) > 0;
 	});
 }
 

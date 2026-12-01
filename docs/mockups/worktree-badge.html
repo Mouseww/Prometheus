@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bambao · 独立工作树会话的标记 mockup</title>
+<style>
+:root { --font: "Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif; --mono: ui-monospace,"Cascadia Code",Consolas,monospace; }
+[data-theme="light"] { --i950:#fff; --i900:#f7f7f8; --i850:#f4f4f5; --i800:#ececef; --i700:#dcdce0; --i500:#8e8e93; --i400:#5d5d63; --i300:#46464b; --i200:#2a2a2e; --i100:#0d0d0f; --hair:0 0 0; --e500:#12a566; --e600:#0d8a55; --soft:rgba(18,165,102,.12); --amber:#b7791f; }
+[data-theme="dark"] { --i950:#1b1b1d; --i900:#212124; --i850:#252528; --i800:#2e2e32; --i700:#3c3c41; --i500:#74747c; --i400:#a6a6ae; --i300:#c3c3ca; --i200:#dedee3; --i100:#f3f3f5; --hair:255 255 255; --e500:#12a566; --e600:#3fd68a; --soft:rgba(63,214,138,.14); --amber:#e0b050; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 var(--font); color: var(--i100); background: #e4e4e8; padding: 20px; }
+[data-theme="dark"] body { background: #0b0b0c; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 13px; }
+.bar .t { display: flex; gap: 2px; padding: 2px; background: rgba(127,127,127,.2); border-radius: 8px; }
+.bar button { padding: 4px 12px; border-radius: 6px; } .bar button[aria-pressed="true"] { background: rgba(127,127,127,.4); font-weight: 600; }
+.cols { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.col { width: 300px; } .col h3 { font-size: 14px; margin: 0 0 2px; } .col p { font-size: 12.5px; margin: 0 0 10px; opacity: .72; min-height: 56px; }
+.side { background: var(--i950); border-radius: 10px; box-shadow: 0 0 0 1px rgb(var(--hair)/.08), 0 10px 30px rgba(0,0,0,.12); padding: 8px; font-size: 13px; }
+.ws { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; font-weight: 500; color: var(--i200); }
+.row { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 12px; margin-left: 14px; border-radius: 8px; color: var(--i200); position: relative; }
+.row.on { background: var(--i800); }
+.row .ti { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row small { color: var(--i500); font-size: 12px; white-space: nowrap; }
+.tag { font-size: 11.5px; line-height: 16px; padding: 0 5px; border-radius: 4px; background: var(--i800); color: var(--i300); white-space: nowrap; }
+.row.on .tag { background: var(--i700); }
+.tag.wt { background: var(--soft); color: var(--e600); display: inline-flex; align-items: center; gap: 3px; }
+.tag.wt svg { width: 11px; height: 11px; }
+/* A: today */
+.A .row .br { color: var(--i500); width: 12px; height: 12px; }
+/* C: icon first, in accent */
+.C .lead { color: var(--e600); width: 14px; height: 14px; }
+.C .lead.none { visibility: hidden; }
+/* D: left edge bar */
+.D .row.wt::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--e500); }
+.D .row.wt .ti { padding-left: 2px; }
+/* title bar */
+.tb { margin-top: 14px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--i950); border-radius: 10px; box-shadow: 0 0 0 1px rgb(var(--hair)/.08); font-size: 13px; color: var(--i400); flex-wrap: wrap; }
+.tb strong { color: var(--i100); }
+.chipb { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--i800); color: var(--i300); font: 11.5px var(--mono); }
+.chipb.wt { background: var(--soft); color: var(--e600); font-family: var(--font); font-weight: 500; }
+.chipb.wt .m { font: 11.5px var(--mono); opacity: .8; font-weight: 400; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="br" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="8" r="2.2"/><path d="M6 7.2v9.6M18 10.2c0 4-6 3-12 6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+</defs></svg>
+
+<div class="bar"><b>独立工作树会话的标记</b>
+  <div class="t" id="theme"><button data-t="light" aria-pressed="true">浅色</button><button data-t="dark" aria-pressed="false">深色</button></div>
+</div>
+
+<div class="cols" id="cols"></div>
+
+<script>
+const ROWS = [
+  { t: "补 README 安装说明", time: "6分钟前", wt: true },
+  { t: "写一个 FizzBuzz 脚本并运行验证", time: "8分钟前", wt: true, on: true },
+  { t: "改到测试通过为止 · 跑测试", time: "8分钟前", wt: false },
+  { t: "检查依赖更新", time: "9分钟前", wt: false },
+];
+const I = (n, c = "") => `<svg class="${c}"><use href="#${n}"/></svg>`;
+const VARIANTS = [
+  { k: "A", h: "A · 现在", p: "标题后面一个很小的灰色分支图标，和旁边的时间挤在一起，不细看发现不了。",
+    row: (r) => `<span class="ti">${r.t}</span>${r.wt ? I("br", "br") : ""}<small>${r.time}</small>`,
+    tb: `<span class="chipb">${I("br")}prometheus/demo-7b48dd84</span>` },
+  { k: "B", h: "B · 标题前加「工作树」标签", p: "和「委派」「等你回答」同一种小标签，绿色。一眼能看出，也和现有标签语言一致；代价是占一点宽度，窄时标题会被截短。",
+    row: (r) => `${r.wt ? `<span class="tag wt">${I("br")}工作树</span>` : ""}<span class="ti">${r.t}</span><small>${r.time}</small>`,
+    tb: `<span class="chipb wt">${I("br")}独立工作树 <span class="m">prometheus/demo-7b48dd84</span></span>` },
+  { k: "C", h: "C · 标题前放绿色分支图标", p: "不加文字，只把分支图标挪到标题前面并换成绿色。最省宽度，所有会话的标题仍然对齐；要认识这个图标，悬停给出说明。",
+    row: (r) => `${I("br", "lead " + (r.wt ? "" : "none"))}<span class="ti">${r.t}</span><small>${r.time}</small>`,
+    tb: `<span class="chipb wt">${I("br")}<span class="m">prometheus/demo-7b48dd84</span></span>` },
+  { k: "D", h: "D · 左侧一条绿色细线", p: "整行左边缘一条细线，扫一眼列表就能分出哪些是独立工作树。不占宽度，但只靠颜色，没有文字解释，需要配合悬停提示。",
+    row: (r) => `<span class="ti">${r.t}</span><small>${r.time}</small>`,
+    cls: (r) => (r.wt ? " wt" : ""),
+    tb: `<span class="chipb wt">${I("br")}独立工作树 <span class="m">prometheus/demo-7b48dd84</span></span>` },
+];
+document.querySelector("#cols").innerHTML = VARIANTS.map((v) => `<div class="col ${v.k}"><h3>${v.h}</h3><p>${v.p}</p>
+  <div class="side"><div class="ws">${I("chev")}${I("folder")}demo</div>
+  ${ROWS.map((r) => `<div class="row${r.on ? " on" : ""}${v.cls ? v.cls(r) : ""}" title="${r.wt ? "独立工作树：这个会话在自己的 git 分支里改文件，不影响主目录" : ""}">${v.row(r)}</div>`).join("")}</div>
+  <div class="tb"><span>demo</span><span>/</span><strong>写一个 FizzBuzz 脚本并运行验证</strong>${v.tb}</div></div>`).join("");
+document.querySelector("#theme").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll("#theme button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+});
+</script>
+</body>
+</html>

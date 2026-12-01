@@ -103,6 +103,26 @@ const built = await build({
 	const undeclared = [...used].filter((n) => !(n in dependencies) && !(n in piRequirements) && !NOT_ON_ANDROID.has(n) && !builtinModules.includes(n));
 	if (undeclared.length) throw new Error(`the server bundle imports packages that no workspace package declares: ${undeclared.join(", ")}`);
 }
+// The optional packages may be absent when the server starts, so nothing reachable through static imports from the entry
+// may import them: only the lazily loaded chunks can. (A helper that pulled one in once made every install without PI crash.)
+if (!withPi) {
+	const outputs = built.metafile.outputs;
+	const entry = Object.keys(outputs).find((k) => outputs[k]?.entryPoint);
+	const seen = new Set<string>();
+	const offenders: string[] = [];
+	const walk = (file: string): void => {
+		if (seen.has(file)) return;
+		seen.add(file);
+		for (const imp of outputs[file]?.imports ?? []) {
+			if (imp.kind !== "import-statement") continue;
+			if (imp.external) {
+				if (imp.path.startsWith(PI_SCOPE) || ON_DEMAND.has(imp.path.split("/")[0] as string)) offenders.push(`${file} -> ${imp.path}`);
+			} else walk(imp.path);
+		}
+	};
+	if (entry) walk(entry);
+	if (offenders.length) throw new Error(`the server would not start without the optional packages; these static imports reach them: ${offenders.join("; ")}`);
+}
 if (nodeTarget !== "node22") cpSync(join(dirname(fileURLToPath(import.meta.url)), "node20-polyfills.js"), join(out, "polyfills.js"));
 if (!withPi) {
 	const here = join(dirname(fileURLToPath(import.meta.url)), "launcher");

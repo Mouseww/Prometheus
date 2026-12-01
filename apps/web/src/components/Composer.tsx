@@ -20,6 +20,7 @@ import { ComposerSheet, isSheetSendChord } from "./ComposerSheet.tsx";
 import { ContextMeter } from "./ContextMeter.tsx";
 import { ModePicker } from "./ModePicker.tsx";
 import { RunSettings } from "./RunSettings.tsx";
+import { RuntimeMenu } from "./RuntimeMenu.tsx";
 import { GoalBar } from "./GoalBar.tsx";
 import { nextPermissionMode, PermissionPicker } from "./PermissionPicker.tsx";
 import { VoiceButton } from "./VoiceButton.tsx";
@@ -1083,7 +1084,15 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 				<div className="@container mt-1.5 flex min-w-0 items-center gap-1 px-2">
 					{/* On a phone both sides must fit one row: each keeps a minimum and truncates its own text instead of overlapping. */}
 					<div className="flex min-w-[5.5rem] flex-1 items-center gap-0.5">
-						{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}
+						{/* An open chat has only its agent to set, so the agent picker itself sits here; a phone keeps the run settings, which also hold the mode. */}
+						{session && !newChat && !personalSpace ? (
+							<>
+								<div className="max-md:hidden"><RuntimeMenu mode="session" footer /></div>
+								<div className="md:hidden"><RunSettings newChat={newChat} personal={personalSpace} /></div>
+							</>
+						) : (
+							(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />
+						)}
 						{/* Too tight on a phone: there the mode stays inside the run settings. */}
 						<div className="max-md:hidden"><ModePicker /></div>
 					</div>

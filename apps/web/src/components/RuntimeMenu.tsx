@@ -71,7 +71,8 @@ export function useSelectedRuntime(mode: "draft" | "session"): RuntimeInfo | und
 	return agents.find((a) => a.id === selectedId) ?? agents.find((a) => a.kind === (session?.runtime ?? "pi"));
 }
 
-export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
+/** `footer`: the picker sits in the composer row, whose buttons carry no chevron. */
+export function RuntimeMenu({ mode, footer = false }: { mode: "draft" | "session"; footer?: boolean }) {
 	const t = useT(M);
 	const agents = useStore((s) => s.runtimes);
 	const session = useStore((s) => s.session);
@@ -98,7 +99,7 @@ export function RuntimeMenu({ mode }: { mode: "draft" | "session" }) {
 			>
 				<Mark kind={selected?.kind ?? "pi"} name={selected?.name} small />
 				<span className="hidden min-w-0 truncate sm:inline">{selected?.name ?? "PI"}</span>
-				<ChevronDown className="size-3 shrink-0 opacity-60" />
+				{!footer && <ChevronDown className="size-3 shrink-0 opacity-60" />}
 			</button>
 			{open && (
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 max-h-[70vh] overflow-y-auto md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop sheen">
