@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assistantTurnLive, showsPondering, turnPresentation } from "../src/lib/turnLive.ts";
+import { assistantTurnLive, ponderingGate, showsPondering, showsThinkingStatus, turnPresentation } from "../src/lib/turnLive.ts";
 
 describe("assistantTurnLive", () => {
 	it("does not treat the previous reply as live the moment a new prompt is sent", () => {
@@ -193,5 +193,33 @@ describe("showsPondering", () => {
 		expect(showsPondering([thinking, { type: "text", text: "hi" }], true, false)).toBe(false);
 		expect(showsPondering([thinking, { type: "toolCall" }], true, false)).toBe(false);
 		expect(showsPondering([thinking], false, false)).toBe(false);
+	});
+});
+
+describe("showsThinkingStatus", () => {
+	const thinking = { type: "thinking", thinking: "planning" };
+	it("is on while the status line or a streaming thinking block says the reply is thinking", () => {
+		expect(showsThinkingStatus([], true)).toBe(true);
+		expect(showsThinkingStatus([{ type: "toolCall" }, thinking], true)).toBe(true);
+		expect(showsThinkingStatus([{ type: "toolCall" }, { type: "thinking", thinking: "" }], true)).toBe(true);
+	});
+	it("is off once text or a tool call is the latest thing, and on finished replies", () => {
+		expect(showsThinkingStatus([thinking, { type: "toolCall" }], true)).toBe(false);
+		expect(showsThinkingStatus([thinking, { type: "text", text: "hi" }], true)).toBe(false);
+		expect(showsThinkingStatus([thinking], false)).toBe(false);
+	});
+});
+
+describe("ponderingGate", () => {
+	it("shows the line between tool rounds after a short wait and hides it a moment late", () => {
+		expect(ponderingGate(true, true, false)).toEqual({ show: true, delay: 350 });
+		expect(ponderingGate(false, true, false)).toEqual({ show: false, delay: 500 });
+	});
+	it("hides it at once while another thinking status is on screen, so two never show together", () => {
+		expect(ponderingGate(true, true, true)).toEqual({ show: false, delay: 0 });
+		expect(ponderingGate(false, true, true)).toEqual({ show: false, delay: 0 });
+	});
+	it("hides it at once when the turn is no longer live (a new prompt shows its own line)", () => {
+		expect(ponderingGate(false, false, false)).toEqual({ show: false, delay: 0 });
 	});
 });

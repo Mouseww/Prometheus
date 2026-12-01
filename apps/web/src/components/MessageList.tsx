@@ -16,7 +16,7 @@ import { imagesOf } from "../lib/images.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { deleteMessage, editMessage, fetchToolResult, forkMessage, openFile, pluginActive, retryMessage, type ToolRun, toast, useStore } from "../lib/store.ts";
 import { advanceFreshTracker, createFreshTracker } from "../lib/freshMessages.ts";
-import { assistantTurnLive, showsPondering, turnPresentation } from "../lib/turnLive.ts";
+import { assistantTurnLive, ponderingGate, showsPondering, showsThinkingStatus, turnPresentation } from "../lib/turnLive.ts";
 import { ImageStrip } from "./ImageStrip.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { DelegationCard, delegationOf } from "./DelegationCard.tsx";
@@ -396,20 +396,25 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 }
 
 /**
- * Shows the "thinking" line only once it has been wanted for a moment, and keeps it a moment after it is not: between
- * two tool rounds the state flips within milliseconds, and the line popping in and out made the page jump.
+ * The "thinking" line between tool rounds. It shows only once it has been wanted for a moment and stays a moment after it
+ * is not (the state flips within milliseconds there, and the line popping in and out made the page jump), but never
+ * next to another "thinking": while the reply shows its own (`covered`) or the turn is over, it is gone at once.
  */
-function PonderingGate({ show }: { show: boolean }) {
+function PonderingGate({ show, live, covered }: { show: boolean; live: boolean; covered: boolean }) {
 	const [shown, setShown] = useState(false);
+	const next = ponderingGate(show, live, covered);
 	useEffect(() => {
-		const id = setTimeout(() => setShown(show), show ? 350 : 500);
+		const id = setTimeout(() => setShown(next.show), next.delay);
 		return () => clearTimeout(id);
-	}, [show]);
+	}, [next.show, next.delay]);
+	// Decided in this render, not after the timer: waiting even one frame put two lines on screen.
+	const now = next.delay === 0;
+	const visible = shown && !now;
 	// Always mounted and out of the flow: hiding only fades the text, and whatever arrives next is laid out over this row
 	// instead of the row being added and removed (which moved the page up and down).
 	return (
-		<div className="relative h-0" aria-hidden={!shown}>
-			<div className={clsx("absolute top-0 left-0 transition-opacity duration-200", shown ? "opacity-100" : "pointer-events-none opacity-0")}>
+		<div className="relative h-0" aria-hidden={!visible}>
+			<div className={clsx("absolute top-0 left-0", !now && "transition-opacity duration-200", visible ? "opacity-100" : "pointer-events-none opacity-0")}>
 				<Pondering />
 			</div>
 		</div>
@@ -783,11 +788,12 @@ function TurnBody({
 			);
 		});
 	if (!fold) {
+		// One message per model round would split the tool calls into separate lists; show the turn as one flow.
+		const flow = { ...group[group.length - 1]!.message, content: group.flatMap((g) => g.message.content) };
 		return (
 			<div className="flex flex-col gap-3">
-				{/* One message per model round would split the tool calls into separate lists; show the turn as one flow. */}
-				<AssistantBlock message={{ ...group[group.length - 1]!.message, content: group.flatMap((g) => g.message.content) }} live={live} tools={tools} results={results} />
-				<PonderingGate show={live && awaitingNext} />
+				<AssistantBlock message={flow} live={live} tools={tools} results={results} />
+				<PonderingGate show={live && awaitingNext} live={live} covered={showsThinkingStatus(flow.content, live)} />
 			</div>
 		);
 	}

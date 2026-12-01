@@ -75,8 +75,40 @@ export function turnPresentation(group: AssistantMessageLike[], live: boolean, c
  */
 export function showsPondering(content: (AssistantBlockLike | null | undefined)[], live: boolean, detailed: boolean): boolean {
 	if (!live) return false;
-	const last = [...content].reverse().find((b) => !!b);
+	const last = lastBlock(content);
 	if (!last) return true;
 	if (last.type !== "thinking") return false;
 	return !detailed || !last.thinking?.trim();
+}
+
+/**
+ * Whether a live reply already says it is thinking, in either view: the status line (`showsPondering`) or the header of
+ * the thinking block that is streaming in the detailed view. The line between tool rounds stays hidden then.
+ */
+export function showsThinkingStatus(content: (AssistantBlockLike | null | undefined)[], live: boolean): boolean {
+	if (!live) return false;
+	const last = lastBlock(content);
+	return !last || last.type === "thinking";
+}
+
+/** Wait before the line between tool rounds appears, and how long it stays after it is no longer wanted. */
+const GATE_SHOW_MS = 350;
+const GATE_HIDE_MS = 500;
+
+/**
+ * What the "thinking" line between tool rounds does next. Between two rounds the state flips within milliseconds, so the
+ * line shows after a short wait and hides a moment late. It goes at once (`delay` 0, no fade) when the turn is no longer
+ * live or another "thinking" is already on screen (`covered`): holding it then is what showed two at the same time.
+ */
+export function ponderingGate(want: boolean, live: boolean, covered: boolean): { show: boolean; delay: number } {
+	if (!live || covered) return { show: false, delay: 0 };
+	return want ? { show: true, delay: GATE_SHOW_MS } : { show: false, delay: GATE_HIDE_MS };
+}
+
+function lastBlock(content: (AssistantBlockLike | null | undefined)[]): AssistantBlockLike | undefined {
+	for (let i = content.length - 1; i >= 0; i--) {
+		const block = content[i];
+		if (block) return block;
+	}
+	return undefined;
 }
