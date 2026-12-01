@@ -18,10 +18,9 @@ afterEach(async () => {
 const seed = (over: Partial<ModesState> = {}) => seedModes({ modes: [], selected: null, overrides: {}, seeded: 0, ...over });
 
 describe("seedModes", () => {
-	it("ships six modes, none selected", () => {
+	it("ships five modes, none selected", () => {
 		const state = seed();
 		expect(state.modes.map((m) => m.id).sort()).toEqual([
-			"builtin-default",
 			"builtin-delegate",
 			"builtin-operator",
 			"builtin-purge",
@@ -87,16 +86,16 @@ describe("allowedTools", () => {
 });
 
 describe("modeFor", () => {
-	const base = { ...seed(), selected: "builtin-default", defaultEnabled: true, overrides: { s1: "builtin-whitehat" } };
+	const base = { ...seed(), selected: "builtin-delegate", defaultEnabled: true, overrides: { s1: "builtin-whitehat" } };
 
 	it("prefers the chat's own pick", () => {
 		expect(modeFor(base, "s1")?.id).toBe("builtin-whitehat");
-		expect(modeFor(base, "s2")?.id).toBe("builtin-default");
+		expect(modeFor(base, "s2")?.id).toBe("builtin-delegate");
 	});
 
 	it("ignores a disabled mode", () => {
 		const off = { ...base, modes: base.modes.map((m) => (m.id === "builtin-whitehat" ? { ...m, enabled: false } : m)) };
-		expect(modeFor(off, "s1")?.id).toBe("builtin-default");
+		expect(modeFor(off, "s1")?.id).toBe("builtin-delegate");
 	});
 
 	it("applies nothing when no mode is chosen", () => {
@@ -156,7 +155,6 @@ describe("migration", () => {
 		};
 		const out = seedModes(v3 as unknown as ModesState);
 		expect(out.modes.map((m) => m.id).sort()).toEqual([
-			"builtin-default",
 			"builtin-delegate",
 			"builtin-operator",
 			"builtin-purge",

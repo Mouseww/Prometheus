@@ -216,7 +216,7 @@ function Attachments({
 	);
 }
 
-function ModelPicker() {
+function ModelPicker({ end = false }: { end?: boolean })  {
 	const t = useT(M);
 	const models = useStore((s) => s.models);
 	const gateways = useStore((s) => s.gateways);
@@ -270,10 +270,10 @@ ${current.provider}/${current.id}` : undefined}
 			>
 				<span className="min-w-0 truncate">{label}</span>
 				{effortSteps > 0 && <EffortBars value={effortLit} total={effortSteps} />}
-				<ChevronDown className="size-3 shrink-0 opacity-60" />
+				{!end && <ChevronDown className="size-3 shrink-0 opacity-60" />}
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-[26rem] animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
+				<div className={`absolute bottom-full left-3 right-3 z-40 mb-2 ${end ? "md:right-0 md:left-auto" : "md:left-0 md:right-auto"} md:w-[26rem] animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen`}>
 					<div className="flex items-center gap-2 border-b hairline px-3">
 						<Search className="size-3.5 text-ink-500" />
 						<input autoFocus={!isTouchPrimary()} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchModel")} className="w-full bg-transparent py-2.5 text-sm focus:outline-none" />
@@ -550,7 +550,7 @@ function EffortPicker() {
 				<span className="@max-[40rem]:hidden">{t(level)}</span>
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop px-4 pt-3.5 pb-3 sheen">
+				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:right-0 md:left-auto md:w-80 animate-rise rounded-xl border border-ink-700 bg-pop px-4 pt-3.5 pb-3 sheen">
 					<EffortSlider />
 				</div>
 			)}
@@ -1082,10 +1082,14 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 				{/* Settings and status live under the box, so the box itself stays a plain writing area. */}
 				<div className="@container mt-1.5 flex min-w-0 items-center gap-1 px-2">
 					{/* On a phone both sides must fit one row: each keeps a minimum and truncates its own text instead of overlapping. */}
-					<div className="min-w-[5.5rem] flex-1">{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}</div>
+					<div className="flex min-w-[5.5rem] flex-1 items-center gap-0.5">
+						{(newChat || session) && <RunSettings newChat={newChat} personal={personalSpace} />}
+						{/* Too tight on a phone: there the mode stays inside the run settings. */}
+						<div className="max-md:hidden"><ModePicker /></div>
+					</div>
 					<div className="flex min-w-0 shrink items-center gap-x-0.5">
-						<ModelPicker />
-						<PermissionPicker />
+						<ModelPicker end />
+						<PermissionPicker end />
 						<ContextMeter />
 					</div>
 				</div>

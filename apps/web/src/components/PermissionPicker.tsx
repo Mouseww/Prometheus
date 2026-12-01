@@ -63,7 +63,7 @@ export function usePermissionMode(): PermissionMode {
 }
 
 /** Composer-footer chooser for how tool calls are gated; the same cycle is on Shift+Tab. */
-export function PermissionPicker() {
+export function PermissionPicker({ end = false }: { end?: boolean }) {
 	const t = useT(M);
 	const mode = usePermissionMode();
 	const grant = useSharedGrant(useStore((s) => s.session?.id));
@@ -83,10 +83,10 @@ export function PermissionPicker() {
 			>
 				<Icon className="size-3.5 shrink-0" />
 				<span className="whitespace-nowrap max-sm:hidden">{t(mode)}</span>
-				{!locked && <ChevronDown className="size-3 shrink-0 opacity-60" />}
+				{!locked && !end && <ChevronDown className="size-3 shrink-0 opacity-60" />}
 			</button>
 			{open && (
-				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 md:left-0 md:right-auto md:w-80 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen">
+				<div className={`absolute bottom-full left-3 right-3 z-40 mb-2 ${end ? "md:right-0 md:left-auto" : "md:left-0 md:right-auto"} md:w-80 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen`}>
 					<div className="flex items-baseline justify-between px-3.5 pt-3 pb-1.5">
 						<span className="text-sm font-medium text-ink-100">{t("title")}</span>
 						<span className="font-mono text-xs text-ink-500">{t("hint")}</span>

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Check, ChevronDown, Layers, Radio } from "lucide-react";
+import { Check, Layers, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ModeInEffect, ModeSummary } from "@prometheus/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -10,7 +10,7 @@ const M = defineMessages({
 	zh: {
 		title: "Agent 模式",
 		hint: "切换后从下一句话开始生效，不重载会话",
-		host: "宿主默认",
+		host: "Default",
 		hostDesc: "pi 自带的提示词与全部工具",
 		workspace: "工作区默认",
 		session: "仅本会话",
@@ -25,7 +25,7 @@ const M = defineMessages({
 	en: {
 		title: "Agent mode",
 		hint: "Applies from the next message; nothing reloads",
-		host: "Host default",
+		host: "Default",
 		hostDesc: "pi's own prompt and every tool",
 		workspace: "Workspace default",
 		session: "This chat only",
@@ -51,6 +51,7 @@ export function ModePicker() {
 	const t = useT(M);
 	const plugins = useStore((s) => s.plugins);
 	const sessionId = useStore((s) => s.session?.id);
+	const draftMode = useStore((s) => s.draftMode);
 	const { open, setOpen, ref } = usePopover();
 	const [modes, setModes] = useState<ModeSummary[]>([]);
 	const [selected, setSelected] = useState<string | null>(null);
@@ -79,7 +80,13 @@ export function ModePicker() {
 
 	const pick = async (id: string | null) => {
 		setOpen(false);
-		const res = await pluginCall<{ id: string | null }>("modes", "override", { session: sessionId ?? "", id });
+		// No session yet (new chat): hold the pick and apply it when the first message creates one.
+		if (!sessionId) {
+			useStore.setState({ draftMode: id });
+			toast(id ? t("session") : t("inherit"));
+			return;
+		}
+		const res = await pluginCall<{ id: string | null }>("modes", "override", { session: sessionId, id });
 		if (res === undefined) return;
 		toast(id ? t("session") : t("inherit"));
 		await refresh();
@@ -99,8 +106,10 @@ export function ModePicker() {
 		await refresh();
 	};
 
-	const currentTitle = effect?.title ?? t("host");
-	const own = effect?.source === "session";
+	const draftPick = !sessionId && draftMode ? modes.find((m) => m.id === draftMode) : undefined;
+	const currentId = draftPick ? draftPick.id : effect?.id;
+	const currentTitle = draftPick?.title ?? effect?.title ?? t("host");
+	const own = !!draftPick || effect?.source === "session";
 
 	return (
 		<div ref={ref} className="shrink-0 md:relative">
@@ -109,13 +118,12 @@ export function ModePicker() {
 				onClick={() => setOpen(!open)}
 				className={clsx(
 					"flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-ink-800",
-					effect?.id ? "text-ink-200" : "text-ink-400 hover:text-ink-200",
+					currentId ? "text-ember-400" : "text-ink-300 hover:text-ink-100",
 				)}
 				title={t("title")}
 			>
 				<Layers className="size-3.5 shrink-0" />
 				<span className="max-w-20 truncate whitespace-nowrap sm:max-w-40">{currentTitle}</span>
-				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open && (
 				<div className="absolute bottom-full left-3 right-3 z-40 mb-2 max-h-[70vh] overflow-y-auto md:left-0 md:right-auto md:w-96 animate-rise rounded-xl border border-ink-700 bg-pop sheen">
@@ -125,15 +133,15 @@ export function ModePicker() {
 					</div>
 
 					<div className="px-2 pb-1">
-						<Row on={!effect?.id} icon={<Radio className="size-4 shrink-0 text-ink-400" />} title={t("host")} desc={t("hostDesc")} onClick={() => void pick(null)} />
+						<Row on={!currentId} icon={<Radio className="size-4 shrink-0 text-ink-400" />} title={t("host")} desc={t("hostDesc")} onClick={() => void pick(null)} />
 						{modes.map((m) => (
 							<Row
 								key={m.id}
-								on={effect?.id === m.id}
-								icon={<Layers className={clsx("size-4 shrink-0", effect?.id === m.id ? "text-ember-300" : "text-ink-500")} />}
+								on={currentId === m.id}
+								icon={<Layers className={clsx("size-4 shrink-0", currentId === m.id ? "text-ember-300" : "text-ink-500")} />}
 								title={m.title}
 								desc={m.description || `${m.compose} · ${m.bodyLength}`}
-								tag={own && effect?.id === m.id ? t("session") : selected === m.id ? t("workspace") : undefined}
+								tag={own && currentId === m.id ? t("session") : selected === m.id ? t("workspace") : undefined}
 								onClick={() => void pick(m.id)}
 							/>
 						))}
@@ -188,7 +196,7 @@ function Row({ on, icon, title, desc, tag, onClick }: { on: boolean; icon: React
 					<span className="truncate">{title}</span>
 					{tag && <span className="shrink-0 rounded bg-ink-800 px-1 py-px text-xs text-ink-400">{tag}</span>}
 				</span>
-				<span className="mt-0.5 line-clamp-2 block text-xs text-ink-500">{desc}</span>
+				<span className="mt-0.5 line-clamp-1 block text-xs text-ink-500">{desc}</span>
 			</span>
 			{on && <Check className="mt-0.5 size-3.5 shrink-0 text-ember-300" />}
 		</button>

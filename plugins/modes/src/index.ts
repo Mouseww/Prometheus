@@ -222,11 +222,10 @@ function pick(state: ModesState, id: string): AgentMode {
 	return mode;
 }
 
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 
 /** Shipped file per seeded id, so `reset` can restore the bundled text. */
 const SEED_FILES: Record<string, string> = {
-	"builtin-default": "default.en.md",
 	"builtin-delegate": "delegate.en.md",
 	"builtin-operator": "operator.en.md",
 	"builtin-whitehat": "whitehat.en.md",

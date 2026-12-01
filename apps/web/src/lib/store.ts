@@ -240,6 +240,8 @@ interface State {
 	draftModel: ModelRef | null;
 	/** Permission mode picked on the new-chat page before a session exists. */
 	draftPermission: PermissionMode;
+	/** Agent mode picked on the new-chat page; applied as the chat's own override once the session exists. */
+	draftMode: string | null;
 	/** The new-chat switch for an isolated worktree; null follows the setting. */
 	draftWorktree: boolean | null;
 	/** Agent runtime picked on the new-chat page; fixed once the session exists. */
@@ -285,6 +287,7 @@ export const useStore = create<State>(() => ({
 	opening: null,
 	draftModel: null,
 	draftPermission: "default",
+	draftMode: null,
 	draftWorktree: null,
 	draftRuntime: "pi",
 	runtimes: [],
@@ -1300,10 +1303,12 @@ async function createIn(path: string, prev: State["session"], made?: SessionSnap
 	const draftWasPi = get().draftRuntime === "pi";
 	const thinking = draftWasPi ? prev?.thinkingLevel : undefined;
 	const permission = prev?.permissionMode ?? get().draftPermission;
+	const mode = get().draftMode;
 	await createSession(path, made);
 	const created = get().session;
 	if (!created || created.id === prev?.id) return;
-	set({ draftModel: null, draftPermission: defaultPermission() });
+	set({ draftModel: null, draftPermission: defaultPermission(), draftMode: null });
+	if (mode) await pluginCall("modes", "override", { session: created.id, id: mode });
 	if (permission !== created.permissionMode) await setPermissionMode(permission);
 	if (draftWasPi && model && (created.model?.provider !== model.provider || created.model.id !== model.id)) await setModel(model);
 	const ready = get().session;

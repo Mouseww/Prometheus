@@ -52,8 +52,8 @@ export interface ModesState {
 	defaultEnabled?: boolean;
 }
 
-/** 1-2: prompt-only. 3: prompts, decoupled from permissions. 4: per-mode tools. 5: purge-strength compose modes. 6: subagent boost. */
-const SEED_VERSION = 7;
+/** 1-2: prompt-only. 3: prompts, decoupled from permissions. 4: per-mode tools. 5: purge-strength compose modes. 6: subagent boost. 8: no "Default" mode; the host prompt is the default. */
+const SEED_VERSION = 8;
 
 export const emptyState = (): ModesState => ({ modes: [], selected: null, overrides: {}, seeded: 0 });
 
@@ -70,14 +70,6 @@ interface Seed {
 const READ_ONLY = ["read", "grep", "find", "ls", "knowledge_search", "memory_search", "todo_write"];
 
 const SEEDS: Seed[] = [
-	{
-		id: "builtin-default",
-		title: "Default",
-		description: "Standard assistant: every tool, normal caution",
-		file: "default.en.md",
-		compose: "replace",
-		tools: [],
-	},
 	{
 		id: "builtin-delegate",
 		title: "Subagent boost",

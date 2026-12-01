@@ -1,11 +1,11 @@
 import clsx from "clsx";
-import { Bot, ChevronDown, FolderOpen, GitBranch, LoaderCircle, User } from "lucide-react";
+import { Bot, FolderOpen, GitBranch, LoaderCircle, User } from "lucide-react";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { ModePicker } from "./ModePicker.tsx";
 import { chooseWorkspace, draftWorktreeOn, pluginActive, useStore } from "../lib/store.ts";
 import { BranchPicker } from "./BranchPicker.tsx";
-import { ModePicker } from "./ModePicker.tsx";
 import { RuntimeMenu, useSelectedRuntime } from "./RuntimeMenu.tsx";
 import { usePopover } from "./TitleBar.tsx";
 import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
@@ -127,7 +127,6 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 					</span>
 				)}
 				{runtime && !existing && <span className="min-w-0 shrink-[2] truncate text-ink-500 @max-[40rem]:hidden">· {runtime.name}</span>}
-				<ChevronDown className="size-3 shrink-0 opacity-60" />
 			</button>
 			{open &&
 				place &&
@@ -167,10 +166,13 @@ export function RunSettings({ newChat, personal }: { newChat: boolean; personal:
 					<Row label={t("engine")}>
 						<RuntimeMenu mode={newChat ? "draft" : "session"} />
 					</Row>
+					{/* The desktop composer row carries the mode itself; this is the phone's way to it. */}
 					{hasModes && (
-						<Row label={t("mode")}>
-							<ModePicker />
-						</Row>
+						<div className="md:hidden">
+							<Row label={t("mode")}>
+								<ModePicker />
+							</Row>
+						</div>
 					)}
 				</div>,
 				document.body,
