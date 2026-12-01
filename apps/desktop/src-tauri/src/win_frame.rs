@@ -148,7 +148,7 @@ pub fn page_frame<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> PageFr
         let side = (shadow / 2).clamp(border / 4, border);
         PageFrame {
             corner: 8,
-            border: to_css(border.min(10)).max(1),
+            border: 1,
             top: to_css(border),
             right: to_css(border + side),
             bottom: to_css(border + side),

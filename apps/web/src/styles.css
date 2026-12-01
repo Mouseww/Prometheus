@@ -593,10 +593,10 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 @keyframes flow-glow {
 	0%,
 	100% {
-		box-shadow: 0 0 0 2px rgba(255, 122, 47, 0.14), 0 0 14px rgba(255, 122, 47, 0.18);
+		box-shadow: 0 0 0 2px rgb(var(--glow) / 0.14), 0 0 14px rgb(var(--glow) / 0.18);
 	}
 	50% {
-		box-shadow: 0 0 0 4px rgba(255, 122, 47, 0.28), 0 0 26px rgba(255, 122, 47, 0.38);
+		box-shadow: 0 0 0 4px rgb(var(--glow) / 0.28), 0 0 26px rgb(var(--glow) / 0.38);
 	}
 }
 .flow-node-running {
@@ -649,7 +649,7 @@ html[data-frame="drawn"] #root > * {
 	   nothing is cut off by the window edge. */
 	box-shadow:
 		0 0 0 var(--frame-border, 1px) rgb(var(--hair) / 0.22),
-		0 0 6px rgb(0 0 0 / 0.35);
+		0 3px 12px rgb(0 0 0 / 0.22);
 }
 
 /* ───────── Motion batch: beam border, spotlight, ambient glow, bubble spring, palette row ───────── */
@@ -710,7 +710,7 @@ html[data-frame="drawn"] #root > * {
 }
 
 /* New-chat and personal home: two slow ember lights behind the content, drawn toward the input while it is focused. */
-.ambient { position: relative; isolation: isolate; }
+.ambient { position: relative; isolation: isolate; overflow-x: clip; }
 .ambient::before, .ambient::after {
 	content: "";
 	position: absolute;
@@ -764,3 +764,9 @@ html[data-frame="drawn"] #root > * {
 	transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .cmd-row.is-active::before { transform: scaleY(1); }
+
+/* macOS full screen hides the traffic lights: the room kept for them goes too (lib/native.ts sets data-fullscreen). */
+html[data-fullscreen] .mac-lights { display: none; }
+
+:root[data-motion="off"] .composer-beam { animation: none; background: var(--color-pop); border-color: rgb(var(--glow) / 0.45); }
+:root[data-motion="off"] .ambient::before, :root[data-motion="off"] .ambient::after { animation: none; }

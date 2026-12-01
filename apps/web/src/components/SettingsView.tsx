@@ -801,7 +801,7 @@ function AppearanceSettings() {
 							</div>
 						</Row>
 						<Row label={t("skin")}>
-							<div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
+							<div className="grid w-full max-w-2xl grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-7">
 								{SKINS.map((k) => (
 									<button
 										key={k.id}

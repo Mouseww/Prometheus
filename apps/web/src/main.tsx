@@ -6,6 +6,7 @@ import { TrayMenuApp } from "./components/TrayMenuApp.tsx";
 import { installBackHandler } from "./lib/back.ts";
 import { installGlobalGuards } from "./lib/links.ts";
 import { installSpotlight } from "./lib/spotlight.ts";
+import { watchFullscreen } from "./lib/native.ts";
 import "./lib/prefs.ts";
 import { installKeyboardInset, installSafeArea } from "./lib/viewport.ts";
 import "./styles.css";
@@ -26,4 +27,5 @@ if (isTrayMenu) {
 }
 
 installSpotlight();
+watchFullscreen();
 createRoot(document.getElementById("root") as HTMLElement).render(<StrictMode>{isTrayMenu ? <TrayMenuApp /> : isPanel ? <PanelApp /> : <App />}</StrictMode>);

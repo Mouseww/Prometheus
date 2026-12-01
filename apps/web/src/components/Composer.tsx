@@ -977,7 +977,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			<div
 				className={clsx(
 					"@container rounded-[22px] border bg-pop shadow-[0_2px_12px_rgb(0_0_0/0.08)] transition-[border-color,box-shadow]",
-					streaming ? "composer-beam" : "border-ink-700 focus-within:border-ink-500 focus-within:shadow-[0_0_0_4px_rgb(var(--hair)/0.06)]",
+					streaming && !dragging ? "composer-beam" : "border-ink-700 focus-within:border-ink-500 focus-within:shadow-[0_0_0_4px_rgb(var(--hair)/0.06)]",
 					dragging && "border-ember-400 ring-2 ring-ember-500/30",
 				)}
 			>

@@ -12,7 +12,7 @@ import { ShareDialog } from "./share/ShareDialog.tsx";
 import { setPrefs, usePrefs } from "../lib/prefs.ts";
 
 /** The brand mark glows while the agent works and pops once when a turn finishes. */
-function LiveBrandMark({ live, className = "size-5" }: { live: boolean; className?: string }) {
+function LiveBrandMark({ live, className = "size-5 max-md:size-6" }: { live: boolean; className?: string }) {
 	const [flare, setFlare] = useState(0);
 	useEffect(() => {
 		const on = () => setFlare((n) => n + 1);
@@ -411,10 +411,10 @@ export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void
 	const live = useStore((s) => Boolean(s.session?.isStreaming));
 	return (
 		<div className="titlebar glass box-content flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
-			{isMac() && <span className="w-[56px] shrink-0" data-tauri-drag-region />}
+			{isMac() && <span className="mac-lights w-[56px] shrink-0" data-tauri-drag-region />}
 			<span className="flex min-w-0 flex-1 items-center gap-2" data-tauri-drag-region>
-				<LiveBrandMark live={live} className="size-[18px] shrink-0" />
-				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight">Bambao</span>
+				<LiveBrandMark live={live} className="size-[18px] shrink-0 max-md:size-6" />
+				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight max-md:text-lg">Bambao</span>
 			</span>
 			<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("toggleSidebar")} title={t("toggleSidebar")}>
 				<PanelLeft className="size-4" />
@@ -458,7 +458,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 						</span>
 					</>
 				)}
-				{!onGroups && session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(255_90_31/0.15)]" title={t("running")} data-tauri-drag-region />}
+				{!onGroups && session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(var(--glow)/0.15)]" title={t("running")} data-tauri-drag-region />}
 				<span className="max-w-[min(26rem,40vw)] truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
 					{name}
 				</span>
@@ -476,7 +476,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 	return (
 		<header className="titlebar glass relative z-30 flex min-h-11 shrink-0 items-center gap-2 pl-2" data-tauri-drag-region>
 			{/* macOS draws its own traffic lights over this bar (titleBarStyle Overlay); leave them room. */}
-			{mac && !sidebarShown && <span className="w-[68px] shrink-0" data-tauri-drag-region />}
+			{mac && !sidebarShown && <span className="mac-lights w-[68px] shrink-0" data-tauri-drag-region />}
 			{onToggleSidebar && !sidebarShown && (
 				<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100 max-md:p-2.5" aria-label={t("toggleSidebar")}>
 					<PanelLeft className="size-4" />
@@ -484,7 +484,7 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 			)}
 			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
 				{bare && <LiveBrandMark live={Boolean(session?.isStreaming)} />}
-				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden">Bambao</span>}
+				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden max-md:text-lg">Bambao</span>}
 			</span>
 			<div className="flex min-w-0 flex-1 items-center gap-2 self-stretch px-1" data-tauri-drag-region>
 				{heading}

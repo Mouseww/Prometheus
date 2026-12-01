@@ -108,3 +108,29 @@ function drawFrame(frame: FrameMetrics): void {
 		void win.onScaleChanged(refresh).catch(() => undefined);
 	});
 }
+
+/**
+ * macOS hides the traffic lights in full screen, so the room the title bars keep for them is empty space there.
+ * `data-fullscreen` on <html> lets the CSS drop that room (`.mac-lights`, styles.css) while the window is full screen.
+ */
+export function watchFullscreen(): void {
+	if (!("__TAURI_INTERNALS__" in window) || window.PrometheusHost) return;
+	void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
+		const win = getCurrentWindow();
+		let timer = 0;
+		const read = () =>
+			void win
+				.isFullscreen()
+				.then((on) => {
+					if (on) document.documentElement.dataset.fullscreen = "";
+					else delete document.documentElement.dataset.fullscreen;
+				})
+				.catch(() => undefined);
+		const soon = () => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(read, 60);
+		};
+		read();
+		void win.onResized(soon).catch(() => undefined);
+	});
+}
