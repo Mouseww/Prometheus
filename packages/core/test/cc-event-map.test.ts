@@ -78,3 +78,24 @@ describe("CcMapper: tool results that come back while the reply is still streami
 		expect(shape(clientList(events))).toEqual(shape(mapper.messages));
 	});
 });
+
+describe("CcMapper: context size of a resumed transcript", () => {
+	const reply = (totalTokens: number) => ({ role: "assistant", content: [], usage: { totalTokens }, stopReason: "stop", timestamp: 1 }) as unknown as ChatMessage;
+	const make = () => new CcMapper({ provider: "p", emit: () => undefined, now: () => 1 });
+
+	it("takes the last reply's usage, so a chat opened from history shows its size before anything is sent", () => {
+		const mapper = make();
+		expect(mapper.lastContext).toBe(0);
+		mapper.setMessages([reply(1200), reply(3400)]);
+		expect(mapper.lastContext).toBe(3400);
+	});
+
+	it("keeps the known size when the history carries no usage, and clears it for an empty history", () => {
+		const mapper = make();
+		mapper.setMessages([reply(500)]);
+		mapper.setMessages([{ role: "user", content: "hi", timestamp: 1 } as ChatMessage]);
+		expect(mapper.lastContext).toBe(500);
+		mapper.setMessages([]);
+		expect(mapper.lastContext).toBe(0);
+	});
+});

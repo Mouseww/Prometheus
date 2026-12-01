@@ -11,6 +11,7 @@ import {
 	AppError,
 	withAttachmentNote,
 	type ChatMessage,
+	type SessionStats,
 	encodeError,
 	type ModelPricing,
 	type CommandInfo,
@@ -65,6 +66,7 @@ import { OPENCODE_CAPABILITIES } from "./agent/opencode/opencode-session.ts";
 import { CC_CAPABILITIES } from "./agent/claude-code/cc-session.ts";
 import type { PiRuntime } from "./agent/pi/pi-runtime.ts";
 import { PI_CAPABILITIES } from "./agent/pi/capabilities.ts";
+import { estimateTranscript } from "./agent/pi/tokens.ts";
 import { collectUsage } from "./usage.ts";
 import { cleanSyncSettings, emptyReport, pickSyncSettings, SyncLedger } from "./sync.ts";
 import { installOptionalPackage, isOptionalPackage, OPTIONAL_PACKAGES, type OptionalPackageId, optionalPackageStatus, uninstallOptionalPackage } from "./optional-packages.ts";
@@ -130,6 +132,8 @@ export interface PrometheusHostOptions {
 /** How many trailing messages of a conversation are carried over for display when it continues in another runtime. */
 const SEED_MESSAGES = 200;
 const MAX_WARMED = 3;
+/** The window assumed for a chat whose runtime has not reported one yet. */
+const DEFAULT_CONTEXT_WINDOW = 200_000;
 
 /**
  * Index where the last `turns` turns of `messages[0..end)` begin. A turn starts at a user message, so a reply and its
@@ -724,6 +728,20 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}
 		const path = await this.resolvePath(sessionId);
 		return this.attach((init) => this.needPi.resume({ runtime: "pi", id: sessionId, nativeId: sessionId, path }, init));
+	}
+
+	/**
+	 * Context usage of an open chat. Some runtimes (Codex, ACP, OpenCode) only learn it from a turn that runs, so a chat
+	 * opened from history would read zero: fall back to an estimate from its transcript, marked as one.
+	 */
+	private sessionStats(sessionId: string): SessionStats {
+		const session = this.require(sessionId).session;
+		const usage = session.usage();
+		if (usage.contextTokens > 0) return usage;
+		const tokens = estimateTranscript(session.messages());
+		if (tokens <= 0) return usage;
+		const window = usage.contextWindow > 0 ? usage.contextWindow : DEFAULT_CONTEXT_WINDOW;
+		return { ...usage, contextTokens: tokens, contextEstimated: true, contextWindow: window, contextPercent: Math.min(100, (tokens / window) * 100) };
 	}
 
 	private require(sessionId: string): LiveSession {
@@ -1503,7 +1521,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (typeof goalTurns === "number") await this.runtime.config.setGoalTurns(Math.min(GOAL_MAX_TURNS, goalTurns));
 			return this.hostSettings();
 		},
-		"session.stats": ({ sessionId }) => this.require(sessionId).session.usage(),
+		"session.stats": ({ sessionId }) => this.sessionStats(sessionId),
 
 		"usage.stats": ({ days }) => (this.pi ? this.pi.collectUsage(days ?? 0) : collectUsage([], 0)),
 

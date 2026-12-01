@@ -18,6 +18,7 @@ import { AcpConnection, AcpError, resolveAcpCommand } from "./acp-connection.ts"
 import { acpGatewayAdapter } from "./acp-gateway.ts";
 import { AcpMapper, CONTEXT_TAG, canonicalAcpTool } from "./acp-mapper.ts";
 import { mcpBridgeScript } from "./mcp-bridge.ts";
+import { windowMemory } from "../context-windows.ts";
 
 export const ACP_CAPABILITIES: RuntimeCapabilities = {
 	steering: false,
@@ -671,7 +672,9 @@ export class AcpSession implements RuntimeSession {
 	}
 	usage(): SessionStats {
 		const used = this.mapper.contextTokens;
-		const window = this.mapper.contextWindow;
+		const memory = windowMemory(this.services.dataDir);
+		memory.set(this.model.provider, this.model.id, this.mapper.contextWindow);
+		const window = this.mapper.contextWindow || memory.get(this.model.provider, this.model.id) || 0;
 		const t = this.mapper.total;
 		return {
 			contextTokens: used,

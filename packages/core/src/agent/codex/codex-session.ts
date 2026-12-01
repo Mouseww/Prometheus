@@ -16,6 +16,7 @@ import type { RelayGrant } from "../relay/gateway-relay.ts";
 import type { GatewayChoice, PromptDelivery, RuntimeCapabilities, RuntimeServices, RuntimeSession, RuntimeSnapshot, SessionHooks, SessionInit, SessionRef, UserInput } from "../types.ts";
 import { AppServer } from "./app-server.ts";
 import { CodexMapper, replayThread } from "./codex-mapper.ts";
+import { windowMemory } from "../context-windows.ts";
 
 export const CODEX_CAPABILITIES: RuntimeCapabilities = {
 	steering: true,
@@ -489,11 +490,15 @@ export class CodexSession implements RuntimeSession {
 	}
 	usage(): SessionStats {
 		const t = this.mapper.total;
+		const memory = windowMemory(this.services.dataDir);
+		memory.set(this.model.provider, this.model.id, this.mapper.contextWindow);
+		// Codex reports its window with the first turn: until then, the size this model had last time.
+		const window = this.mapper.contextWindow || memory.get(this.model.provider, this.model.id) || 0;
 		return {
 			contextTokens: this.mapper.contextTokens,
 			contextEstimated: this.mapper.contextTokens === 0,
-			contextWindow: this.mapper.contextWindow,
-			contextPercent: this.mapper.contextWindow > 0 && this.mapper.contextTokens > 0 ? Math.min(100, (this.mapper.contextTokens / this.mapper.contextWindow) * 100) : null,
+			contextWindow: window,
+			contextPercent: window > 0 && this.mapper.contextTokens > 0 ? Math.min(100, (this.mapper.contextTokens / window) * 100) : null,
 			breakdown: { system: 0, tools: 0, user: 0, assistant: 0, toolResults: 0, other: 0 },
 			totalCost: 0,
 			inputTokens: t.input,

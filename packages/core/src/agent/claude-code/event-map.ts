@@ -68,6 +68,11 @@ export class CcMapper {
 	setMessages(messages: ChatMessage[]): void {
 		this.messages.length = 0;
 		this.messages.push(...messages);
+		// A resumed transcript already carries the usage of its replies: take the last one as the context size,
+		// so a chat opened from history shows its usage before anything is sent.
+		const last = [...messages].reverse().find((m) => m.role === "assistant" && (m as AssistantMessage).usage?.totalTokens > 0) as AssistantMessage | undefined;
+		if (last) this.lastContext = last.usage.totalTokens;
+		else if (messages.length === 0) this.lastContext = 0;
 	}
 
 	/** The user's prompt: shown immediately, before the SDK echoes anything. */

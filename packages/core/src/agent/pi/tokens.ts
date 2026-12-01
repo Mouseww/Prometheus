@@ -33,6 +33,11 @@ export function estimateTokens(m: AgentSession["messages"][number]): number {
 	return n;
 }
 
+/** Rough size of a normalized transcript, for runtimes that only report usage after a turn has run. */
+export function estimateTranscript(messages: readonly unknown[]): number {
+	return messages.reduce<number>((n, m) => n + estimateTokens(m as AgentSession["messages"][number]), 0);
+}
+
 /** Whether any reply in the current context carries provider-reported usage (some gateways report none). */
 export function hasReportedUsage(s: AgentSession): boolean {
 	return s.messages.some((m) => {

@@ -16,6 +16,7 @@ import { CcMapper } from "./event-map.ts";
 import { bodyText, chainOf, locatePrompt, type Located } from "./rewind.ts";
 import { userMcpServers } from "../user-mcp.ts";
 import { gatewayWindowEnv } from "./cc-window.ts";
+import { windowMemory } from "../context-windows.ts";
 import { canonicalTool, PROMETHEUS_MCP_SERVER } from "./tool-map.ts";
 
 export const CC_CAPABILITIES: RuntimeCapabilities = {
@@ -331,6 +332,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 			const u = await Promise.race([this.q?.getContextUsage({ detail: "summary" }), new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), CONTEXT_REPLY_MS).unref?.())]);
 			if (u && u.maxTokens > 0) {
 				this.contextUsage = { tokens: u.totalTokens, max: u.maxTokens };
+				windowMemory(this.services.dataDir).set(this.model.provider, this.model.id, u.maxTokens);
 				this.contextDetail = contextDetailOf(u);
 			}
 		} catch {
@@ -662,7 +664,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 		const reported = this.contextUsage;
 		const choice = this.gatewayChoice;
 		const configured = choice?.mode === "prometheus" ? this.services.gateway(choice.gatewayId)?.models.find((m) => m.id === this.model.id)?.contextWindow : undefined;
-		const contextWindow = reported?.max ?? configured ?? 200_000;
+		// Before a turn has run Claude Code has not said: use what this model reported last time, then the default.
+		const contextWindow = reported?.max ?? configured ?? windowMemory(this.services.dataDir).get(this.model.provider, this.model.id) ?? 200_000;
 		const contextTokens = reported?.tokens ?? this.mapper.lastContext;
 		return {
 			contextTokens,
