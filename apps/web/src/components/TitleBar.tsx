@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, List, Globe, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
+import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, List, Globe, MessageCircleQuestion, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BranchPicker } from "./BranchPicker.tsx";
 import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
@@ -34,6 +34,7 @@ const M = defineMessages({
 		changesN: "审查本对话修改的 {n} 个文件",
 		changesNone: "本对话还没有未提交的文件变更",
 		terminal: "终端",
+		ask: "问一下：基于这段对话回答，不进对话 (Ctrl+J)",
 		browser: "内置浏览器",
 		folder: "文件夹",
 		foldClose: "收起侧边栏",
@@ -64,6 +65,7 @@ const M = defineMessages({
 		changesN: "Review the {n} files changed in this chat",
 		changesNone: "No uncommitted file changes in this chat yet",
 		terminal: "Terminal",
+		ask: "Ask about this conversation without adding to it (Ctrl+J)",
 		browser: "Built-in browser",
 		folder: "Folder",
 		foldClose: "Collapse side panel",
@@ -189,6 +191,25 @@ function BrowserToggle() {
 			aria-label={t("browser")}
 		>
 			<Globe className="size-4" />
+		</button>
+	);
+}
+
+/** 问一下: the side thread of the conversation (also Ctrl/Cmd+J and /btw). */
+function AskToggle() {
+	const t = useT(M);
+	const open = useStore((s) => !s.workbench.collapsed && s.workbench.tabs.some((x) => x.id === s.workbench.active && x.kind === "ask"));
+	const cwd = useStore((s) => s.session?.cwd ?? "");
+	return (
+		<button
+			type="button"
+			onClick={() => toggleWorkbenchKind("ask", cwd)}
+			aria-pressed={open}
+			className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100")}
+			title={t("ask")}
+			aria-label={t("ask")}
+		>
+			<MessageCircleQuestion className="size-4" />
 		</button>
 	);
 }
@@ -371,6 +392,7 @@ function SessionTools() {
 			<ViewSwitch />
 			{/* The tools as one capsule, so they read as a toolbar rather than loose icons. */}
 			<div className="flex h-8 items-center gap-0.5 rounded-[10px] bg-ink-850 p-0.5">
+				<AskToggle />
 				<SessionPanelToggle />
 				<ChangesToggle />
 				<TerminalToggle />

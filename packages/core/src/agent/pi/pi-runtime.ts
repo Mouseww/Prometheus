@@ -106,6 +106,10 @@ export class PiRuntime implements AgentRuntime {
 		return this.modelRuntime.completeSimple(...args);
 	}
 
+	streamSimple(...args: Parameters<ModelRuntime["streamSimple"]>): ReturnType<ModelRuntime["streamSimple"]> {
+		return this.modelRuntime.streamSimple(...args);
+	}
+
 	/** Ids of the Bambao gateways currently registered as PI providers. */
 	get registeredGateways(): ReadonlySet<string> {
 		return this.registered;

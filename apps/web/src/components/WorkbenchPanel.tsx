@@ -1,6 +1,6 @@
 import { DownloadButton } from "./FileDownloadButton.tsx";
 import clsx from "clsx";
-import { Check, Copy, ExternalLink, Eye, FileText, FolderTree, Globe, LoaderCircle, PanelRightClose, RefreshCw, SquareTerminal, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Eye, FileText, FolderTree, Globe, LoaderCircle, MessageCircleQuestion, PanelRightClose, RefreshCw, SquareTerminal, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { htmlViewUrl, previewInBrowser } from "../lib/download.ts";
 import { copyToClipboard } from "../lib/clipboard.ts";
@@ -14,6 +14,7 @@ import { activateWorkbenchTab, closeWorkbenchTab, pluginCall, toast, toggleWorkb
 import { Markdown } from "./Markdown.tsx";
 import { FolderView } from "./FolderView.tsx";
 import { TerminalView } from "./TerminalView.tsx";
+import { AskPanel } from "./AskPanel.tsx";
 import { useRailX } from "../lib/railX.ts";
 
 const DocumentPreview = lazy(() => import("./DocumentPreview.tsx"));
@@ -27,6 +28,7 @@ const M = defineMessages({
 		terminal: "终端",
 		folder: "文件夹",
 		browser: "浏览器",
+		ask: "问一下",
 		refresh: "刷新",
 		copy: "复制内容",
 		loading: "加载中…",
@@ -44,6 +46,7 @@ const M = defineMessages({
 		terminal: "Terminal",
 		folder: "Folder",
 		browser: "Browser",
+		ask: "Ask",
 		refresh: "Refresh",
 		copy: "Copy content",
 		loading: "Loading…",
@@ -61,7 +64,7 @@ export function WorkbenchPanel() {
 	const rail = useRef<HTMLDivElement>(null);
 	useRailX(rail);
 	const t = useT(M);
-	const tabs = useStore((s) => s.workbench.tabs);
+	const allTabs = useStore((s) => s.workbench.tabs);
 	const active = useStore((s) => s.workbench.active);
 	const enabled = useStore((s) => s.plugins.some((p) => p.name === "workbench" && p.status === "loaded"));
 	// Settings and other pages open over the chat area; the panel steps aside (kept mounted) so they get the full width.
@@ -71,18 +74,22 @@ export function WorkbenchPanel() {
 	const isMobile = useIsMobile();
 	const fileWidth = usePanelWidth("workbench", { min: 320, max: 1100, edge: "left" });
 	const browserWidth = usePanelWidth("workbench.browser", { min: 360, max: 1400, edge: "left" });
-	if (!enabled || !tabs.length) return null;
+	const askWidth = usePanelWidth("workbench.ask", { min: 320, max: 900, edge: "left" });
+	// 问一下 is part of the chat, not of the workbench plugin: it stays available when the plugin is off.
+	const tabs = enabled ? allTabs : allTabs.filter((x) => x.kind === "ask");
+	if (!tabs.length) return null;
 	const tab = tabs.find((x) => x.id === active) ?? tabs[0];
 	if (!tab) return null;
 	const browser = tab.kind === "browser";
-	const pw = browser ? browserWidth : fileWidth;
+	const ask = tab.kind === "ask";
+	const pw = browser ? browserWidth : ask ? askWidth : fileWidth;
 	const resizable = !isMobile && !(browser && wide);
 	return (
 		<aside
 			className={clsx(
 				pageOpen || collapsed ? "hidden" : "flex",
 				"relative shrink-0 flex-col border-l hairline bg-pop max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30 max-md:w-full max-md:bg-pop max-md:shadow-2xl",
-				browser && wide ? "w-[min(80rem,calc(100%-24rem))]" : browser ? "w-[32rem] lg:w-[44rem] 2xl:w-[56rem]" : "w-[28rem] max-md:w-[min(30rem,100%)] lg:w-[38rem]",
+				browser && wide ? "w-[min(80rem,calc(100%-24rem))]" : browser ? "w-[32rem] lg:w-[44rem] 2xl:w-[56rem]" : ask ? "w-[24rem] max-md:w-full" : "w-[28rem] max-md:w-[min(30rem,100%)] lg:w-[38rem]",
 			)}
 			style={resizable && pw.width !== null ? { width: pw.width } : undefined}
 			aria-label={t("title")}
@@ -98,6 +105,8 @@ export function WorkbenchPanel() {
 								<FolderTree className="size-3.5 shrink-0" />
 							) : x.kind === "browser" ? (
 								<Globe className="size-3.5 shrink-0" />
+							) : x.kind === "ask" ? (
+								<MessageCircleQuestion className="size-3.5 shrink-0" />
 							) : (
 								<FileText className="size-3.5 shrink-0" />
 							)}
@@ -117,6 +126,8 @@ export function WorkbenchPanel() {
 					<TerminalView key={tab.id} tab={tab} />
 				) : tab.kind === "folder" ? (
 					<FolderView key={tab.id} cwd={tab.cwd} />
+				) : tab.kind === "ask" ? (
+					<AskPanel />
 				) : tab.kind === "browser" ? (
 					<Suspense fallback={<LoaderCircle className="m-4 size-5 animate-spin text-ink-500" />}>
 						<BrowserView />

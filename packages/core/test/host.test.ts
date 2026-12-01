@@ -1,6 +1,6 @@
 // Characterization tests for PrometheusHost's RPC surface. They pin CURRENT behavior ahead of the
 // AgentRuntime refactor (docs/agent-runtime.md §3); no model or network is involved.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -294,6 +294,25 @@ describe("PrometheusHost RPC (characterization)", () => {
 		expect((await host.call("settings.set", { compactPercent: 5 })).compactPercent).toBe(80);
 		expect((await host.call("settings.set", { compactPercent: 100 })).compactPercent).toBe(80);
 		expect((await host.call("settings.set", { compactPercent: 95 })).compactPercent).toBe(95);
+	});
+
+	it("/btw goes to the side thread, never into the conversation; deleting the chat deletes the thread", async () => {
+		const seeded = seedSession("ask about me");
+		await host.call("session.open", { sessionId: seeded.id });
+		const before = readFileSync(seeded.file, "utf8");
+		const commands = await host.call("commands.list", { sessionId: seeded.id });
+		expect(commands.some((c) => c.name === "btw" && c.source === "builtin")).toBe(true);
+		// No gateway here: the question is refused with a clear reason instead of being sent to the chat.
+		await expect(host.call("chat.prompt", { sessionId: seeded.id, text: "/btw why?" })).rejects.toMatchObject({ code: "askNoModel" });
+		const state = await host.call("ask.get", { sessionId: seeded.id });
+		expect(state).toMatchObject({ turns: [] });
+		expect(state.effectiveModel).toBeUndefined();
+		expect(readFileSync(seeded.file, "utf8")).toBe(before);
+		await host.call("ask.clear", { sessionId: seeded.id });
+		const askFile = join(root, "data", "sessions", "ask", `${seeded.id}.json`);
+		expect(existsSync(askFile)).toBe(true);
+		await host.call("session.delete", { sessionId: seeded.id });
+		expect(existsSync(askFile)).toBe(false);
 	});
 
 	it("session.delete removes a saved session and its file", async () => {

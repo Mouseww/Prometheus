@@ -17,6 +17,8 @@ import {
 	type DirListing,
 	type HostSettings,
 	parseGoalCommand,
+	parseAskCommand,
+	ASK_COMMAND,
 	type ImageContent,
 	type MessageRef,
 	type ModelRef,
@@ -74,6 +76,8 @@ import { firstUserText } from "./first-text.ts";
 import type { AgentRuntime, ResumeInit, RuntimeServices, RuntimeSession, SessionHooks, SessionRef } from "./agent/types.ts";
 import { toModelRef } from "./events.ts";
 import { GoalTracker, type GoalView } from "./goal.ts";
+import { AskService, type AskModel } from "./ask/service.ts";
+import { AskStore } from "./ask/store.ts";
 import { listExternalApps, openInExternalApp, openUrlNative, pickFolderNative } from "./native-dialog.ts";
 import { checkImages, imageOnlyTitle, titleWithoutNote } from "./images.ts";
 import { cleanTitle, TITLE_TIMEOUT_MS, titleRequest } from "./session-title.ts";
@@ -174,6 +178,7 @@ export function turnStart(messages: readonly { role: string }[], end: number, tu
 	return 0;
 }
 /** Offered in every chat's slash menu, whatever the agent. */
+const ASK_SLASH_COMMAND: CommandInfo = { name: ASK_COMMAND.slice(1), description: "问一下: ask about this conversation in the side panel; nothing is added to the chat", source: "builtin" };
 const GOAL_COMMAND: CommandInfo = { name: "goal", description: "Set an objective; the agent keeps working on its own until it is done (/goal pause | resume | clear)", source: "builtin" };
 
 const BUILTIN_IDS: readonly string[] = BUILTIN_AGENTS.map((a) => a.id);
@@ -222,6 +227,13 @@ export class PrometheusHost {
 		emit: (id, goal) => this.listener.event(id, { type: "goal_update", goal }),
 		defaultTurns: () => this.runtime.config.get().goalTurns || GOAL_DEFAULT_TURNS,
 		file: () => join(this.runtime.dataDir, "goals.json"),
+	});
+	/** 问一下 (/btw): read-only questions about a conversation, answered beside it and saved apart from it. */
+	private readonly ask = new AskService({
+		store: new AskStore(() => join(this.runtime.dataDir, "sessions", "ask")),
+		messages: (id) => this.require(id).session.messages(),
+		model: (id, preferred) => this.askModel(id, preferred),
+		emit: (id, event) => this.listener.event(id, event),
 	});
 
 	/** One running-slot pool for every chat: ten chats must not mean ten parallel batches. */
@@ -508,15 +520,33 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 	/** The chat's own model when it can be called directly, else the first model of a configured gateway. */
 	private titleModel(live: LiveSession) {
+		return this.directModel(live)?.model;
+	}
+
+	/** A model the host can call itself: `preferred` first, then the chat's own, then the first model of each gateway. */
+	private directModel(live: LiveSession | undefined, preferred?: ModelRef) {
 		const pi = this.pi;
 		if (!pi) return undefined;
-		const own = live.session.snapshotState().model;
-		const candidates = [...(own ? [own] : []), ...this.runtime.config.gateways().flatMap((g) => (g.models[0] ? [{ provider: g.id, id: g.models[0].id }] : []))];
+		const own = live?.session.snapshotState().model;
+		const gateways = this.runtime.config.gateways().flatMap((g) => (g.models[0] ? [{ provider: g.id, id: g.models[0].id }] : []));
+		const candidates = [...(preferred ? [preferred] : []), ...(own ? [own] : []), ...gateways];
 		for (const c of candidates) {
 			const model = pi.getModel(c.provider, c.id);
-			if (model) return model;
+			if (model) return { ref: { provider: c.provider, id: c.id }, model };
 		}
 		return undefined;
+	}
+
+	/** 问一下: a model call with no tools, for the side thread. */
+	private askModel(sessionId: string, preferred?: ModelRef): AskModel | undefined {
+		const found = this.directModel(this.live.get(sessionId), preferred);
+		const pi = this.pi;
+		if (!found || !pi) return undefined;
+		return {
+			ref: found.ref,
+			contextWindow: found.model.contextWindow,
+			stream: (context, signal) => pi.streamSimple(found.model, { systemPrompt: context.systemPrompt, messages: context.messages }, { signal }),
+		};
 	}
 
 	/** Runs beside the first turn; on any failure the chat keeps the cut-off first message as its title. */
@@ -821,6 +851,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		await this.worktrees.release(sessionId).catch(() => {});
 		void removeSessionUploads(sessionId).catch(() => {});
 		this.goals.erase(sessionId);
+		this.ask.erase(sessionId);
 		this.permissions.delete(sessionId);
 		const entry = this.index.get(sessionId);
 		if (entry && entry.runtime !== "pi") {
@@ -1478,6 +1509,13 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 		"chat.prompt": async ({ sessionId, text: typed, images, files, delivery }, caller) => {
 			if (!typed.trim() && !images?.length && !files?.length) throw new AppError("messageEmpty");
+			// /btw goes to the side thread from any client and never reaches the conversation. Guests cannot use it (ask.* is not shared).
+			const question = !isShareIdentity(caller?.identity) && !images?.length && !files?.length ? parseAskCommand(typed) : undefined;
+			if (question !== undefined) {
+				this.require(sessionId);
+				this.ask.send(sessionId, question);
+				return { disposition: "handled" as const };
+			}
 			// Like a granted team member, a share guest's words are marked so the owner and the agent know who spoke.
 			const text = isShareIdentity(caller?.identity) ? `[来自 ${caller.identity.name ?? "共享访客"}] ${typed}` : typed;
 			checkImages(images);
@@ -1508,6 +1546,15 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (action === "resume") return this.goals.resume(sessionId);
 			return this.goals.clear(sessionId);
 		},
+		"ask.get": async ({ sessionId }) => this.ask.state(sessionId),
+		"ask.send": async ({ sessionId, question }) => this.ask.send(sessionId, question),
+		"ask.abort": async ({ sessionId }) => {
+			this.ask.abort(sessionId);
+			return null;
+		},
+		"ask.model": async ({ sessionId, model }) => this.ask.setModel(sessionId, model),
+		"ask.clear": async ({ sessionId }) => this.ask.clear(sessionId),
+		"ask.restore": async ({ sessionId, undoToken }) => this.ask.restore(sessionId, undoToken),
 		"chat.abort": async ({ sessionId }) => {
 			await this.require(sessionId).session.abort();
 			return null;
@@ -1664,7 +1711,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			return null;
 		},
 
-		"commands.list": async ({ sessionId }) => [GOAL_COMMAND, ...(await this.require(sessionId).session.commands())],
+		"commands.list": async ({ sessionId }) => [GOAL_COMMAND, ASK_SLASH_COMMAND, ...(await this.require(sessionId).session.commands())],
 		"tools.list": ({ sessionId }) => this.require(sessionId).session.tools(),
 
 		"ui.respond": ({ sessionId, requestId, response }) => {

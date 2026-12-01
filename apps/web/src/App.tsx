@@ -33,7 +33,7 @@ import type { BackendTarget } from "./lib/client.ts";
 import { PrometheusClient } from "./lib/client.ts";
 import { BACK_LAYER, useBackLayer } from "./lib/back.ts";
 import { clearSession, discoverBackend, establishCookie, isDesktopShell, parseSetupNeeded, type SetupComponent, saveMode, saveSession, startLocal } from "./lib/backend.ts";
-import { bindClient, openSession, pluginActive, setSpace, setView, useStore } from "./lib/store.ts";
+import { bindClient, openSession, pluginActive, setSpace, setView, toggleWorkbenchKind, useStore } from "./lib/store.ts";
 import { CONNECT_EVENT } from "./lib/platforms.ts";
 import { usePrefs } from "./lib/prefs.ts";
 import { useAutoSync } from "./components/PlatformSync.tsx";
@@ -309,6 +309,19 @@ export function App() {
 		)
 			setView("chat");
 	}, [view, plugins]);
+
+	// Ctrl/Cmd+J opens or folds 问一下 beside the open conversation.
+	useEffect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "j") return;
+			const s = useStore.getState();
+			if (!s.session || s.view !== "chat") return;
+			e.preventDefault();
+			toggleWorkbenchKind("ask", s.session.cwd);
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, []);
 
 	// Ctrl/Cmd+1 personal space, Ctrl/Cmd+2 work space.
 	useEffect(() => {

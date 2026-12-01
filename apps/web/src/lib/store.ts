@@ -46,6 +46,7 @@ import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
 import { noteToolResult } from "./runtimes.ts";
 import { noteUse } from "./star.ts";
+import { handleAskEvent } from "./ask.ts";
 import { effectiveSpace, isHiddenPath, samePath, type Space, sessionSpace, setHiddenRoots, setPersonalRoots, spaceOf } from "./spaces.ts";
 
 const M = defineMessages({
@@ -152,7 +153,9 @@ export type WorkbenchTab =
 	| { id: string; kind: "terminal"; cwd: string }
 	| { id: string; kind: "folder"; cwd: string }
 	| { id: string; kind: "file"; path: string; cwd: string; line?: number }
-	| { id: string; kind: "browser" };
+	| { id: string; kind: "browser" }
+	/** 问一下: questions about this conversation, answered beside it (lib/ask.ts). */
+	| { id: string; kind: "ask" };
 export interface WorkbenchUi {
 	tabs: WorkbenchTab[];
 	active: string | null;
@@ -502,6 +505,8 @@ export function handleFrame(frame: ServerFrame): void {
 	switch (frame.type) {
 		case "event": {
 			const t = frame.event.type;
+			// 问一下 is not part of the conversation: its events go to the side panel only.
+			if (frame.event.type === "ask_update" || frame.event.type === "ask_delta") return handleAskEvent(frame.sessionId, frame.event);
 			if (t === "agent_start" || t === "agent_settled") {
 				const running = t === "agent_start";
 				set((s) => ({ sessions: s.sessions.map((x) => (x.id === frame.sessionId && x.running !== running ? { ...x, running } : x)) }));
@@ -1481,6 +1486,11 @@ export function openBrowserTab(): void {
 	set((s) => ({ workbench: { ...s.workbench, tabs: s.workbench.tabs.some((t) => t.kind === "browser") ? s.workbench.tabs : [...s.workbench.tabs, { id: "browser", kind: "browser" }], active: "browser", collapsed: false } }));
 }
 
+/** Open the 问一下 panel beside the conversation, or focus it. */
+export function openAskTab(): void {
+	set((s) => ({ workbench: { ...s.workbench, tabs: s.workbench.tabs.some((t) => t.kind === "ask") ? s.workbench.tabs : [...s.workbench.tabs, { id: "ask", kind: "ask" }], active: "ask", collapsed: false } }));
+}
+
 export function setWorkbenchWide(wide: boolean): void {
 	set((s) => ({ workbench: { ...s.workbench, wide } }));
 }
@@ -1512,12 +1522,13 @@ export function toggleWorkbenchPanel(): void {
  * The title-bar buttons of the terminal, folder and browser: open the tab if it is not there, show it if the panel is folded
  * or another tab is in front, and fold the panel if it is already in front. (Closing is the x on the tab.)
  */
-export function toggleWorkbenchKind(kind: "terminal" | "folder" | "browser", cwd: string): void {
+export function toggleWorkbenchKind(kind: "terminal" | "folder" | "browser" | "ask", cwd: string): void {
 	const wb = get().workbench;
 	const tab = wb.tabs.find((t) => t.kind === kind);
 	if (!tab) {
 		if (kind === "terminal") openTerminalTab(cwd);
 		else if (kind === "folder") openFolderTab(cwd);
+		else if (kind === "ask") openAskTab();
 		else openBrowserTab();
 		return;
 	}

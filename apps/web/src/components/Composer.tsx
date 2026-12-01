@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { sessionSpace } from "../lib/spaces.ts";
 import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Pencil, Plus, Search, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { CommandInfo, ImageContent, ThinkingLevel } from "@prometheus/protocol";
+import { type CommandInfo, type ImageContent, parseAskCommand, type ThinkingLevel } from "@prometheus/protocol";
 import { isTouchPrimary } from "../lib/backend.ts";
 import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -12,7 +12,8 @@ import { fileToImage, ImageError, imageSrc, MAX_IMAGES } from "../lib/images.ts"
 import { inputAt, rememberInput } from "../lib/inputHistory.ts";
 import { loadDraft, NEW_CHAT_DRAFT, newChatDraft, saveDraft, switchDraft } from "../lib/drafts.ts";
 import { aliasKey, type SendMode, setPrefs, usePrefs } from "../lib/prefs.ts";
-import { abortRun, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
+import { abortRun, openAskTab, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
+import { sendAsk } from "../lib/ask.ts";
 import { BACK_LAYER, useBackLayer } from "../lib/back.ts";
 import { useIsMobile, useVisualViewport } from "../lib/viewport.ts";
 import { ComposerSheet, isSheetSendChord } from "./ComposerSheet.tsx";
@@ -723,6 +724,15 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const submit = async (): Promise<boolean> => {
 		const value = text.trim();
 		if ((!value && !images.length && !docs.length) || reading > 0) return false;
+		// /btw goes to the 问一下 panel; it never becomes a message of the conversation.
+		const question = session && !session.preview && !images.length && !docs.length ? parseAskCommand(value) : undefined;
+		if (question !== undefined && session) {
+			rememberInput(value);
+			setText("");
+			openAskTab();
+			if (question && !(await sendAsk(question, session.id))) setText(value);
+			return true;
+		}
 		// The copy from the last visit is on screen and not followed yet; sending waits the moment until the real one is in.
 		if (session?.preview) return false;
 		if (!session && !draftPath) {

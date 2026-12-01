@@ -5,7 +5,9 @@ export * from "./binary.ts";
 export * from "./errors.ts";
 export * from "./goal.ts";
 export * from "./flow.ts";
+export * from "./ask.ts";
 import type { GoalState } from "./goal.ts";
+import type { AskState } from "./ask.ts";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -112,6 +114,10 @@ export type SessionEvent =
 	| { type: "messages_reset"; messages: ChatMessage[]; offset?: number }
 	/** The conversation's goal (/goal) was set, progressed, finished or cleared; `null` means there is none. */
 	| { type: "goal_update"; goal: GoalState | null }
+	/** 问一下: the side thread changed (question asked, answer finished or failed, cleared, restored, model picked). */
+	| { type: "ask_update"; ask: AskState }
+	/** 问一下: more of the answer to turn `turnId`. */
+	| { type: "ask_delta"; turnId: string; delta: string }
 	| { type: "bash_execution_update"; delta: string };
 
 // ---------- Extension UI bridge (mirrors PI ExtensionUIContext) ----------
@@ -1583,6 +1589,17 @@ export interface RpcMethods {
 	"goal.set": { params: { sessionId: string; objective: string; maxTurns?: number }; result: GoalState };
 	/** Pause, resume or drop the conversation's goal; the result is the goal afterwards (null once cleared). */
 	"goal.control": { params: { sessionId: string; action: "pause" | "resume" | "clear" }; result: GoalState | null };
+	/** 问一下: the side thread of a conversation (loaded from disk on first use). */
+	"ask.get": { params: { sessionId: string }; result: AskState };
+	/** Ask about the conversation; the answer streams as ask_delta, then ask_update. Never touches the conversation. */
+	"ask.send": { params: { sessionId: string; question: string }; result: { turnId: string } };
+	/** Stop the answer being written, if any. */
+	"ask.abort": { params: { sessionId: string }; result: null };
+	/** Pick the model for the side thread; null goes back to the default. */
+	"ask.model": { params: { sessionId: string; model: ModelRef | null }; result: AskState };
+	/** Empty the side thread; it can be restored with the token for ASK_UNDO_MS. */
+	"ask.clear": { params: { sessionId: string }; result: { undoToken: string } };
+	"ask.restore": { params: { sessionId: string; undoToken: string }; result: AskState };
 
 	"model.list": { params: Record<string, never>; result: ModelInfo[] };
 	"model.set": { params: { sessionId: string; model: ModelRef }; result: null };

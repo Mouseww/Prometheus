@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bambao · 问一下 mockup</title>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  --t-xs: 12px; --t-sm: 13px; --t-md: 14px; --t-lg: 16px; --t-xl: 26px;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+}
+[data-theme="dark"] {
+  --bg: #161618; --side: #1b1b1e; --raise: #222226; --raise2: #2a2a2f; --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.12);
+  --fg: #ececef; --fg2: #a3a3ab; --fg3: #6c6c75; --hover: rgba(255,255,255,.045); --sel: rgba(255,255,255,.08);
+  --acc: #ff6a2b; --acc-soft: rgba(255,106,43,.14); --ok: #3fb950; --new: #3b82f6;
+}
+[data-theme="light"] {
+  --bg: #ffffff; --side: #f7f7f8; --raise: #ffffff; --raise2: #f2f2f4; --line: rgba(0,0,0,.07); --line2: rgba(0,0,0,.11);
+  --fg: #1d1d1f; --fg2: #6e6e76; --fg3: #a3a3aa; --hover: rgba(0,0,0,.035); --sel: rgba(0,0,0,.06);
+  --acc: #f05a1a; --acc-soft: rgba(240,90,26,.1); --ok: #1a7f37; --new: #2563eb;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: var(--t-md)/1.5 var(--font); color: var(--fg); background: #0d0d0e; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+[data-theme="light"] body { background: #e9e9ec; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* mockup chrome */
+.mk { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; color: #c9c9cf; background: #0d0d0e; border-bottom: 1px solid #222; }
+[data-theme="light"] .mk { background: #e9e9ec; color: #333; border-color: #d4d4d8; }
+.mk b { font-weight: 600; margin-right: 8px; }
+.mk .tabs { display: flex; gap: 2px; background: rgba(127,127,127,.12); padding: 2px; border-radius: 8px; }
+.mk .tabs button { padding: 4px 10px; border-radius: 6px; }
+.mk .tabs button[aria-pressed="true"] { background: rgba(127,127,127,.28); }
+.mk .sp { flex: 1; }
+.stage { flex: 1; display: flex; gap: 16px; padding: 16px; min-height: 0; }
+.win { flex: 1; min-width: 0; border-radius: 12px; overflow: hidden; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); background: var(--bg); display: flex; flex-direction: column; }
+.notes { width: 300px; flex: none; overflow: auto; font-size: 13px; color: #c9c9cf; }
+[data-theme="light"] .notes { color: #333; }
+.notes h2 { font-size: 15px; margin: 2px 0 4px; color: #fff; font-weight: 600; }
+[data-theme="light"] .notes h2 { color: #111; }
+.notes .lead { margin: 0 0 14px; color: #8b8b93; }
+.notes ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.notes li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; }
+.notes li p { margin: 0; }
+.notes li em { display: block; font-style: normal; color: #8b8b93; margin-top: 2px; }
+.pin { width: 20px; height: 20px; border-radius: 50%; background: #3b82f6; color: #fff; font: 600 11px/20px var(--font); text-align: center; }
+.pin-abs { position: absolute; z-index: 50; pointer-events: none; box-shadow: 0 0 0 3px rgba(59,130,246,.3); }
+.new-part { outline: 1.5px dashed var(--new); outline-offset: 2px; border-radius: 8px; }
+
+/* shell */
+.title { height: 40px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 0 0 10px; border-bottom: 1px solid var(--line); }
+.flame { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, #ff8a4c, #e0420f); }
+.crumb { display: flex; align-items: center; gap: 6px; font-size: var(--t-sm); color: var(--fg2); margin-left: 6px; }
+.crumb strong { color: var(--fg); font-weight: 500; }
+.crumb .sep { color: var(--fg3); }
+.grow { flex: 1; }
+.wc { display: flex; height: 100%; }
+.wc span { width: 46px; display: grid; place-items: center; color: var(--fg2); }
+.wc svg { width: 14px; height: 14px; stroke-width: 1.3; }
+.ib { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--r-sm); color: var(--fg2); }
+.ib:hover, .ib.on { background: var(--hover); color: var(--fg); }
+.ib.on { background: var(--sel); }
+.body { flex: 1; display: flex; min-height: 0; }
+.side { width: 260px; flex: none; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 8px; gap: 2px; }
+.nav { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: var(--r-sm); }
+.nav svg { color: var(--fg2); }
+.sec { font-size: var(--t-xs); color: var(--fg3); padding: 16px 10px 4px; }
+.row { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px 0 32px; border-radius: var(--r-sm); color: var(--fg2); position: relative; white-space: nowrap; overflow: hidden; }
+.row.on { background: var(--sel); color: var(--fg); }
+.row .run { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); position: absolute; left: 18px; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.scroll { flex: 1; overflow: auto; }
+.col { max-width: 680px; margin: 0 auto; padding: 28px 24px 16px; display: grid; gap: 18px; }
+.u { justify-self: end; max-width: 80%; background: var(--raise2); padding: 8px 14px; border-radius: 16px; }
+.a p { margin: 0 0 8px; }
+.step { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); color: var(--fg2); }
+.step code, .a code, .ans code { font: 12px var(--mono); background: var(--sel); padding: 1px 5px; border-radius: 4px; }
+.err { font: 12px/1.5 var(--mono); color: #f47067; background: rgba(244,112,103,.08); border-radius: 8px; padding: 8px 10px; }
+.running { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); color: var(--fg2); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: p 1.2s infinite; }
+@keyframes p { 50% { opacity: .3; } }
+
+.dock { padding: 0 24px 18px; display: flex; justify-content: center; }
+.comp { width: 100%; max-width: 680px; background: var(--raise); border: 1px solid var(--line2); border-radius: 20px; padding: 12px 12px 10px 16px; }
+.comp .ta { font-size: var(--t-lg); min-height: 26px; color: var(--fg); }
+.comp .ta.ph { color: var(--fg3); }
+.comp .bar { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--fg2); font-size: var(--t-sm); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; color: var(--fg2); font-size: var(--t-sm); }
+.chip:hover { background: var(--hover); }
+.send { width: 32px; height: 32px; border-radius: 50%; background: var(--acc); color: #fff; display: grid; place-items: center; }
+.send.stop { background: var(--fg); color: var(--bg); }
+.send.stop i { width: 10px; height: 10px; background: currentColor; border-radius: 2px; }
+.slash { position: absolute; left: 50%; transform: translateX(-50%); bottom: 120px; width: min(680px, calc(100% - 48px)); background: var(--raise); border: 1px solid var(--line2); border-radius: 12px; padding: 6px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.slash .it { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; }
+.slash .it.on { background: var(--sel); }
+.slash .it b { font: 500 13px var(--mono); width: 70px; }
+.slash .it span { color: var(--fg2); font-size: var(--t-sm); }
+.tok { color: var(--fg2); font-family: var(--mono); font-size: 14px; background: var(--sel); border-radius: 4px; padding: 1px 4px; margin-right: 4px; }
+
+/* side-ask panel */
+.sa { width: 360px; flex: none; border-left: 1px solid var(--line); background: var(--side); display: flex; flex-direction: column; }
+.sa-h { padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+.sa-h .t1 { display: flex; align-items: center; gap: 6px; }
+.sa-h .t1 b { font-weight: 600; font-size: var(--t-md); }
+.sa-h .t2 { font-size: var(--t-xs); color: var(--fg3); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+.mchip { margin-left: 4px; font-size: var(--t-xs); color: var(--fg2); background: var(--sel); border-radius: 999px; padding: 1px 8px; }
+.sa-b { flex: 1; overflow: auto; padding: 14px 16px; display: grid; gap: 14px; align-content: start; }
+.q { justify-self: end; max-width: 88%; background: var(--raise2); padding: 6px 12px; border-radius: 14px; font-size: var(--t-md); }
+.ans { font-size: var(--t-md); }
+.ans p { margin: 0 0 6px; }
+.ans ul { margin: 0 0 6px; padding-left: 18px; }
+.meta { display: flex; align-items: center; gap: 2px; margin-top: 4px; font-size: var(--t-xs); color: var(--fg3); }
+.meta .ib { width: 24px; height: 24px; }
+.meta svg { width: 14px; height: 14px; }
+.meta .src { margin-left: auto; }
+.upd { font-size: var(--t-xs); color: var(--fg2); background: var(--sel); border-radius: 8px; padding: 6px 10px; display: flex; gap: 6px; align-items: center; }
+.cursor { display: inline-block; width: 7px; height: 15px; background: var(--fg2); vertical-align: -2px; animation: p 1s infinite; }
+.sa-f { padding: 10px 12px 14px; }
+.mini { display: flex; align-items: flex-end; gap: 8px; background: var(--raise); border: 1px solid var(--line2); border-radius: 16px; padding: 8px 8px 8px 12px; }
+.mini .ta { flex: 1; font-size: var(--t-md); color: var(--fg3); min-height: 22px; }
+.mini .send { width: 28px; height: 28px; }
+.toast { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); background: var(--raise2); border: 1px solid var(--line2); color: var(--fg); font-size: var(--t-sm); padding: 6px 12px; border-radius: 999px; }
+.empty { color: var(--fg3); font-size: var(--t-sm); display: grid; gap: 8px; }
+.empty button { text-align: left; color: var(--fg2); padding: 6px 10px; border-radius: 8px; background: var(--hover); }
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Bambao · 问一下（/btw）</b>
+  <div class="tabs" id="tabs"></div>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="theme" /> 浅色</label>
+  <span style="color:#6c6c75">蓝色虚线 = 新增部分</span>
+</div>
+<div class="stage">
+  <div class="win" id="win"></div>
+  <aside class="notes" id="notes"></aside>
+</div>
+<script>
+const I = {
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  ask: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5M12 16.5h.01"/></svg>',
+  panel: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  insert: '<svg viewBox="0 0 24 24"><path d="M4 12h12M12 6l6 6-6 6M20 5v14"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>',
+  min: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  max: '<svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+};
+
+const titlebar = (askOn) => `
+<div class="title">
+  <span class="flame"></span>
+  <div class="crumb">Prometheus <span class="sep">/</span> <strong>修复登录页单测失败</strong></div>
+  <span class="grow"></span>
+  <button class="ib ${askOn ? 'on' : ''} new-part" title="问一下  Ctrl+J" style="position:relative">${I.ask}</button>
+  <button class="ib" title="会话信息">${I.panel}</button>
+  <div class="wc"><span>${I.min}</span><span>${I.max}</span><span>${I.x}</span></div>
+</div>`;
+
+const sidebar = `
+<nav class="side">
+  <div class="nav">${I.plus} 新对话</div>
+  <div class="nav">${I.search} 搜索</div>
+  <div class="sec">Prometheus</div>
+  <div class="row on"><i class="run"></i>修复登录页单测失败</div>
+  <div class="row">把设置页拆成小文件</div>
+  <div class="row">网关测速超时</div>
+  <div class="sec">个人</div>
+  <div class="row">周报草稿</div>
+</nav>`;
+
+const chat = (running) => `
+<div class="scroll"><div class="col">
+  <div class="u">登录页的单测挂了，帮我修一下，别动公共组件。</div>
+  <div class="a">
+    <div class="step">已运行 3 个命令 · 读取 5 个文件</div>
+    <div class="err" style="margin:8px 0">FAIL apps/web/src/login.test.tsx<br>TypeError: Cannot read properties of undefined (reading 'token')<br>&nbsp;&nbsp;at useSession (src/lib/session.ts:41:18)</div>
+    <p>问题在 <code>useSession</code>：测试里没有挂 <code>SessionProvider</code>，所以拿到的是 undefined。有两个修法：</p>
+    <p>A. 在测试里包一层 Provider；B. 让 <code>useSession</code> 在没有 Provider 时返回空会话。你说过别动公共组件，我选 A。</p>
+  </div>
+  <div class="u">好，按 A 改，顺便把其它用到 useSession 的测试也检查一下。</div>
+  <div class="a">
+    <div class="step">已编辑 <code>login.test.tsx</code> · 正在检查其余 14 个测试文件</div>
+    ${running ? '<div class="running" style="margin-top:8px"><i class="dot"></i>运行中 · <code>pnpm vitest run apps/web</code></div>' : '<p style="margin-top:8px">已全部通过：14 个文件，共 212 个用例。</p>'}
+  </div>
+</div></div>`;
+
+const composer = (text, running, opts = {}) => `
+<div class="dock"><div class="comp ${opts.hl ? 'new-part' : ''}">
+  <div class="ta ${text ? '' : 'ph'}">${text || (running ? '运行中，可以继续输入，会排在后面…' : '输入消息，/ 打开命令')}</div>
+  <div class="bar">
+    <span class="chip">${I.plus}</span>
+    <span class="chip">${I.gear} Prometheus · 本地</span>
+    <span class="grow"></span>
+    <span class="chip">claude-sonnet-5-5</span>
+    ${running ? '<span class="send stop"><i></i></span>' : `<span class="send">${I.up}</span>`}
+  </div>
+</div></div>`;
+
+const panel = (body, foot = 'idle') => `
+<aside class="sa new-part" style="outline-offset:-2px">
+  <div class="sa-h">
+    <div class="t1"><b>问一下</b><span class="mchip">claude-haiku-5-5</span><span class="grow"></span>
+      <button class="ib" title="清空">${I.trash}</button><button class="ib" title="关闭">${I.x}</button></div>
+    <div class="t2">${I.lock.replace('16px','12px')} 基于当前对话回答 · 不会写入对话、不会改文件</div>
+  </div>
+  <div class="sa-b">${body}</div>
+  <div class="sa-f"><div class="mini">
+    <div class="ta">${foot === 'busy' ? '回答中…' : '追问…'}</div>
+    ${foot === 'busy' ? '<span class="send stop"><i></i></span>' : `<span class="send">${I.up}</span>`}
+  </div></div>
+</aside>`;
+
+const answerMeta = (src) => `
+<div class="meta"><button class="ib" title="复制">${I.copy}</button><button class="ib" title="放进输入框">${I.insert}</button><span class="src">${src}</span></div>`;
+
+const qa1 = `
+<div class="q">为什么不用方案 B？B 看起来改动更小</div>
+<div class="ans">
+  <p>对话里给出的理由是你的约束：“别动公共组件”。<code>useSession</code> 在 <code>src/lib/session.ts</code>，属于公共代码，方案 B 要改它。</p>
+  <p>另外 B 会让真实页面在漏挂 Provider 时静默拿到空会话，问题更难发现；A 只影响测试。</p>
+  ${answerMeta('基于第 1–6 条消息')}
+</div>`;
+
+const screens = [
+  {
+    id: 'entry', name: '① 怎么打开',
+    html: () => `${titlebar(false)}<div class="body">${sidebar}<main class="main">${chat(true)}
+      <div class="slash new-part">
+        <div class="it on"><b>/btw</b><span>问一下：基于这段对话回答，不进对话、不打断运行</span></div>
+        <div class="it"><b>/compact</b><span>压缩对话</span></div>
+        <div class="it"><b>/clear</b><span>新对话</span></div>
+      </div>
+      ${composer('<span class="tok">/btw</span>为什么不用方案 B？', true)}
+      <div class="pin pin-abs" style="right:176px;top:10px">1</div>
+      <div class="pin pin-abs" style="left:50%;bottom:208px;margin-left:-360px">2</div>
+    </main></div>`,
+    title: '入口：主对话正在跑，也能问',
+    lead: '主任务还在跑测试。用户想问一句，但不想打断它，也不想让这句话进入对话。',
+    notes: [
+      ['标题栏多一个“问一下”图标', '快捷键 Ctrl/⌘+J。和“会话信息”共用右侧位置，二选一。'],
+      ['输入框里打 /btw', '回车后问题发到侧栏，主对话的运行和排队都不受影响。'],
+    ],
+  },
+  {
+    id: 'panel', name: '② 侧栏问答',
+    html: () => `${titlebar(true)}<div class="body">${sidebar}<main class="main">${chat(true)}${composer('', true)}</main>
+      ${panel(qa1 + `<div class="q">刚才那个 TypeError 是什么意思？</div>
+        <div class="ans"><p>它说 <code>useSession</code> 读 <code>.token</code> 时，拿到的对象是 undefined。原因是测试渲染登录页时外面没有 <code>SessionProvider</code>，Context 只有默认值<span class="cursor"></span></p></div>`, 'busy')}
+      <div class="pin pin-abs" style="right:364px;top:56px">1</div>
+      <div class="pin pin-abs" style="right:364px;top:292px">2</div>
+      <div class="pin pin-abs" style="right:364px;bottom:28px">3</div>
+    </div>`,
+    title: '侧栏：只读，随时追问',
+    lead: '左边主对话照常运行（橙点、停止按钮）。右边是独立的问答线程。',
+    notes: [
+      ['顶部一句话讲清边界', '“不会写入对话、不会改文件”。模型 chip 只影响侧栏，默认用便宜的模型。'],
+      ['每条回答标明依据', '“基于第 1–6 条消息”，用户知道它看到了哪些内容。'],
+      ['可以追问，也可以停', '停止只停侧栏这一轮，不影响左边的任务。'],
+    ],
+  },
+  {
+    id: 'updated', name: '③ 对话有更新',
+    html: () => `${titlebar(true)}<div class="body">${sidebar}<main class="main">${chat(false)}${composer('', false)}</main>
+      ${panel(qa1 + `<div class="upd">${I.refresh.replace('16px','14px')} 对话有 2 条新消息，下次提问会用最新内容</div>`)}
+      <div class="pin pin-abs" style="right:364px;top:336px">1</div>
+    </div>`,
+    title: '主对话往前走了',
+    lead: '侧栏不自动重答旧问题，只提示一下；下一问自动带上最新内容。',
+    notes: [
+      ['一行提示，不打扰', '旧回答保留原样，避免“回答被悄悄改掉”。'],
+    ],
+  },
+  {
+    id: 'insert', name: '④ 带回主对话',
+    html: () => `${titlebar(true)}<div class="body">${sidebar}<main class="main">${chat(false)}
+      <div class="toast">已放进输入框，发不发由你决定</div>
+      ${composer('按刚才说的，A 只影响测试；再补一个用例：漏挂 Provider 时页面要报错而不是静默。', false, { hl: true })}
+      <div class="pin pin-abs" style="left:6px;bottom:100px">2</div>
+    </main>
+      ${panel(qa1)}
+      <div class="pin pin-abs" style="right:364px;top:292px">1</div>
+    </div>`,
+    title: '唯一回流的路：用户手动带回去',
+    lead: '侧栏里的内容永远不会自己进入主对话。',
+    notes: [
+      ['回答下面的“放进输入框”', '把回答（或用户改过的版本）填进主对话输入框。'],
+      ['只是草稿', '不自动发送；用户可以改、可以删。发出去之后才算进入对话。'],
+    ],
+  },
+  {
+    id: 'empty', name: '⑤ 空状态 / 没网关',
+    html: () => `${titlebar(true)}<div class="body">${sidebar}<main class="main">${chat(true)}${composer('', true)}</main>
+      ${panel(`<div class="empty"><span>问关于这段对话的任何事，例如：</span>
+        <button>到现在为止做了什么？</button><button>改了哪些文件？</button><button>还有什么没做完？</button>
+        <span style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">如果只用 Claude Code 订阅、没配 AI 网关：这里会显示“需要先配置一个 AI 网关”和“去配置”。</span></div>`)}
+    </div>`,
+    title: '刚打开时',
+    lead: '给三个常见问法，点一下就问。',
+    notes: [
+      ['没可用模型时不隐藏入口', '侧栏里直接说明原因并给出跳转，而不是让按钮消失。'],
+    ],
+  },
+  {
+    id: 'clear', name: '⑥ 保存与清空',
+    html: () => `${titlebar(true)}<div class="body">${sidebar}<main class="main">${chat(false)}${composer('', false)}</main>
+      ${panel(`<div class="empty"><span>问关于这段对话的任何事，例如：</span>
+        <button>到现在为止做了什么？</button><button>改了哪些文件？</button><button>还有什么没做完？</button></div>
+        <div class="toast new-part" style="position:static;transform:none;justify-self:center;margin-top:220px;display:flex;gap:12px;align-items:center">已清空 2 轮问答 <button style="color:var(--fg);font-weight:600">撤销</button></div>`)}
+      <div class="pin pin-abs" style="right:84px;top:48px">1</div>
+      <div class="pin pin-abs" style="right:300px;top:503px">2</div>
+    </div>`,
+    title: '自动保存，一键清空',
+    lead: '问答按对话分开保存。关掉 app 再打开，回到这个对话时侧栏内容还在；删除对话时一起删掉。',
+    notes: [
+      ['垃圾桶 = 清空本对话的问答', '只清侧栏，主对话一个字不动。'],
+      ['不弹确认框，给 5 秒撤销', '误点了点“撤销”就回来；5 秒后才真正删掉。'],
+    ],
+  },
+];
+
+const win = document.getElementById('win');
+const notes = document.getElementById('notes');
+const tabs = document.getElementById('tabs');
+function show(id) {
+  const s = screens.find((x) => x.id === id) || screens[0];
+  win.innerHTML = s.html();
+  notes.innerHTML = `<h2>${s.title}</h2><p class="lead">${s.lead}</p><ol>${s.notes.map((n, i) => `<li><span class="pin">${i + 1}</span><p>${n[0]}<em>${n[1]}</em></p></li>`).join('')}</ol>`;
+  [...tabs.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === s.id)));
+  history.replaceState(null, '', '#' + s.id);
+}
+screens.forEach((s) => { const b = document.createElement('button'); b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => show(s.id); tabs.appendChild(b); });
+document.getElementById('theme').onchange = (e) => { document.documentElement.dataset.theme = e.target.checked ? 'light' : 'dark'; };
+show(location.hash.slice(1));
+</script>
+</body>
