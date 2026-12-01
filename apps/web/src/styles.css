@@ -457,6 +457,10 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 .hero-mark-svg { position: relative; transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
 .hero-mark:hover .hero-mark-svg { transform: translateY(-1px) rotate(-3deg); }
 .hero-mark:active .hero-mark-svg { transform: scale(0.94); }
+/* BrandMark tile follows the theme: grey-white tile on dark, black tile on light (a dark tile vanishes on a dark page). */
+.bm-black { display: none; }
+:root[data-theme="light"] .bm-black { display: inline; }
+:root[data-theme="light"] .bm-white { display: none; }
 .hero-panda-ear, .hero-panda-eye { transform-box: fill-box; }
 .hero-panda-ear { transform-origin: 50% 90%; animation: panda-ear-twitch 6.5s 1.2s ease-in-out infinite; }
 .hero-panda-ear-r { animation-delay: 1.28s; }
@@ -634,8 +638,16 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
    resize border and its drop shadow free as padding, so the DWM shadow shows through the gap, and draws the rounded
    corner and the 1px edge itself. The theme colours come from --hair, so the edge follows light/dark like the app does.
    Only the window frame gets this padding: on a phone or in a browser the attribute is never set. */
+/* The window is transparent (tauri.conf.json), so the gutter must not be painted: index.html gives html a dark fill and the
+   launch script an inline white one on the light theme, which showed as a square frame around the rounded page. */
+html[data-frame="drawn"],
 html[data-frame="drawn"] body {
-	background: transparent;
+	background: transparent !important;
+}
+/* The launch animation covers the window until the app is ready; keep it inside the same rounded page. */
+html[data-frame="drawn"] #splash {
+	inset: var(--frame-top, 0px) var(--frame-right, 0px) var(--frame-bottom, 0px) var(--frame-left, 0px);
+	border-radius: var(--frame-corner, 8px);
 }
 html[data-frame="drawn"] #root {
 	box-sizing: border-box;

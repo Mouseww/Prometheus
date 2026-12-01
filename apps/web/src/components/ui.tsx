@@ -161,7 +161,25 @@ function PandaEye({ x, mirror, animated }: { x: number; mirror?: boolean; animat
 	return animated ? <g className="hero-panda-eye">{eye}</g> : eye;
 }
 
-/** The Bambao mark: the small-size icon (a panda peeking up into a dark tile), legible down to 16px. */
+/** One lit ear: a glossy black ball with a soft highlight; the rim light only shows on the black tile. */
+function PandaEar({ id, x, right, animated }: { id: string; x: number; right?: boolean; animated?: boolean }) {
+	const r = 182;
+	const hx = x - r * 0.3;
+	const hy = 430 - r * 0.42;
+	return (
+		<g className={animated ? clsx("hero-panda-ear", right && "hero-panda-ear-r") : undefined}>
+			<circle cx={x} cy="430" r={r} fill={`url(#${id}-ear)`} />
+			<circle className="bm-black" cx={x} cy="430" r={r - 5} fill="none" stroke={`url(#${id}-rim)`} strokeWidth="46" filter={`url(#${id}-blur3)`} />
+			<ellipse cx={hx} cy={hy} rx={r * 0.3} ry={r * 0.16} fill="#fff" opacity=".3" transform={`rotate(-28 ${hx} ${hy})`} filter={`url(#${id}-blur10)`} />
+		</g>
+	);
+}
+
+/**
+ * The Bambao mark at small sizes (docs/brand/bambao-small.svg and bambao-black-small.svg): a lit panda peeking up
+ * into its tile. The tile follows the theme through CSS (.bm-black / .bm-white): black on the light theme, light grey
+ * on the dark theme, so the tile never melts into the page.
+ */
 export function BrandMark({ className, animated = false }: { className?: string; animated?: boolean }) {
 	const id = useId().replace(/:/g, "");
 	return (
@@ -170,22 +188,69 @@ export function BrandMark({ className, animated = false }: { className?: string;
 				<clipPath id={`${id}-tile`}>
 					<rect width="1024" height="1024" rx="232" />
 				</clipPath>
+				<linearGradient id={`${id}-black`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#151517" />
+					<stop offset="1" stopColor="#030304" />
+				</linearGradient>
+				<linearGradient id={`${id}-white`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#eef0f3" />
+					<stop offset="1" stopColor="#cfd4dc" />
+				</linearGradient>
 				<radialGradient id={`${id}-halo`}>
 					<stop offset="0" stopColor="#3fd68a" stopOpacity=".55" />
 					<stop offset="1" stopColor="#3fd68a" stopOpacity="0" />
 				</radialGradient>
+				<radialGradient id={`${id}-back`}>
+					<stop offset="0" stopColor="#e8ecf2" stopOpacity=".34" />
+					<stop offset=".6" stopColor="#e8ecf2" stopOpacity=".1" />
+					<stop offset="1" stopColor="#e8ecf2" stopOpacity="0" />
+				</radialGradient>
+				<radialGradient id={`${id}-ear`} cx=".36" cy=".3" r=".78">
+					<stop offset="0" stopColor="#5a5c64" />
+					<stop offset=".38" stopColor="#1c1d21" />
+					<stop offset="1" stopColor="#000" />
+				</radialGradient>
+				<linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0" stopColor="#fff" stopOpacity=".85" />
+					<stop offset=".42" stopColor="#fff" stopOpacity="0" />
+				</linearGradient>
+				{/* Neutral grey-white face lit from the top left (docs/brand/v25 #01). */}
+				<radialGradient id={`${id}-face`} cx=".36" cy=".1" r=".92">
+					<stop offset="0" stopColor="#fff" />
+					<stop offset=".3" stopColor="#f8f9fa" />
+					<stop offset=".6" stopColor="#e6e8eb" />
+					<stop offset=".86" stopColor="#ccd0d6" />
+					<stop offset="1" stopColor="#b6bbc3" />
+				</radialGradient>
+				<filter id={`${id}-shadow`} x="-40%" y="-40%" width="180%" height="180%">
+					<feDropShadow dx="0" dy="44" stdDeviation="56" floodColor="#1a1f2b" floodOpacity=".26" />
+					<feDropShadow dx="0" dy="8" stdDeviation="8" floodColor="#1a1f2b" floodOpacity=".26" />
+				</filter>
+				<filter id={`${id}-blur3`}>
+					<feGaussianBlur stdDeviation="3" />
+				</filter>
+				<filter id={`${id}-blur10`} x="-50%" y="-50%" width="200%" height="200%">
+					<feGaussianBlur stdDeviation="10" />
+				</filter>
 			</defs>
 			<g clipPath={`url(#${id}-tile)`}>
-				<rect width="1024" height="1024" fill="#0b0b0d" />
-				<circle cx="512" cy="810" r="580" fill={`url(#${id}-halo)`} />
-				<circle cx="179" cy="456" r="151" fill="#232429" className={animated ? "hero-panda-ear" : undefined} />
-				<circle cx="845" cy="456" r="151" fill="#232429" className={animated ? "hero-panda-ear hero-panda-ear-r" : undefined} />
-				<ellipse cx="512" cy="960" rx="556" ry="499" fill="#fff" />
+				<g className="bm-black">
+					<rect width="1024" height="1024" fill={`url(#${id}-black)`} />
+					<circle cx="512" cy="810" r="580" fill={`url(#${id}-halo)`} />
+					<circle cx="512" cy="470" r="560" fill={`url(#${id}-back)`} />
+				</g>
+				<rect className="bm-white" width="1024" height="1024" fill={`url(#${id}-white)`} />
+				<g filter={`url(#${id}-shadow)`}>
+					<PandaEar id={id} x={196} animated={animated} />
+					<PandaEar id={id} x={828} right animated={animated} />
+					<ellipse cx="512" cy="960" rx="556" ry="499" fill={`url(#${id}-face)`} />
+				</g>
 				<PandaEye x={338} animated={animated} />
 				<PandaEye x={686} mirror animated={animated} />
 				<path d="M484.8 806.6c16-9.6 38.4-9.6 54.4 0c-3.2 17.6-14.4 27.2-27.2 28.8c-12.8-1.6-24-11.2-27.2-28.8Z" fill="#141416" />
-				{/* Light rim: keeps the dark tile readable on a dark theme. */}
-				<rect width="1024" height="1024" rx="232" fill="none" stroke="#fff" strokeOpacity=".34" strokeWidth="72" />
+				{/* Tile edge: a light rim lifts the black tile off a light page; a faint dark line holds the grey tile. */}
+				<rect className="bm-black" width="1024" height="1024" rx="232" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="44" />
+				<rect className="bm-white" width="1024" height="1024" rx="232" fill="none" stroke="#000" strokeOpacity=".1" strokeWidth="20" />
 			</g>
 		</svg>
 	);
