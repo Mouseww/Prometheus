@@ -317,10 +317,14 @@ function ChangesToggle() {
 	);
 }
 
-/** The less common tools sit behind one button so the bar stays quiet. */
+/**
+ * The less common tools sit behind one button so the bar stays quiet. On a phone the panel toggles join them (`PHONE_ONLY`),
+ * so the chat title keeps the room; running subagents then mark this button instead of their own.
+ */
 function MoreTools() {
 	const t = useT(M);
 	const { open, setOpen, ref } = usePopover();
+	const subagentsLive = useStore((s) => (s.session?.subagents ?? NO_SUBAGENTS).some((r) => r.state === "running" || r.state === "queued"));
 	return (
 		<div ref={ref} className="relative">
 			<button
@@ -329,18 +333,39 @@ function MoreTools() {
 				aria-expanded={open}
 				title={t("more")}
 				aria-label={t("more")}
-				className={clsx("rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:text-ink-100")}
+				className={clsx("relative rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] max-md:p-2.5", open ? "bg-ink-800 text-ink-100" : "text-ink-400 hover:text-ink-100")}
 			>
 				<Ellipsis className="size-4" />
+				{subagentsLive && <span className="absolute top-1 right-1 size-1.5 rounded-full bg-ember-400 md:hidden" />}
 			</button>
 			{open && (
 				<div className="absolute top-full right-0 z-40 mt-2 flex animate-rise items-center gap-1 rounded-xl border border-ink-700 bg-pop p-1.5 sheen">
+					<span className={PHONE_ONLY}>
+						<AskToggle />
+						<SessionPanelToggle />
+						<PanelToggles />
+					</span>
 					<OpenInMenu />
 					<FolderToggle />
 					<BrowserToggle />
 				</div>
 			)}
 		</div>
+	);
+}
+
+/** Shown only below the `md` breakpoint (phones), or only from it up; `contents` keeps the children in the parent's row. */
+const PHONE_ONLY = "contents md:hidden";
+const WIDE_ONLY = "contents max-md:hidden";
+
+/** The toggles that sit in the title bar's capsule on a wide screen and in the "more" menu on a phone. */
+function PanelToggles() {
+	return (
+		<>
+			<TerminalToggle />
+			<WorkbenchFold />
+			<SubagentToggle />
+		</>
 	);
 }
 
@@ -390,14 +415,17 @@ function SessionTools() {
 				</span>
 			))}
 			<ViewSwitch />
-			{/* The tools as one capsule, so they read as a toolbar rather than loose icons. */}
+			{/* The tools as one capsule, so they read as a toolbar rather than loose icons. On a phone only the changes (with their
+			    count) and "more" stay here; the rest move into that menu so the chat title is not squeezed to a single character. */}
 			<div className="flex h-8 items-center gap-0.5 rounded-[10px] bg-ink-850 p-0.5">
-				<AskToggle />
-				<SessionPanelToggle />
+				<span className={WIDE_ONLY}>
+					<AskToggle />
+					<SessionPanelToggle />
+				</span>
 				<ChangesToggle />
-				<TerminalToggle />
-				<WorkbenchFold />
-				<SubagentToggle />
+				<span className={WIDE_ONLY}>
+					<PanelToggles />
+				</span>
 				<MoreTools />
 			</div>
 			<ShareButton />
@@ -481,10 +509,16 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 					</>
 				)}
 				{!onGroups && session?.isStreaming && <span className="size-2 shrink-0 animate-breathe rounded-full bg-ember-500 shadow-[0_0_0_3px_rgb(var(--glow)/0.15)]" title={t("running")} data-tauri-drag-region />}
-				<span className="max-w-[min(26rem,40vw)] truncate font-semibold text-ink-100" title={name} data-tauri-drag-region>
+				{/* No 40vw cap on a phone: there the title is the only thing left in this row. */}
+				<span className="max-w-[min(26rem,40vw)] truncate font-semibold text-ink-100 max-sm:max-w-none" title={name} data-tauri-drag-region>
 					{name}
 				</span>
-				{plain && <BranchPicker down />}
+				{/* On a phone the branch is picked from the run settings under the composer, like the branch chip below hides. */}
+				{plain && (
+					<span className="contents max-sm:hidden">
+						<BranchPicker down />
+					</span>
+				)}
 				{branch && (
 					<span className="flex shrink-0 items-center gap-1 rounded-full bg-ink-800 px-2 py-0.5 font-mono text-xs text-ink-400 max-sm:hidden" data-tauri-drag-region>
 						<GitBranch className="size-3" />
@@ -504,7 +538,8 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 					<PanelLeft className="size-4" />
 				</button>
 			)}
-			<span className="flex items-center gap-1.5 pr-2 pl-1" data-tauri-drag-region>
+			{/* Empty unless bare; on a phone that empty gap was taken from the chat title. */}
+			<span className={clsx("flex items-center gap-1.5 pr-2 pl-1", !bare && "max-md:hidden")} data-tauri-drag-region>
 				{bare && <LiveBrandMark live={Boolean(session?.isStreaming)} />}
 				{bare && <span className="pointer-events-none font-display text-sm font-semibold tracking-tight max-sm:hidden max-md:text-lg">Bambao</span>}
 			</span>
