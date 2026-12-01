@@ -24,6 +24,7 @@ import {
 	
 	MoreHorizontal,
 	Pencil,
+	Plug,
 	Plus,
 	PuzzleIcon,
 	Search,
@@ -40,7 +41,6 @@ import { localizeError } from "../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { delegationTitle, groupByAge, type AgeGroup, spaceOf } from "../lib/spaces.ts";
-import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
 import { SidebarAccount } from "./SidebarAccount.tsx";
 import {
 	archiveSession,
@@ -55,6 +55,7 @@ import {
 	useSpace,
 	renameSession,
 	setView,
+	openSettings,
 	startNewChat,
 	useStore,
 } from "../lib/store.ts";
@@ -68,6 +69,7 @@ const M = defineMessages({
 	zh: {
 		knowledge: "知识库",
 		memory: "记忆",
+		connectors: "连接器",
 		automations: "自动化",
 		flows: "流程编排",
 		git: "Git",
@@ -121,6 +123,7 @@ const M = defineMessages({
 	en: {
 		knowledge: "Knowledge",
 		memory: "Memory",
+		connectors: "Connectors",
 		automations: "Automations",
 		flows: "Flows",
 		git: "Git",
@@ -678,9 +681,11 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	const pinned = (w: WorkspaceInfo) => w.id === active?.workspaceId || (grouped.get(w.id) ?? []).some((x) => x.running);
 	const visible = allProjects ? ranked : ranked.filter((w, i) => i < PROJECTS_SHOWN || pinned(w));
 	const hiddenCount = ranked.length - visible.length;
-	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }, { view: "memory" as const, label: t("memory"), icon: Brain }];
+	const nav = [{ view: "knowledge" as const, label: t("knowledge"), icon: BookOpen }];
 	// Everything else folds into "More": built-in tools and plugin panels alike, so a new plugin entry never makes the sidebar taller.
 	const extras = [
+		{ key: "memory", label: t("memory"), icon: Brain, on: view === "memory", run: () => setView("memory") },
+		{ key: "connectors", label: t("connectors"), icon: Plug, on: false, run: () => openSettings("connectors") },
 		...tools.filter((x) => x.view !== "home" && x.view !== "groups").map((x) => ({ key: x.view, label: x.label, icon: x.icon, on: view === x.view, run: () => setView(x.view) })),
 		...panels.map((p) => ({ key: `${p.plugin}:${p.id}`, label: p.title, icon: PuzzleIcon, on: typeof view === "object" && view.panel === p.url, run: () => setView({ panel: p.url }) })),
 	];
@@ -691,8 +696,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 
 	return (
 		<aside className="glass flex w-full min-w-0 shrink-0 flex-col border-r hairline max-md:w-full">
-			{assistant && <div className="px-3 pt-2.5"><SpaceSwitcher /></div>}
-			{/* Where to go: the same quiet rows for a new chat, search, home, knowledge, memory and the rest. */}
+			{/* Where to go: the same quiet rows for a new chat, search, home, knowledge and the rest. */}
 			<nav className="space-y-0.5 px-2 pt-2.5">
 				<button type="button" onClick={() => void (space === "personal" ? startPersonalChat() : startNewChat())} className={navClass(false)} title={`${t("startChat")} (${mod} N)`}>
 					<SquarePen className="size-4 text-ink-400" />

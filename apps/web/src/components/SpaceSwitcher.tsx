@@ -74,34 +74,20 @@ export function SpaceMenu() {
 	);
 }
 
-/** Two-way switch at the top of the sidebar. The badge counts finished or failed runs the user has not looked at in the other space. */
+/**
+ * Two-way switch beside the brand in the sidebar header: icons only, so it stays quiet next to the name. A dot on the
+ * other space says it has finished or failed runs (or questions in the personal one) the user has not looked at yet.
+ */
 export function SpaceSwitcher() {
 	const t = useT(M);
 	const space = useSpace();
-	const home = useStore((s) => s.assistant?.home ?? null);
-	const sessions = useStore((s) => s.sessions);
-	const marks = useStore((s) => s.marks);
-	const waiting = useStore((s) => s.assistant?.pending.length ?? 0);
-	// Computed here, not in the selector: a selector that returns a new object every time makes the store re-render forever.
-	const unseen = useMemo(() => {
-		const n: Record<Space, number> = { personal: 0, work: 0 };
-		for (const sess of sessions) if (marks[sess.id]) n[sessionSpace(sess, home)]++;
-		n.personal += waiting;
-		return n;
-	}, [sessions, marks, home, waiting]);
+	const unseen = useUnseen();
 	const items: { id: Space; label: string; icon: typeof User }[] = [
 		{ id: "personal", label: t("personal"), icon: User },
 		{ id: "work", label: t("work"), icon: Briefcase },
 	];
 	return (
-		<div role="tablist" title={t("hint")} className="relative grid grid-cols-2 rounded-[10px] bg-ink-800 p-0.5">
-			<span
-				aria-hidden
-				className={clsx(
-					"pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-ink-950 shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1.18,0.36,1)]",
-					space === "work" && "translate-x-full",
-				)}
-			/>
+		<div role="tablist" title={t("hint")} className="flex shrink-0 gap-0.5 rounded-full bg-ink-800 p-[3px]">
 			{items.map(({ id, label, icon: Icon }) => {
 				const on = space === id;
 				const n = on ? 0 : unseen[id];
@@ -111,19 +97,19 @@ export function SpaceSwitcher() {
 						type="button"
 						role="tab"
 						aria-selected={on}
-						title={n ? t("waiting", { n }) : undefined}
+						aria-label={label}
+						title={n ? `${label} · ${t("waiting", { n })}` : label}
 						onClick={() => {
 							if (!on) haptic("tap");
 							void setSpace(id);
 						}}
 						className={clsx(
-							"relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium transition-colors max-md:min-h-10",
-							on ? "text-ink-100" : "text-ink-400 hover:text-ink-200",
+							"relative grid h-[26px] w-10 place-items-center rounded-full transition-colors duration-200 max-md:h-8 max-md:w-12",
+							on ? "bg-ink-950 text-ink-100 shadow-[0_1px_2px_rgb(0_0_0/0.18)]" : "text-ink-500 hover:text-ink-200",
 						)}
 					>
-						<Icon className="size-3.5" />
-						{label}
-						{n > 0 && <span className="icon-pop absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-xs leading-4 font-semibold text-white">{n}</span>}
+						<Icon className={clsx("size-4", on && "stroke-[2.1]")} />
+						{n > 0 && <span className="icon-pop absolute top-[3px] right-2.5 size-[7px] rounded-full bg-ember-500 ring-2 ring-ink-800" />}
 					</button>
 				);
 			})}

@@ -7,6 +7,7 @@ import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
+import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
 import { BrandMark } from "./ui.tsx";
 import { ShareDialog } from "./share/ShareDialog.tsx";
 import { setPrefs, usePrefs } from "../lib/prefs.ts";
@@ -459,6 +460,7 @@ function WindowControls() {
 export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 	const t = useT(M);
 	const live = useStore((s) => Boolean(s.session?.isStreaming));
+	const hasAssistant = useStore((s) => Boolean(s.assistant));
 	return (
 		<div className="titlebar glass box-content flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
 			{isMac() && <span className="mac-lights w-[56px] shrink-0" data-tauri-drag-region />}
@@ -466,6 +468,7 @@ export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void
 				<LiveBrandMark live={live} className="size-[18px] shrink-0 max-md:size-6" />
 				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight max-md:text-lg">Bambao</span>
 			</span>
+			{hasAssistant && <SpaceSwitcher />}
 			<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("toggleSidebar")} title={t("toggleSidebar")}>
 				<PanelLeft className="size-4" />
 			</button>
