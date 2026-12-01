@@ -6,8 +6,10 @@ export * from "./errors.ts";
 export * from "./goal.ts";
 export * from "./flow.ts";
 export * from "./ask.ts";
+export * from "./subscription.ts";
 import type { GoalState } from "./goal.ts";
 import type { AskState } from "./ask.ts";
+import type { SubscriptionInfo, SubscriptionLoginState } from "./subscription.ts";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -310,6 +312,21 @@ export interface OptionalPackageInfo {
 }
 
 /** Whether a newer version of an agent's CLI is published, and whether Bambao can install it. */
+/** The PI agent's version and whether a newer release of the line this Bambao runs on is published. */
+export interface PiUpdateInfo {
+	/** The PI major line this Bambao is built for; releases of another major need a new Bambao. */
+	major: number;
+	/** The version loaded now; absent when PI is not installed. */
+	current?: string;
+	/** Newest published release of `major`, when it could be looked up. */
+	latest?: string;
+	updateAvailable: boolean;
+	/** Installed by the desktop app into its own folder, so it can be updated from the app (reinstall + backend restart). */
+	managed: boolean;
+	/** Why `latest` is missing (offline, npm not found...). */
+	error?: string;
+}
+
 export interface AgentUpdateInfo {
 	/** Agent id. */
 	id: string;
@@ -1514,6 +1531,8 @@ export interface RpcMethods {
 	"package.optionalInstall": { params: { id: string }; result: OptionalPackageInfo };
 	"package.optionalUninstall": { params: { id: string }; result: OptionalPackageInfo };
 	/** Compares each agent's CLI with the newest published version (cached for an hour; `refresh` asks npm again). `id` limits it to one agent. */
+	/** The PI agent's version and the newest compatible release (looked up on npm, cached for an hour unless `refresh`). */
+	"pi.updateInfo": { params: { refresh?: boolean }; result: PiUpdateInfo };
 	"agent.checkUpdates": { params: { id?: string; refresh?: boolean }; result: AgentUpdateInfo[] };
 	/**
 	 * Sends only the latest turns; earlier ones come from `session.messages`. How many is the server's limit (a few turns,
@@ -1629,6 +1648,17 @@ export interface RpcMethods {
 	"gateway.piList": { params: Record<string, never>; result: PiGatewayInfo[] };
 	/** Import the named PI providers (all importable ones when `ids` is omitted); returns the ids imported. */
 	"gateway.piImport": { params: { ids?: string[] }; result: { imported: string[]; skipped: { id: string; reason: string }[] } };
+
+	/** AI vendors that can be signed in to with OAuth (subscription plans), and whether each one is. */
+	"subscription.list": { params: Record<string, never>; result: SubscriptionInfo[] };
+	/** Start the vendor's sign-in; a newer one for the same vendor cancels the older. Poll `subscription.status`. */
+	"subscription.login": { params: { provider: string }; result: SubscriptionLoginState };
+	"subscription.status": { params: { id: string }; result: SubscriptionLoginState };
+	/** Answer the sign-in's open prompt (`prompt.id`): a pasted code or callback address, text, or a picked option id. */
+	"subscription.answer": { params: { id: string; promptId: string; value: string }; result: SubscriptionLoginState };
+	"subscription.cancel": { params: { id: string }; result: SubscriptionLoginState };
+	/** Forget the vendor's OAuth credentials. */
+	"subscription.logout": { params: { provider: string }; result: null };
 
 	/** The syncable settings, gateways and projects of this platform, plus a light list of its sessions (no messages). */
 	"sync.export": { params: { scopes: SyncScope[] }; result: SyncBundle & { sessionList?: SessionSummary[] } };

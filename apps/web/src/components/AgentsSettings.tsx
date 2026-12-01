@@ -1,10 +1,11 @@
 import { ArrowUpCircle, Bot, CircleAlert, Download, Pencil, Plus, RefreshCw, RotateCcw, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { ACP_PRESETS, type AgentProfile, type AgentServer, type AgentUpdateInfo, agentPreset, type RuntimeInfo } from "@prometheus/protocol";
+import { ACP_PRESETS, type AgentProfile, type AgentServer, type AgentUpdateInfo, agentPreset, type PiUpdateInfo, type RuntimeInfo } from "@prometheus/protocol";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, callNewer, refreshHostSettings, refreshRuntimes, setDefaultAgent, toast, useStore } from "../lib/store.ts";
 import { Badge, Button, Dialog, Empty, Field, Input, PageHeader, Select } from "./ui.tsx";
+import { PiUpdateAction, PiUpdateBadge } from "./PiUpdate.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -231,6 +232,7 @@ export function AgentsSettings() {
 	const [supported, setSupported] = useState(true);
 	const [busyId, setBusyId] = useState<string | null>(null);
 	const [updates, setUpdates] = useState<Record<string, AgentUpdateInfo>>({});
+	const [piUpdate, setPiUpdate] = useState<PiUpdateInfo | undefined>(undefined);
 	const [checking, setChecking] = useState(false);
 
 	const load = useCallback(async () => {
@@ -247,10 +249,16 @@ export function AgentsSettings() {
 	const checkUpdates = useCallback(async (refresh: boolean, id?: string) => {
 		if (!id) setChecking(true);
 		try {
-			const list = await callNewer("agent.checkUpdates", (c) => c.rpc("agent.checkUpdates", { ...(id ? { id } : {}), refresh }));
+			// PI is looked up alongside the CLIs (an older server lacks the call: no PI line then).
+			const [list, pi] = await Promise.all([
+				callNewer("agent.checkUpdates", (c) => c.rpc("agent.checkUpdates", { ...(id ? { id } : {}), refresh })),
+				id ? Promise.resolve(undefined) : callNewer("pi.updateInfo", (c) => c.rpc("pi.updateInfo", { refresh })),
+			]);
+			if (pi) setPiUpdate(pi);
 			if (!list) return undefined;
 			setUpdates((prev) => ({ ...(id ? prev : {}), ...Object.fromEntries(list.map((u) => [u.id, u])) }));
-			return list;
+			// Counted with the CLIs in the "n updates found" toast.
+			return pi?.updateAvailable ? [...list, { id: "pi", updateAvailable: true }] : list;
 		} finally {
 			if (!id) setChecking(false);
 		}
@@ -380,11 +388,13 @@ export function AgentsSettings() {
 							<Badge>{t("builtin")}</Badge>
 							{canDefault && (defaultId ?? "pi") === "pi" && <Badge tone="moss">{t("default")}</Badge>}
 							<span className="flex-1" />
+							<PiUpdateBadge info={piUpdate} />
 							{pi && <Badge tone={pi.health.available ? "moss" : "rose"}>{pi.health.available ? `${t("available")}${pi.health.version ? ` ${pi.health.version}` : ""}` : t("unavailable")}</Badge>}
 						</div>
 						<p className="mt-2 flex items-start gap-1.5 text-xs text-ink-400">
 							<Bot className="mt-0.5 size-3.5 shrink-0" /> {t("piNote")}
 						</p>
+						<PiUpdateAction info={piUpdate} onSettled={() => void checkUpdates(false)} />
 						{canDefault && defaultId !== "pi" && <div className="mt-3 flex flex-wrap items-center gap-1.5">{defaultControl("pi", "PI", pi?.health.available ?? true, false)}</div>}
 					</div>
 					{agents.map((a) => {

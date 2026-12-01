@@ -55,6 +55,20 @@ export function isDesktopShell(): boolean {
 	return isTauri() && !isAndroid();
 }
 
+/** Fired with the new local `BackendTarget` after `restartLocalBackend`; the app reconnects to it. */
+export const BACKEND_RESTARTED_EVENT = "prometheus:backend-restarted";
+
+/**
+ * Stops and starts the desktop app's own server, e.g. after the PI agent was installed or updated: the server loads the PI
+ * packages when it starts. Desktop only.
+ */
+export async function restartLocalBackend(): Promise<void> {
+	const { invoke } = await import("@tauri-apps/api/core");
+	await invoke("stop_local_backend");
+	const target = await startLocal();
+	window.dispatchEvent(new CustomEvent<BackendTarget>(BACKEND_RESTARTED_EVENT, { detail: target }));
+}
+
 export function targetFromUrl(url: string, token?: string): BackendTarget {
 	const u = new URL(url);
 	const wsProtocol = u.protocol === "https:" ? "wss:" : "ws:";

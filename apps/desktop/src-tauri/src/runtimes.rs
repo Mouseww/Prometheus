@@ -1083,12 +1083,42 @@ fn find_node(_: &AppHandle) -> Option<PathBuf> {
     None
 }
 
-/// Where the PI agent packages live, when the installed copy is the version this build was made for.
-/// A different version is as good as none: the server is built against one API.
+/// Where the PI agent packages live, when the installed copy is one this build works with: the manifest version
+/// is the oldest accepted, and anything newer on the same major line is fine (the packages are installed as a
+/// `^` range, so reinstalling is how PI gets updated). An older copy or another major is as good as none.
 pub fn pi_dir(app: &AppHandle) -> Option<PathBuf> {
     let root = root_dir(app).ok()?;
     let def = find_def("pi-agent").ok()?;
-    (installed_version(&root, &def)? == def.version).then(|| payload_dir(&root, &def.id, false))
+    compatible_version(&installed_version(&root, &def)?, &def.version).then(|| payload_dir(&root, &def.id, false))
+}
+
+/// `x.y.z` (a `-pre` suffix ignored) as numbers; None for anything else.
+fn parse_version(v: &str) -> Option<(u64, u64, u64)> {
+    let core = v.trim().trim_start_matches('v').split(['-', '+']).next()?;
+    let mut parts = core.split('.').map(|n| n.parse::<u64>().ok());
+    let version = (parts.next()??, parts.next()??, parts.next()??);
+    parts.next().is_none().then_some(version)
+}
+
+/// Whether `installed` satisfies `^minimum`: same major, and not older.
+fn compatible_version(installed: &str, minimum: &str) -> bool {
+    match (parse_version(installed), parse_version(minimum)) {
+        (Some(have), Some(need)) => have.0 == need.0 && have >= need,
+        _ => false,
+    }
+}
+
+/// The version an npm install actually put in place, read from the package the manifest checks for (its
+/// `package.json`); the manifest version when that file says nothing. A `^` range resolves to whatever is newest.
+fn npm_installed_version(dir: &Path, target: &Target, fallback: &str) -> String {
+    if !target.check.ends_with("package.json") {
+        return fallback.to_string();
+    }
+    fs::read_to_string(dir.join(&target.check))
+        .ok()
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
+        .and_then(|pkg| pkg.get("version").and_then(|v| v.as_str()).map(str::to_string))
+        .unwrap_or_else(|| fallback.to_string())
 }
 
 /// Whether a registry answers its ping within 5 seconds (plain TCP + HTTP, no TLS stack needed: it only has to be reachable).
@@ -1161,12 +1191,14 @@ async fn install_npm(app: &AppHandle, def: &Def, target: &Target, root: &Path, e
         let _ = remove_tree(&staging);
         return Err(format!("安装完成但缺少 {}，安装可能不完整", target.check));
     }
+    let version = npm_installed_version(&staging, target, &def.version);
+    em.log(format!("已安装 {} {version}", def.name));
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     remove_tree(&dest).map_err(|e| format!("无法替换旧版本（文件被占用？）：{e}"))?;
     fs::rename(&staging, &dest).map_err(|e| format!("无法完成安装：{e}"))?;
-    let marker = serde_json::to_string(&Marker { version: def.version.clone(), note: None }).map_err(|e| e.to_string())?;
+    let marker = serde_json::to_string(&Marker { version, note: None }).map_err(|e| e.to_string())?;
     fs::write(marker_path(root, &def.id), marker).map_err(|e| e.to_string())?;
     Ok(())
 }
@@ -1927,7 +1959,18 @@ mod tests {
         }
         let pi = find_def("pi-agent").unwrap();
         assert!(pi.desktop_only && pi.requires == ["node"]);
-        assert!(pi.targets["*"].packages.iter().all(|p| p.ends_with(&format!("@{}", pi.version))), "every PI package is pinned to the manifest version");
+        assert!(pi.targets["*"].packages.iter().all(|p| p.ends_with(&format!("@^{}", pi.version))), "every PI package is a ^ range from the manifest version");
+    }
+
+    #[test]
+    fn pi_accepts_newer_releases_of_the_same_major() {
+        assert!(compatible_version("1.7.0", "1.7.0"));
+        assert!(compatible_version("1.12.3", "1.7.0"));
+        assert!(compatible_version("v1.8.0-beta.1", "1.7.0"));
+        assert!(!compatible_version("1.6.9", "1.7.0"));
+        assert!(!compatible_version("2.0.0", "1.7.0"));
+        assert!(!compatible_version("1.7", "1.7.0"));
+        assert!(!compatible_version("latest", "1.7.0"));
     }
 
     #[test]

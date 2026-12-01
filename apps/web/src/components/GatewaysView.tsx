@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
-import { CloudDownload, Coins, DatabaseZap, Download, ExternalLink, LoaderCircle, Network, Plus, Search, SlidersHorizontal, Trash2, X, Zap } from "lucide-react";
+import { CloudDownload, Coins, DatabaseZap, Download, ExternalLink, KeyRound, LoaderCircle, Network, Plus, Search, SlidersHorizontal, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GATEWAY_PRESETS, gatewayFormats } from "@prometheus/protocol";
 import type { GatewayAuth, GatewayConfig, GatewayFormat, GatewayModel, GatewayPreset, ModelPricing, PiGatewayInfo } from "@prometheus/protocol";
@@ -9,6 +9,7 @@ import { defineMessages, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { call, refreshModels, toast } from "../lib/store.ts";
 import { Badge, Button, Empty, Field, Input, PageHeader, Select } from "./ui.tsx";
+import { SubscriptionLogins } from "./SubscriptionLogins.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -25,6 +26,7 @@ const M = defineMessages({
 		addGateway: "添加网关",
 		emptyTitle: "还没有网关",
 		emptyBody: "添加一个网关后，它的模型会立即出现在对话的模型选择器中。PI 自带的 /login 账号同样可用。",
+		subscriptions: "订阅登录",
 		modelCount: "{n} 模型",
 		saved: "已保存网关 {name}",
 		confirmDelete: "删除网关「{name}」？",
@@ -110,6 +112,7 @@ const M = defineMessages({
 		addGateway: "Add gateway",
 		emptyTitle: "No gateways yet",
 		emptyBody: "Once added, a gateway's models appear right away in the chat model picker. Accounts from PI's /login work too.",
+		subscriptions: "Subscription sign-in",
 		modelCount: "{n} models",
 		saved: "Saved gateway {name}",
 		confirmDelete: "Delete gateway \"{name}\"?",
@@ -229,6 +232,14 @@ export function GatewaysView() {
 	const [editing, setEditing] = useState<{ gateway: GatewayConfig; isNew: boolean; preset?: GatewayPreset } | null>(null);
 	const [picking, setPicking] = useState(false);
 	const [piOpen, setPiOpen] = useState(false);
+	const [subsOpen, setSubsOpen] = useState(false);
+	/** Shows one side panel (or none); they replace each other. */
+	const show = (panel: "pi" | "subs" | "pick" | null) => {
+		setEditing(null);
+		setPiOpen(panel === "pi");
+		setSubsOpen(panel === "subs");
+		setPicking(panel === "pick");
+	};
 
 	const load = async () => {
 		const gateways = await call((c) => c.rpc("gateway.list", {}));
@@ -245,44 +256,32 @@ export function GatewaysView() {
 				subtitle={t("subtitle")}
 				actions={
 					<div className="flex gap-2">
-						<Button
-							variant="outline"
-							onClick={() => {
-								setEditing(null);
-								setPicking(false);
-								setPiOpen(true);
-							}}
-						>
+						<Button variant="outline" onClick={() => show("subs")}>
+							<KeyRound className="size-4" /> {t("subscriptions")}
+						</Button>
+						<Button variant="outline" onClick={() => show("pi")}>
 							<Download className="size-4" /> {t("importPi")}
 						</Button>
-						<Button
-							variant="primary"
-							onClick={() => {
-								setEditing(null);
-								setPiOpen(false);
-								setPicking(true);
-							}}
-						>
+						<Button variant="primary" onClick={() => show("pick")}>
 							<Plus className="size-4" /> {t("addGateway")}
 						</Button>
 					</div>
 				}
 			/>
 			<div className="flex min-h-0 flex-1">
-				<div className={clsx("min-h-0 overflow-y-auto p-4 @3xl:p-6", editing || picking || piOpen ? "hidden w-96 shrink-0 border-r hairline @4xl:block" : "flex-1")}>
+				<div className={clsx("min-h-0 overflow-y-auto p-4 @3xl:p-6", editing || picking || piOpen || subsOpen ? "hidden w-96 shrink-0 border-r hairline @4xl:block" : "flex-1")}>
 					{list.length === 0 ? (
 						<Empty icon={<Network className="size-5" />} title={t("emptyTitle")}>
 							{t("emptyBody")}
 						</Empty>
 					) : (
-						<div className={clsx("grid gap-3", !editing && !picking && !piOpen && "@3xl:grid-cols-2 @5xl:grid-cols-3")}>
+						<div className={clsx("grid gap-3", !editing && !picking && !piOpen && !subsOpen && "@3xl:grid-cols-2 @5xl:grid-cols-3")}>
 							{list.map((g) => (
 								<button
 									key={g.id}
 									type="button"
 									onClick={() => {
-										setPicking(false);
-										setPiOpen(false);
+										show(null);
 										setEditing({ gateway: structuredClone(g), isNew: false });
 									}}
 									className={clsx(
@@ -306,6 +305,7 @@ export function GatewaysView() {
 						</div>
 					)}
 				</div>
+				{subsOpen && <SubscriptionLogins onClose={() => setSubsOpen(false)} />}
 				{piOpen && (
 					<PiImport
 						onClose={() => setPiOpen(false)}

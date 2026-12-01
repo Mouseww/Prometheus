@@ -32,7 +32,7 @@ import { UpdateDialog } from "./components/UpdateDialog.tsx";
 import type { BackendTarget } from "./lib/client.ts";
 import { PrometheusClient } from "./lib/client.ts";
 import { BACK_LAYER, useBackLayer } from "./lib/back.ts";
-import { clearSession, discoverBackend, establishCookie, isDesktopShell, parseSetupNeeded, type SetupComponent, saveMode, saveSession, startLocal } from "./lib/backend.ts";
+import { BACKEND_RESTARTED_EVENT, clearSession, discoverBackend, establishCookie, isDesktopShell, parseSetupNeeded, restartLocalBackend, type SetupComponent, saveMode, saveSession, startLocal } from "./lib/backend.ts";
 import { bindClient, openSession, pluginActive, setSpace, setView, toggleWorkbenchKind, useStore } from "./lib/store.ts";
 import { CONNECT_EVENT } from "./lib/platforms.ts";
 import { usePrefs } from "./lib/prefs.ts";
@@ -413,10 +413,12 @@ export function App() {
 	const [agentSkipped, setAgentSkipped] = useState(false);
 	const runtimes = useStore((s) => s.runtimes);
 	const needAgent = conn === "open" && booted && !agentSkipped && runtimes.length > 0 && !runtimes.some((r) => r.health.available);
-	const restartBackend = useCallback(async () => {
-		const { invoke } = await import("@tauri-apps/api/core");
-		await invoke("stop_local_backend");
-		setTarget(await startLocal());
+	const restartBackend = useCallback(() => restartLocalBackend(), []);
+	// Whoever restarted the local server (agent setup, a PI update in settings), the app follows it to the new port.
+	useEffect(() => {
+		const onRestarted = (e: Event) => setTarget((e as CustomEvent<BackendTarget>).detail);
+		window.addEventListener(BACKEND_RESTARTED_EVENT, onRestarted);
+		return () => window.removeEventListener(BACKEND_RESTARTED_EVENT, onRestarted);
 	}, []);
 
 	// The platform switcher announces a new server; replacing the target tears down the old connection.

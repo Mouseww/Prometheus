@@ -65,6 +65,8 @@ import { ACP_CAPABILITIES } from "./agent/acp/acp-session.ts";
 import { OPENCODE_CAPABILITIES } from "./agent/opencode/opencode-session.ts";
 import { CC_CAPABILITIES } from "./agent/claude-code/cc-session.ts";
 import type { PiRuntime } from "./agent/pi/pi-runtime.ts";
+import type { SubscriptionLogins } from "./agent/pi/subscriptions.ts";
+import { piUpdateInfo } from "./agent/pi/pi-update.ts";
 import { PI_CAPABILITIES } from "./agent/pi/capabilities.ts";
 import { estimateTranscript } from "./agent/pi/tokens.ts";
 import { collectUsage } from "./usage.ts";
@@ -303,6 +305,11 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		return this.pi;
 	}
 
+	/** Subscription (OAuth) sign-ins; a finished one changes which models are available, like a gateway change. */
+	private get subscriptions(): SubscriptionLogins {
+		return this.needPi.subscriptionLogins(() => this.listener.gatewaysChanged());
+	}
+
 	static async create(options: PrometheusHostOptions): Promise<PrometheusHost> {
 		const runtime = await bootstrap({ host: "server", dataDir: options.dataDir, cwd: options.cwd, builtinPlugins: options.builtinPlugins });
 		let pi: PiRuntime | null = null;
@@ -349,6 +356,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 	async dispose(): Promise<void> {
 		this.goals.dispose();
+		this.pi?.disposeSubscriptions();
 		for (const [id] of this.live) await this.closeSession(id);
 		for (const rt of [...this.externalRuntimes.values(), ...this.retiredRuntimes.splice(0)]) await rt.dispose?.().catch(() => undefined);
 		this.externalRuntimes.clear();
@@ -1693,6 +1701,8 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (id === "claude-agent-sdk") for (const key of [...this.externalRuntimes.keys()]) this.retireRuntime(key);
 			return optionalPackageStatus(this.runtime.dataDir, id);
 		},
+		// The desktop shell sets PROMETHEUS_PI_DIR only for the copy it installed (and can reinstall) itself.
+		"pi.updateInfo": ({ refresh }) => piUpdateInfo({ current: this.pi?.version, managed: !!process.env.PROMETHEUS_PI_DIR?.trim(), refresh: refresh === true }),
 		"agent.checkUpdates": async ({ id, refresh }) => {
 			const agents = this.agentList().filter((a) => (id ? a.id === id : a.enabled !== false));
 			return Promise.all(agents.map((a) => this.updateInfo(a, refresh === true)));
@@ -1850,6 +1860,16 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 				this.listener.gatewaysChanged();
 			}
 			return { imported, skipped };
+		},
+
+		"subscription.list": () => (this.pi ? this.pi.subscriptionLogins(() => this.listener.gatewaysChanged()).list() : []),
+		"subscription.login": ({ provider }) => this.subscriptions.start(provider),
+		"subscription.status": ({ id }) => this.subscriptions.status(id),
+		"subscription.answer": ({ id, promptId, value }) => this.subscriptions.answer(id, promptId, value),
+		"subscription.cancel": ({ id }) => this.subscriptions.cancel(id),
+		"subscription.logout": async ({ provider }) => {
+			await this.subscriptions.logout(provider);
+			return null;
 		},
 
 		"sync.export": async ({ scopes }) => {

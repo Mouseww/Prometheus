@@ -39,9 +39,9 @@ describe("on-demand PI agent", () => {
 		expect(manifest.runtimes.some((r) => r.id === "node" && r.desktopOnly)).toBe(true);
 	});
 
-	it("installs exactly the versions the workspace builds against", () => {
+	it("installs the same version range the workspace builds against", () => {
 		const wanted = workspacePiDeps();
-		// The workspace uses one version of each package; the CLI app may depend on fewer packages than the server.
+		// The workspace uses one range of each package; the CLI app may depend on fewer packages than the server.
 		for (const [name, versions] of wanted) expect([...versions], `${name} has several versions`).toHaveLength(1);
 		const specs = new Set(pi?.targets["*"]?.packages ?? []);
 		for (const [name, versions] of wanted) {
@@ -49,7 +49,11 @@ describe("on-demand PI agent", () => {
 				expect(specs, `runtimes.json must install ${name}`).toContain(`${name}@${[...versions][0]}`);
 			}
 		}
-		expect(pi?.version).toBe([...(wanted.get("@earendil-works/pi-coding-agent") ?? [])][0]);
+		// Not pinned: a reinstall picks up the newest release of the major line, which is how PI is updated from the app.
+		const range = [...(wanted.get("@earendil-works/pi-coding-agent") ?? [])][0] ?? "";
+		expect(range, "PI is a caret range, not a pinned version").toMatch(/^\^\d+\.\d+\.\d+$/);
+		// The manifest version is the oldest release the server accepts (runtimes.rs `pi_dir`).
+		expect(pi?.version).toBe(range.slice(1));
 	});
 
 	it("pins the Node.js download of every desktop platform", () => {

@@ -28,6 +28,9 @@ import { PendingForks } from "./forks.ts";
 import { applyCompactPercent, DEFAULT_COMPACT_PERCENT } from "./compaction.ts";
 import { raiseRetryBudget } from "./retry.ts";
 import { PiRuntimeSession } from "./pi-session.ts";
+import { SubscriptionLogins } from "./subscriptions.ts";
+import { geminiCliProvider } from "./gemini-cli/provider.ts";
+import { antigravityProvider } from "./antigravity/provider.ts";
 
 // Mirrors PI's CLI built-ins (main() adds them for the TUI); names keep `builtin:<name>` settings working.
 const builtInExtensions: InlineExtension[] = [
@@ -53,6 +56,7 @@ export class PiRuntime implements AgentRuntime {
 	private settingsManager: SettingsManager | undefined;
 	/** Managers of forked sessions that have not been resumed yet; dropped when the session that made them is disposed. */
 	private readonly forks = new PendingForks();
+	private subscriptions: SubscriptionLogins | undefined;
 
 	private constructor(options: PiRuntimeOptions, agentDir: string, modelRuntime: ModelRuntime) {
 		this.runtime = options.runtime;
@@ -65,6 +69,18 @@ export class PiRuntime implements AgentRuntime {
 		const agentDir = getAgentDir();
 		// Shares PI's auth.json/models.json so `/login` credentials from the TUI work here too.
 		const modelRuntime = await ModelRuntime.create({ authPath: join(agentDir, "auth.json"), modelsPath: join(agentDir, "models.json") });
+		// Subscriptions PI does not carry itself (it dropped Gemini CLI and Antigravity in 0.71); a failure only loses that vendor.
+		const own: [string, () => Parameters<typeof modelRuntime.registerNativeProvider>[0]][] = [
+			["Gemini CLI", () => geminiCliProvider(modelRuntime.getModels("google"))],
+			["Antigravity", () => antigravityProvider()],
+		];
+		for (const [name, make] of own) {
+			try {
+				modelRuntime.registerNativeProvider(make());
+			} catch (err) {
+				console.warn(`[prometheus] ${name} provider unavailable: ${err instanceof Error ? err.message : err}`);
+			}
+		}
 		return new PiRuntime(options, agentDir, modelRuntime);
 	}
 
@@ -155,6 +171,17 @@ export class PiRuntime implements AgentRuntime {
 		}
 		for (const id of this.registered) if (!next.has(id)) this.modelRuntime.unregisterProvider(id);
 		this.registered = next;
+	}
+
+	/** OAuth sign-ins to subscription vendors; their credentials go into PI's auth.json like the TUI's `/login`. */
+	subscriptionLogins(onChange: () => void): SubscriptionLogins {
+		this.subscriptions ??= new SubscriptionLogins({ runtime: this.modelRuntime, deviceId: () => this.settings().getOrCreateDeviceId(), onChange });
+		return this.subscriptions;
+	}
+
+	/** Cancels sign-ins still waiting for the browser. */
+	disposeSubscriptions(): void {
+		this.subscriptions?.dispose();
 	}
 
 	// ---------- host-level settings ----------

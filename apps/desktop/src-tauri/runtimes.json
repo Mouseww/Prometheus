@@ -118,8 +118,8 @@
     {
       "id": "pi-agent",
       "name": "PI Agent",
-      "description": "可选的智能体引擎之一（与 Claude Code、Codex 等并列），Bambao 原生支持全部功能。安装包不自带，需要时通过 npm 装到应用自己的目录，卸载只需删除该目录；需要 Node.js（没有会先自动安装）。",
-      "version": "1.2.0",
+      "description": "可选的智能体引擎之一（与 Claude Code、Codex 等并列），Bambao 原生支持全部功能。安装包不自带，需要时通过 npm 装到应用自己的目录，卸载只需删除该目录；需要 Node.js（没有会先自动安装）。重新安装即更新到同一主版本内的最新版。",
+      "version": "1.7.0",
       "desktopOnly": true,
       "requires": [
         "node"
@@ -130,9 +130,9 @@
           "sizeMb": 70,
           "format": "npm",
           "packages": [
-            "@earendil-works/pi-ai@1.2.0",
-            "@earendil-works/pi-coding-agent@1.2.0",
-            "@earendil-works/pi-mcp@1.2.0"
+            "@earendil-works/pi-ai@^1.7.0",
+            "@earendil-works/pi-coding-agent@^1.7.0",
+            "@earendil-works/pi-mcp@^1.7.0"
           ],
           "registries": [
             "https://registry.npmjs.org/",
