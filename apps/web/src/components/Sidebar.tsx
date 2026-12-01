@@ -92,7 +92,7 @@ const M = defineMessages({
 		groups: "群组",
 		delegated: "委派",
 		asking: "等你回答",
-		mainThread: "普罗",
+		mainThread: "Bambao",
 		mainThreadHint: "助理的长期对话：它有自己的家，需要时把活派到你的项目里",
 		conversations: "对话",
 		ageToday: "今天",
@@ -145,7 +145,7 @@ const M = defineMessages({
 		groups: "Groups",
 		delegated: "Delegated",
 		asking: "Needs you",
-		mainThread: "Pro",
+		mainThread: "Bambao",
 		mainThreadHint: "The assistant's long-running chat: it has a home of its own and hands work to your projects when needed",
 		conversations: "Chats",
 		ageToday: "Today",
@@ -585,7 +585,7 @@ const AGE_LABEL: Record<AgeGroup, "ageToday" | "ageWeek" | "ageEarlier"> = { tod
 function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary[]; mainId: string | null; activeId?: string }) {
 	const t = useT(M);
 	const [showArchived, setShowArchived] = useState(false);
-	// 普罗 is a group, not one eternal chat: the long-running main chat is just another row in it.
+	// Bambao (the assistant) is a group, not one eternal chat: the long-running main chat is just another row in it.
 	const main = sessions.find((s) => s.id === mainId);
 	const live = sessions.filter((s) => !s.archived);
 	const archived = sessions.filter((s) => s.archived);

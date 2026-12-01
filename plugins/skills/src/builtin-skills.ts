@@ -29,7 +29,7 @@ export interface BuiltinSkill {
 	examples?: string[];
 }
 
-/** Sections of the personal home page's "what 普罗 can do" list. */
+/** Sections of the personal home page's "what Bambao can do" list. */
 export type BuiltinSkillCategory = "office" | "creative" | "utility";
 
 const OVERVIEW = `# Bambao
@@ -210,7 +210,7 @@ export const BUILTIN_SKILLS: BuiltinSkill[] = [
 		name: "prometheus",
 		description:
 			"You are running inside Bambao, a GUI/Web/TUI host built on the PI agent SDK, not the plain PI CLI. Load this when the user asks about Bambao itself or its features: AI gateways and models, knowledge bases, memory, MCP servers, skills, the PI marketplace (PI packages), Bambao plugins, settings, sessions and workspaces, context compaction, where its data and config files live, deployment, or how to extend it. Also load before editing Bambao or PI configuration files.",
-		title: "关于普罗米修斯",
+		title: "关于 Bambao",
 		tagline: "这个软件本身怎么用、怎么扩展",
 		category: "utility",
 		files: { "SKILL.md": OVERVIEW, "plugin-development.md": PLUGIN_DEV },
