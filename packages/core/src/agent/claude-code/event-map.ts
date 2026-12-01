@@ -38,6 +38,12 @@ export class CcMapper {
 	private startedAt = new Map<string, number>();
 	/** bus call id -> tool_use id */
 	private busIds = new Map<string, string>();
+	/**
+	 * Tool results that came back while the reply holding their calls was still streaming (Claude Code runs a tool as soon
+	 * as its block is complete). They join the chat after that reply: put in between, the rest of the reply streamed onto a
+	 * tool result, and a client appended the finished reply a second time.
+	 */
+	private held: ToolResultMessage[] = [];
 	readonly total = zeroUsage();
 	/** Tokens the context held at the latest model call (input + cache + output); the totals above only grow. */
 	lastContext = 0;
@@ -118,6 +124,8 @@ export class CcMapper {
 
 	private begin(model: string | undefined, usage?: any): void {
 		this.startRun();
+		// A reply that never ended (its stream started over) must not keep its results back from the chat.
+		this.releaseHeld();
 		this.closeTurn();
 		this.openTurn();
 		this.blocks.clear();
@@ -227,6 +235,7 @@ export class CcMapper {
 		this.emit({ type: "message_update", delta: { type: "done", reason: cur.stopReason } });
 		this.messages.push(cur);
 		this.emit({ type: "message_end", message: cur });
+		this.releaseHeld();
 		this.total.input += cur.usage.input;
 		this.total.output += cur.usage.output;
 		this.total.cacheRead += cur.usage.cacheRead;
@@ -292,10 +301,22 @@ export class CcMapper {
 				this.emit({ type: "tool_execution_end", toolCallId: id, toolName: name, result: { content: parts, details: {} }, isError, durationMs: this.now() - (this.startedAt.get(id) ?? this.now()) });
 			}
 			const message: ToolResultMessage = { role: "toolResult", toolCallId: id, toolName: name, content: parts, isError, timestamp: this.now() };
-			this.messages.push(message);
-			this.emit({ type: "message_start", message });
-			this.emit({ type: "message_end", message });
+			if (this.current) this.held.push(message);
+			else this.addResult(message);
 		}
+	}
+
+	private addResult(message: ToolResultMessage): void {
+		this.messages.push(message);
+		this.emit({ type: "message_start", message });
+		this.emit({ type: "message_end", message });
+	}
+
+	/** The results held back while a reply streamed, now that it has ended (or will not). */
+	private releaseHeld(): void {
+		const held = this.held;
+		this.held = [];
+		for (const message of held) this.addResult(message);
 	}
 
 	/** The tool bus is authoritative for our own tools (docs §4.3): args, partial results, details and timing. */
@@ -330,6 +351,7 @@ export class CcMapper {
 			this.emit({ type: "message_end", message: cur });
 			this.current = undefined;
 			this.blocks.clear();
+			this.releaseHeld();
 		} else if (error) {
 			const message: AssistantMessage = { role: "assistant", content: [{ type: "text", text: "" }], provider: this.opts.provider, model: this.model, usage: zeroUsage(), stopReason: "error", errorMessage: error, timestamp: this.now() };
 			this.messages.push(message);
