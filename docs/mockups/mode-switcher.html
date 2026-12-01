@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bambao · Agent 模式一级切换 mockup（基于当前 UI）</title>
+<style>
+/* Tokens copied from apps/web/src/styles.css (bamboo skin) */
+:root { --font: "Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif; --mono: ui-monospace,"Cascadia Code",Consolas,monospace; }
+[data-theme="light"] { --i950:#fff; --i900:#f7f7f8; --i850:#f4f4f5; --i800:#ececef; --i700:#dcdce0; --i600:#c2c2c8; --i500:#8e8e93; --i400:#5d5d63; --i300:#46464b; --i200:#2a2a2e; --i100:#0d0d0f; --pop:#fff; --hair:0 0 0; --e600:#0d8a55; --e500:#12a566; --e400:#3fd68a; --soft:rgba(18,165,102,.12); --glow:rgba(18,165,102,.18); }
+[data-theme="dark"] { --i950:#1b1b1d; --i900:#212124; --i850:#252528; --i800:#2e2e32; --i700:#3c3c41; --i600:#56565d; --i500:#74747c; --i400:#a6a6ae; --i300:#c3c3ca; --i200:#dedee3; --i100:#f3f3f5; --pop:#262629; --hair:255 255 255; --e600:#0d8a55; --e500:#12a566; --e400:#3fd68a; --soft:rgba(63,214,138,.14); --glow:rgba(18,165,102,.22); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.5 var(--font); color: var(--i100); background: #d9d9de; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+[data-theme="dark"] body { background: #0b0b0c; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* mockup chrome (not product) */
+.mk { display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 13px; color: #333; flex-wrap: wrap; }
+[data-theme="dark"] .mk { color: #c9c9cf; }
+.mk b { margin-right: 6px; }
+.tabs { display: flex; gap: 2px; background: rgba(127,127,127,.18); padding: 2px; border-radius: 8px; }
+.tabs button { padding: 4px 12px; border-radius: 6px; font-size: 13px; }
+.tabs button[aria-pressed="true"] { background: rgba(127,127,127,.34); font-weight: 600; }
+.sp { flex: 1; }
+.stage { flex: 1; display: flex; gap: 14px; padding: 0 16px 16px; min-height: 0; }
+.win { flex: 1; min-width: 0; display: flex; background: var(--i950); border-radius: 10px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.25), 0 0 0 1px rgba(var(--hair)/.08); position: relative; min-width: 900px; }
+.notes { width: 290px; flex: none; overflow: auto; font-size: 13px; color: #333; }
+[data-theme="dark"] .notes { color: #c9c9cf; }
+.notes h2 { font-size: 15px; margin: 0 0 4px; }
+.notes p { margin: 0 0 10px; opacity: .75; }
+.notes ol { padding-left: 18px; margin: 0 0 10px; display: grid; gap: 6px; }
+.notes .pro { color: #1a7f4b; } .notes .con { color: #b0661d; }
+[data-theme="dark"] .notes .pro { color: #6fcf8a; } [data-theme="dark"] .notes .con { color: #e5a06a; }
+kbd { font: 11px var(--mono); padding: 1px 5px; border-radius: 4px; background: rgb(var(--hair)/.08); }
+
+/* sidebar: same as the real app */
+.side { width: 288px; flex: none; border-right: 1px solid rgb(var(--hair)/.08); background: var(--i950); display: flex; flex-direction: column; padding: 8px 8px 0; font-size: 13px; }
+.brand { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 4px; font-weight: 500; }
+.brand .logo { width: 18px; height: 18px; border-radius: 5px; background: #111; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 9px #111; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; margin: 12px 0 6px; background: var(--i800); border-radius: 10px; }
+.seg span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; border-radius: 8px; color: var(--i400); }
+.seg span.on { background: var(--pop); color: var(--i100); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.nav { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; color: var(--i200); }
+.nav svg { color: var(--i400); }
+.nav kbd { margin-left: auto; background: none; color: var(--i500); }
+.sech { display: flex; align-items: center; padding: 14px 10px 4px; font-size: 12px; color: var(--i500); }
+.sech .sp { flex: 1; }
+.ws { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; font-weight: 500; color: var(--i200); }
+.sess { display: flex; align-items: center; height: 36px; padding: 0 10px 0 28px; border-radius: 8px; color: var(--i200); }
+.sess.on { background: var(--i800); }
+.sess span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess small { color: var(--i500); font-size: 12px; }
+.me { margin-top: auto; border-top: 1px solid rgb(var(--hair)/.08); margin-left: -8px; margin-right: -8px; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+.av { width: 32px; height: 32px; border-radius: 50%; background: var(--e500); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+
+/* main */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.title { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 20px; font-size: 13px; color: var(--i400); }
+.title strong { color: var(--i100); font-weight: 600; }
+.chipb { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--i800); color: var(--i300); font: 11.5px var(--mono); }
+.cap { display: inline-flex; padding: 2px; background: var(--i850); border: 1px solid rgb(var(--hair)/.08); border-radius: 8px; }
+.cap button { height: 26px; padding: 0 12px; border-radius: 6px; font-size: 12.5px; color: var(--i400); white-space: nowrap; }
+.cap button.on { background: var(--pop); color: var(--i100); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.tright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.tools { display: flex; gap: 2px; padding: 2px 6px; border: 1px solid rgb(var(--hair)/.08); border-radius: 8px; color: var(--i400); }
+.tools svg { margin: 5px; }
+.share { height: 32px; padding: 0 14px; border: 1px solid rgb(var(--hair)/.1); border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; color: var(--i200); }
+#modeCap { display: none; }
+[data-v="C"] #modeCap { display: inline-flex; }
+
+.scroll { flex: 1; overflow: auto; }
+.col { width: 700px; max-width: 100%; margin: 0 auto; padding: 20px 0 12px; }
+.u { display: flex; justify-content: flex-end; margin-bottom: 40px; }
+.u div { background: var(--i800); padding: 10px 16px; border-radius: 16px; }
+.steps { color: var(--i500); font-size: 13px; margin-bottom: 14px; }
+.col p { margin: 0 0 12px; }
+.col code { font: 12.5px var(--mono); background: var(--i800); padding: 1px 6px; border-radius: 5px; }
+.divider { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--i500); margin: 14px 0 18px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgb(var(--hair)/.08); }
+.divider b { color: var(--e600); font-weight: 500; }
+
+/* dock: composer exactly as in the app */
+.dock { width: 700px; max-width: calc(100% - 40px); margin: 0 auto; padding-bottom: 12px; position: relative; }
+.mstrip { display: none; align-items: center; gap: 4px; padding: 0 2px 8px; }
+[data-v="B"] .mstrip { display: flex; }
+.mp { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; color: var(--i400); border: 1px solid rgb(var(--hair)/.1); white-space: nowrap; }
+.mp:hover { background: var(--i800); color: var(--i100); }
+.mp.on { background: var(--soft); border-color: color-mix(in srgb, var(--e500) 50%, transparent); color: var(--e600); font-weight: 500; }
+.mstrip .lbl { font-size: 12px; color: var(--i500); margin-right: 4px; display: inline-flex; gap: 4px; align-items: center; }
+.comp { display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 0 14px; background: var(--i950); border: 1px solid var(--i600); border-radius: 22px; box-shadow: 0 1px 4px rgba(0,0,0,.06); position: relative; }
+.comp svg { color: var(--i500); }
+.comp input { flex: 1; border: 0; outline: 0; background: none; font: 16px var(--font); color: var(--i100); padding: 12px 6px; min-width: 0; }
+.comp input::placeholder { color: var(--i500); }
+.tok { display: none; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 9px; border-radius: 7px; background: var(--soft); color: var(--e600); font-size: 13px; white-space: nowrap; }
+.tok svg { width: 13px; height: 13px; color: var(--e600); }
+.tok button { width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; font-size: 10px; color: var(--i500); }
+[data-v="D"] .tok.has { display: inline-flex; }
+.send { width: 36px; height: 36px; border-radius: 50%; background: var(--e500); color: #fff; display: grid; place-items: center; }
+.send svg { color: #fff; stroke-width: 2.4; }
+.split { display: none; align-items: stretch; height: 36px; border-radius: 999px; background: var(--e500); color: #fff; position: relative; }
+[data-v="E"] .split { display: inline-flex; } [data-v="E"] .send.plain { display: none; }
+.split .go { padding: 0 8px 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.split .go svg, .split .dd svg { color: #fff; stroke-width: 2.4; }
+.split .go small { opacity: .85; font-size: 12px; }
+.split .dd { width: 30px; display: grid; place-items: center; border-left: 1px solid rgba(255,255,255,.35); }
+.split .dd svg { width: 12px; height: 12px; }
+
+.foot { display: flex; align-items: center; gap: 2px; height: 34px; padding: 0 6px; margin-top: 4px; font-size: 13px; color: var(--i400); }
+.fc { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border-radius: 8px; position: relative; white-space: nowrap; }
+.fc:hover, .fc.open { background: var(--i800); color: var(--i100); }
+.fc .c { width: 12px; height: 12px; opacity: .6; }
+.fc.mode { color: var(--e600); font-weight: 500; }
+.fc.mode:hover, .fc.mode.open { background: var(--soft); color: var(--e600); }
+#modeWrap { position: relative; display: none; }
+[data-v="A"] #modeWrap { display: inline-block; }
+[data-v="D"] #modeWrap.has { display: inline-block; }
+.meter { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 12.5px; color: var(--i500); }
+.ring { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--i700); border-top-color: var(--i400); }
+
+/* popovers */
+.pop { position: absolute; bottom: calc(100% + 8px); left: 0; width: 300px; background: var(--pop); border: 1px solid rgb(var(--hair)/.1); border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.16); padding: 4px; z-index: 6; display: none; }
+.pop.show { display: block; }
+.pop .h { font-size: 12px; color: var(--i500); padding: 8px 10px 4px; }
+.opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 8px; text-align: left; }
+.opt:hover, .opt.hi { background: var(--i800); }
+.opt .t { flex: 1; min-width: 0; }
+.opt small { display: block; font-size: 12px; color: var(--i500); line-height: 1.3; }
+.opt .ck { color: var(--e500); opacity: 0; }
+.opt.on .ck { opacity: 1; }
+.opt.on .t { color: var(--e600); }
+.pop .n { font-size: 12px; color: var(--i500); padding: 6px 10px 6px; border-top: 1px solid rgb(var(--hair)/.08); margin-top: 4px; }
+.pop.r { left: auto; right: 0; }
+/* the real slash menu: wide, mono green names, a tag on the right */
+.slash { position: absolute; left: 0; right: 0; bottom: calc(100% + 10px); background: var(--pop); border: 1px solid rgb(var(--hair)/.1); border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.16); padding: 0; overflow: hidden; display: none; z-index: 6; }
+.slash.show { display: block; }
+.sl { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; font-size: 12.5px; width: 100%; text-align: left; }
+.sl.hi { background: var(--i800); }
+.sl .nm { font: 13px var(--mono); color: var(--e600); white-space: nowrap; }
+.sl .ds { flex: 1; color: var(--i500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl .tg { color: var(--i500); font-size: 12px; white-space: nowrap; }
+.sl .tg.m { color: var(--e600); font-weight: 600; }
+
+.toast { position: absolute; left: 50%; bottom: 140px; transform: translate(-50%, 8px); background: var(--i100); color: var(--i950); padding: 6px 14px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: all .2s; z-index: 9; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body data-v="A">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6c-3 0-4-1.5-6-5l-1-2a1.5 1.5 0 0 1 2.5-1.5L8 13"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2ZM4 19V5"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8 11 8-4M8 13l8 4"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+</defs></svg>
+
+<div class="mk">
+  <b>Agent 模式 · 一级切换（基于当前 UI）</b>
+  <div class="tabs" id="vtabs">
+    <button data-v="A" aria-pressed="true">A 底栏模式按钮</button>
+    <button data-v="B" aria-pressed="false">B 输入框上方模式条</button>
+    <button data-v="C" aria-pressed="false">C 标题栏分段</button>
+    <button data-v="D" aria-pressed="false">D 斜杠命令（推荐）</button>
+    <button data-v="E" aria-pressed="false">E 发送键分段</button>
+  </div>
+  <span class="sp"></span>
+  <div class="tabs" id="theme"><button data-t="light" aria-pressed="true">浅色</button><button data-t="dark" aria-pressed="false">深色</button></div>
+</div>
+
+<div class="stage">
+  <div class="win">
+    <aside class="side">
+      <div class="brand"><span class="logo"></span>Bambao</div>
+      <div class="seg"><span><svg><use href="#user"/></svg>个人</span><span class="on"><svg><use href="#case"/></svg>工作</span></div>
+      <div class="nav"><svg><use href="#edit"/></svg>新对话<kbd>Ctrl N</kbd></div>
+      <div class="nav"><svg><use href="#search"/></svg>搜索<kbd>Ctrl K</kbd></div>
+      <div class="nav"><svg><use href="#users"/></svg>群组</div>
+      <div class="nav"><svg><use href="#book"/></svg>知识库</div>
+      <div class="sech">工作区</div>
+      <div class="ws"><svg><use href="#chev"/></svg><svg><use href="#folder"/></svg>demo</div>
+      <div class="sess"><span>补 README 安装说明</span><small>6分钟前</small></div>
+      <div class="sess on"><span>写一个 FizzBuzz 脚本并运行验证</span><small>8分钟前</small></div>
+      <div class="sess"><span>改到测试通过为止 · 跑测试</span><small>8分钟前</small></div>
+      <div class="me"><div class="av">W</div><div>Webber<br><small style="color:var(--i500)">127.0.0.1:7430 · 已连接</small></div></div>
+    </aside>
+
+    <section class="main">
+      <div class="title">
+        <span>demo</span><span>/</span><strong>写一个 FizzBuzz 脚本并运行验证</strong>
+        <span class="chipb">prometheus/demo-7b48dd84</span>
+        <div class="tright">
+          <div class="cap" id="modeCap"></div>
+          <div class="cap"><button class="on">简洁</button><button>详情</button></div>
+          <div class="tools"><svg><use href="#dots"/></svg><svg><use href="#dots"/></svg></div>
+          <span class="share"><svg><use href="#share"/></svg>分享</span>
+        </div>
+      </div>
+
+      <div class="scroll"><div class="col" id="thread">
+        <div class="u"><div>写一个 FizzBuzz 脚本并运行验证</div></div>
+        <div class="steps">› 已完成 4 个步骤</div>
+        <p>完成，脚本运行通过。新增 <code>fizzbuzz.py</code>，输出 1–15 的 FizzBuzz 序列，无报错。</p>
+        <p>需要我再补一组 pytest 单元测试吗？</p>
+        <span id="anchor"></span>
+      </div></div>
+
+      <div class="dock">
+        <div class="toast" id="toast"></div>
+        <div class="mstrip" id="strip"></div>
+        <div class="comp">
+          <svg><use href="#plus"/></svg>
+          <span class="tok" id="tok"><svg><use href="#layers"/></svg><span class="cur">Default</span><button data-clear="1" title="回到默认">✕</button></span>
+          <input id="inp" placeholder="向 Agent 下达任务，输入 / 查看命令" autocomplete="off" />
+          <div class="slash" id="slash"></div>
+          <svg><use href="#expand"/></svg><svg><use href="#mic"/></svg>
+          <button class="send plain"><svg><use href="#up"/></svg></button>
+          <span class="split" id="split"><button class="go">发送<small>· <span class="cur">Default</span></small></button><button class="dd" id="dd"><svg><use href="#chev"/></svg></button></span>
+          <div class="pop r" id="pop2" style="bottom:calc(100% + 8px)"></div>
+        </div>
+        <div class="foot">
+          <span class="fc"><svg><use href="#bot"/></svg>PI</span>
+          <span id="modeWrap"><button class="fc mode" id="modeBtn"><svg><use href="#layers"/></svg><span class="cur">Default</span></button><div class="pop" id="pop"></div></span>
+          <span class="sp"></span>
+          <span class="fc">demo-pro</span>
+          <span class="fc"><svg><use href="#hand"/></svg>默认</span>
+          <span class="meter"><i class="ring"></i>3.5k / 200k</span>
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="notes" id="notes"></aside>
+</div>
+
+<script>
+const MODES = [
+  { id: "default", t: "Default", d: "宿主自带的提示词与全部工具" },
+  { id: "research", t: "Research", d: "先查资料再下结论，只读工具" },
+  { id: "operator", t: "Operator", d: "直接动手改文件、跑命令" },
+  { id: "subagent", t: "Subagent boost", d: "把子任务派给子代理并行做" },
+  { id: "whitehat", t: "White hat", d: "授权范围内的安全检查" },
+];
+const NOTES = {
+  A: `<h2>A · 底栏模式按钮</h2><p>在输入框下面那一行，紧挨着「PI」放一个模式按钮，按钮上写当前模式名，点开是列表。跟现在底栏的模型、权限按钮是同一种样式。</p>
+  <ol><li class="pro">改动最小，和现有底栏完全一致。</li><li class="pro">当前模式一直看得见。</li><li class="con">要点 2 次；底栏已经有 4 个东西，再加一个会更挤，窄屏尤其。</li></ol>`,
+  B: `<h2>B · 输入框上方模式条</h2><p>输入框正上方摆一排模式，一次点击。</p>
+  <ol><li class="pro">最快，一键直达。</li><li class="con">现在输入框周围很干净，多一整行会破坏这份克制。</li><li class="con">模式多了要折叠。</li></ol>`,
+  C: `<h2>C · 标题栏分段</h2><p>标题栏右侧已经有「简洁 / 详情」分段开关，模式用同样的样式放在它左边。模式是整个对话的属性，放标题栏语义很顺。</p>
+  <ol><li class="pro">一次点击，且视觉语言和现有控件一致。</li><li class="pro">输入区和底栏一点都不变。</li><li class="con">标题栏右边已经有 4 组东西，窄窗口要折叠；离输入位置远。</li></ol>`,
+  D: `<h2>D · 斜杠命令（推荐）</h2><p>输入框的提示本来就写着「输入 / 查看命令」。把模式放进这个菜单最上面一组，打 <kbd>/</kbd> 选就行，选中后输入框里出现一个模式标签。当前模式不是默认时，底栏才冒出一个绿色的模式按钮，让你随时看见、随时点开换。试试输入 /。</p>
+  <ol><li class="pro">界面零新增：默认时什么都不多，换过之后才出现一个按钮。</li><li class="pro">复用现有的 / 菜单，不用学新东西，手不离键盘。</li><li class="pro">想用鼠标时，底栏那个按钮同样是两次点击。</li><li class="con">没发现 / 的人，要靠提示文案引导。</li></ol>`,
+  E: `<h2>E · 发送键分段</h2><p>发送键变成「发送 · 模式 ▾」，点 ▾ 选择后续用哪个模式。</p>
+  <ol><li class="pro">选和发在同一个位置，按钮上写着模式名，不会弄错。</li><li class="con">发送键变得复杂，手机上要留够宽度。</li><li class="con">要说清选的模式会保持，不只管这一句。</li></ol>`,
+};
+const state = { v: "A", mode: "default" };
+const $ = (s) => document.querySelector(s);
+const pop = $("#pop"), pop2 = $("#pop2"), toast = $("#toast");
+
+function list(extraFoot) {
+  return MODES.map((m) => `<button class="opt ${m.id === state.mode ? "on" : ""}" data-id="${m.id}"><svg style="color:var(--i500)"><use href="#layers"/></svg><span class="t">${m.t}<small>${m.d}</small></span><svg class="ck"><use href="#check"/></svg></button>`).join("") + `<div class="n">${extraFoot}</div>`;
+}
+function pick(id) {
+  if (id === state.mode) return closeAll();
+  state.mode = id;
+  const m = MODES.find((x) => x.id === id);
+  document.querySelectorAll(".cur").forEach((e) => (e.textContent = m.t));
+  const d = document.createElement("div");
+  d.className = "divider"; d.innerHTML = `已切换到 <b>${m.t}</b>，从下一句话开始生效`;
+  $("#anchor").before(d);
+  toast.textContent = `${m.t} · 下一句话起生效`;
+  toast.classList.add("show"); clearTimeout(pick.t); pick.t = setTimeout(() => toast.classList.remove("show"), 1600);
+  $(".scroll").scrollTop = 1e6;
+  closeAll(); render();
+}
+function closeAll() { pop.classList.remove("show"); pop2.classList.remove("show"); $("#slash").classList.remove("show"); $("#modeBtn").classList.remove("open"); }
+function render() {
+  const foot = "只影响这个对话；新对话的默认模式在设置里改";
+  pop.innerHTML = list(foot);
+  pop2.innerHTML = `<div class="h">接下来用哪个模式</div>` + list("选定后沿用，不是只管这一句");
+  const shown = MODES.slice(0, 4);
+  $("#strip").innerHTML = `<span class="lbl"><svg style="width:14px;height:14px"><use href="#layers"/></svg>模式</span>` + shown.map((m) => `<button class="mp ${m.id === state.mode ? "on" : ""}" data-id="${m.id}">${m.t}</button>`).join("") + `<button class="mp" style="border-color:transparent">更多 ▾</button>`;
+  $("#modeCap").innerHTML = shown.map((m) => `<button class="${m.id === state.mode ? "on" : ""}" data-id="${m.id}">${m.t}</button>`).join("");
+  const has = state.mode !== "default";
+  $("#tok").classList.toggle("has", has);
+  $("#modeWrap").classList.toggle("has", has);
+  $("#notes").innerHTML = NOTES[state.v];
+}
+let hi = 0;
+function slashItems() {
+  const q = $("#inp").value.slice(1).toLowerCase();
+  const modes = MODES.map((m) => ({ nm: "/mode:" + m.id, ds: m.d, tg: m.id === state.mode ? "当前" : "模式", mode: m.id, m: true }));
+  const others = [
+    { nm: "/goal", ds: "Set an objective; the agent keeps working on its own until it is done", tg: "builtin" },
+    { nm: "/btw", ds: "问一下: ask about this conversation in the side panel", tg: "builtin" },
+    { nm: "/mcp", ds: "Manage MCP servers: sign in, reconnect, enable or disable", tg: "extension" },
+    { nm: "/skill:ai-first-engineering", ds: "Engineering operating model for teams where AI agents generate…", tg: "skill" },
+  ];
+  return [...modes, ...others].filter((x) => x.nm.toLowerCase().includes(q)).slice(0, 8);
+}
+function slashRender() {
+  const box = $("#slash"), v = $("#inp").value;
+  if (state.v !== "D" || !v.startsWith("/")) return box.classList.remove("show");
+  const items = slashItems(); hi = Math.min(hi, Math.max(0, items.length - 1));
+  box.innerHTML = items.map((x, i) => `<button class="sl ${i === hi ? "hi" : ""}" ${x.mode ? `data-id="${x.mode}"` : ""}><span class="nm">${x.nm}</span><span class="ds">${x.ds}</span><span class="tg ${x.m ? "m" : ""}">${x.tg}</span></button>`).join("");
+  box.classList.add("show");
+}
+document.body.addEventListener("click", (e) => {
+  if (e.target.closest("[data-clear]")) return pick("default");
+  const o = e.target.closest("[data-id]");
+  if (o && !o.closest("#vtabs")) { $("#inp").value = ""; return pick(o.dataset.id); }
+  if (e.target.closest("#modeBtn")) { const on = !pop.classList.contains("show"); closeAll(); if (on) { pop.classList.add("show"); $("#modeBtn").classList.add("open"); } return; }
+  if (e.target.closest("#dd")) { const on = !pop2.classList.contains("show"); closeAll(); if (on) pop2.classList.add("show"); return; }
+  if (!e.target.closest(".pop") && !e.target.closest(".slash") && !e.target.closest("#vtabs") && !e.target.closest("#inp")) closeAll();
+});
+$("#inp").addEventListener("input", () => { hi = 0; slashRender(); });
+$("#inp").addEventListener("keydown", (e) => {
+  if (!$("#slash").classList.contains("show")) return;
+  const items = slashItems();
+  if (e.key === "ArrowUp") { e.preventDefault(); hi = (hi - 1 + items.length) % items.length; slashRender(); }
+  if (e.key === "ArrowDown") { e.preventDefault(); hi = (hi + 1) % items.length; slashRender(); }
+  if (e.key === "Enter" && items[hi]?.mode) { e.preventDefault(); $("#inp").value = ""; pick(items[hi].mode); }
+  if (e.key === "Escape") { $("#inp").value = ""; slashRender(); }
+});
+$("#vtabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.v = b.dataset.v; document.body.dataset.v = state.v; $("#inp").value = ""; closeAll();
+  document.querySelectorAll("#vtabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+  if (state.v === "D") { $("#inp").value = "/"; slashRender(); }
+});
+$("#theme").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.documentElement.dataset.theme = b.dataset.t;
+  document.querySelectorAll("#theme button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+});
+render();
+</script>
+</body>
+</html>
