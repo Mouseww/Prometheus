@@ -10,3 +10,15 @@
   nsExec::Exec `powershell -NoProfile -NonInteractive -WindowStyle Hidden -Command "$$d='$INSTDIR'.TrimEnd('\'); Get-CimInstance Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$d + '\', [StringComparison]::OrdinalIgnoreCase) -and $$_.ProcessId -ne $$PID } | ForEach-Object { Stop-Process -Id $$_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Milliseconds 800"`
   Pop $0
 !macroend
+
+; Runs after the files are copied. Moving from Prometheus to Bambao removes the old copy's shortcuts above, and an update
+; installer does not always create the new ones, so the app could end up in neither the Start menu nor the desktop.
+; Make sure both exist (an existing shortcut is left alone).
+!macro NSIS_HOOK_POSTINSTALL
+  ${IfNot} ${FileExists} "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${EndIf}
+  ${IfNot} ${FileExists} "$DESKTOP\${PRODUCTNAME}.lnk"
+    CreateShortcut "$DESKTOP\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${EndIf}
+!macroend
