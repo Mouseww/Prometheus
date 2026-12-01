@@ -75,6 +75,8 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	--animate-fade: fade 0.18s ease-out both;
 	--animate-pop: pop 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
 	--animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+	--animate-sheet-up: sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+	--animate-drawer-in: drawer-in 0.28s cubic-bezier(0.2, 0.85, 0.25, 1) both;
 	--animate-backdrop: backdrop 0.25s ease-out both;
 	/* Slow, subtle life signs: the flame and the connection dot should never nag for attention. */
 	--animate-flicker: flicker 7s ease-in-out infinite;
@@ -97,6 +99,14 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	@keyframes slide-in {
 		from { opacity: 0; transform: translateX(-14px); }
 		to { opacity: 1; transform: none; }
+	}
+	@keyframes sheet-up {
+		from { opacity: 0; transform: translateY(28px); }
+		to { opacity: 1; transform: none; }
+	}
+	@keyframes drawer-in {
+		from { transform: translateX(-100%); }
+		to { transform: none; }
 	}
 	@keyframes backdrop {
 		from { opacity: 0; backdrop-filter: blur(0); }
@@ -425,6 +435,50 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	50% { transform: scale(1.06); opacity: 1; }
 }
 
+/* New-chat hero logo: the panda breathes a soft halo, blinks and twitches an ear now and then; a tap nudges the ears. */
+.hero-mark { position: relative; display: inline-block; flex-shrink: 0; line-height: 0; }
+.hero-mark::before {
+	content: "";
+	position: absolute;
+	inset: -42%;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgb(var(--glow) / 0.24), transparent 68%);
+	animation: halo 4.8s ease-in-out infinite;
+	pointer-events: none;
+}
+.hero-mark-svg { position: relative; transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.hero-mark:hover .hero-mark-svg { transform: translateY(-1px) rotate(-3deg); }
+.hero-mark:active .hero-mark-svg { transform: scale(0.94); }
+.hero-panda-ear, .hero-panda-eye { transform-box: fill-box; }
+.hero-panda-ear { transform-origin: 50% 90%; animation: panda-ear-twitch 6.5s 1.2s ease-in-out infinite; }
+.hero-panda-ear-r { animation-delay: 1.28s; }
+.hero-panda-eye { transform-origin: 50% 50%; animation: panda-blink 4.8s 1.6s ease-in-out infinite; }
+.hero-mark.is-nudge .hero-panda-ear { animation: panda-nudge-l 0.48s ease-in-out; }
+.hero-mark.is-nudge .hero-panda-ear-r { animation: panda-nudge-r 0.48s ease-in-out; }
+@keyframes panda-blink {
+	0%, 93%, 100% { transform: scaleY(1); }
+	96.5% { transform: scaleY(0.08); }
+}
+@keyframes panda-ear-twitch {
+	0%, 88%, 100% { transform: none; }
+	92% { transform: rotate(-9deg); }
+	95% { transform: rotate(5deg); }
+}
+@keyframes panda-nudge-l {
+	0%, 100% { transform: none; }
+	35% { transform: rotate(-13deg); }
+	70% { transform: rotate(6deg); }
+}
+@keyframes panda-nudge-r {
+	0%, 100% { transform: none; }
+	35% { transform: rotate(13deg); }
+	70% { transform: rotate(-6deg); }
+}
+
+/* Light tactile press for tappable surfaces. Includes `translate` for Tailwind v4 translate-* utilities. */
+.tap-press { transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; }
+.tap-press:active:not(:disabled) { transform: scale(0.96); }
+
 .suggest-card { transition: border-color 0.2s, background-color 0.2s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s; }
 .suggest-card:hover {
 	border-color: rgb(var(--hair) / 0.16);
@@ -506,6 +560,8 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 	--animate-breathe: none;
 	--animate-pulse: none;
 }
+/* Static, subtle halo for the hero logo (the blanket rule below already stops the rest). */
+:root[data-motion="off"] .hero-mark::before { animation: none; transform: none; opacity: 0.8; }
 :root[data-motion="off"] *:not(.animate-spin),
 :root[data-motion="off"] *::before,
 :root[data-motion="off"] *::after {

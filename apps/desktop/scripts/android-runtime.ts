@@ -662,7 +662,7 @@ ${bridgeExtraSource()}
 ${insetsSource()}`;
 }
 
-/** Methods of the PrometheusHost bridge beyond theme(): file download and status bar height. */
+/** Methods of the PrometheusHost bridge beyond theme(): file download, status bar height and haptics. */
 function bridgeExtraSource(): string {
 	return `
     /** Saves a one-time download link into the public Downloads folder with the system DownloadManager (the opener plugin refuses loopback URLs). */
@@ -690,6 +690,23 @@ function bridgeExtraSource(): string {
     /** Status bar height in CSS px; the page asks because it may load before the insets callback ran. */
     @android.webkit.JavascriptInterface
     fun safeTop(): Int = cssPx(if (statusTopPx > 0) statusTopPx else resourceStatusTopPx())
+
+    /** A short system haptic click; performHapticFeedback needs no VIBRATE permission. Kinds: tap, confirm, nudge. */
+    @android.webkit.JavascriptInterface
+    fun haptic(kind: String) {
+      runOnUiThread {
+        try {
+          val sdk = android.os.Build.VERSION.SDK_INT
+          val code = when (kind) {
+            "confirm" -> if (sdk >= 30) android.view.HapticFeedbackConstants.CONFIRM else if (sdk >= 23) android.view.HapticFeedbackConstants.CONTEXT_CLICK else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            "nudge" -> android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            else -> if (sdk >= 23) android.view.HapticFeedbackConstants.CLOCK_TICK else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+          }
+          window.decorView.performHapticFeedback(code)
+        } catch (_: Throwable) {
+        }
+      }
+    }
 `;
 }
 

@@ -10,6 +10,8 @@ interface AndroidHost {
 	download?: (url: string, name: string) => void;
 	/** Status bar height in CSS px (the WebView reports 0 for safe-area-inset-top without a cutout). */
 	safeTop?: () => number;
+	/** Plays a short system haptic click without needing VIBRATE permission. */
+	haptic?: (kind: string) => void;
 }
 
 declare global {

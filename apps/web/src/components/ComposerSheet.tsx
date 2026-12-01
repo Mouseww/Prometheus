@@ -94,7 +94,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 
 	return createPortal(
 		<div
-			className="fixed right-0 left-0 z-[55] flex bg-ink-950 md:items-center md:justify-center md:bg-black/55 md:p-8 md:backdrop-blur-sm"
+			className="fixed right-0 left-0 z-[55] flex bg-ink-950 md:animate-backdrop md:items-center md:justify-center md:bg-black/55 md:p-8 md:backdrop-blur-sm"
 			style={{ top: p.viewport.top, height: p.viewport.height, paddingTop: "var(--safe-top)", paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
 			onMouseDown={(e) => e.target === e.currentTarget && p.onClose()}
 		>
@@ -103,7 +103,7 @@ export function ComposerSheet(p: ComposerSheetProps) {
 				aria-modal="true"
 				aria-label={t("title")}
 				className={clsx(
-					"relative flex min-h-0 w-full flex-col overflow-hidden bg-ink-950",
+					"relative flex min-h-0 w-full flex-col overflow-hidden bg-ink-950 max-md:animate-sheet-up md:animate-pop",
 					"md:h-full md:max-h-[820px] md:max-w-4xl md:rounded-2xl md:border md:shadow-2xl md:shadow-black/60",
 					dragging ? "md:border-ember-400" : "md:border-ink-700",
 				)}

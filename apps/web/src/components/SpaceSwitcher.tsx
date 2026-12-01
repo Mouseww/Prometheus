@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Briefcase, Check, ChevronDown, User } from "lucide-react";
 import { useMemo } from "react";
+import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { type Space, sessionSpace } from "../lib/spaces.ts";
 import { setSpace, useSpace, useStore } from "../lib/store.ts";
@@ -43,7 +44,7 @@ export function SpaceMenu() {
 		<div ref={ref} className="relative">
 			<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} title={t("hint")} className="flex items-center gap-1 rounded-md px-1 py-0.5 text-xs font-semibold tracking-wide text-ink-500 hover:bg-ink-800 hover:text-ink-200">
 				{t(space)}
-				<ChevronDown className="size-3" />
+				<ChevronDown className={clsx("size-3 transition-transform duration-150", open && "rotate-180")} />
 				{unseen[other] > 0 && <span className="size-1.5 rounded-full bg-ember-500" title={t("waiting", { n: unseen[other] })} />}
 			</button>
 			{open && (
@@ -56,6 +57,7 @@ export function SpaceMenu() {
 							aria-checked={space === id}
 							onClick={() => {
 								setOpen(false);
+								if (id !== space) haptic("tap");
 								void setSpace(id);
 							}}
 							className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-ink-200 hover:bg-[rgb(var(--hair)/0.06)]"
@@ -92,7 +94,14 @@ export function SpaceSwitcher() {
 		{ id: "work", label: t("work"), icon: Briefcase },
 	];
 	return (
-		<div role="tablist" title={t("hint")} className="grid grid-cols-2 rounded-[10px] bg-ink-800 p-0.5">
+		<div role="tablist" title={t("hint")} className="relative grid grid-cols-2 rounded-[10px] bg-ink-800 p-0.5">
+			<span
+				aria-hidden
+				className={clsx(
+					"pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-ink-950 shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.85,0.25,1)]",
+					space === "work" && "translate-x-full",
+				)}
+			/>
 			{items.map(({ id, label, icon: Icon }) => {
 				const on = space === id;
 				const n = on ? 0 : unseen[id];
@@ -103,10 +112,13 @@ export function SpaceSwitcher() {
 						role="tab"
 						aria-selected={on}
 						title={n ? t("waiting", { n }) : undefined}
-						onClick={() => void setSpace(id)}
+						onClick={() => {
+							if (!on) haptic("tap");
+							void setSpace(id);
+						}}
 						className={clsx(
-							"relative flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium transition-colors max-md:min-h-10",
-							on ? "bg-ink-950 text-ink-100 shadow-[0_1px_2px_rgb(0_0_0/0.18)]" : "text-ink-400 hover:text-ink-200",
+							"relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-sm font-medium transition-colors max-md:min-h-10",
+							on ? "text-ink-100" : "text-ink-400 hover:text-ink-200",
 						)}
 					>
 						<Icon className="size-3.5" />

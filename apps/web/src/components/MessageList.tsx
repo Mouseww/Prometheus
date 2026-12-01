@@ -8,12 +8,14 @@ import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDi
 import { FileText } from "lucide-react";
 import { DownloadButton } from "./FileDownloadButton.tsx";
 import { formatSize } from "../lib/attachments.ts";
+import { haptic } from "../lib/haptics.ts";
 import { cacheRate, fmtClock, fmtPercent, fmtTokens } from "../lib/format.ts";
 import { speedTracker } from "../lib/speed.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { imagesOf } from "../lib/images.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { deleteMessage, editMessage, fetchToolResult, forkMessage, openFile, pluginActive, retryMessage, type ToolRun, toast, useStore } from "../lib/store.ts";
+import { advanceFreshTracker, createFreshTracker } from "../lib/freshMessages.ts";
 import { assistantTurnLive, showsPondering, turnPresentation } from "../lib/turnLive.ts";
 import { ImageStrip } from "./ImageStrip.tsx";
 import { Markdown } from "./Markdown.tsx";
@@ -172,11 +174,11 @@ function userParts(m: UserMessage): { text: string; files: SavedAttachment[]; sk
 }
 
 /** A turn the host sent for /goal: the objective once, then a thin divider per continuation, never the instructions. */
-function GoalMarker({ turn, maxTurns, objective }: { turn: number; maxTurns: number; objective: string }) {
+function GoalMarker({ turn, maxTurns, objective, fresh }: { turn: number; maxTurns: number; objective: string; fresh: boolean }) {
 	const t = useT(M);
 	if (turn <= 1) {
 		return (
-			<div className="flex justify-end animate-rise">
+			<div className={clsx("flex justify-end", fresh && "animate-rise")}>
 				<div className="flex max-w-[85%] flex-col items-end gap-1.5">
 					<div className="flex items-center gap-1.5 font-mono text-xs text-ember-300">
 						<Target className="size-3.5" /> /goal
@@ -384,7 +386,7 @@ function ThinkingBlock({ text, live }: { text: string; live: boolean }) {
 				<Brain className={clsx("size-3.5", live && "animate-pulse text-ember-300")} />
 				<span>{live ? t("thinkingLive") : t("thinking")}</span>
 				<span className="font-mono text-ink-600">{t("chars", { n: text.length })}</span>
-				{open ? <ChevronDown className="ml-auto size-3.5" /> : <ChevronRight className="ml-auto size-3.5" />}
+				<ChevronRight className={clsx("ml-auto size-3.5 transition-transform duration-200", open && "rotate-90")} />
 			</button>
 			<Collapse open={open}>
 				<div className="border-t hairline px-3.5 py-3 text-sm leading-relaxed whitespace-pre-wrap text-ink-400 italic">{text}</div>
@@ -439,7 +441,7 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	const filePath = ["read", "write", "edit"].includes(call.name) && typeof call.arguments?.path === "string" ? call.arguments.path : undefined;
 	return (
 		// A row of the tool list: status and a readable description; the raw call opens underneath on demand.
-		<div className="min-w-0">
+		<div className={clsx("min-w-0", status === "running" && "tool-running overflow-hidden")}>
 			<button type="button" onClick={() => setOpen(!open)} title={`${call.name || run?.toolName}  ${argSummary(call.name, call.arguments)}`} className="group/step flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2 text-left transition-colors hover:bg-ink-900/60">
 				<span className={clsx("grid size-4 shrink-0 place-items-center", status === "running" ? "text-ink-300" : status === "error" ? "text-rose-400" : "text-ink-500")}>
 					{status === "running" ? <LoaderCircle className="size-3.5 animate-spin" /> : status === "error" ? <CircleAlert className="icon-pop size-3.5" /> : <Check className="icon-pop size-3.5" />}
@@ -690,7 +692,7 @@ function Actions({ index, indices, text, canRetry, align, onEdit }: { index: num
 	const canDelete = canRetry && caps?.deleteMessage !== false;
 	// A disabled button gets no pointer events, so the reason goes on a wrapper that does.
 	const reason = (supported: boolean | undefined, node: ReactNode) => (supported === false ? <span title={t("notSupported")}>{node}</span> : node);
-	const btn = "rounded-md p-1.5 text-ink-500 transition-colors hover:bg-ink-800 hover:text-ink-100 disabled:pointer-events-none disabled:opacity-30";
+	const btn = "rounded-md p-1.5 text-ink-500 transition-[background-color,color,transform] duration-150 hover:bg-ink-800 hover:text-ink-100 active:scale-90 disabled:pointer-events-none disabled:opacity-30";
 	return (
 		<div className={clsx("mt-1 flex gap-0.5 opacity-0 transition-opacity group-hover/msg:opacity-100 focus-within:opacity-100 nohover:opacity-100", align === "end" && "justify-end")}>
 			<button
@@ -699,12 +701,13 @@ function Actions({ index, indices, text, canRetry, align, onEdit }: { index: num
 				title={t("copy")}
 				disabled={!text}
 				onClick={() => {
+					haptic("confirm");
 					void copyText(text, t("copied"));
 					setCopied(true);
 					setTimeout(() => setCopied(false), 1500);
 				}}
 			>
-				{copied ? <Check className="size-3.5 text-moss-400" /> : <Copy className="size-3.5" />}
+				{copied ? <Check className="icon-pop size-3.5 text-moss-400" /> : <Copy className="size-3.5" />}
 			</button>
 			{onEdit &&
 				reason(
@@ -835,6 +838,11 @@ export function MessageList({
 	pending: { text: string; images?: ImageContent[]; files?: { name: string; size: number }[] } | null;
 }) {
 	const t = useT(M);
+	// "Adjusting state while rendering": the new message is already marked fresh on its first painted frame.
+	const total = offset + messages.length;
+	const [trackerState, setTracker] = useState(() => createFreshTracker(total));
+	const tracker = advanceFreshTracker(trackerState, total);
+	if (tracker !== trackerState) setTracker(tracker);
 	const [editingAt, setEditingAt] = useState<number | null>(null);
 	const sessionId = useStore((s) => s.session?.id ?? "");
 	// Absolute index (in the whole conversation) of the first message shown; null until the first render picks the latest turns.
@@ -1028,11 +1036,11 @@ export function MessageList({
 				if (i < start) return null;
 				if (m.role === "user") {
 					const goal = parseGoalDirective(rawUserText(m));
-					if (goal) return <GoalMarker key={i + offset} turn={goal.turn} maxTurns={goal.maxTurns} objective={goal.objective} />;
+					if (goal) return <GoalMarker key={i + offset} turn={goal.turn} maxTurns={goal.maxTurns} objective={goal.objective} fresh={tracker.fresh.has(i + offset)} />;
 					const { text, files: attachedFiles, skill } = userParts(m);
 					const editing = editingAt === i && !streaming;
 					return (
-						<div key={i + offset} className={clsx("group/msg animate-rise", far(i) && "msg-far")}>
+						<div key={i + offset} className={clsx("group/msg", tracker.fresh.has(i + offset) && "animate-rise", far(i) && "msg-far")}>
 							<div className="flex justify-end">
 								{editing ? <UserEditor index={i} initial={text} files={attachedFiles} skillRaw={skill?.raw} onClose={() => setEditingAt(null)} /> : <UserBubble text={text} images={userImages(m)} files={attachedFiles} skill={skill?.name} />}
 							</div>
@@ -1061,7 +1069,7 @@ export function MessageList({
 						stopReason: group[group.length - 1]?.message.stopReason,
 					});
 					return (
-						<div key={i + offset} className={clsx("group/msg flex animate-rise gap-3", far(i) && "msg-far")}>
+						<div key={i + offset} className={clsx("group/msg flex gap-3", tracker.fresh.has(i + offset) && "animate-rise", far(i) && "msg-far")}>
 							{/* On a phone the column padding is tight; the reply has no bubble, so it gets a little extra air on the left. */}
 							<div className="min-w-0 flex-1 max-md:pl-1.5">
 								<TurnBody group={group} live={live} awaitingNext={awaitingNext} lastIndex={lastIndex} tools={tools} results={results} />

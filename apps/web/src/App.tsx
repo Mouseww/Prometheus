@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import clsx from "clsx";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { usePanelWidth } from "./lib/panelWidth.ts";
 import { ResizeHandle } from "./components/ResizeHandle.tsx";
 import { AutomationsView } from "./components/AutomationsView.tsx";
@@ -39,8 +40,223 @@ import { useAutoSync } from "./components/PlatformSync.tsx";
 import { checkForUpdate, startIdleUpdater } from "./lib/updater.ts";
 import { dismissSplash } from "./lib/splash.ts";
 import { useIsMobile } from "./lib/viewport.ts";
+import { decideAxis, EDGE_START_MAX, EDGE_START_MIN, hasHorizontalScroller, shouldCloseAfterDrag, shouldOpenAfterDrag } from "./lib/drawerGesture.ts";
+import { haptic } from "./lib/haptics.ts";
 
 const closeView = () => setView("chat");
+
+const SLIDE_MS = 260;
+const CLOSED_TRANSFORM = "translate3d(-100%, 0, 0)";
+const OPEN_TRANSFORM = "translate3d(0, 0, 0)";
+/** Only the last stretch of finger movement counts towards the release velocity. */
+const VELOCITY_WINDOW_MS = 100;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+interface Sample {
+	x: number;
+	t: number;
+}
+
+/** One finger's journey: `pending` until the axis is decided, then `drag` (we own the finger) or dropped to `idle`. */
+interface Gesture {
+	phase: "idle" | "pending" | "drag";
+	kind: "open" | "close";
+	id: number;
+	x0: number;
+	y0: number;
+	dx: number;
+	width: number;
+	samples: Sample[];
+}
+
+const IDLE: Gesture = { phase: "idle", kind: "open", id: -1, x0: 0, y0: 0, dx: 0, width: 0, samples: [] };
+
+/** Drawer width as the CSS lays it out (`min(20rem, 88%)`), for when the panel is not mounted yet. */
+function drawerWidth(): number {
+	const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+	return Math.min(20 * rem, document.documentElement.clientWidth * 0.88);
+}
+
+/** Release velocity in px/ms (positive = rightwards) over the last {@link VELOCITY_WINDOW_MS}; 0 if the finger rested before lifting. */
+function releaseVelocity(samples: Sample[], now: number): number {
+	const last = samples[samples.length - 1];
+	if (!last || now - last.t > VELOCITY_WINDOW_MS) return 0;
+	const first = samples.find((s) => last.t - s.t <= VELOCITY_WINDOW_MS) ?? last;
+	const dt = last.t - first.t;
+	return dt > 0 ? (last.x - first.x) / dt : 0;
+}
+
+/**
+ * The phone sidebar drawer: slides in over a fading backdrop, and stays mounted until the slide-out has finished.
+ * With `enabled` it also follows the finger: swipe right from the left edge to pull it open, swipe left anywhere to push it shut.
+ * The drag drives the panel's transform and the backdrop's opacity directly (no React render per frame); on release the
+ * regular CSS transition finishes the slide.
+ */
+function MobileDrawer({ enabled, open, onOpen, onClose, children }: { enabled: boolean; open: boolean; onOpen: () => void; onClose: () => void; children: ReactNode }) {
+	const [mounted, setMounted] = useState(open);
+	const [shown, setShown] = useState(open);
+	/** Mounted only because a finger is pulling the drawer out (or it is sliding back after an aborted pull). */
+	const [peek, setPeek] = useState(false);
+	/** A finger is driving the drawer: CSS transitions are off so it tracks 1:1. */
+	const [dragging, setDragging] = useState(false);
+	const panelRef = useRef<HTMLDivElement>(null);
+	const backdropRef = useRef<HTMLDivElement>(null);
+	const peekTimer = useRef<number | undefined>(undefined);
+	/** Latest drag paint values so the very first render after `setPeek(true)` lands under the finger immediately. */
+	const dragPaint = useRef<{ transform: string; opacity: number } | null>(null);
+	// Latest props for the window listeners, which are bound once per `enabled`.
+	const live = useRef({ open, onOpen, onClose });
+	live.current = { open, onOpen, onClose };
+
+	useEffect(() => {
+		if (!enabled) return;
+		let g: Gesture = IDLE;
+
+		const paint = (transform: string, opacity: number) => {
+			dragPaint.current = { transform, opacity };
+			if (panelRef.current) panelRef.current.style.transform = transform;
+			if (backdropRef.current) backdropRef.current.style.opacity = String(opacity);
+		};
+		const track = (dx: number) => {
+			if (g.kind === "open") {
+				const offset = clamp(dx, 0, g.width);
+				paint(`translate3d(${offset - g.width}px, 0, 0)`, offset / g.width);
+			} else {
+				const delta = clamp(dx, -g.width, 0);
+				paint(`translate3d(${delta}px, 0, 0)`, 1 + delta / g.width);
+			}
+		};
+		/** Hands the drawer back to CSS: re-enable the transition, then aim at the final position (the transition does the slide). */
+		const settle = (kind: Gesture["kind"], commit: boolean) => {
+			const toOpen = kind === "open" ? commit : !commit;
+			dragPaint.current = null;
+			if (panelRef.current) panelRef.current.style.transition = "";
+			if (backdropRef.current) backdropRef.current.style.transition = "";
+			if (panelRef.current) panelRef.current.style.transform = toOpen ? OPEN_TRANSFORM : CLOSED_TRANSFORM;
+			if (backdropRef.current) backdropRef.current.style.opacity = String(toOpen ? 1 : 0);
+			setDragging(false);
+			if (kind === "open") {
+				if (commit) {
+					// Mount and show now: waiting for the `open` effect would leave one unmounted frame in between.
+					setMounted(true);
+					setShown(true);
+					setPeek(false);
+					live.current.onOpen();
+				} else {
+					window.clearTimeout(peekTimer.current);
+					peekTimer.current = window.setTimeout(() => setPeek(false), SLIDE_MS);
+				}
+			} else if (commit) {
+				live.current.onClose();
+			}
+			if (commit) haptic("tap");
+		};
+		const end = (e: TouchEvent, cancelled: boolean) => {
+			if (g.phase === "idle") return;
+			if (!Array.from(e.changedTouches).some((t) => t.identifier === g.id)) return;
+			const done = g;
+			g = IDLE;
+			if (done.phase !== "drag") return;
+			const v = releaseVelocity(done.samples, e.timeStamp);
+			const commit = cancelled
+				? false
+				: done.kind === "open"
+					? shouldOpenAfterDrag(clamp(done.dx, 0, done.width), done.width, v)
+					: shouldCloseAfterDrag(clamp(done.dx, -done.width, 0), done.width, v);
+			settle(done.kind, commit);
+		};
+
+		const onStart = (e: TouchEvent) => {
+			if (e.touches.length !== 1) {
+				// A second finger turns it into a pinch or a two-handed gesture: let go of an active drag, ignore the rest.
+				if (g.phase === "drag") {
+					const kind = g.kind;
+					g = IDLE;
+					settle(kind, false);
+				}
+				g = IDLE;
+				return;
+			}
+			const t = e.touches[0];
+			if (!t) return;
+			const kind = live.current.open ? "close" : "open";
+			// Opening starts in a strip along the left edge, but not in its outermost pixels: Android's system back gesture
+			// claims roughly 0..16 px there, and a drag that begins in it would fight the OS (or never reach the page).
+			if (kind === "open" && (t.clientX < EDGE_START_MIN || t.clientX > EDGE_START_MAX || document.querySelector('[aria-modal="true"]'))) return;
+			if (hasHorizontalScroller(e.target)) return;
+			g = { phase: "pending", kind, id: t.identifier, x0: t.clientX, y0: t.clientY, dx: 0, width: 0, samples: [{ x: t.clientX, t: e.timeStamp }] };
+		};
+		const onMove = (e: TouchEvent) => {
+			if (g.phase === "idle") return;
+			const t = Array.from(e.touches).find((x) => x.identifier === g.id);
+			if (!t) return;
+			const dx = t.clientX - g.x0;
+			if (g.phase === "pending") {
+				const axis = decideAxis(dx, t.clientY - g.y0);
+				if (!axis) return;
+				if (axis === "vertical" || (g.kind === "open" ? dx <= 0 : dx >= 0)) {
+					g = IDLE;
+					return;
+				}
+				g.phase = "drag";
+				g.width = panelRef.current?.offsetWidth || drawerWidth();
+				window.clearTimeout(peekTimer.current);
+				if (g.kind === "open") setPeek(true);
+				setDragging(true);
+			}
+			g.dx = dx;
+			g.samples.push({ x: t.clientX, t: e.timeStamp });
+			if (g.samples.length > 16) g.samples.shift();
+			if (e.cancelable) e.preventDefault();
+			track(dx);
+		};
+
+		const onEnd = (e: TouchEvent) => end(e, false);
+		const onCancel = (e: TouchEvent) => end(e, true);
+		window.addEventListener("touchstart", onStart, { passive: true });
+		window.addEventListener("touchmove", onMove, { passive: false });
+		window.addEventListener("touchend", onEnd, { passive: true });
+		window.addEventListener("touchcancel", onCancel, { passive: true });
+		return () => {
+			window.removeEventListener("touchstart", onStart);
+			window.removeEventListener("touchmove", onMove);
+			window.removeEventListener("touchend", onEnd);
+			window.removeEventListener("touchcancel", onCancel);
+			if (g.phase === "drag") {
+				const kind = g.kind;
+				g = IDLE;
+				settle(kind, false);
+			}
+		};
+	}, [enabled]);
+	useEffect(() => () => window.clearTimeout(peekTimer.current), []);
+
+	useEffect(() => {
+		if (open) {
+			setMounted(true);
+			// Two frames: the off-screen state must be painted once or the browser skips the transition.
+			let b = 0;
+			const a = requestAnimationFrame(() => (b = requestAnimationFrame(() => setShown(true))));
+			return () => {
+				cancelAnimationFrame(a);
+				cancelAnimationFrame(b);
+			};
+		}
+		setShown(false);
+		const timer = setTimeout(() => setMounted(false), SLIDE_MS);
+		return () => clearTimeout(timer);
+	}, [open]);
+	if (!mounted && !peek) return null;
+	// Position and fade are inline styles so the drag can overwrite them without fighting utility classes.
+	const liveStyle = dragging ? dragPaint.current : null;
+	return (
+		<>
+			<div ref={backdropRef} className={clsx("fixed inset-0 z-50 bg-black/35 backdrop-blur-[2px] transition-opacity duration-200", !shown && "pointer-events-none")} style={{ opacity: liveStyle ? liveStyle.opacity : shown ? 1 : 0, transition: dragging ? "none" : undefined }} onClick={onClose} aria-hidden />
+			<div ref={panelRef} className={clsx("fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88%)] flex-col sheen transition-transform duration-250 ease-[cubic-bezier(0.2,0.85,0.25,1)]", !shown && "pointer-events-none")} style={{ transform: liveStyle ? liveStyle.transform : shown ? OPEN_TRANSFORM : CLOSED_TRANSFORM, transition: dragging ? "none" : undefined }}>{children}</div>
+		</>
+	);
+}
 
 export function App() {
 	useAutoSync();
@@ -313,15 +529,12 @@ export function App() {
 					<ConnectionBanner recovery={recovery} />
 					<div className="relative flex min-h-0 flex-1">
 						{/* The phone drawer covers the whole screen height, title bar included, and brings its own header (as on the desktop). */}
-						{sidebar && isMobile && <div className="fixed inset-0 z-50 animate-fade bg-black/35 backdrop-blur-[2px]" onClick={() => setSidebar(false)} aria-hidden />}
-						{sidebar && isMobile && (
-							<div className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,88%)] animate-slide-in flex-col sheen">
-								<SidebarHeader onToggleSidebar={toggle} />
-								<div className="flex min-h-0 flex-1">
-									<Sidebar target={target} onDisconnect={() => setTarget(null)} />
-								</div>
+						<MobileDrawer enabled={isMobile} open={sidebar && isMobile} onOpen={() => setSidebar(true)} onClose={() => setSidebar(false)}>
+							<SidebarHeader onToggleSidebar={toggle} />
+							<div className="flex min-h-0 flex-1">
+								<Sidebar target={target} onDisconnect={() => setTarget(null)} />
 							</div>
-						)}
+						</MobileDrawer>
 						{page}
 					</div>
 				</>

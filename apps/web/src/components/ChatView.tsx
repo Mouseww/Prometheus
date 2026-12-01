@@ -1,6 +1,7 @@
 import { ArrowDown, Bug, FileCode, FolderTree, LoaderCircle, RotateCcw, ScanSearch } from "lucide-react";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { loadEarlier, useStore } from "../lib/store.ts";
 import { ChatWidthControls } from "./ChatWidthControls.tsx";
@@ -8,6 +9,7 @@ import { Composer } from "./Composer.tsx";
 import { PermissionBar } from "./PermissionBar.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
+import { HeroMark } from "./ui.tsx";
 
 const M = defineMessages({
 	zh: {
@@ -210,22 +212,26 @@ function ChatBody() {
 			</div>
 			{/* Floats just above the composer while the view is away from the end. */}
 			<div className="relative z-10 h-0">
-				{away && (
-					<button
-						type="button"
-						onClick={() => {
-							const el = scroller.current;
-							if (!el) return;
-							pinned.current = true;
-							el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-						}}
-						className="absolute bottom-3 left-1/2 grid size-9 -translate-x-1/2 animate-rise place-items-center rounded-full border border-ink-700 bg-pop text-ink-200 shadow-[0_2px_12px_rgb(0_0_0/0.18)] transition hover:bg-ink-800 hover:text-ink-50"
-						title={t("toBottom")}
-						aria-label={t("toBottom")}
-					>
-						<ArrowDown className="size-4" />
-					</button>
-				)}
+				<button
+					type="button"
+					onClick={() => {
+						const el = scroller.current;
+						if (!el) return;
+						haptic("tap");
+						pinned.current = true;
+						el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+					}}
+					className={clsx(
+						"absolute bottom-3 left-1/2 grid size-9 -translate-x-1/2 place-items-center rounded-full border border-ink-700 bg-pop text-ink-200 shadow-[0_2px_12px_rgb(0_0_0/0.18)] transition-[opacity,transform,background-color,color] duration-200 hover:bg-ink-800 hover:text-ink-50 active:scale-95",
+						away ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-90 opacity-0",
+					)}
+					title={t("toBottom")}
+					aria-label={t("toBottom")}
+					aria-hidden={!away}
+					tabIndex={away ? 0 : -1}
+				>
+					<ArrowDown className="size-4" />
+				</button>
 			</div>
 			<Widgets placement="aboveEditor" />
 			<TaskPanel />
@@ -284,6 +290,7 @@ function NewChat() {
 			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
 			{/* One thing on screen: a short greeting and the composer. Suggestions are quiet capsules under it. */}
 			<div className="flex flex-col items-center px-4 pt-6 pb-3 text-center md:px-6">
+				<HeroMark className="mb-3 animate-pop" />
 				<h2 className="animate-rise font-display text-xl font-semibold tracking-[-0.01em] [animation-delay:80ms]">{t("headlineAsk", { hi: t(greeting) })}</h2>
 			</div>
 			<Composer newChat />
@@ -292,10 +299,13 @@ function NewChat() {
 					<button
 						key={s.title}
 						type="button"
-						onClick={() => useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } })}
-						style={{ animationDelay: `${160 + i * 40}ms` }}
+						onClick={() => {
+							haptic("tap");
+							useStore.setState({ editorText: { text: t(s.text), nonce: Date.now() } });
+						}}
+						style={{ animationDelay: `${140 + i * 40}ms` }}
 						title={t(s.text)}
-						className="flex animate-rise items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-sm text-ink-400 transition-colors hover:border-ink-600 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100 max-md:min-h-10"
+						className="tap-press flex animate-rise items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-sm text-ink-400 transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 hover:border-ink-600 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100 max-md:min-h-10"
 					>
 						<s.icon className="size-3.5 text-ink-500" />
 						{t(s.title)}

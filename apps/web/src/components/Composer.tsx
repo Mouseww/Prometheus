@@ -4,6 +4,7 @@ import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, File as FileIcon, 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CommandInfo, ImageContent, ThinkingLevel } from "@prometheus/protocol";
 import { isTouchPrimary } from "../lib/backend.ts";
+import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { Mentions, SlashCommands } from "./suggestions.tsx";
 import { type Attachment, AttachmentError, fileToAttachment, formatSize, isPicture, MAX_FILE_MB, MAX_FILES } from "../lib/attachments.ts";
@@ -739,6 +740,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		setImages([]);
 		setDocs([]);
 		const mode = session?.capabilities && !session.capabilities.steering ? "followUp" : sendMode;
+		haptic("tap");
 		const ok = await sendPrompt(value, streaming ? mode : undefined, attached, attachedDocs);
 		if (!ok) {
 			// This composer may be gone by now (the pending echo swaps the new-chat page for the chat): keep it as the draft too.
@@ -941,13 +943,13 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			}}
 		>
 			{showMention && (
-				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
+				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
 					<Mentions items={mentionItems} cursor={mentionCursor} onPick={pickMention} onHover={setMentionCursor} />
 				</div>
 			)}
 
 			{showCommands && (
-				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
+				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
 					<SlashCommands items={matches} cursor={cursor} onPick={pickSlash} />
 				</div>
 			)}
@@ -1030,23 +1032,29 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					</div>
 					<div className="flex h-12 items-center">
 					<div className="flex shrink-0 items-center gap-1">
-						<button type="button" onClick={() => setExpanded(true)} className="grid size-8 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-800 hover:text-ink-100 max-md:size-10" title={t("expand")} aria-label={t("expand")}>
+						<button type="button" onClick={() => setExpanded(true)} className="tap-press grid size-8 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-800 hover:text-ink-100 max-md:size-10" title={t("expand")} aria-label={t("expand")}>
 							<Maximize2 className="size-4" />
 						</button>
 						<VoiceButton onText={insertDictation} />
 						{streaming && (
-							<button type="button" onClick={() => void abortRun()} className="grid size-8 place-items-center rounded-lg bg-ink-800 text-ink-200 hover:bg-ink-700" aria-label={t("abort")} title={t("abort")}>
+							<button
+							type="button"
+							onClick={() => {
+								haptic("tap");
+								void abortRun();
+							}}
+							className="tap-press grid size-8 animate-pop place-items-center rounded-lg bg-ink-800 text-ink-200 hover:bg-ink-700 max-md:size-10" aria-label={t("abort")} title={t("abort")}>
 								<Square className="size-3.5 fill-current" />
 							</button>
 						)}
 							{canSend && (
-						<div className="flex items-stretch">
+						<div className="flex animate-pop items-stretch">
 							<button
 								type="button"
 								onClick={() => void submit()}
 								title={session ? (streaming ? t("sendAs", { mode: t(sendMode) }) : undefined) : t("needWorkspace")}
 								className={clsx(
-									"grid h-8 place-items-center transition max-md:h-10",
+									"tap-press grid h-8 place-items-center transition max-md:h-10",
 									streaming ? "bg-ink-100 text-ink-950 hover:opacity-85" : "bg-ember-500 text-white hover:bg-ember-400",
 									streaming ? "w-8 rounded-l-full max-md:w-10" : "w-8 rounded-full max-md:w-10",
 								)}

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { type ComponentProps, createContext, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useContext, useEffect, useId, useState } from "react";
+import { type ComponentProps, createContext, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, useContext, useEffect, useId, useRef, useState } from "react";
+import { haptic } from "../lib/haptics.ts";
 import { useStore } from "../lib/store.ts";
 
 const ModalClose = createContext<(() => void) | null>(null);
@@ -38,7 +39,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 	return (
 		<div className="absolute inset-0 z-30 m-0 flex animate-backdrop items-end justify-center bg-black/35 backdrop-blur-[2px] md:items-center md:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-			<div role="dialog" aria-modal aria-label={title} className="max-h-full w-full max-w-lg animate-pop sheen space-y-4 overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 max-md:rounded-b-none max-md:rounded-t-[22px] max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+			<div role="dialog" aria-modal aria-label={title} className="max-h-full w-full max-w-lg max-md:animate-sheet-up md:animate-pop sheen space-y-4 overflow-y-auto rounded-2xl border border-ink-700 bg-pop p-5 max-md:rounded-b-none max-md:rounded-t-[22px] max-md:border-x-0 max-md:border-b-0 max-md:pb-[max(1.25rem,env(safe-area-inset-bottom))]">
 				<i className="mx-auto -mt-2 mb-1 hidden h-1 w-9 rounded-full bg-ink-600 max-md:block" aria-hidden />
 				<div className="flex items-center justify-between gap-3">
 					<h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
@@ -52,7 +53,7 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
 function CloseButton({ onClose, className }: { onClose: () => void; className?: string }) {
 	return (
-		<button type="button" onClick={onClose} aria-label="Close" className={clsx("shrink-0 rounded-full p-1.5 text-ink-400 transition-colors hover:bg-ink-800 hover:text-ink-100 max-md:p-3", className)}>
+		<button type="button" onClick={onClose} aria-label="Close" className={clsx("shrink-0 rounded-full p-1.5 text-ink-400 transition-[background-color,color,transform] duration-150 hover:bg-ink-800 hover:text-ink-100 active:scale-90 max-md:p-3", className)}>
 			<X className="size-4" />
 		</button>
 	);
@@ -64,7 +65,7 @@ export function Button({ variant = "ghost", className, ...props }: ComponentProp
 			type="button"
 			{...props}
 			className={clsx(
-				"inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-11",
+				"inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-sm font-medium transition-[background-color,border-color,color,opacity,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 max-md:min-h-11",
 				"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 				variant === "primary" && "btn-glow bg-ink-100 text-ink-950 hover:opacity-85",
 				variant === "accent" && "btn-glow bg-ember-500 text-white hover:bg-ember-400",
@@ -147,18 +148,21 @@ export function Empty({ icon, title, children }: { icon: ReactNode; title: strin
 /** Teardrop eye patch of the Bambao panda, drawn for the left eye (docs/brand/bambao-small.svg). */
 const PANDA_PATCH = "M6 -98C58 -96 78 -30 70 24C62 82 20 112 -22 104C-66 95 -78 40 -64 -14C-50 -66 -36 -100 6 -98Z";
 
-function PandaEye({ x, mirror }: { x: number; mirror?: boolean }) {
-	return (
+function PandaEye({ x, mirror, animated }: { x: number; mirror?: boolean; animated?: boolean }) {
+	const eye = (
 		<g transform={`translate(${x} 674) scale(${mirror ? -1.85 : 1.85} 1.85) rotate(-26)`}>
 			<path d={PANDA_PATCH} fill="#000" />
 			<circle cx="10" cy="-20" r="32" fill="#fff" />
 			<circle cx="13" cy="-31" r="19" fill="#141416" />
+			{animated && <circle cx="17" cy="-36" r="6" fill="#fff" />}
 		</g>
 	);
+	// The blink is a CSS transform, so it lives on a wrapper: on the <g> above it would replace the placement transform.
+	return animated ? <g className="hero-panda-eye">{eye}</g> : eye;
 }
 
 /** The Bambao mark: the small-size icon (a panda peeking up into a dark tile), legible down to 16px. */
-export function BrandMark({ className }: { className?: string }) {
+export function BrandMark({ className, animated = false }: { className?: string; animated?: boolean }) {
 	const id = useId().replace(/:/g, "");
 	return (
 		<svg viewBox="0 0 1024 1024" className={className} aria-hidden>
@@ -174,16 +178,38 @@ export function BrandMark({ className }: { className?: string }) {
 			<g clipPath={`url(#${id}-tile)`}>
 				<rect width="1024" height="1024" fill="#0b0b0d" />
 				<circle cx="512" cy="810" r="580" fill={`url(#${id}-halo)`} />
-				<circle cx="179" cy="456" r="151" fill="#232429" />
-				<circle cx="845" cy="456" r="151" fill="#232429" />
+				<circle cx="179" cy="456" r="151" fill="#232429" className={animated ? "hero-panda-ear" : undefined} />
+				<circle cx="845" cy="456" r="151" fill="#232429" className={animated ? "hero-panda-ear hero-panda-ear-r" : undefined} />
 				<ellipse cx="512" cy="960" rx="556" ry="499" fill="#fff" />
-				<PandaEye x={338} />
-				<PandaEye x={686} mirror />
+				<PandaEye x={338} animated={animated} />
+				<PandaEye x={686} mirror animated={animated} />
 				<path d="M484.8 806.6c16-9.6 38.4-9.6 54.4 0c-3.2 17.6-14.4 27.2-27.2 28.8c-12.8-1.6-24-11.2-27.2-28.8Z" fill="#141416" />
 				{/* Light rim: keeps the dark tile readable on a dark theme. */}
 				<rect width="1024" height="1024" rx="232" fill="none" stroke="#fff" strokeOpacity=".34" strokeWidth="72" />
 			</g>
 		</svg>
+	);
+}
+
+/** The animated mark for the new-chat hero: blinks and twitches on its own, and a tap gives the ears a playful nudge. */
+export function HeroMark({ className }: { className?: string }) {
+	const [nudge, setNudge] = useState(false);
+	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(timer.current), []);
+	const onNudge = () => {
+		haptic("nudge");
+		clearTimeout(timer.current);
+		setNudge(false);
+		// Next frame, so a repeated tap restarts the animation instead of being swallowed.
+		requestAnimationFrame(() => {
+			setNudge(true);
+			timer.current = setTimeout(() => setNudge(false), 520);
+		});
+	};
+	return (
+		<button type="button" aria-label="Bambao" tabIndex={-1} onClick={onNudge} className={clsx("hero-mark cursor-pointer", nudge && "is-nudge", className)}>
+			<BrandMark animated className="hero-mark-svg size-14 rounded-[14px] shadow-[0_10px_28px_-8px_rgb(0_0_0/0.45)] md:size-12" />
+		</button>
 	);
 }
 

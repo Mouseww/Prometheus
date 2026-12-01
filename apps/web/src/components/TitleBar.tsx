@@ -12,7 +12,7 @@ import { ShareDialog } from "./share/ShareDialog.tsx";
 import { setPrefs, usePrefs } from "../lib/prefs.ts";
 
 /** The brand mark glows while the agent works and pops once when a turn finishes. */
-function LiveBrandMark({ live }: { live: boolean }) {
+function LiveBrandMark({ live, className = "size-5" }: { live: boolean; className?: string }) {
 	const [flare, setFlare] = useState(0);
 	useEffect(() => {
 		const on = () => setFlare((n) => n + 1);
@@ -21,7 +21,7 @@ function LiveBrandMark({ live }: { live: boolean }) {
 	}, []);
 	return (
 		<span key={flare} className={clsx("brand-mark pointer-events-none relative grid place-items-center", live && "is-live", flare > 0 && "is-flare")}>
-			<BrandMark className="size-5" />
+			<BrandMark className={className} />
 		</span>
 	);
 }
@@ -408,11 +408,12 @@ function WindowControls() {
 /** The top of the sidebar: brand and the fold button, level with the title bar beside it. Holds the macOS traffic lights' room. */
 export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void }) {
 	const t = useT(M);
+	const live = useStore((s) => Boolean(s.session?.isStreaming));
 	return (
 		<div className="titlebar glass box-content flex h-11 shrink-0 items-center gap-2 border-r hairline pr-2 pl-3" data-tauri-drag-region>
 			{isMac() && <span className="w-[56px] shrink-0" data-tauri-drag-region />}
 			<span className="flex min-w-0 flex-1 items-center gap-2" data-tauri-drag-region>
-				<BrandMark className="size-[18px] shrink-0" />
+				<LiveBrandMark live={live} className="size-[18px] shrink-0" />
 				<span className="pointer-events-none truncate font-display text-sm font-semibold tracking-tight">Bambao</span>
 			</span>
 			<button type="button" onClick={onToggleSidebar} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" aria-label={t("toggleSidebar")} title={t("toggleSidebar")}>

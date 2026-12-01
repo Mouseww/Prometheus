@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { ArrowUp, BarChart3, Star, ChevronRight, CircleHelp, Clock, FileSpreadsheet, FileText, Flame, LoaderCircle, Mail, MessageCircle, PenLine, Plus, Presentation, Share2, Sparkles, Video, Wrench, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AutomationTask, ImageContent } from "@prometheus/protocol";
+import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { type Attachment, AttachmentError, fileToAttachment, formatSize, isPicture, MAX_FILE_MB, MAX_FILES } from "../lib/attachments.ts";
 import { fileToImage, ImageError, imageSrc, MAX_IMAGES } from "../lib/images.ts";
@@ -9,7 +10,7 @@ import { onPluginChange, openSession, type PendingQuestion, pluginCall, refreshC
 import { delegatedRuns, delegationTitle, samePath } from "../lib/spaces.ts";
 import { answerStar, REPO_URL, useStar } from "../lib/star.ts";
 import { openExternal } from "../lib/links.ts";
-import { Badge, Button } from "./ui.tsx";
+import { Badge, Button, HeroMark } from "./ui.tsx";
 import { Mentions, SlashCommands, SuggestionPanel } from "./suggestions.tsx";
 
 const M = defineMessages({
@@ -262,7 +263,7 @@ function SkillRail({ cards, onPick }: { cards: SkillCard[]; onPick: (text: strin
 					onClick={() => onPick(c.examples[0] ?? c.title)}
 					title={c.examples[0] ?? c.tagline}
 					className={clsx(
-						"flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-sm text-ink-300 transition-colors",
+						"tap-press flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-sm text-ink-300 transition-colors",
 						"hover:border-ink-500 hover:bg-ember-500/10 hover:text-ember-200",
 						"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 					)}
@@ -452,6 +453,7 @@ export function PersonalHome() {
 			// A picture or a file on its own is a complete request; text is not required.
 			const hasPayload = Boolean(said) || pictures.length > 0 || docs.length > 0;
 			if (!hasPayload || sending || reading > 0) return;
+			haptic("tap");
 			setSending(true);
 			try {
 				// Every home-page message opens a fresh conversation instead of reusing the assistant's main chat.
@@ -511,9 +513,12 @@ export function PersonalHome() {
 					{/* The workbench centre: the way in is the input, not a pitch. The panel below is the page's main object —
 					    wide and tall like a real composer, with the skill rail on top of it and its own toolbar at the bottom. */}
 					<div className="mx-auto w-full max-w-3xl pt-2 @3xl:pt-6">
-						<h2 className="text-center font-display text-lg font-semibold tracking-tight text-ink-100">{t("hello")}</h2>
-						<p className="mt-1 text-center text-xs leading-relaxed text-ink-500">{t("helloHint")}</p>
-						<div className="mt-3.5">
+						<div className="mb-2.5 flex justify-center">
+							<HeroMark className="animate-pop" />
+						</div>
+						<h2 className="animate-rise text-center font-display text-lg font-semibold tracking-tight text-ink-100 [animation-delay:60ms]">{t("hello")}</h2>
+						<p className="mt-1 animate-rise text-center text-xs leading-relaxed text-ink-500 [animation-delay:110ms]">{t("helloHint")}</p>
+						<div className="mt-3.5 animate-rise [animation-delay:150ms]">
 							<SkillRail
 							cards={cards}
 							onPick={(text) => {
@@ -529,7 +534,7 @@ export function PersonalHome() {
 								e.preventDefault();
 								void ask();
 							}}
-							className="relative mt-2 flex min-h-[clamp(9rem,26vh,13rem)] w-full cursor-text flex-col rounded-2xl border hairline bg-ink-900/85 p-4 text-left shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur transition-colors focus-within:border-ember-500/50 hover:border-ink-500"
+							className="relative mt-2 flex min-h-[clamp(9rem,26vh,13rem)] w-full cursor-text flex-col rounded-2xl border hairline bg-ink-900/85 p-4 text-left shadow-[0_10px_40px_-12px_rgb(0_0_0/0.45)] backdrop-blur transition-[border-color,box-shadow] focus-within:border-ember-500/50 focus-within:shadow-[0_0_0_4px_rgb(var(--hair)/0.06),0_10px_40px_-12px_rgb(0_0_0/0.45)] hover:border-ink-500"
 							onClick={(e) => {
 								// Clicking the panel's padding should focus the field, as in a real composer.
 								if (e.target === e.currentTarget) input.current?.focus();
@@ -623,7 +628,7 @@ export function PersonalHome() {
 												title={t("remove")}
 												aria-label={t("remove")}
 												onClick={() => setPictures((cur) => cur.filter((_, j) => j !== i))}
-												className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-ink-100 text-ink-950 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+												className="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-ink-100 text-ink-950 opacity-0 transition-opacity group-hover:opacity-100 nohover:opacity-100 focus-visible:opacity-100"
 											>
 												<X className="size-3" />
 											</button>
