@@ -1,6 +1,6 @@
 {
   "name": "@prometheus/desktop",
-  "version": "0.35.2",
+  "version": "0.36.0",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
