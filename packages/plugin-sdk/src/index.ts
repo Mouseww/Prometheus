@@ -74,6 +74,15 @@ export interface WorkspaceRef {
 	name: string;
 }
 
+/** Progress of a run, in order. Text arrives as deltas of the reply being written. */
+export type AgentRunEvent =
+	| { type: "text_delta"; text: string }
+	| { type: "tool_start"; name: string }
+	| { type: "tool_end"; name: string; isError: boolean };
+
+/** Which agent runtime a new run starts on. */
+export type AgentRunRuntime = "pi" | "claude-code" | "codex";
+
 export interface AgentRunOptions {
 	/** Working directory; must exist. It is added to the workspace list. */
 	cwd: string;
@@ -98,6 +107,10 @@ export interface AgentRunOptions {
 	sessionId?: string;
 	/** Called as soon as the session exists, before the run finishes, so a caller can record it while the run is still going. */
 	onStart?: (sessionId: string) => void;
+	/** Called with progress while the run goes (reply text as it is written, tool calls). A throwing listener is ignored. */
+	onEvent?: (event: AgentRunEvent) => void;
+	/** Agent runtime for a new session (default "pi"); ignored when `sessionId` continues an existing one. */
+	runtime?: AgentRunRuntime;
 }
 
 export interface OpenSessionOptions {

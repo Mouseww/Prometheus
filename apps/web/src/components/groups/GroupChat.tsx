@@ -1,17 +1,18 @@
 import clsx from "clsx";
-import { ArrowLeft, ArrowUp, ChevronRight, LoaderCircle, Settings2, Square } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronRight, Forward, LoaderCircle, Settings2, Square } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../lib/i18n.ts";
 import { openSession, toast } from "../../lib/store.ts";
 import { Markdown } from "../Markdown.tsx";
-import { Badge } from "../ui.tsx";
-import { type Bot, botById, type GroupDetail, type GroupMessage, groupsApi } from "./api.ts";
+import { Badge, Button, Dialog } from "../ui.tsx";
+import { type Bot, botById, type GroupDetail, type GroupMessage, groupsApi, type GroupSummary } from "./api.ts";
 import { GroupSettings } from "./GroupSettings.tsx";
 import { M } from "./messages.ts";
 
 interface GroupChatProps {
 	detail: GroupDetail;
 	bots: Bot[];
+	groups: GroupSummary[];
 	onBack?: () => void;
 	onRemoved: () => void;
 }
@@ -19,11 +20,12 @@ interface GroupChatProps {
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 /** One group conversation: who is in it, what was said, who is talking now, and the box to say something. */
-export function GroupChat({ detail, bots, onBack, onRemoved }: GroupChatProps) {
+export function GroupChat({ detail, bots, groups, onBack, onRemoved }: GroupChatProps) {
 	const t = useT(M);
 	const { group, messages, running } = detail;
 	const members = useMemo(() => group.members.map((id) => botById(bots, id)).filter((b): b is Bot => Boolean(b)), [group.members, bots]);
 	const [settings, setSettings] = useState(false);
+	const [forwarding, setForwarding] = useState<GroupMessage | null>(null);
 	const scroller = useRef<HTMLDivElement>(null);
 
 	// Follow the conversation while the reader is near the bottom; leave them alone when they scrolled up to read.
@@ -31,7 +33,7 @@ export function GroupChat({ detail, bots, onBack, onRemoved }: GroupChatProps) {
 	useEffect(() => {
 		const el = scroller.current;
 		if (el && nearBottom.current) el.scrollTop = el.scrollHeight;
-	}, [messages.length, running?.botId]);
+	}, [messages.length, running?.botId, running?.draft?.text]);
 
 	return (
 		<div className="flex h-full min-h-0 flex-col">
@@ -73,27 +75,29 @@ export function GroupChat({ detail, bots, onBack, onRemoved }: GroupChatProps) {
 						</div>
 					)}
 					{messages.map((m) => (
-						<MessageRow key={m.id} m={m} bots={bots} />
+						<MessageRow key={m.id} m={m} bots={bots} onForward={m.from.kind === "system" ? undefined : () => setForwarding(m)} />
 					))}
-					{running && <Typing bots={bots} botId={running.botId} queue={running.queue} />}
+					{running && <Typing bots={bots} botId={running.botId} queue={running.queue} draft={running.draft} />}
 				</div>
 			</div>
 
 			<GroupComposer groupId={group.id} members={members} running={Boolean(running)} />
 
+			{forwarding && <ForwardDialog from={group.id} message={forwarding} groups={groups.filter((g) => g.id !== group.id && !g.archived)} onClose={() => setForwarding(null)} />}
 			{settings && <GroupSettings group={group} bots={bots} dir={detail.dir} onClose={() => setSettings(false)} onRemoved={onRemoved} />}
 		</div>
 	);
 }
 
-function MessageRow({ m, bots }: { m: GroupMessage; bots: Bot[] }) {
+function MessageRow({ m, bots, onForward }: { m: GroupMessage; bots: Bot[]; onForward?: () => void }) {
 	const t = useT(M);
 	if (m.from.kind === "system") {
 		return <div className={clsx("mx-auto max-w-[85%] text-center text-xs", m.status === "error" ? "text-rose-400" : "text-ink-500")}>{m.text}</div>;
 	}
 	if (m.from.kind === "user") {
 		return (
-			<div className="flex justify-end">
+			<div className="group/msg flex items-center justify-end gap-1">
+				{onForward && <ForwardButton onClick={onForward} />}
 				<div className="max-w-[85%] rounded-[18px] rounded-br-md bg-ink-800 px-4 py-2.5 text-base whitespace-pre-wrap text-ink-100">
 					<Mentioned text={m.text} bots={bots} />
 				</div>
@@ -102,7 +106,7 @@ function MessageRow({ m, bots }: { m: GroupMessage; bots: Bot[] }) {
 	}
 	const bot = botById(bots, m.from.botId);
 	return (
-		<div className="flex gap-3">
+		<div className="group/msg flex gap-3">
 			<span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink-850 text-base">{bot?.avatar ?? "🤖"}</span>
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-2 text-xs">
@@ -110,8 +114,9 @@ function MessageRow({ m, bots }: { m: GroupMessage; bots: Bot[] }) {
 					<span className="text-ink-500">{time(m.at)}</span>
 					{m.status === "aborted" && <Badge>{t("aborted")}</Badge>}
 					{m.status === "error" && <Badge tone="rose">{t("failed")}</Badge>}
+					{onForward && <ForwardButton onClick={onForward} className="ml-auto" />}
 					{m.sessionId && (
-						<button type="button" onClick={() => void openSession(m.sessionId as string)} className="ml-auto inline-flex items-center gap-0.5 text-ink-500 hover:text-ink-200">
+						<button type="button" onClick={() => void openSession(m.sessionId as string)} className="inline-flex items-center gap-0.5 text-ink-500 hover:text-ink-200">
 							{t("process")}
 							<ChevronRight className="size-3" />
 						</button>
@@ -146,17 +151,66 @@ function Mentioned({ text, bots }: { text: string; bots: Bot[] }) {
 	);
 }
 
-function Typing({ bots, botId, queue }: { bots: Bot[]; botId: string; queue: string[] }) {
+function ForwardButton({ onClick, className }: { onClick: () => void; className?: string }) {
+	const t = useT(M);
+	return (
+		<button type="button" onClick={onClick} title={t("forward")} aria-label={t("forward")} className={clsx("rounded-md p-1 text-ink-500 opacity-0 hover:bg-ink-800 hover:text-ink-200 focus:opacity-100 group-hover/msg:opacity-100 max-md:opacity-100", className)}>
+			<Forward className="size-3.5" />
+		</button>
+	);
+}
+
+/** Pick another group to send a copy of one message to; it arrives as a quote, and only wakes the bots when asked to. */
+function ForwardDialog({ from, message, groups, onClose }: { from: string; message: GroupMessage; groups: GroupSummary[]; onClose: () => void }) {
+	const t = useT(M);
+	const [respond, setRespond] = useState(false);
+	const go = async (to: string) => {
+		const r = await groupsApi.forward(from, message.seq, to, respond);
+		if (!r) return toast(t("failedAction"), "error");
+		toast(t("forwarded"));
+		onClose();
+	};
+	return (
+		<Dialog title={t("forwardTo")} onClose={onClose}>
+			{groups.length === 0 && <p className="text-sm text-ink-500">{t("noOtherGroups")}</p>}
+			<ul className="space-y-0.5">
+				{groups.map((g) => (
+					<li key={g.id}>
+						<button type="button" onClick={() => void go(g.id)} className="w-full rounded-lg px-2 py-2 text-left text-sm text-ink-100 hover:bg-ink-850">
+							{g.name}
+						</button>
+					</li>
+				))}
+			</ul>
+			<label className="flex items-center gap-2 text-sm text-ink-300">
+				<input type="checkbox" checked={respond} onChange={(e) => setRespond(e.target.checked)} />
+				{t("forwardRespond")}
+			</label>
+			<div className="flex justify-end">
+				<Button onClick={onClose}>{t("cancel")}</Button>
+			</div>
+		</Dialog>
+	);
+}
+
+function Typing({ bots, botId, queue, draft }: { bots: Bot[]; botId: string; queue: string[]; draft?: { text: string; tool?: string } }) {
 	const t = useT(M);
 	const bot = botById(bots, botId);
 	const next = queue.map((id) => botById(bots, id)?.name).filter(Boolean);
 	return (
-		<div className="flex items-center gap-3">
+		<div className="flex items-start gap-3">
 			<span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink-850 text-base">{bot?.avatar ?? "🤖"}</span>
-			<span className="flex items-center gap-1.5 text-sm text-ink-400">
-				<LoaderCircle className="size-3.5 animate-spin text-ember-400" />
-				{t("typing", { name: bot?.name ?? "…" })}
-			</span>
+			<div className="min-w-0 flex-1">
+				{draft?.text.trim() && (
+					<div className="mb-1 text-base text-ink-100">
+						<Markdown text={draft.text} />
+					</div>
+				)}
+				<span className="flex items-center gap-1.5 text-sm text-ink-400">
+					<LoaderCircle className="size-3.5 animate-spin text-ember-400" />
+					{draft?.tool ? t("usingTool", { tool: draft.tool }) : t("typing", { name: bot?.name ?? "…" })}
+				</span>
+			</div>
 			{next.length > 0 && <span className="text-xs text-ink-500">{t("waiting", { names: next.join("、") })}</span>}
 		</div>
 	);

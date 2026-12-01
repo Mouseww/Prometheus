@@ -10,10 +10,12 @@ export interface Bot {
 	intro: string;
 	persona: string;
 	model?: ModelRef;
+	runtime?: BotRuntime;
 	preset?: string;
 	createdAt: number;
 }
 
+export type BotRuntime = "pi" | "claude-code" | "codex";
 export type GroupMode = "host" | "all";
 export type GroupAccess = "readonly" | "edits";
 export type Speaker = { kind: "user" } | { kind: "bot"; botId: string } | { kind: "system" };
@@ -26,6 +28,7 @@ export interface Group {
 	mode: GroupMode;
 	access: GroupAccess;
 	maxHops: number;
+	archived?: boolean;
 	sessions: Record<string, string>;
 	createdAt: number;
 	updatedAt: number;
@@ -51,6 +54,7 @@ export interface RunningState {
 	botId: string;
 	startedAt: number;
 	queue: string[];
+	draft?: { text: string; tool?: string };
 }
 
 export interface GroupTemplate {
@@ -80,11 +84,14 @@ export const groupsApi = {
 	list: () => pluginCall<GroupsList>(PLUGIN, "list"),
 	get: (id: string) => pluginCall<GroupDetail>(PLUGIN, "get", { id }),
 	create: (input: { name?: string; topic?: string; members?: string[]; mode?: GroupMode; template?: string }) => pluginCall<{ group: Group }>(PLUGIN, "create", { ...input }),
-	update: (id: string, patch: Partial<Pick<Group, "name" | "topic" | "members" | "mode" | "access" | "maxHops">>) => pluginCall<{ group: Group }>(PLUGIN, "update", { id, ...patch }),
+	update: (id: string, patch: Partial<Pick<Group, "name" | "topic" | "members" | "mode" | "access" | "maxHops" | "archived">>) => pluginCall<{ group: Group }>(PLUGIN, "update", { id, ...patch }),
 	remove: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "remove", { id }),
 	send: (id: string, text: string) => pluginCall<{ message: GroupMessage }>(PLUGIN, "send", { id, text }),
 	stop: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "stop", { id }),
 	clear: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "clear", { id }),
+	exportGroup: (id: string, format: "json" | "markdown") => pluginCall<{ filename: string; content: string }>(PLUGIN, "export", { id, format }),
+	importGroup: (data: string) => pluginCall<{ group: Group }>(PLUGIN, "import", { data }),
+	forward: (from: string, seq: number, to: string, respond: boolean) => pluginCall<{ message: GroupMessage }>(PLUGIN, "forward", { from, seq, to, respond }),
 	saveBot: (bot: Partial<Bot>) => pluginCall<{ bot: Bot }>(PLUGIN, "bot.save", { bot }),
 	removeBot: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "bot.remove", { id }),
 };
@@ -111,3 +118,13 @@ export function useGroupsData<T>(load: () => Promise<T | undefined>, deps: reado
 }
 
 export const botById = (bots: readonly Bot[], id: string): Bot | undefined => bots.find((b) => b.id === id);
+
+/** Offers `content` to the user as a file download. */
+export function downloadText(filename: string, content: string, type = "text/plain"): void {
+	const url = URL.createObjectURL(new Blob([content], { type: `${type};charset=utf-8` }));
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = filename.replace(/[\/:*?"<>|]/g, "_");
+	a.click();
+	URL.revokeObjectURL(url);
+}

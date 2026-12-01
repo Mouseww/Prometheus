@@ -11,10 +11,14 @@ export interface Bot {
 	/** The bot's own instructions (its system prompt section). */
 	persona: string;
 	model?: ModelRef;
+	/** Agent runtime behind this bot (default "pi"). Third-party agents get the persona in their prompt. */
+	runtime?: BotRuntime;
 	/** Came from a preset; the user may still edit or delete it. */
 	preset?: string;
 	createdAt: number;
 }
+
+export type BotRuntime = "pi" | "claude-code" | "codex";
 
 /** host: the first member answers and hands on by @; all: every member answers in turn. */
 export type GroupMode = "host" | "all";
@@ -31,6 +35,8 @@ export interface Group {
 	access: GroupAccess;
 	/** Most bot turns one user message may set off. */
 	maxHops: number;
+	/** Hidden from the main list; messages and folder are kept. */
+	archived?: boolean;
 	/** botId -> the session that bot keeps for this group. */
 	sessions: Record<string, string>;
 	/** botId -> seq of the last group message that bot has been shown. */
@@ -61,6 +67,8 @@ export interface RunningState {
 	startedAt: number;
 	/** Bots still waiting for their turn in this round. */
 	queue: string[];
+	/** The reply being written right now (not saved until the turn ends). */
+	draft?: { text: string; tool?: string };
 }
 
 export interface GroupTemplate {

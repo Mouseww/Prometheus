@@ -6,7 +6,7 @@ import { useT } from "../../lib/i18n.ts";
 import { toast } from "../../lib/store.ts";
 import { Button, Dialog, Field, Input } from "../ui.tsx";
 import { BotEditor } from "./BotEditor.tsx";
-import { type Bot, botById, type Group, type GroupAccess, type GroupMode, groupsApi } from "./api.ts";
+import { type Bot, botById, downloadText, type Group, type GroupAccess, type GroupMode, groupsApi } from "./api.ts";
 import { M } from "./messages.ts";
 
 interface GroupSettingsProps {
@@ -42,6 +42,14 @@ export function GroupSettings({ group, bots, dir, onClose, onRemoved }: GroupSet
 	const clear = async () => {
 		if (!(await confirmDialog(t("clearConfirm", { name: group.name }), { danger: true }))) return;
 		if (await groupsApi.clear(group.id)) onClose();
+	};
+	const exportAs = async (format: "json" | "markdown") => {
+		const r = await groupsApi.exportGroup(group.id, format);
+		if (!r) return toast(t("failedAction"), "error");
+		downloadText(r.filename, r.content, format === "json" ? "application/json" : "text/markdown");
+	};
+	const archive = async () => {
+		if (await groupsApi.update(group.id, { archived: !group.archived })) onClose();
 	};
 	const remove = async () => {
 		if (!(await confirmDialog(t("removeConfirm", { name: group.name }), { danger: true }))) return;
@@ -122,6 +130,15 @@ export function GroupSettings({ group, bots, dir, onClose, onRemoved }: GroupSet
 				</Button>
 				<Button variant="ghost" onClick={() => void clear()}>
 					{t("clear")}
+				</Button>
+				<Button variant="ghost" onClick={() => void archive()}>
+					{group.archived ? t("unarchive") : t("archive")}
+				</Button>
+				<Button variant="ghost" onClick={() => void exportAs("json")}>
+					{t("exportJson")}
+				</Button>
+				<Button variant="ghost" onClick={() => void exportAs("markdown")}>
+					{t("exportMd")}
 				</Button>
 				<span className="flex-1" />
 				<Button onClick={onClose}>{t("cancel")}</Button>

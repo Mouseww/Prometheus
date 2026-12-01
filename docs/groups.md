@@ -35,6 +35,8 @@ Bambao 的方向是"个人 agent"：一个人身边有一组各有专长的 bot�
 - 人设通过 `ctx.context.provide` 注入（按背后会话 id 识别）：bot 的人设 + 群名、话题、成员名单和各自一句话简介 + 群聊规矩（只以自己的身份说话、要接手就 @、没话说回 `[PASS]`、共享文件夹在哪）。
 - 权限：群设置里选"只读"（默认）或"可改文件"。bot 是无人值守运行，超出权限的调用直接被拒绝，不会卡住等人。
 - 每次发言最长 10 分钟。
+- **流式输出**：`runAgent` 的 `onEvent` 回调给出文本增量和工具调用；群组把正在写的内容放在内存里的 `running.draft`，约每 150ms 推送一次，发言结束才写入消息文件。"停止"时已生成的部分以"已停止"保留。
+- **运行环境**：bot 的 `runtime` 可选 `pi`（默认）、`claude-code`、`codex`。非 PI 的 bot 在新建背后会话时通过 `runAgent({ runtime })` 启动，人设拼在第一条提示词前；权限沿用群的只读/可改文件。
 
 ## 存储
 
@@ -47,6 +49,13 @@ Bambao 的方向是"个人 agent"：一个人身边有一组各有专长的 bot�
 
 删群只删群记录和消息，共享文件夹保留。
 
+## 归档、导入导出、转发
+
+- **归档**：`update { archived: true }`，群在列表里收进"已归档"折叠区，消息和文件夹保留，进行中的发言会停止；取消归档同一接口。
+- **导出**：`export { id, format }`，`json` 只含成员（人设、runtime、模型）、发言方式、权限，不含消息和会话；`markdown` 是完整对话。
+- **导入**：`import { data }` 读取导出的 JSON 新建群；同名 bot 复用已有的，不同名的新建。
+- **转发**：`forward { from, seq, to, respond? }`，作为用户消息进入目标群，带"转发自「群名」· 发言者"引用块，原文里的 @ 换成全角 ＠ 不生效；默认不触发回复，`respond: true` 时按目标群规则让 bot 回应。附件和文件夹内容不随消息搬运。
+
 ## 接口（`plugin.call groups <method>`）
 
 | 方法 | 参数 | 返回 |
@@ -55,17 +64,19 @@ Bambao 的方向是"个人 agent"：一个人身边有一组各有专长的 bot�
 | `list` | – | `{ groups, bots, templates }` |
 | `get` | `{ id }` | `{ group, messages, running }` |
 | `create` | `{ name, members?, template?, mode?, topic? }` | `{ group }` |
-| `update` | `{ id, name?, topic?, members?, mode?, access?, maxHops? }` | `{ group }` |
+| `update` | `{ id, name?, topic?, members?, mode?, access?, maxHops?, archived? }` | `{ group }` |
 | `remove` | `{ id }` | `{ ok }` |
 | `send` | `{ id, text }` | `{ message }`（立即返回，bot 回复通过 `notifyChanged` 推送后再 `get`） |
 | `stop` | `{ id }` | `{ ok }` |
 | `clear` | `{ id }` | `{ ok }`：清空消息，同时让 bot 下次发言重开会话 |
+| `export` | `{ id, format: "json" \| "markdown" }` | `{ filename, content }` |
+| `import` | `{ data }` | `{ group }` |
+| `forward` | `{ from, seq, to, respond? }` | `{ message }` |
 | `bot.save` | `{ bot }`（无 id 为新建） | `{ bot }` |
 | `bot.remove` | `{ id }` | `{ ok }`（同时从所有群里移出） |
 
 ## 已知限制 / 后续
 
-- bot 都跑在 PI runtime 上，靠不同模型和人设区分；Claude Code、Codex 这类第三方 agent 作为群成员需要 `runAgent` 支持选 runtime，后续做。
-- bot 回复在整段生成完后才出现，过程中显示"正在输入"；流式输出后续做。
-- 个人助理"普罗"的长期对话暂不能直接拉进群；预设里的"主持人"承担类似角色。
+- 流式输出目前只显示文本和当前工具名，不显示思考过程；刷新页面会丢失正在生成的草稿（发言结束后消息仍会出现）。
+- Bambao 自己的长期对话暂不能直接拉进群；预设里的"主持人"承担类似角色。
 - 制图、音乐、视频需要对应的生成工具（模型网关或 MCP），接入后以专长 bot 的形式加入群组。

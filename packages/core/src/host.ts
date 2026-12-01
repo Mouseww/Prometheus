@@ -1075,7 +1075,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			const dir = options.cwd?.trim();
 			if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) throw new AppError("workdirNotFound", { dir });
 			await this.workspaces.add(dir);
-			live = await this.attach((init) => this.needPi.create({ ...init, cwd: normalizeDir(dir) }));
+			live = options.runtime && options.runtime !== "pi" ? await this.createExternal(options.runtime, undefined, dir, undefined) : await this.attach((init) => this.needPi.create({ ...init, cwd: normalizeDir(dir) }));
 		}
 		const { session, bridge, gate } = live;
 		const id = session.id;
@@ -1091,6 +1091,20 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}
 		this.listener.sessionsChanged();
 
+		const names = new Map<string, string>();
+		const unsubscribe = options.onEvent
+			? session.subscribe((e) => {
+					try {
+						if (e.type === "message_update" && e.delta.type === "text_delta") options.onEvent?.({ type: "text_delta", text: e.delta.delta });
+						else if (e.type === "tool_execution_start" && !e.parentToolCallId) {
+							names.set(e.toolCallId, e.toolName);
+							options.onEvent?.({ type: "tool_start", name: e.toolName });
+						} else if (e.type === "tool_execution_end" && !e.parentToolCallId) options.onEvent?.({ type: "tool_end", name: names.get(e.toolCallId) ?? e.toolName, isError: e.isError });
+					} catch {
+						// a progress listener must never break the run
+					}
+				})
+			: undefined;
 		const stop = () => void session.abort().catch(() => {});
 		const timeout = setTimeout(stop, options.timeoutMs ?? 30 * 60_000);
 		options.signal?.addEventListener("abort", stop, { once: true });
@@ -1112,6 +1126,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			return { sessionId: id, status: "error", access, text: session.lastReply(), error: err instanceof Error ? err.message : String(err), ...(blocked.length ? { blocked } : {}) };
 		} finally {
 			clearTimeout(timeout);
+			unsubscribe?.();
 			options.signal?.removeEventListener("abort", stop);
 			if (resumed) {
 				// The chat carries on as it was: the user may be looking at it.

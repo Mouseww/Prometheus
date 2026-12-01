@@ -1,9 +1,10 @@
 import clsx from "clsx";
-import { Bot as BotIcon, Plus, Users } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { Archive, Bot as BotIcon, Plus, Upload, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { relativeTime, useT } from "../../lib/i18n.ts";
 import { usePrefs } from "../../lib/prefs.ts";
 import { useIsMobile } from "../../lib/viewport.ts";
+import { toast } from "../../lib/store.ts";
 import { Button, Dialog, Empty } from "../ui.tsx";
 import { BotEditor } from "./BotEditor.tsx";
 import { type Bot, botById, groupsApi, type GroupSummary, useGroupsData } from "./api.ts";
@@ -22,10 +23,21 @@ export function GroupsView() {
 	const [creating, setCreating] = useState(false);
 	const [botsOpen, setBotsOpen] = useState(false);
 
-	const groups = list?.groups ?? [];
+	const [showArchived, setShowArchived] = useState(false);
+	const fileInput = useRef<HTMLInputElement>(null);
+	const importFile = async (file: File | undefined) => {
+		if (!file) return;
+		const r = await groupsApi.importGroup(await file.text());
+		if (!r) return toast(t("importBad"), "error");
+		open(r.group.id);
+	};
+
+	const all = list?.groups ?? [];
+	const groups = all.filter((g) => !g.archived);
+	const archived = all.filter((g) => g.archived);
 	const bots = list?.bots ?? [];
 	// A remembered group that was deleted elsewhere falls back to the newest one (on wide screens).
-	const current = groups.find((g) => g.id === openId) ?? (isMobile ? undefined : groups[0]);
+	const current = all.find((g) => g.id === openId) ?? (isMobile ? undefined : groups[0]);
 
 	const open = useCallback((id: string | null) => {
 		setOpenId(id);
@@ -37,12 +49,27 @@ export function GroupsView() {
 		<aside className={clsx("flex min-h-0 flex-col border-r hairline", isMobile ? "w-full" : "w-72 shrink-0")}>
 			<div className="flex h-12 shrink-0 items-center justify-between px-4">
 				<span className="text-sm font-semibold text-ink-100">{t("title")}</span>
-				<button type="button" onClick={() => setCreating(true)} title={t("newGroup")} aria-label={t("newGroup")} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
-					<Plus className="size-4" />
-				</button>
+				<span className="flex items-center gap-0.5">
+					<input
+						ref={fileInput}
+						type="file"
+						accept=".json,application/json"
+						hidden
+						onChange={(e) => {
+							void importFile(e.target.files?.[0]);
+							e.target.value = "";
+						}}
+					/>
+					<button type="button" onClick={() => fileInput.current?.click()} title={t("importGroup")} aria-label={t("importGroup")} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
+						<Upload className="size-4" />
+					</button>
+					<button type="button" onClick={() => setCreating(true)} title={t("newGroup")} aria-label={t("newGroup")} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
+						<Plus className="size-4" />
+					</button>
+				</span>
 			</div>
 			<div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
-				{list && groups.length === 0 && (
+				{list && all.length === 0 && (
 					<div className="px-2 py-8 text-center">
 						<p className="text-sm text-ink-300">{t("noGroups")}</p>
 						<p className="mt-1 text-xs text-ink-500">{t("noGroupsHint")}</p>
@@ -55,6 +82,15 @@ export function GroupsView() {
 				{groups.map((g) => (
 					<GroupRow key={g.id} g={g} bots={bots} active={g.id === current?.id} onOpen={() => open(g.id)} />
 				))}
+				{archived.length > 0 && (
+					<>
+						<button type="button" onClick={() => setShowArchived((v) => !v)} className="mt-2 flex w-full items-center gap-2 px-2.5 py-1.5 text-xs text-ink-500 hover:text-ink-300">
+							<Archive className="size-3.5" />
+							{t("archivedN", { n: archived.length })}
+						</button>
+						{showArchived && archived.map((g) => <GroupRow key={g.id} g={g} bots={bots} active={g.id === current?.id} onOpen={() => open(g.id)} />)}
+					</>
+				)}
 			</div>
 			<div className="shrink-0 border-t hairline p-2">
 				<button type="button" onClick={() => setBotsOpen(true)} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-ink-300 hover:bg-[rgb(var(--hair)/0.05)] max-md:min-h-11">
@@ -67,7 +103,7 @@ export function GroupsView() {
 	);
 
 	const chatPane = current ? (
-		<GroupPane key={current.id} id={current.id} bots={bots} onBack={isMobile ? () => open(null) : undefined} onRemoved={() => open(null)} />
+		<GroupPane key={current.id} id={current.id} bots={bots} groups={all} onBack={isMobile ? () => open(null) : undefined} onRemoved={() => open(null)} />
 	) : (
 		<div className="grid flex-1 place-items-center">
 			<Empty icon={<Users className="size-5" />} title={t("pickGroup")}>
@@ -128,10 +164,10 @@ function GroupRow({ g, bots, active, onOpen }: { g: GroupSummary; bots: Bot[]; a
 }
 
 /** Loads one group and keeps it fresh while it is open. */
-function GroupPane({ id, bots, onBack, onRemoved }: { id: string; bots: Bot[]; onBack?: () => void; onRemoved: () => void }) {
+function GroupPane({ id, bots, groups, onBack, onRemoved }: { id: string; bots: Bot[]; groups: GroupSummary[]; onBack?: () => void; onRemoved: () => void }) {
 	const { data } = useGroupsData(() => groupsApi.get(id), [id]);
 	if (!data) return <div className="flex-1" />;
-	return <GroupChat detail={data} bots={bots} onBack={onBack} onRemoved={onRemoved} />;
+	return <GroupChat detail={data} bots={bots} groups={groups} onBack={onBack} onRemoved={onRemoved} />;
 }
 
 /** Every bot, shared by all groups: open one to edit it, or make a new one. */

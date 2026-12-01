@@ -1,6 +1,9 @@
 import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 import type { Bot, Group, GroupMessage, RunningState } from "./types.ts";
-import { cleanReply, extendQueue, handoffs, isPass, memberMentions, planRound, turnPrompt } from "./turns.ts";
+import { cleanReply, extendQueue, groupSection, handoffs, isPass, memberMentions, planRound, turnPrompt } from "./turns.ts";
+
+/** Draft updates reach clients at most this often. */
+const DRAFT_THROTTLE_MS = 150;
 
 /** One bot turn may take this long before it is stopped. */
 export const TURN_TIMEOUT_MS = 10 * 60_000;
@@ -60,7 +63,26 @@ export function createRooms(deps: RoomDeps): Rooms {
 		const fresh = alive ? all.filter((m) => m.seq > (group.cursor[bot.id] ?? 0)) : all;
 		const lastSeq = all[all.length - 1]?.seq ?? 0;
 		const bots = await deps.bots();
-		const prompt = turnPrompt({ group, bot, fresh, bots, calledBy });
+		const base0 = turnPrompt({ group, bot, fresh, bots, calledBy });
+		const runtime = bot.runtime ?? "pi";
+		// PI sessions get the persona through the context provider; other agents get it in the first prompt.
+		const prompt = runtime !== "pi" && !alive ? `${groupSection({ group, bot, bots, roomDir: deps.roomDir(groupId) })}
+
+---
+
+${base0}` : base0;
+
+		let draft = "";
+		let tool: string | undefined;
+		let lastPush = 0;
+		const push = (force = false) => {
+			const t = deps.now();
+			if (!force && t - lastPush < DRAFT_THROTTLE_MS) return;
+			lastPush = t;
+			const l = live.get(groupId);
+			if (l?.state) l.state = { ...l.state, draft: { text: draft, ...(tool ? { tool } : {}) } };
+			deps.changed();
+		};
 
 		let result: AgentRunResult;
 		try {
@@ -70,7 +92,13 @@ export function createRooms(deps: RoomDeps): Rooms {
 				name: `${group.name} · ${bot.name}`,
 				access: group.access,
 				...(alive && saved ? { sessionId: saved } : {}),
-				...(bot.model ? { model: bot.model } : {}),
+				...(bot.model && runtime === "pi" ? { model: bot.model } : {}),
+				...(!alive && runtime !== "pi" ? { runtime } : {}),
+				onEvent: (e) => {
+					if (e.type === "text_delta") draft += e.text;
+					else tool = e.type === "tool_start" ? e.name : undefined;
+					push();
+				},
 				timeoutMs: TURN_TIMEOUT_MS,
 				signal,
 				onStart: (sid) => deps.register(sid, groupId, bot.id),
@@ -91,7 +119,7 @@ export function createRooms(deps: RoomDeps): Rooms {
 			cursor: { ...g.cursor, [bot.id]: lastSeq },
 		}));
 
-		const text = cleanReply(result.text ?? "", bot.name);
+		const text = cleanReply(result.text || draft, bot.name);
 		const base = { from: { kind: "bot" as const, botId: bot.id }, sessionId: result.sessionId };
 		if (result.status === "aborted") {
 			if (text && !isPass(text)) await deps.append(groupId, { ...base, text, status: "aborted" });

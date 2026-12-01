@@ -3,6 +3,7 @@ import { TEMPLATES } from "./presets.ts";
 import { createRooms } from "./room.ts";
 import { access, createGroupsStore, hops, InputError, memberIdsFrom, mode, validId } from "./store.ts";
 import { groupSection } from "./turns.ts";
+import { exportJson, exportMarkdown, forwardText, parseImport } from "./transfer.ts";
 import type { Group, GroupMessage } from "./types.ts";
 import { MAX_TEXT } from "./types.ts";
 
@@ -111,7 +112,9 @@ export default definePlugin({
 					...(p.mode !== undefined ? { mode: mode(p.mode) } : {}),
 					...(p.access !== undefined ? { access: access(p.access) } : {}),
 					...(p.maxHops !== undefined ? { maxHops: hops(p.maxHops) } : {}),
+					...(typeof p.archived === "boolean" ? { archived: p.archived } : {}),
 				}));
+				if (p.archived === true) rooms.stop(cur.id);
 				ctx.notifyChanged();
 				return { group };
 			}),
@@ -156,6 +159,52 @@ export default definePlugin({
 				await store.updateGroup(group.id, (g) => ({ ...g, sessions: {}, cursor: {} }));
 				ctx.notifyChanged();
 				return { ok: true };
+			}),
+		);
+
+		ctx.rpc(
+			"export",
+			handle(async (p) => {
+				const group = await requireGroup(p);
+				const bots = await store.bots();
+				if (p.format === "markdown") return { filename: `${group.name}.md`, content: exportMarkdown(group, bots, await store.messages(group.id)) };
+				return { filename: `${group.name}.group.json`, content: exportJson(group, bots) };
+			}),
+		);
+
+		ctx.rpc(
+			"import",
+			handle(async (p) => {
+				const data = parseImport(p.data);
+				const existing = await store.bots();
+				const ids: string[] = [];
+				for (const b of data.bots) {
+					// A bot with the same name is reused (merged), so importing twice does not pile up copies.
+					const same = existing.find((e) => e.name.toLowerCase() === String(b.name ?? "").toLowerCase());
+					const bot = same ?? (await store.saveBot({ ...b, id: undefined }));
+					if (!same) existing.push(bot);
+					ids.push(bot.id);
+				}
+				const group = await store.createGroup({ name: data.name, topic: data.topic, members: ids, mode: data.mode });
+				const patched = await store.updateGroup(group.id, (g) => ({ ...g, access: access(data.access), maxHops: hops(data.maxHops) }));
+				ctx.notifyChanged();
+				return { group: patched ?? group };
+			}),
+		);
+
+		ctx.rpc(
+			"forward",
+			handle(async (p) => {
+				const from = await requireGroup({ id: p.from });
+				const to = await requireGroup({ id: p.to });
+				const seq = Number(p.seq);
+				const msg = (await store.messages(from.id)).find((m) => m.seq === seq);
+				if (!msg) throw new InputError("no such message");
+				const text = forwardText(from.name, msg, await store.bots());
+				if (p.respond === true && to.members.length) return { message: await rooms.send(to.id, text) };
+				const message = await store.append(to.id, { from: { kind: "user" }, text });
+				ctx.notifyChanged();
+				return { message };
 			}),
 		);
 

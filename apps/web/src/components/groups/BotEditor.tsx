@@ -3,7 +3,7 @@ import { confirmDialog } from "../../lib/dialogs.ts";
 import { useT } from "../../lib/i18n.ts";
 import { toast, useStore } from "../../lib/store.ts";
 import { Button, Dialog, Field, Input, Select, Textarea } from "../ui.tsx";
-import { type Bot, groupsApi } from "./api.ts";
+import { type Bot, type BotRuntime, groupsApi } from "./api.ts";
 import { M } from "./messages.ts";
 
 const AVATARS = ["🤖", "🔥", "✍️", "🧐", "🔎", "🎨", "🎬", "🎵", "📋", "💻", "📊", "🧠", "🦉", "🐱", "🌱", "⚡"];
@@ -63,6 +63,13 @@ export function BotEditor({ bot, onClose, onSaved }: BotEditorProps) {
 			</Field>
 			<Field label={t("persona")} hint={t("personaHint")}>
 				<Textarea rows={6} value={draft.persona ?? ""} onChange={(e) => patch({ persona: e.target.value })} />
+			</Field>
+			<Field label={t("runtime")} hint={t("runtimeHint")}>
+				<Select value={draft.runtime ?? "pi"} onChange={(e) => patch({ runtime: e.target.value === "pi" ? undefined : (e.target.value as BotRuntime) })}>
+					<option value="pi">PI</option>
+					<option value="claude-code">Claude Code</option>
+					<option value="codex">Codex</option>
+				</Select>
 			</Field>
 			<Field label={t("model")}>
 				<Select
