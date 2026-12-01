@@ -574,7 +574,7 @@ function useResolvedTheme(): { theme: string; skin: string } {
 	useEffect(() => {
 		const read = () => {
 			const root = document.documentElement;
-			setResolved({ theme: root.dataset.theme === "light" ? "light" : "dark", skin: root.dataset.skin ?? "ember" });
+			setResolved({ theme: root.dataset.theme === "light" ? "light" : "dark", skin: root.dataset.skin ?? "bamboo" });
 		};
 		read();
 		const observer = new MutationObserver(read);

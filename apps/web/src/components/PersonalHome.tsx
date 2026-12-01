@@ -153,7 +153,7 @@ const CARD_ICON: Record<string, React.ReactNode> = {
 
 function Card({ icon, title, hint, children }: { icon: React.ReactNode; title: string; hint?: string; children: React.ReactNode }) {
 	return (
-		<section className="rounded-xl border hairline bg-ink-900/60 p-4">
+		<section className="spotlight rounded-xl border hairline bg-ink-900/60 p-4">
 			<h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink-100">
 				{icon}
 				{title}
@@ -263,7 +263,7 @@ function SkillRail({ cards, onPick }: { cards: SkillCard[]; onPick: (text: strin
 					onClick={() => onPick(c.examples[0] ?? c.title)}
 					title={c.examples[0] ?? c.tagline}
 					className={clsx(
-						"tap-press flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-sm text-ink-300 transition-colors",
+						"spotlight tap-press flex h-8 shrink-0 items-center gap-1.5 rounded-full border hairline bg-ink-900/70 px-3 text-sm text-ink-300 transition-colors",
 						"hover:border-ink-500 hover:bg-ember-500/10 hover:text-ember-200",
 						"focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember-400",
 					)}
@@ -497,7 +497,7 @@ export function PersonalHome() {
 	return (
 		<div className="flex h-full min-h-0 flex-col">
 			{/* No page title above the greeting: the greeting is the title, the way WorkBuddy's own home reads. */}
-			<div className="@container min-h-0 flex-1 overflow-y-auto px-4 py-6 @3xl:px-8 @3xl:py-10">
+			<div className="ambient @container min-h-0 flex-1 overflow-y-auto px-4 py-6 @3xl:px-8 @3xl:py-10">
 				<div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
 					{/* Above everything else: a run is blocked until the user answers. */}
 					{pending && pending.length > 0 && (

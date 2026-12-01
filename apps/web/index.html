@@ -125,9 +125,9 @@
         el.querySelector(".sp-hint").textContent = zh ? "正在启动本地服务，首次启动可能稍慢…" : "Starting the local server, the first launch can take a moment…";
         window.__splashT0 = performance.now();
         // Follow the saved skin and theme so the splash hands over to the app without a colour jump.
-        var skins = { ocean: ["#1f6fe0", "#2f8cff", "#7cb8ff", "#a9d0ff", "47 140 255"], forest: ["#1f9457", "#2fb36b", "#72d69c", "#a3e6be", "47 179 107"],
+        var skins = { bamboo: ["#0d8a55", "#12a566", "#78e3ae", "#b8f5d4", "18 165 102"], ocean: ["#1f6fe0", "#2f8cff", "#7cb8ff", "#a9d0ff", "47 140 255"], forest: ["#1f9457", "#2fb36b", "#72d69c", "#a3e6be", "47 179 107"],
           violet: ["#7444e0", "#8b5cf6", "#b89afa", "#d4c2fc", "139 92 246"], rose: ["#d92a58", "#f43f6e", "#f88aa7", "#fbb6c8", "244 63 110"] };
-        var s = skins[p.skin], st = el.style;
+        var s = skins[p.skin || "bamboo"], st = el.style;
         if (s) st.setProperty("--sp-glow", s[4]);
         var light = p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
         if (light) { st.setProperty("--sp-bg", "#ffffff"); st.setProperty("--sp-fg", "#0d0d0f"); document.documentElement.style.background = "#ffffff"; }

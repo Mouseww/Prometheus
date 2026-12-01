@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-motion="on">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bambao UI — 高阶动态效果交互式 Mockup</title>
+<style>
+/* ───────── 1. Bambao 原生设计 Token 还原 (来自 apps/web/src/styles.css) ───────── */
+:root {
+	--font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+	--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+	--font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+
+	--color-ink-950: #171717;
+	--color-ink-900: #212121;
+	--color-ink-850: #262626;
+	--color-ink-800: #2f2f2f;
+	--color-ink-700: #3d3d3d;
+	--color-ink-600: #525252;
+	--color-ink-500: #737373;
+	--color-ink-400: #9b9b9b;
+	--color-ink-300: #b4b4b4;
+	--color-ink-200: #d4d4d4;
+	--color-ink-100: #ececec;
+	--color-ink-50: #fafafa;
+
+	--color-ember-200: #fed7aa;
+	--color-ember-300: #fdba74;
+	--color-ember-400: #fb923c;
+	--color-ember-500: #f97316;
+	--color-ember-600: #ea580c;
+
+	--color-moss-400: #34d399;
+	--color-rose-400: #fb7185;
+	--color-amber-400: #fbbf24;
+
+	--hair: 255 255 255;
+	--glow: 249 115 22;
+	--pop: #2a2a2a;
+}
+
+:root[data-theme="light"] {
+	--color-ink-950: #f9f9f9;
+	--color-ink-900: #ffffff;
+	--color-ink-850: #f4f4f4;
+	--color-ink-800: #ededed;
+	--color-ink-700: #e0e0e0;
+	--color-ink-600: #b8b8b8;
+	--color-ink-500: #8a8a8a;
+	--color-ink-400: #676767;
+	--color-ink-300: #424242;
+	--color-ink-200: #242424;
+	--color-ink-100: #0d0d0d;
+	--color-ink-50: #050505;
+	--color-ember-300: #c2410c;
+	--color-ember-400: #ea580c;
+	--color-ember-500: #ea580c;
+	--color-ember-600: #c2410c;
+	--hair: 13 13 13;
+	--pop: #ffffff;
+}
+
+:root[data-skin="ocean"] {
+	--color-ember-300: #7dd3fc;
+	--color-ember-400: #38bdf8;
+	--color-ember-500: #0284c7;
+	--color-ember-600: #0369a1;
+	--glow: 14 165 233;
+}
+:root[data-skin="violet"] {
+	--color-ember-300: #c4b5fd;
+	--color-ember-400: #a78bfa;
+	--color-ember-500: #7c3aed;
+	--color-ember-600: #6d28d9;
+	--glow: 139 92 246;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+	background: var(--color-ink-900);
+	color: var(--color-ink-100);
+	font-family: var(--font-sans);
+	font-size: 14px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	transition: background-color 0.25s, color 0.25s;
+}
+
+/* ───────── 2. CSS @property 驱动的高阶动效定义 ───────── */
+@property --beam-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+/* [动效 1] Composer 呼吸锥形流光边框 (Conic Border Beam) */
+.composer-box {
+	position: relative;
+	border-radius: 22px;
+	background: var(--pop);
+	border: 1px solid var(--color-ink-700);
+	box-shadow: 0 2px 12px rgb(0 0 0 / 0.08);
+	transition: border-color 0.25s, box-shadow 0.3s, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.composer-box:focus-within {
+	border-color: var(--color-ink-500);
+	box-shadow: 0 0 0 4px rgb(var(--hair) / 0.06), 0 12px 32px -8px rgb(0 0 0 / 0.32);
+}
+.composer-box.is-streaming {
+	border-color: transparent;
+	background:
+		linear-gradient(var(--pop), var(--pop)) padding-box,
+		conic-gradient(
+			from var(--beam-angle),
+			rgb(var(--hair) / 0.1) 0%,
+			rgb(var(--hair) / 0.1) 62%,
+			rgb(var(--glow) / 0.35) 76%,
+			var(--color-ember-400) 88%,
+			var(--color-ember-200) 94%,
+			rgb(var(--glow) / 0.4) 98%,
+			rgb(var(--hair) / 0.1) 100%
+		) border-box;
+	box-shadow:
+		0 2px 14px rgb(0 0 0 / 0.14),
+		0 8px 34px -6px rgb(var(--glow) / 0.22);
+	animation: beam-spin 3.4s linear infinite;
+}
+.composer-box.is-sending {
+	animation: send-pulse 0.42s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes beam-spin {
+	to { --beam-angle: 360deg; }
+}
+@keyframes send-pulse {
+	0% { transform: scale(1); }
+	35% { transform: scale(0.992) translateY(-2px); box-shadow: 0 0 0 5px rgb(var(--glow) / 0.2), 0 14px 36px -6px rgb(var(--glow) / 0.32); }
+	100% { transform: scale(1); }
+}
+
+/* [动效 2] 空间切换器 流体弹簧胶囊 (Fluid Segmented Pill) */
+.space-tablist {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	border-radius: 10px;
+	background: var(--color-ink-800);
+	padding: 2px;
+	width: 220px;
+	user-select: none;
+}
+.space-thumb {
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: 2px;
+	width: calc(50% - 2px);
+	border-radius: 8px;
+	background: var(--color-ink-950);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.28), 0 0 0 0.5px rgb(var(--hair) / 0.06);
+	transform: translateX(calc(var(--active-idx, 0) * 100%));
+	transition: transform 0.32s cubic-bezier(0.22, 1.18, 0.36, 1);
+	pointer-events: none;
+}
+.space-tab {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border: 0;
+	background: transparent;
+	color: var(--color-ink-400);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: color 0.2s;
+}
+.space-tab[aria-selected="true"] {
+	color: var(--color-ink-100);
+}
+.space-badge {
+	min-width: 16px;
+	height: 16px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--color-ember-500);
+	color: #fff;
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	animation: icon-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+/* [动效 3] 鼠标跟随光学聚光灯卡片 (Cursor-Tracked Spotlight) */
+.spotlight-card {
+	--spot-x: -999px;
+	--spot-y: -999px;
+	position: relative;
+	overflow: hidden;
+	border-radius: 14px;
+	border: 1px solid rgb(var(--hair) / 0.08);
+	background: color-mix(in srgb, var(--color-ink-900) 75%, var(--color-ink-950));
+	padding: 16px;
+	transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.22s, box-shadow 0.25s;
+}
+.spotlight-card::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(
+		260px circle at var(--spot-x) var(--spot-y),
+		rgb(var(--glow) / 0.12),
+		transparent 70%
+	);
+	opacity: 0;
+	transition: opacity 0.25s;
+	pointer-events: none;
+}
+.spotlight-card::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: radial-gradient(
+		180px circle at var(--spot-x) var(--spot-y),
+		rgb(var(--glow) / 0.55),
+		transparent 70%
+	);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	opacity: 0;
+	transition: opacity 0.25s;
+	pointer-events: none;
+}
+.spotlight-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.4);
+}
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
+	opacity: 1;
+}
+
+/* 胶囊版聚光灯 */
+.spotlight-pill {
+	--spot-x: -999px;
+	--spot-y: -999px;
+	position: relative;
+	overflow: hidden;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 13px;
+	border-radius: 999px;
+	border: 1px solid rgb(var(--hair) / 0.09);
+	background: color-mix(in srgb, var(--color-ink-850) 80%, transparent);
+	color: var(--color-ink-300);
+	font-size: 13px;
+	cursor: pointer;
+	transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.18s, border-color 0.18s;
+}
+.spotlight-pill::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(95px circle at var(--spot-x) var(--spot-y), rgb(var(--glow) / 0.22), transparent 75%);
+	opacity: 0;
+	transition: opacity 0.2s;
+	pointer-events: none;
+}
+.spotlight-pill:hover {
+	color: var(--color-ink-100);
+	border-color: rgb(var(--glow) / 0.4);
+	transform: translateY(-1px);
+}
+.spotlight-pill:hover::before { opacity: 1; }
+.spotlight-pill:active { transform: scale(0.97); }
+
+/* [动效 4] 极光双核环境光场 (Ambient Ember Mesh Halo) */
+.ambient-stage {
+	position: relative;
+	overflow: hidden;
+	border-radius: 18px;
+	border: 1px solid rgb(var(--hair) / 0.08);
+	background: var(--color-ink-950);
+	padding: 36px 24px 28px;
+}
+.ambient-orb {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(42px);
+	pointer-events: none;
+	transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s ease;
+}
+.ambient-orb-1 {
+	width: 280px;
+	height: 160px;
+	top: -30px;
+	left: calc(50% - 170px);
+	background: radial-gradient(circle, rgb(var(--glow) / 0.26), transparent 70%);
+	opacity: 0.65;
+	animation: orb-drift-1 7s ease-in-out infinite;
+}
+.ambient-orb-2 {
+	width: 240px;
+	height: 150px;
+	top: 10px;
+	left: calc(50% - 30px);
+	background: radial-gradient(circle, var(--color-ember-300), transparent 72%);
+	opacity: 0.28;
+	animation: orb-drift-2 9s ease-in-out infinite;
+}
+/* 聚焦输入框时，双核光斑向中心聚拢并提亮 */
+.ambient-stage:focus-within .ambient-orb-1 {
+	transform: translate(30px, 28px) scale(1.12);
+	opacity: 0.95;
+}
+.ambient-stage:focus-within .ambient-orb-2 {
+	transform: translate(-35px, 18px) scale(1.18);
+	opacity: 0.48;
+}
+@keyframes orb-drift-1 {
+	0%, 100% { transform: translate(0, 0) scale(0.96); }
+	50% { transform: translate(18px, 10px) scale(1.06); }
+}
+@keyframes orb-drift-2 {
+	0%, 100% { transform: translate(0, 0) scale(1.04); }
+	50% { transform: translate(-20px, -8px) scale(0.94); }
+}
+
+/* [动效 5] 消息气泡物理弹簧入场 + 工具流光扫描 + 火焰光标 */
+@keyframes bubble-spring {
+	0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+	65% { opacity: 1; transform: translateY(-1px) scale(1.008); }
+	100% { opacity: 1; transform: none; }
+}
+.user-bubble-spring {
+	transform-origin: bottom right;
+	animation: bubble-spring 0.36s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+.tool-group-box {
+	position: relative;
+	overflow: hidden;
+	border-radius: 12px;
+	border: 1px solid rgb(var(--hair) / 0.08);
+	background: var(--color-ink-900);
+}
+.tool-group-box.is-running::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 1.5px;
+	background: linear-gradient(90deg, transparent, var(--color-ember-300), var(--color-ember-500), transparent);
+	background-size: 45% 100%;
+	background-repeat: no-repeat;
+	animation: tool-scan 1.5s ease-in-out infinite;
+}
+@keyframes tool-scan {
+	from { background-position: -45% 0; }
+	to { background-position: 145% 0; }
+}
+
+.thinking-shimmer {
+	background: linear-gradient(90deg, var(--color-ink-500) 0%, var(--color-ember-300) 45%, var(--color-ink-500) 90%);
+	background-size: 220% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: shimmer 2.2s linear infinite;
+}
+@keyframes shimmer {
+	from { background-position: 120% 0; }
+	to { background-position: -100% 0; }
+}
+
+.caret::after {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 15px;
+	margin-left: 3px;
+	vertical-align: -2px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, var(--color-ember-300), var(--color-ember-500));
+	box-shadow: 0 0 8px rgb(var(--glow) / 0.65);
+	animation: caret-flame 0.48s ease-in-out infinite alternate;
+}
+@keyframes caret-flame {
+	0% { transform: scale(0.9, 0.86) skewX(-4deg); opacity: 0.82; }
+	100% { transform: scale(1.05, 1.08) skewX(2deg); opacity: 1; }
+}
+
+@keyframes icon-pop {
+	from { transform: scale(0.3); opacity: 0; }
+	to { transform: none; opacity: 1; }
+}
+.icon-pop { animation: icon-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+/* [动效 6] 命令面板景深缩放 + 浮动跟随高亮行 */
+.palette-stage {
+	position: relative;
+	border-radius: 16px;
+	border: 1px solid rgb(var(--hair) / 0.12);
+	background: var(--pop);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 48px -8px rgb(0 0 0 / 0.55);
+	overflow: hidden;
+	transform-origin: top center;
+	animation: palette-in 0.26s cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+@keyframes palette-in {
+	from { opacity: 0; transform: scale(0.95) translateY(-8px); filter: blur(4px); }
+	to { opacity: 1; transform: none; filter: blur(0); }
+}
+.palette-list {
+	position: relative;
+	padding: 6px;
+}
+.palette-highlight {
+	position: absolute;
+	left: 6px;
+	right: 6px;
+	height: 38px;
+	border-radius: 9px;
+	background: rgb(var(--hair) / 0.07);
+	border-left: 2.5px solid var(--color-ember-400);
+	transform: translateY(calc(var(--cmd-idx, 0) * 38px));
+	transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.25, 1);
+	pointer-events: none;
+}
+.palette-item {
+	position: relative;
+	z-index: 1;
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 12px;
+	border-radius: 9px;
+	font-size: 13px;
+	color: var(--color-ink-300);
+	cursor: pointer;
+	transition: color 0.15s;
+}
+.palette-item.is-active {
+	color: var(--color-ink-100);
+	font-weight: 500;
+}
+
+/* ───────── 3. 应用内 Motion 开关 (Settings > Appearance) 严格管控 ───────── */
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+	animation-duration: 0.001ms !important;
+	animation-iteration-count: 1 !important;
+	transition-duration: 0.001ms !important;
+}
+:root[data-motion="off"] .thinking-shimmer {
+	animation: none;
+	color: var(--color-ink-400);
+	background: none;
+}
+
+/* ───────── 页面布局样式 ───────── */
+.topbar {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 24px;
+	border-bottom: 1px solid rgb(var(--hair) / 0.08);
+	background: color-mix(in srgb, var(--color-ink-950) 82%, transparent);
+	backdrop-filter: saturate(180%) blur(20px);
+}
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-family: var(--font-display);
+	font-weight: 600;
+	font-size: 15px;
+}
+.brand-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--color-ember-500);
+	box-shadow: 0 0 12px rgb(var(--glow) / 0.8);
+}
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.ctrl-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 11px;
+	border-radius: 8px;
+	border: 1px solid rgb(var(--hair) / 0.1);
+	background: var(--color-ink-850);
+	color: var(--color-ink-200);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: border-color 0.15s, background-color 0.15s;
+}
+.ctrl-btn:hover { border-color: rgb(var(--hair) / 0.22); }
+.ctrl-btn.is-on {
+	border-color: rgb(var(--glow) / 0.55);
+	background: rgb(var(--glow) / 0.14);
+	color: var(--color-ember-300);
+}
+
+.container {
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 28px 24px 80px;
+	display: grid;
+	grid-template-columns: repeat(12, 1fr);
+	gap: 20px;
+}
+.showcase-card {
+	grid-column: span 6;
+	border-radius: 18px;
+	border: 1px solid rgb(var(--hair) / 0.08);
+	background: var(--color-ink-950);
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.showcase-card.wide {
+	grid-column: span 12;
+}
+@media (max-width: 860px) {
+	.showcase-card { grid-column: span 12; }
+}
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.card-num {
+	font-family: var(--font-mono);
+	font-size: 11px;
+	color: var(--color-ember-400);
+	background: rgb(var(--glow) / 0.12);
+	padding: 2px 7px;
+	border-radius: 6px;
+}
+.card-title {
+	font-family: var(--font-display);
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--color-ink-100);
+}
+.card-desc {
+	font-size: 12.5px;
+	color: var(--color-ink-400);
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部全局实验控制台 -->
+<header class="topbar">
+	<div class="brand">
+		<span class="brand-dot"></span>
+		<span>Bambao 动效提案交互式 Mockup</span>
+		<span style="font-size:12px;color:var(--color-ink-500);font-weight:400;">直接点击或悬停下方组件体验真实物理与光学反馈</span>
+	</div>
+	<div class="controls">
+		<button class="ctrl-btn is-on" id="btn-streaming" onclick="toggleStreaming()">
+			<span>⚡ AI 流式状态: 开启</span>
+		</button>
+		<button class="ctrl-btn" id="btn-theme" onclick="toggleTheme()">
+			<span>🌗 主题: Dark</span>
+		</button>
+		<button class="ctrl-btn" id="btn-skin" onclick="cycleSkin()">
+			<span>🎨 皮肤: Ember (默认)</span>
+		</button>
+		<button class="ctrl-btn is-on" id="btn-motion" onclick="toggleMotion()">
+			<span>✨ 应用内动效开关: ON</span>
+		</button>
+	</div>
+</header>
+
+<main class="container">
+
+	<!-- ───────── 动效 1 + 4 联合展示：极光环境光场 + Composer 锥形流光边框 ───────── -->
+	<section class="showcase-card wide">
+		<div class="card-head">
+			<div style="display:flex;align-items:center;gap:8px;">
+				<span class="card-num">01 & 04</span>
+				<h2 class="card-title">新对话极光环境光场 (Ambient Mesh Halo) + Composer 锥形流光边框 (Conic Border Beam)</h2>
+			</div>
+			<div style="display:flex;gap:6px;">
+				<button class="ctrl-btn" onclick="triggerSendPulse()">🚀 模拟发送脉冲</button>
+				<button class="ctrl-btn" onclick="toggleStreaming()">切换流式边框</button>
+			</div>
+		</div>
+		<p class="card-desc">
+			点击下方输入框聚焦时，背后的双核 Ember 极光光斑会自动向输入框中心聚拢并提亮；当处于 AI 流式回复状态时，输入框外框沿着 22px 圆角呈现柔和的锥形流光巡航。
+		</p>
+
+		<div class="ambient-stage">
+			<div class="ambient-orb ambient-orb-1"></div>
+			<div class="ambient-orb ambient-orb-2"></div>
+
+			<div style="position:relative;z-index:1;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+				<h3 style="text-align:center;font-family:var(--font-display);font-size:22px;font-weight:600;letter-spacing:-0.01em;">
+					下午好，想做点什么？
+				</h3>
+
+				<!-- Composer 主体 -->
+				<div id="demo-composer" class="composer-box is-streaming" style="padding:12px 14px;">
+					<textarea
+						id="composer-input"
+						rows="2"
+						placeholder="点此聚焦观察背后环境光聚拢，或按 Enter 体验发送脉冲与气泡弹簧入场…"
+						style="width:100%;resize:none;border:0;background:transparent;color:var(--color-ink-100);font-family:var(--font-sans);font-size:15px;outline:none;"
+						onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendDemoMessage();}"
+					></textarea>
+					<div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px;">
+						<div style="display:flex;gap:8px;font-size:12px;color:var(--color-ink-400);">
+							<span style="padding:2px 8px;border-radius:6px;background:rgb(var(--hair)/0.05);">Claude 4.6 Opus</span>
+							<span style="padding:2px 8px;border-radius:6px;background:rgb(var(--hair)/0.05);">Auto 权限</span>
+						</div>
+						<button
+							type="button"
+							onclick="sendDemoMessage()"
+							style="width:32px;height:32px;border-radius:999px;border:0;background:var(--color-ember-500);color:#fff;font-weight:700;cursor:pointer;display:grid;place-items:center;"
+							title="发送"
+						>↑</button>
+					</div>
+				</div>
+
+				<!-- 底部聚光灯建议胶囊 -->
+				<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding-top:2px;">
+					<button class="spotlight-pill" onpointermove="trackSpot(event)" onclick="fillPrompt('帮我快速梳理这个项目的结构、技术栈和关键模块')">
+						<span>🗂️</span> 梳理项目
+					</button>
+					<button class="spotlight-pill" onpointermove="trackSpot(event)" onclick="fillPrompt('审查最近的改动，指出潜在的 bug 和可以改进的地方')">
+						<span>🔍</span> 代码审查
+					</button>
+					<button class="spotlight-pill" onpointermove="trackSpot(event)" onclick="fillPrompt('帮我排查一个性能瓶颈问题')">
+						<span>🐞</span> 排查问题
+					</button>
+					<button class="spotlight-pill" onpointermove="trackSpot(event)" onclick="fillPrompt('设计一套高大上的前端动态效果')">
+						<span>✨</span> 动效设计
+					</button>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ───────── 动效 2：空间切换器流体滑动胶囊 ───────── -->
+	<section class="showcase-card">
+		<div class="card-head">
+			<div style="display:flex;align-items:center;gap:8px;">
+				<span class="card-num">02</span>
+				<h2 class="card-title">空间切换器「流体弹簧滑块」(Fluid Segmented Pill)</h2>
+			</div>
+			<button class="ctrl-btn" onclick="triggerBadgePop()">🔔 触发未读角标弹出</button>
+		</div>
+		<p class="card-desc">
+			替代原先僵硬的背景色跳变，底层滑块使用带微过冲的 Apple 弹簧曲线 <code>cubic-bezier(0.22, 1.18, 0.36, 1)</code> 在「个人」与「工作」间丝滑位移。
+		</p>
+
+		<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;border-radius:14px;background:var(--color-ink-900);border:1px solid rgb(var(--hair)/0.06);">
+			<div id="space-switcher" class="space-tablist" style="--active-idx: 0;">
+				<div class="space-thumb"></div>
+				<button type="button" class="space-tab" aria-selected="true" onclick="switchSpace(0)">
+					<span>👤 个人</span>
+				</button>
+				<button type="button" class="space-tab" aria-selected="false" onclick="switchSpace(1)">
+					<span>💼 工作</span>
+					<span id="space-badge" class="space-badge">3</span>
+				</button>
+			</div>
+			<div id="space-status" style="font-size:12px;color:var(--color-ink-400);font-family:var(--font-mono);">
+				当前空间: personal (Ctrl+1 / Ctrl+2)
+			</div>
+		</div>
+	</section>
+
+	<!-- ───────── 动效 6：命令面板景深缩放 + 跟随高亮行 ───────── -->
+	<section class="showcase-card">
+		<div class="card-head">
+			<div style="display:flex;align-items:center;gap:8px;">
+				<span class="card-num">06</span>
+				<h2 class="card-title">命令面板「景深展开 & 悬浮跟随高亮行」</h2>
+			</div>
+			<button class="ctrl-btn" onclick="replayPalette()">🔄 重播弹出动画</button>
+		</div>
+		<p class="card-desc">
+			鼠标滑过或上下切换命令项时，左侧带 <code>2.5px</code> Ember 指示条的高亮背景块以物理阻尼平滑跟随，而非生硬闪烁。
+		</p>
+
+		<div id="palette-box" class="palette-stage">
+			<div style="padding:10px 14px;border-bottom:1px solid rgb(var(--hair)/0.08);display:flex;align-items:center;gap:8px;color:var(--color-ink-400);font-size:13px;">
+				<span>⌘K</span>
+				<span style="color:var(--color-ink-200);">输入命令或搜索会话…</span>
+			</div>
+			<div class="palette-list" id="palette-list" style="--cmd-idx: 0;">
+				<div class="palette-highlight"></div>
+				<div class="palette-item is-active" onpointerenter="hoverCmd(0)">
+					<span>✨ 新建对话 (New Chat)</span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">Ctrl+N</span>
+				</div>
+				<div class="palette-item" onpointerenter="hoverCmd(1)">
+					<span>🔀 切换到个人空间 (Personal Space)</span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">Ctrl+1</span>
+				</div>
+				<div class="palette-item" onpointerenter="hoverCmd(2)">
+					<span>🌐 打开内置浏览器面板 (Browser)</span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">Ctrl+B</span>
+				</div>
+				<div class="palette-item" onpointerenter="hoverCmd(3)">
+					<span>⚙️ 外观与动效设置 (Appearance)</span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">Ctrl+,</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ───────── 动效 3：鼠标跟随聚光灯卡片 (PersonalHome 概览与技能卡片) ───────── -->
+	<section class="showcase-card wide">
+		<div class="card-head">
+			<div style="display:flex;align-items:center;gap:8px;">
+				<span class="card-num">03</span>
+				<h2 class="card-title">鼠标跟随光学聚光灯卡片 (Cursor-Tracked Radial Spotlight)</h2>
+			</div>
+			<span style="font-size:12px;color:var(--color-ink-500);">将鼠标在下方三张卡片上移动，观察表面柔光与 1px 边框的局部点亮</span>
+		</div>
+
+		<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+			<div class="spotlight-card" onpointermove="trackSpot(event)">
+				<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+					<span style="font-weight:600;color:var(--color-ink-100);display:flex;align-items:center;gap:6px;">
+						<span style="color:var(--color-ember-400);">🔥</span> 今日简报
+					</span>
+					<span style="font-size:11px;color:var(--color-ink-500);">每天 08:30</span>
+				</div>
+				<p style="font-size:13px;color:var(--color-ink-300);line-height:1.6;">
+					3 个委派任务已完成，代码库通过全部 128 项单元测试；待审阅 PR #42 动效升级提案。
+				</p>
+			</div>
+
+			<div class="spotlight-card" onpointermove="trackSpot(event)">
+				<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+					<span style="font-weight:600;color:var(--color-ink-100);display:flex;align-items:center;gap:6px;">
+						<span style="color:var(--color-ember-400);">🛰️</span> 委派中任务
+					</span>
+					<span style="font-size:11px;color:var(--color-amber-400);">● 1 进行中</span>
+				</div>
+				<p style="font-size:13px;color:var(--color-ink-300);line-height:1.6;">
+					正在 <code>apps/web</code> 中为您构建高帧率 CSS 原生硬件加速动效组件与预览。
+				</p>
+			</div>
+
+			<div class="spotlight-card" onpointermove="trackSpot(event)">
+				<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+					<span style="font-weight:600;color:var(--color-ink-100);display:flex;align-items:center;gap:6px;">
+						<span style="color:var(--color-ember-400);">⏱️</span> 自动化巡检
+					</span>
+					<span style="font-size:11px;color:var(--color-moss-400);">已启用</span>
+				</div>
+				<p style="font-size:13px;color:var(--color-ink-300);line-height:1.6;">
+					移动鼠标时，径向光晕与边框遮罩实时读取指针局部坐标 <code>(--spot-x, --spot-y)</code>。
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- ───────── 动效 5：对话流物理弹簧气泡 + 工具顶部扫描线 + 流式火焰光标 ───────── -->
+	<section class="showcase-card wide">
+		<div class="card-head">
+			<div style="display:flex;align-items:center;gap:8px;">
+				<span class="card-num">05</span>
+				<h2 class="card-title">对话流：用户气泡弹簧入场 + 工具卡片顶部 Ember 扫描线 + 流式火焰光标</h2>
+			</div>
+			<div style="display:flex;gap:6px;">
+				<button class="ctrl-btn" onclick="sendDemoMessage()">💬 追加一条弹簧气泡</button>
+				<button class="ctrl-btn" onclick="toggleToolDone()">✅ 切换工具完成/运行态</button>
+			</div>
+		</div>
+
+		<div id="chat-stream" style="display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:14px;background:var(--color-ink-900);border:1px solid rgb(var(--hair)/0.06);">
+			<!-- 用户气泡 -->
+			<div style="display:flex;justify-content:flex-end;">
+				<div class="user-bubble-spring" style="max-width:75%;border-radius:18px;background:var(--color-ink-800);padding:10px 15px;font-size:14px;color:var(--color-ink-100);">
+					先给我看高大上的动态效果 Mockup
+				</div>
+			</div>
+
+			<!-- 工具组（带顶部 .tool-running 流光扫描线） -->
+			<div id="demo-tool-group" class="tool-group-box is-running">
+				<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgb(var(--hair)/0.06);font-size:13px;color:var(--color-ink-300);">
+					<span style="color:var(--color-moss-400);" class="icon-pop">✓</span>
+					<span style="flex:1;">读取 <code>apps/web/src/styles.css</code> 与设计 Token</span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">0.1s</span>
+				</div>
+				<div style="display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:13px;color:var(--color-ink-300);">
+					<span id="tool-icon-2" style="color:var(--color-ember-400);">◐</span>
+					<span style="flex:1;">渲染交互式动效预览 <code>mockup-motion-showcase.html</code></span>
+					<span style="font-family:var(--font-mono);font-size:11px;color:var(--color-ink-500);">running</span>
+				</div>
+			</div>
+
+			<!-- AI 回复 + 思考流光 + 火焰光标 -->
+			<div style="display:flex;flex-direction:column;gap:8px;padding-left:4px;">
+				<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;">
+					<span style="color:var(--color-ember-400);">✦</span>
+					<span class="thinking-shimmer">正在合成光学与物理反馈层…</span>
+				</div>
+				<p class="caret" style="font-size:14.5px;color:var(--color-ink-100);line-height:1.65;">
+					全部 6 项动效均遵循 Bambao 原生色彩体系（<code>--glow</code> / <code>--color-ember-*</code> / <code>--hair</code>），并在右上角关闭「应用内动效开关」时零延迟归零
+				</p>
+			</div>
+		</div>
+	</section>
+
+</main>
+
+<script>
+	let streaming = true;
+	let dark = true;
+	let motion = true;
+	let toolRunning = true;
+	const skins = ["", "ocean", "violet"];
+	const skinNames = ["Ember (默认)", "Ocean (海蓝)", "Violet (暮紫)"];
+	let skinIdx = 0;
+
+	function trackSpot(e) {
+		const el = e.currentTarget;
+		const r = el.getBoundingClientRect();
+		el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+		el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+	}
+
+	function toggleStreaming() {
+		streaming = !streaming;
+		const box = document.getElementById("demo-composer");
+		const btn = document.getElementById("btn-streaming");
+		box.classList.toggle("is-streaming", streaming);
+		btn.classList.toggle("is-on", streaming);
+		btn.innerHTML = `<span>⚡ AI 流式状态: ${streaming ? "开启" : "关闭"}</span>`;
+	}
+
+	function triggerSendPulse() {
+		const box = document.getElementById("demo-composer");
+		box.classList.remove("is-sending");
+		void box.offsetWidth;
+		box.classList.add("is-sending");
+	}
+
+	function fillPrompt(text) {
+		const input = document.getElementById("composer-input");
+		input.value = text;
+		input.focus();
+	}
+
+	function sendDemoMessage() {
+		const input = document.getElementById("composer-input");
+		const val = input.value.trim() || "测试发送：带有右下角弹簧物理曲线的气泡入场！";
+		input.value = "";
+		triggerSendPulse();
+
+		const stream = document.getElementById("chat-stream");
+		const wrap = document.createElement("div");
+		wrap.style.cssText = "display:flex;justify-content:flex-end;";
+		wrap.innerHTML = `<div class="user-bubble-spring" style="max-width:75%;border-radius:18px;background:var(--color-ink-800);padding:10px 15px;font-size:14px;color:var(--color-ink-100);"></div>`;
+		wrap.firstElementChild.textContent = val;
+		stream.appendChild(wrap);
+	}
+
+	function switchSpace(idx) {
+		const tablist = document.getElementById("space-switcher");
+		tablist.style.setProperty("--active-idx", idx);
+		const tabs = tablist.querySelectorAll(".space-tab");
+		tabs.forEach((t, i) => t.setAttribute("aria-selected", i === idx ? "true" : "false"));
+		document.getElementById("space-status").textContent =
+			`当前空间: ${idx === 0 ? "personal" : "work"} (Ctrl+1 / Ctrl+2)`;
+	}
+
+	function triggerBadgePop() {
+		const badge = document.getElementById("space-badge");
+		badge.classList.remove("space-badge");
+		void badge.offsetWidth;
+		badge.textContent = String(Math.floor(Math.random() * 9) + 1);
+		badge.classList.add("space-badge");
+	}
+
+	function hoverCmd(idx) {
+		const list = document.getElementById("palette-list");
+		list.style.setProperty("--cmd-idx", idx);
+		const items = list.querySelectorAll(".palette-item");
+		items.forEach((el, i) => el.classList.toggle("is-active", i === idx));
+	}
+
+	function replayPalette() {
+		const box = document.getElementById("palette-box");
+		box.style.animation = "none";
+		void box.offsetWidth;
+		box.style.animation = "";
+	}
+
+	function toggleToolDone() {
+		toolRunning = !toolRunning;
+		const group = document.getElementById("demo-tool-group");
+		const icon = document.getElementById("tool-icon-2");
+		group.classList.toggle("is-running", toolRunning);
+		if (toolRunning) {
+			icon.textContent = "◐";
+			icon.style.color = "var(--color-ember-400)";
+			icon.className = "";
+		} else {
+			icon.textContent = "✓";
+			icon.style.color = "var(--color-moss-400)";
+			icon.className = "icon-pop";
+		}
+	}
+
+	function toggleTheme() {
+		dark = !dark;
+		const apply = () => {
+			document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+			document.getElementById("btn-theme").innerHTML = `<span>🌗 主题: ${dark ? "Dark" : "Light"}</span>`;
+		};
+		if (document.startViewTransition && motion) {
+			document.startViewTransition(apply);
+		} else {
+			apply();
+		}
+	}
+
+	function cycleSkin() {
+		skinIdx = (skinIdx + 1) % skins.length;
+		const skin = skins[skinIdx];
+		if (skin) document.documentElement.setAttribute("data-skin", skin);
+		else document.documentElement.removeAttribute("data-skin");
+		document.getElementById("btn-skin").innerHTML = `<span>🎨 皮肤: ${skinNames[skinIdx]}</span>`;
+	}
+
+	function toggleMotion() {
+		motion = !motion;
+		document.documentElement.setAttribute("data-motion", motion ? "on" : "off");
+		const btn = document.getElementById("btn-motion");
+		btn.classList.toggle("is-on", motion);
+		btn.innerHTML = `<span>✨ 应用内动效开关: ${motion ? "ON" : "OFF"}</span>`;
+	}
+</script>
+</body>
+</html>

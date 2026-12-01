@@ -1040,7 +1040,7 @@ export function MessageList({
 					const { text, files: attachedFiles, skill } = userParts(m);
 					const editing = editingAt === i && !streaming;
 					return (
-						<div key={i + offset} className={clsx("group/msg", tracker.fresh.has(i + offset) && "animate-rise", far(i) && "msg-far")}>
+						<div key={i + offset} className={clsx("group/msg", tracker.fresh.has(i + offset) && "bubble-in", far(i) && "msg-far")}>
 							<div className="flex justify-end">
 								{editing ? <UserEditor index={i} initial={text} files={attachedFiles} skillRaw={skill?.raw} onClose={() => setEditingAt(null)} /> : <UserBubble text={text} images={userImages(m)} files={attachedFiles} skill={skill?.name} />}
 							</div>

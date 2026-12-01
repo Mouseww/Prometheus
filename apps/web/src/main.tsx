@@ -5,6 +5,7 @@ import { PanelApp } from "./components/PanelApp.tsx";
 import { TrayMenuApp } from "./components/TrayMenuApp.tsx";
 import { installBackHandler } from "./lib/back.ts";
 import { installGlobalGuards } from "./lib/links.ts";
+import { installSpotlight } from "./lib/spotlight.ts";
 import "./lib/prefs.ts";
 import { installKeyboardInset, installSafeArea } from "./lib/viewport.ts";
 import "./styles.css";
@@ -24,4 +25,5 @@ if (isTrayMenu) {
 	document.body.style.background = "transparent";
 }
 
+installSpotlight();
 createRoot(document.getElementById("root") as HTMLElement).render(<StrictMode>{isTrayMenu ? <TrayMenuApp /> : isPanel ? <PanelApp /> : <App />}</StrictMode>);

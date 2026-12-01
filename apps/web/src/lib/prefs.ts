@@ -3,12 +3,13 @@ import { create } from "zustand";
 
 export type ThemeMode = "dark" | "light" | "system";
 export type Contrast = "normal" | "high";
-export type Skin = "ember" | "slate" | "ocean" | "forest" | "violet" | "rose";
+export type Skin = "bamboo" | "ember" | "slate" | "ocean" | "forest" | "violet" | "rose";
 export type Lang = "zh" | "en";
 /** What the send button does while the agent is replying: wait for the turn to end, or cut in after the current tool call. */
 export type SendMode = "followUp" | "steer";
 
 export const SKINS: { id: Skin; swatch: string }[] = [
+	{ id: "bamboo", swatch: "#12a566" },
 	{ id: "ember", swatch: "#ff5a1f" },
 	{ id: "ocean", swatch: "#2f8cff" },
 	{ id: "forest", swatch: "#2fb36b" },
@@ -76,7 +77,7 @@ export const DEFAULT_SYNC: SyncPrefs = { auto: false, peerId: "", direction: "pu
 export const aliasKey = (provider: string, id: string) => `${provider}/${id}`;
 
 const KEY = "prometheus.prefs";
-export const PROFILE_COLORS = ["#e8622c", "#3b82f6", "#16a34a", "#9333ea", "#64748b"];
+export const PROFILE_COLORS = ["#12a566", "#e8622c", "#3b82f6", "#16a34a", "#9333ea", "#64748b"];
 // Touch keyboards have no comfortable Enter-to-send: there, Enter breaks the line unless the user opts in.
 const touchFirst = window.matchMedia("(pointer: coarse)").matches;
 
@@ -87,7 +88,7 @@ function mergeSaved(fallback: Prefs, saved: Partial<Prefs>): Prefs {
 function load(): Prefs {
 	const fallback: Prefs = {
 		theme: "dark",
-		skin: "ember",
+		skin: "bamboo",
 		contrast: "normal",
 		lang: navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en",
 		closeToTray: true,

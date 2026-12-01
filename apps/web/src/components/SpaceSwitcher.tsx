@@ -98,7 +98,7 @@ export function SpaceSwitcher() {
 			<span
 				aria-hidden
 				className={clsx(
-					"pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-ink-950 shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-transform duration-200 ease-[cubic-bezier(0.2,0.85,0.25,1)]",
+					"pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-lg bg-ink-950 shadow-[0_1px_2px_rgb(0_0_0/0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1.18,0.36,1)]",
 					space === "work" && "translate-x-full",
 				)}
 			/>
@@ -123,7 +123,7 @@ export function SpaceSwitcher() {
 					>
 						<Icon className="size-3.5" />
 						{label}
-						{n > 0 && <span className="absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-xs leading-4 font-semibold text-white">{n}</span>}
+						{n > 0 && <span className="icon-pop absolute top-0.5 right-1.5 min-w-4 rounded-full bg-ember-500 px-1 text-center font-mono text-xs leading-4 font-semibold text-white">{n}</span>}
 					</button>
 				);
 			})}

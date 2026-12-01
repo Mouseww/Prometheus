@@ -89,7 +89,7 @@ export function ScheduleDialog({ flow, value, nextRunAt, lang, onClose, onApply 
 		<Dialog title={t("title")} onClose={onClose}>
 			<div className="max-h-[70dvh] space-y-4 overflow-y-auto pr-1">
 				<label className="flex cursor-pointer items-center gap-2 text-sm text-ink-100">
-					<input type="checkbox" checked={v.scheduleEnabled === true} onChange={(e) => set({ scheduleEnabled: e.target.checked })} className="size-4 accent-[#ff5a1f]" />
+					<input type="checkbox" checked={v.scheduleEnabled === true} onChange={(e) => set({ scheduleEnabled: e.target.checked })} className="size-4 accent-ember-500" />
 					{t("enable")}
 				</label>
 				<div className={clsx("space-y-3", !v.scheduleEnabled && "pointer-events-none opacity-50")}>

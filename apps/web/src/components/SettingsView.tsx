@@ -86,6 +86,7 @@ const M = defineMessages({
 		contrastHint: "高对比会加深分隔线和次要文字，适合投影、直播或视频压缩后仍要看清的场景。",
 		contrastNormal: "标准",
 		contrastHigh: "高对比",
+		bamboo: "竹叶绿",
 		ember: "余烬",
 		ocean: "深海",
 		forest: "森林",
@@ -222,6 +223,7 @@ const M = defineMessages({
 		contrastHint: "High contrast strengthens dividers and secondary text for projectors, streaming and compressed video.",
 		contrastNormal: "Standard",
 		contrastHigh: "High",
+		bamboo: "Bamboo",
 		ember: "Ember",
 		ocean: "Ocean",
 		forest: "Forest",
@@ -738,6 +740,7 @@ function GeneralSettings() {
 
 /** The five accent ramps of styles.css (600 → 200), shown as a stripe on each skin card. */
 const SKIN_RAMP: Record<Skin, string[]> = {
+	bamboo: ["#0d8a55", "#12a566", "#3fd68a", "#78e3ae", "#b8f5d4"],
 	ember: ["#e0420f", "#ff5a1f", "#ff7a2f", "#ffa055", "#ffc061"],
 	ocean: ["#1f6fe0", "#2f8cff", "#4fa0ff", "#7cb8ff", "#a9d0ff"],
 	forest: ["#1f9457", "#2fb36b", "#45c47e", "#72d69c", "#a3e6be"],

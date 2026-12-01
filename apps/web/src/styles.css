@@ -155,6 +155,14 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 }
 
 /* Skins: swap the accent ramp. */
+:root[data-skin="bamboo"] {
+	--glow: 18 165 102;
+	--color-ember-600: #0d8a55;
+	--color-ember-500: #12a566;
+	--color-ember-400: #3fd68a;
+	--color-ember-300: #78e3ae;
+	--color-ember-200: #b8f5d4;
+}
 :root[data-skin="ocean"] {
 	--glow: 47 140 255;
 	--color-ember-600: #1f6fe0;
@@ -643,3 +651,116 @@ html[data-frame="drawn"] #root > * {
 		0 0 0 var(--frame-border, 1px) rgb(var(--hair) / 0.22),
 		0 0 6px rgb(0 0 0 / 0.35);
 }
+
+/* ───────── Motion batch: beam border, spotlight, ambient glow, bubble spring, palette row ───────── */
+
+/* Composer while the agent replies: a soft ember beam travels the rounded border. */
+@property --beam-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+.composer-beam {
+	border-color: transparent;
+	background:
+		linear-gradient(var(--color-pop), var(--color-pop)) padding-box,
+		conic-gradient(
+			from var(--beam-angle),
+			rgb(var(--hair) / 0.1) 0 62%,
+			rgb(var(--glow) / 0.35) 76%,
+			var(--color-ember-400) 88%,
+			var(--color-ember-200) 94%,
+			rgb(var(--glow) / 0.4) 98%,
+			rgb(var(--hair) / 0.1)
+		) border-box;
+	box-shadow: 0 2px 12px rgb(0 0 0 / 0.1), 0 8px 30px -8px rgb(var(--glow) / 0.22);
+	animation: beam-spin 3.6s linear infinite;
+}
+
+/* Cards and pills: a glow follows the pointer (lib/spotlight.ts sets --spot-x/--spot-y). Pointer devices only. */
+.spotlight { --spot-x: -999px; --spot-y: -999px; position: relative; isolation: isolate; }
+.spotlight::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), rgb(var(--glow) / 0.12), transparent 70%);
+	opacity: 0;
+	transition: opacity 0.25s;
+	pointer-events: none;
+}
+.spotlight::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	padding: 1px;
+	background: radial-gradient(150px circle at var(--spot-x) var(--spot-y), rgb(var(--glow) / 0.5), transparent 70%);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask-composite: exclude;
+	opacity: 0;
+	transition: opacity 0.25s;
+	pointer-events: none;
+}
+@media (hover: hover) {
+	.spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+}
+
+/* New-chat and personal home: two slow ember lights behind the content, drawn toward the input while it is focused. */
+.ambient { position: relative; isolation: isolate; }
+.ambient::before, .ambient::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	border-radius: 50%;
+	filter: blur(48px);
+	pointer-events: none;
+	transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s;
+}
+.ambient::before {
+	width: 22rem;
+	height: 12rem;
+	top: 12%;
+	left: calc(50% - 15rem);
+	background: radial-gradient(circle, rgb(var(--glow) / 0.2), transparent 70%);
+	opacity: 0.55;
+	animation: ambient-a 8s ease-in-out infinite;
+}
+.ambient::after {
+	width: 18rem;
+	height: 11rem;
+	top: 20%;
+	left: calc(50% - 2rem);
+	background: radial-gradient(circle, rgb(var(--glow) / 0.14), transparent 72%);
+	opacity: 0.5;
+	animation: ambient-b 10s ease-in-out infinite;
+}
+.ambient:focus-within::before { transform: translate(2rem, 3rem) scale(1.12); opacity: 0.9; }
+.ambient:focus-within::after { transform: translate(-2rem, 2rem) scale(1.15); opacity: 0.8; }
+@keyframes ambient-a { 0%, 100% { translate: 0 0; } 50% { translate: 1.2rem 0.6rem; } }
+@keyframes ambient-b { 0%, 100% { translate: 0 0; } 50% { translate: -1.4rem -0.5rem; } }
+
+/* A sent message settles with a small spring. */
+.bubble-in { transform-origin: bottom right; animation: bubble-in 0.38s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+@keyframes bubble-in {
+	from { opacity: 0; transform: translateY(10px) scale(0.95); }
+	to { opacity: 1; transform: none; }
+}
+
+/* Command palette: the active row carries a slim ember marker. */
+.cmd-row::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 20%;
+	bottom: 20%;
+	width: 2px;
+	border-radius: 2px;
+	background: var(--color-ember-400);
+	transform: scaleY(0);
+	transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.cmd-row.is-active::before { transform: scaleY(1); }

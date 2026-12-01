@@ -176,7 +176,7 @@ export function CommandPalette() {
 	};
 	let last = "";
 	return (
-		<div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/35 p-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+		<div className="fixed inset-0 z-[70] flex animate-backdrop items-start justify-center bg-black/35 p-4 pt-[12vh] backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
 			<div role="dialog" aria-modal aria-label={t("placeholder")} className="sheen flex max-h-[70vh] w-full max-w-xl animate-pop flex-col overflow-hidden rounded-2xl border border-ink-700 bg-pop" onKeyDown={onKey}>
 				<div className="flex items-center gap-2.5 border-b hairline px-4">
 					<Search className="size-4 shrink-0 text-ink-500" />
@@ -194,7 +194,7 @@ export function CommandPalette() {
 									type="button"
 									onClick={it.run}
 									onMouseMove={() => setIndex(i)}
-									className={clsx("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm max-md:min-h-11", i === index ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300")}
+									className={clsx("cmd-row relative flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm max-md:min-h-11", i === index ? "is-active" : "", i === index ? "bg-[rgb(var(--hair)/0.08)] text-ink-100" : "text-ink-300")}
 								>
 									<it.icon className="size-4 shrink-0 text-ink-400" />
 									<span className="min-w-0 flex-1 truncate">{it.label}</span>

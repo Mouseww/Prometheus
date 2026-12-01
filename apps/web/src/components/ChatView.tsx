@@ -287,7 +287,7 @@ function NewChat() {
 	const [greeting] = useState(greetingKey);
 	return (
 		<>
-			<div className="flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
+			<div className="ambient flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
 			{/* One thing on screen: a short greeting and the composer. Suggestions are quiet capsules under it. */}
 			<div className="flex flex-col items-center px-4 pt-6 pb-3 text-center md:px-6">
 				<HeroMark className="mb-3 animate-pop" />
@@ -305,7 +305,7 @@ function NewChat() {
 						}}
 						style={{ animationDelay: `${140 + i * 40}ms` }}
 						title={t(s.text)}
-						className="tap-press flex animate-rise items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-sm text-ink-400 transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 hover:border-ink-600 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100 max-md:min-h-10"
+						className="spotlight tap-press flex animate-rise items-center gap-1.5 rounded-full border hairline px-3 py-1.5 text-sm text-ink-400 transition-[color,background-color,border-color,transform] hover:-translate-y-0.5 hover:border-ink-600 hover:bg-[rgb(var(--hair)/0.05)] hover:text-ink-100 max-md:min-h-10"
 					>
 						<s.icon className="size-3.5 text-ink-500" />
 						{t(s.title)}
