@@ -633,37 +633,6 @@ html[data-entering] #root { animation: app-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1
 :root[data-theme="light"] .diff-code .hljs-comment, :root[data-theme="light"] .diff-code .hljs-quote { color: #6e7781; font-style: italic; }
 :root[data-theme="light"] .diff-code .hljs-addition, :root[data-theme="light"] .diff-code .hljs-deletion { background: transparent; }
 
-/* Windows 10 desktop app, where DWM has no rounded corners (lib/native.ts sets data-frame and the --frame-* values from
-   the native window). Instead of clipping the window — which threw the system shadow away — the page leaves the window's
-   resize border and its drop shadow free as padding, so the DWM shadow shows through the gap, and draws the rounded
-   corner and the 1px edge itself. The theme colours come from --hair, so the edge follows light/dark like the app does.
-   Only the window frame gets this padding: on a phone or in a browser the attribute is never set. */
-/* The window is transparent (tauri.conf.json), so the gutter must not be painted: index.html gives html a dark fill and the
-   launch script an inline white one on the light theme, which showed as a square frame around the rounded page. */
-html[data-frame="drawn"],
-html[data-frame="drawn"] body {
-	background: transparent !important;
-}
-/* The launch animation covers the window until the app is ready; keep it inside the same rounded page. */
-html[data-frame="drawn"] #splash {
-	inset: var(--frame-top, 0px) var(--frame-right, 0px) var(--frame-bottom, 0px) var(--frame-left, 0px);
-	border-radius: var(--frame-corner, 8px);
-}
-html[data-frame="drawn"] #root {
-	box-sizing: border-box;
-	padding: var(--frame-top, 0px) var(--frame-right, 0px) var(--frame-bottom, 0px) var(--frame-left, 0px);
-}
-/* The shadow beyond the window edge is DWM's; the page only has to stay out of its way. */
-html[data-frame="drawn"] #root > * {
-	border-radius: var(--frame-corner, 8px);
-	overflow: hidden;
-	/* A 1px edge inside the frame, plus depth that falls off inside the gutter the page leaves for the window shadow, so
-	   nothing is cut off by the window edge. */
-	box-shadow:
-		0 0 0 var(--frame-border, 1px) rgb(var(--hair) / 0.22),
-		0 3px 12px rgb(0 0 0 / 0.22);
-}
-
 /* ───────── Motion batch: beam border, spotlight, ambient glow, bubble spring, palette row ───────── */
 
 /* Composer while the agent replies: a soft ember beam travels the rounded border. */

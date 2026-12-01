@@ -11,11 +11,6 @@ use tauri::{Manager, RunEvent};
 mod runtimes;
 #[cfg(windows)]
 mod win_frame;
-/// The frame the page draws itself (Windows 10 only); other systems never send one.
-#[cfg(windows)]
-type PageFrame = win_frame::PageFrame;
-#[cfg(not(windows))]
-type PageFrame = ();
 
 /// What the updater plugin's own `check` returns, so the JS `Update` class can drive the download and install.
 #[cfg(desktop)]
@@ -536,46 +531,17 @@ async fn start_local_backend(app: tauri::AppHandle, state: tauri::State<'_, Back
         .map(Some)
 }
 
+/// The page reports its resolved theme so the native window border matches it (Windows 11). Returns nothing: the system
+/// draws the whole frame everywhere (a page built for an older shell reads the `null` as "no frame to draw").
+#[tauri::command]
+fn frame_theme<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, dark: bool) {
+    #[cfg(windows)]
+    win_frame::set_theme(&window, dark);
+    #[cfg(not(windows))]
+    let _ = (window, dark);
+}
+
 /// Stops the bundled server so an installer can replace its files (Windows locks them while running).
-/// The page reports its resolved theme so the native window border matches it (Windows 11). Returns the frame the page
-/// draws instead (Windows 10, where DWM has no corners), or `None` where the system frame is the whole story.
-#[tauri::command]
-fn frame_theme<R: tauri::Runtime>(window: tauri::WebviewWindow<R>, dark: bool) -> Option<PageFrame> {
-    #[cfg(windows)]
-    {
-        win_frame::set_theme(&window, dark);
-        if win_frame::draws_page_frame() {
-            Some(win_frame::page_frame(&window))
-        } else {
-            None
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (window, dark);
-        None
-    }
-}
-
-/// Re-applies the page frame: the resize border and the shadow the page leaves free. Called when the window is resized
-/// and when it stops or starts being maximized; a no-op where DWM draws the frame.
-#[tauri::command]
-fn page_frame<R: tauri::Runtime>(window: tauri::WebviewWindow<R>) -> Option<PageFrame> {
-    #[cfg(windows)]
-    {
-        if win_frame::draws_page_frame() {
-            Some(win_frame::page_frame(&window))
-        } else {
-            None
-        }
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = window;
-        None
-    }
-}
-
 #[tauri::command]
 fn stop_local_backend(state: tauri::State<'_, Backend>) {
     state.kill();
@@ -658,7 +624,6 @@ pub fn run() {
             start_local_backend,
             stop_local_backend,
             frame_theme,
-            page_frame,
             relaunch_app,
             updater_check_at,
             open_external,
@@ -691,7 +656,6 @@ pub fn run() {
             start_local_backend,
             stop_local_backend,
             frame_theme,
-            page_frame,
             relaunch_app,
             local_supported,
             runtimes::runtime_list,

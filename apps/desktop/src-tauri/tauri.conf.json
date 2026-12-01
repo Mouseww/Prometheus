@@ -18,7 +18,7 @@
         "height": 820,
         "minWidth": 880,
         "minHeight": 560,
-        "transparent": true,
+        "backgroundColor": "#1b1b1d",
         "decorations": false,
         "visible": false,
         "shadow": true,
