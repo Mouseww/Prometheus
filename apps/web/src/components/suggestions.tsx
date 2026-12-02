@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { File as FileIcon, Folder as FolderIcon } from "lucide-react";
-import type { CommandInfo } from "@prometheus/protocol";
+import type { CommandInfo } from "@bambao/protocol";
 
 /**
  * The "/" and "@" suggestion lists, shared by the chat composer and the assistant home page. They were private to

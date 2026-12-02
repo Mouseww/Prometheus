@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createAgentSession, DefaultResourceLoader, ModelRuntime, SessionManager, SettingsManager } from "@earendil-works/pi-coding-agent";
-import type { PluginTool } from "@prometheus/plugin-sdk";
+import type { PluginTool } from "@bambao/plugin-sdk";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { PluginHost } from "../src/plugin-host.ts";
 

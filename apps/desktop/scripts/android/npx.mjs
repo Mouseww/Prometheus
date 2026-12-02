@@ -47,8 +47,8 @@ function nameOf(spec) {
 }
 
 const nodePath = process.execPath;
-const npmCli = process.env.PROMETHEUS_NPM_CLI;
-if (!npmCli) fail("PROMETHEUS_NPM_CLI is not set");
+const npmCli = process.env.BAMBAO_NPM_CLI;
+if (!npmCli) fail("BAMBAO_NPM_CLI is not set");
 
 const key = createHash("sha1").update(specs.join("\n")).digest("hex").slice(0, 16);
 const prefix = join(process.env.npm_config_cache ? resolve(process.env.npm_config_cache, "..") : join(homedir(), ".cache"), "npx", key);

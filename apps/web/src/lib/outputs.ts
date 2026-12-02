@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@prometheus/protocol";
+import type { ChatMessage } from "@bambao/protocol";
 
 /** Files the agent wrote or edited in this chat, latest first. */
 export function writtenFiles(messages: ChatMessage[]): string[] {

@@ -1,6 +1,6 @@
 import { ArrowUpCircle, Bot, CircleAlert, Download, Pencil, Plus, RefreshCw, RotateCcw, Star, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { ACP_PRESETS, type AgentProfile, type AgentServer, type AgentUpdateInfo, agentPreset, type PiUpdateInfo, type RuntimeInfo } from "@prometheus/protocol";
+import { ACP_PRESETS, type AgentProfile, type AgentServer, type AgentUpdateInfo, agentPreset, type PiUpdateInfo, type RuntimeInfo } from "@bambao/protocol";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, callNewer, refreshHostSettings, refreshRuntimes, setDefaultAgent, toast, useStore } from "../lib/store.ts";
@@ -461,7 +461,7 @@ export function AgentsSettings() {
 											variant="primary"
 											className="px-2.5 py-1 text-xs"
 											disabled={busyId !== null}
-											title={t(updates[a.id]!.source === "prometheus" ? "updateHintPrometheus" : updates[a.id]!.source === "bundled" ? "updateHintBundled" : "updateHintNpm")}
+											title={t(updates[a.id]!.source === "bambao" ? "updateHintPrometheus" : updates[a.id]!.source === "bundled" ? "updateHintBundled" : "updateHintNpm")}
 											onClick={() => void update(a, updates[a.id]!.latest!)}
 										>
 											<ArrowUpCircle className="size-3.5" /> {busyId === a.id ? t("updating") : t("updateTo", { v: updates[a.id]!.latest! })}

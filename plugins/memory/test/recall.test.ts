@@ -1,4 +1,4 @@
-import type { MemoryEntry } from "@prometheus/protocol";
+import type { MemoryEntry } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { cleanTags, normalizeProject, renderMemoryIndex, renderMemorySection, search, selectForPrompt, tokenize, visibleTo } from "../src/recall.ts";
 

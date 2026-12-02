@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import type { UsageStats, UsageTotals } from "@prometheus/protocol";
+import type { UsageStats, UsageTotals } from "@bambao/protocol";
 
 const empty = (): UsageTotals => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, cost: 0, requests: 0 });
 

@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { embed } from "@prometheus/gateway";
-import type { KnowledgeStore, KnowledgeStoreFactory } from "@prometheus/plugin-sdk";
-import { AppError, type GatewayConfig, type KnowledgeBaseInfo, type KnowledgeDocumentInfo, type KnowledgeHit } from "@prometheus/protocol";
+import { embed } from "@bambao/gateway";
+import type { KnowledgeStore, KnowledgeStoreFactory } from "@bambao/plugin-sdk";
+import { AppError, type GatewayConfig, type KnowledgeBaseInfo, type KnowledgeDocumentInfo, type KnowledgeHit } from "@bambao/protocol";
 import { chunkText } from "./chunker.ts";
 
 interface BaseRecord {

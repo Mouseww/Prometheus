@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { VoiceState } from "@prometheus/protocol";
+import type { VoiceState } from "@bambao/protocol";
 import { pluginCall, toast } from "./store.ts";
 
 export type VoicePhase = "idle" | "recording" | "transcribing";

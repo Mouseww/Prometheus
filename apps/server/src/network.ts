@@ -2,7 +2,7 @@ import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { isIP } from "node:net";
 import { networkInterfaces } from "node:os";
-import { AppError } from "@prometheus/protocol";
+import { AppError } from "@bambao/protocol";
 import { TAURI_ORIGINS } from "./security.ts";
 
 export const MIN_PASSWORD = 8;

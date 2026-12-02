@@ -1,4 +1,4 @@
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import { TEMPLATES } from "./presets.ts";
 import { createRooms } from "./room.ts";
 import { access, createGroupsStore, hops, InputError, memberIdsFrom, mode, validId } from "./store.ts";

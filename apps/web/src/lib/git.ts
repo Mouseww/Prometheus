@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@prometheus/protocol";
+import type { ChatMessage } from "@bambao/protocol";
 import { useStore } from "./store.ts";
 
 /**

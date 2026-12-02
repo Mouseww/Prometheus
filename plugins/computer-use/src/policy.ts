@@ -10,6 +10,7 @@ export const DEFAULT_DENY_APPS = [
 	"bambao",
 	"prometheus",
 	"prometheus-desktop",
+	"dev.bambao.desktop",
 	"dev.prometheus.desktop",
 	// Password managers
 	"keepass",

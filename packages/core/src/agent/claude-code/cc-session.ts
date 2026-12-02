@@ -5,8 +5,8 @@ import { randomUUID } from "node:crypto";
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { GatewayChoice } from "../types.ts";
-import { AppError, gatewayAs, type ChatMessage, type ImageContent, type MessageRef, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
-import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
+import { AppError, gatewayAs, type ChatMessage, type ImageContent, type MessageRef, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@bambao/protocol";
+import type { PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
 import type { BusSession } from "../bus/tool-bus.ts";
@@ -17,7 +17,7 @@ import { bodyText, chainOf, locatePrompt, type Located } from "./rewind.ts";
 import { userMcpServers } from "../user-mcp.ts";
 import { gatewayWindowEnv } from "./cc-window.ts";
 import { windowMemory } from "../context-windows.ts";
-import { canonicalTool, PROMETHEUS_MCP_SERVER } from "./tool-map.ts";
+import { canonicalTool, BAMBAO_MCP_SERVER } from "./tool-map.ts";
 
 export const CC_CAPABILITIES: RuntimeCapabilities = {
 	steering: true,
@@ -97,6 +97,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private followUps: UserInput[] = [];
 	private contextUsage: { tokens: number; max: number } | undefined;
 	private contextDetail: ContextDetail | undefined;
+	private contextAsk: Promise<void> | undefined;
 	private mcpStates: McpServerState[] | undefined;
 	private compactDone: ((error?: string) => void) | undefined;
 	private pendingContext: string | undefined;
@@ -204,7 +205,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 			onEvent: (e) => this.mapper.bus(e),
 		});
 
-		const env: Record<string, string | undefined> = { ...process.env, ...this.extraEnv, CLAUDE_AGENT_SDK_CLIENT_APP: "prometheus", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" };
+		const env: Record<string, string | undefined> = { ...process.env, ...this.extraEnv, CLAUDE_AGENT_SDK_CLIENT_APP: "bambao", CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1" };
 		const options: Options = {
 			cwd: this.cwd,
 			model: this.model.id,
@@ -217,7 +218,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 			strictMcpConfig: true,
 			...(this.effort ? { effort: this.effort } : {}),
 			mcpServers: {
-				[PROMETHEUS_MCP_SERVER]: { type: "http", url: this.busSession.url, headers: { Authorization: `Bearer ${this.busSession.token}` }, alwaysLoad: true } as never,
+				[BAMBAO_MCP_SERVER]: { type: "http", url: this.busSession.url, headers: { Authorization: `Bearer ${this.busSession.token}` }, alwaysLoad: true } as never,
 				// The servers from Settings -> MCP, so they work without the PI agent too.
 				...Object.fromEntries((await userMcpServers(this.services.plugins)).map((s) => [s.name, (s.type === "http" ? { type: "http", url: s.url, headers: s.headers } : { type: "stdio", command: s.command, args: s.args, env: s.env }) as never])),
 			},
@@ -234,7 +235,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 		if (this.executable) options.pathToClaudeCodeExecutable = this.executable;
 
 		const gateway = this.gatewayChoice;
-		if (gateway?.mode === "prometheus") {
+		if (gateway?.mode === "bambao") {
 			this.grant = services.relay.grant(this.id, gateway.gatewayId, () => {
 				const g = services.gateway(gateway.gatewayId);
 				return g && gatewayAs(g, "anthropic-messages");
@@ -361,7 +362,7 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private async preToolUse(input: any): Promise<Record<string, unknown>> {
 		const call = canonicalTool(String(input.tool_name), input.tool_input);
 		// Our own tools are gated at the bus (one decision, one prompt).
-		if (call.prometheus) return {};
+		if (call.bambao) return {};
 		if (call.kind === "plan_exit") return this.planExit(call.args, input);
 		const verdict = await this.gate.evaluate({ toolName: call.name, input: call.args, readOnly: call.readOnly, cwd: this.cwd });
 		if (verdict) return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: verdict.reason } };
@@ -554,9 +555,9 @@ export class ClaudeCodeSession implements RuntimeSession {
 
 	async setModel(model: ModelRef): Promise<void> {
 		// A model of another gateway (or back to the own login) needs a new process with a different endpoint.
-		const next: GatewayChoice = model.provider === "claude-code" ? { mode: "native" } : { mode: "prometheus", gatewayId: model.provider, model };
+		const next: GatewayChoice = model.provider === "claude-code" ? { mode: "native" } : { mode: "bambao", gatewayId: model.provider, model };
 		const current = this.gatewayChoice;
-		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "prometheus" && next.mode === "prometheus" && current.gatewayId !== next.gatewayId);
+		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "bambao" && next.mode === "bambao" && current.gatewayId !== next.gatewayId);
 		if (changed && this.mapper.running) throw new AppError("waitForReply");
 		this.model = model;
 		this.mapper.model = model.id;
@@ -658,12 +659,28 @@ export class ClaudeCodeSession implements RuntimeSession {
 		const ours = this.busTools.map((t) => ({ name: t.name, description: t.description, active: true }));
 		return [...native, ...ours];
 	}
+	/** A resumed chat has no itemised context until Claude Code is asked once; the session panel asks when it opens. */
+	async refreshUsage(): Promise<void> {
+		if (this.contextDetail || this.closed || this.isStreaming) return;
+		this.contextAsk ??= (async () => {
+			try {
+				await this.start();
+				await this.refreshContext();
+			} catch {
+				/* the panel keeps the estimate */
+			}
+		})().finally(() => {
+			this.contextAsk = undefined;
+		});
+		await this.contextAsk;
+	}
+
 	usage(): SessionStats {
 		const t = this.mapper.total;
 		// Claude Code's own figure when it has answered; otherwise the last model call against the gateway's (or a default) window.
 		const reported = this.contextUsage;
 		const choice = this.gatewayChoice;
-		const configured = choice?.mode === "prometheus" ? this.services.gateway(choice.gatewayId)?.models.find((m) => m.id === this.model.id)?.contextWindow : undefined;
+		const configured = choice?.mode === "bambao" ? this.services.gateway(choice.gatewayId)?.models.find((m) => m.id === this.model.id)?.contextWindow : undefined;
 		// Before a turn has run Claude Code has not said: use what this model reported last time, then the default.
 		const contextWindow = reported?.max ?? configured ?? windowMemory(this.services.dataDir).get(this.model.provider, this.model.id) ?? 200_000;
 		const contextTokens = reported?.tokens ?? this.mapper.lastContext;
@@ -721,6 +738,11 @@ type ContextUsageReply = Awaited<ReturnType<Query["getContextUsage"]>>;
 export function contextDetailOf(u: ContextUsageReply): ContextDetail {
 	return {
 		categories: u.categories.map((c) => ({ ...(c.id ? { id: c.id } : {}), name: c.name, tokens: c.tokens, kind: c.kind ?? (c.isDeferred ? "deferred" : "used") })),
+		items: {
+			mcpTools: (u.mcpTools ?? []).map((t) => ({ name: `${t.serverName} · ${t.name}`, tokens: t.tokens })),
+			memoryFiles: (u.memoryFiles ?? []).map((f) => ({ name: f.path.split(/[\/]/).filter(Boolean).pop() ?? f.path, tokens: f.tokens, title: f.path })),
+			agents: (u.agents ?? []).map((a) => ({ name: a.agentType, tokens: a.tokens, title: a.source })),
+		},
 		mcpTools: u.mcpTools?.length ?? 0,
 		memoryFiles: u.memoryFiles?.length ?? 0,
 		agents: u.agents?.length ?? 0,

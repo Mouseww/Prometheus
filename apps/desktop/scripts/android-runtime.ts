@@ -222,28 +222,28 @@ try {
 	mkdirSync(dirname(toolsOut), { recursive: true });
 	cpSync(npmTree, toolsOut, { recursive: true, dereference: true });
 	const shim = (body: string) => `#!/system/bin/sh\n${body}\n`;
-	writeFileSync(join(jniDir, "libexec_npm.so"), shim('exec "$PROMETHEUS_NODE" "$PROMETHEUS_NPM_CLI" "$@"'), { mode: 0o755 });
+	writeFileSync(join(jniDir, "libexec_npm.so"), shim('exec "$BAMBAO_NODE" "$BAMBAO_NPM_CLI" "$@"'), { mode: 0o755 });
 	// npm's own npx cannot start packages here (their bins say `#!/usr/bin/env node`, and there is no /usr/bin/env), so use ours.
 	copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "android/npx.mjs"), join(bundle, "tools/npx.mjs"));
-	writeFileSync(join(jniDir, "libexec_npx.so"), shim('exec "$PROMETHEUS_NODE" "$PROMETHEUS_NPX_JS" "$@"'), { mode: 0o755 });
+	writeFileSync(join(jniDir, "libexec_npx.so"), shim('exec "$BAMBAO_NODE" "$BAMBAO_NPX_JS" "$@"'), { mode: 0o755 });
 
 	// Shims for the on-demand runtimes. `guestrun` starts a command inside the PRoot rootfs; keep its environment in sync with
 	// GUEST_PATH in src-tauri/src/android.rs. Like npm above, these are scripts in the library directory, the only place they can run from.
 	const guestrun = [
 		"#!/system/bin/sh",
-		'if [ ! -x "$PROMETHEUS_ROOTFS/usr/bin/env" ]; then echo "runtime not installed: open Settings > Runtimes" >&2; exit 127; fi',
+		'if [ ! -x "$BAMBAO_ROOTFS/usr/bin/env" ]; then echo "runtime not installed: open Settings > Runtimes" >&2; exit 127; fi',
 		'CA=""',
-		'[ -n "$PROMETHEUS_CACERT" ] && CA="-b $PROMETHEUS_CACERT:/etc/ssl/certs/ca-certificates.crt"',
+		'[ -n "$BAMBAO_CACERT" ] && CA="-b $BAMBAO_CACERT:/etc/ssl/certs/ca-certificates.crt"',
 		// DNS: the rootfs only knew public resolvers, so names on the phone's own LAN (router DNS, *.lan, NAS hostnames) never resolved.
 		// Put the Wi-Fi gateway first (routers forward and know local names); /proc/net/route gives it in little-endian hex.
 		'GW=""; while read -r _if dst gwh _rest; do if [ "$dst" = 00000000 ] && [ "${#gwh}" = 8 ] && [ "$gwh" != 00000000 ]; then a=${gwh#??????}; r=${gwh%??}; b=${r#????}; r=${r%??}; c=${r#??}; d=${r%??}; GW="$((16#$a)).$((16#$b)).$((16#$c)).$((16#$d))"; break; fi; done < /proc/net/route 2>/dev/null',
-		'if [ -n "$GW" ]; then printf "nameserver %s\\nnameserver 223.5.5.5\\nnameserver 8.8.8.8\\noptions timeout:2 attempts:2\\n" "$GW" > "$PROMETHEUS_ROOTFS/etc/resolv.conf" 2>/dev/null; fi',
+		'if [ -n "$GW" ]; then printf "nameserver %s\\nnameserver 223.5.5.5\\nnameserver 8.8.8.8\\noptions timeout:2 attempts:2\\n" "$GW" > "$BAMBAO_ROOTFS/etc/resolv.conf" 2>/dev/null; fi',
 		'BIND=""',
 		'[ "$PWD" != "/" ] && BIND="-b $PWD"',
 		// ssh with a saved password: the askpass helper lives in host storage and its variables must survive `env -i`.
 		'if [ -n "$SSH_ASKPASS" ]; then BIND="$BIND -b $(dirname "$SSH_ASKPASS")"; fi',
-		'for v in SSH_ASKPASS SSH_ASKPASS_REQUIRE DISPLAY PROMETHEUS_SSH_SECRET; do eval "val=\\"\\${$v}\\""; [ -n "$val" ] && set -- "$v=$val" "$@"; done',
-		"exec \"$PROMETHEUS_PROOT\" --link2symlink -0 -r \"$PROMETHEUS_ROOTFS\" -b /dev -b /proc -b /sys $BIND $CA -w \"$PWD\" /usr/bin/env -i HOME=/root LANG=C.UTF-8 TERM=\"${TERM:-xterm}\" SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt PATH=/opt/python/bin:/opt/go/bin:/opt/rust/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin RUSTUP_HOME=/opt/rust/rustup CARGO_HOME=/opt/rust/cargo GOROOT=/opt/go GOPATH=/root/go GOTOOLCHAIN=local \"$@\"",
+		'for v in SSH_ASKPASS SSH_ASKPASS_REQUIRE DISPLAY BAMBAO_SSH_SECRET; do eval "val=\\"\\${$v}\\""; [ -n "$val" ] && set -- "$v=$val" "$@"; done',
+		"exec \"$BAMBAO_PROOT\" --link2symlink -0 -r \"$BAMBAO_ROOTFS\" -b /dev -b /proc -b /sys $BIND $CA -w \"$PWD\" /usr/bin/env -i HOME=/root LANG=C.UTF-8 TERM=\"${TERM:-xterm}\" SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt PATH=/opt/python/bin:/opt/go/bin:/opt/rust/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin RUSTUP_HOME=/opt/rust/rustup CARGO_HOME=/opt/rust/cargo GOROOT=/opt/go GOPATH=/root/go GOTOOLCHAIN=local \"$@\"",
 		"",
 	].join("\n");
 	writeFileSync(join(jniDir, "libexec_guestrun.so"), guestrun, { mode: 0o755 });
@@ -251,19 +251,19 @@ try {
 	// this dispatcher runs the command named by $0 inside the rootfs. apt/dpkg re-scan afterwards so new packages appear at once.
 	writeFileSync(
 		join(jniDir, "libexec_guestany.so"),
-		shim('name=$(basename "$0")\n"$PROMETHEUS_TOOLS_BIN/guestrun" "$name" "$@"\nrc=$?\ncase "$name" in apt|apt-get|dpkg|aptitude) "$PROMETHEUS_TOOLS_BIN/guestsync" ;; esac\nexit $rc'),
+		shim('name=$(basename "$0")\n"$BAMBAO_TOOLS_BIN/guestrun" "$name" "$@"\nrc=$?\ncase "$name" in apt|apt-get|dpkg|aptitude) "$BAMBAO_TOOLS_BIN/guestsync" ;; esac\nexit $rc'),
 		{ mode: 0o755 },
 	);
 	writeFileSync(
 		join(jniDir, "libexec_guestsync.so"),
 		shim(
-			'D="$PROMETHEUS_GUEST_BIN"; mkdir -p "$D"\nfor dir in usr/bin usr/sbin usr/local/bin usr/local/sbin opt/python/bin opt/go/bin opt/rust/cargo/bin; do\n  for f in "$PROMETHEUS_ROOTFS/$dir"/*; do\n    { [ -e "$f" ] || [ -L "$f" ]; } || continue\n    [ -d "$f" ] && continue\n    n=${f##*/}\n    [ -e "$D/$n" ] || [ -L "$D/$n" ] || ln -s "$PROMETHEUS_TOOLS_BIN/guestany" "$D/$n"\n  done\ndone'
+			'D="$BAMBAO_GUEST_BIN"; mkdir -p "$D"\nfor dir in usr/bin usr/sbin usr/local/bin usr/local/sbin opt/python/bin opt/go/bin opt/rust/cargo/bin; do\n  for f in "$BAMBAO_ROOTFS/$dir"/*; do\n    { [ -e "$f" ] || [ -L "$f" ]; } || continue\n    [ -d "$f" ] && continue\n    n=${f##*/}\n    [ -e "$D/$n" ] || [ -L "$D/$n" ] || ln -s "$BAMBAO_TOOLS_BIN/guestany" "$D/$n"\n  done\ndone'
 		),
 		{ mode: 0o755 },
 	);
 	for (const [runtime, tools] of Object.entries(GUEST_SHIMS)) {
 		for (const [name, target] of Object.entries(tools)) {
-			writeFileSync(join(jniDir, `libguest_${runtime}__${name}.so`), shim(`exec "$PROMETHEUS_TOOLS_BIN/guestrun" ${target} "$@"`), { mode: 0o755 });
+			writeFileSync(join(jniDir, `libguest_${runtime}__${name}.so`), shim(`exec "$BAMBAO_TOOLS_BIN/guestrun" ${target} "$@"`), { mode: 0o755 });
 		}
 	}
 
@@ -371,32 +371,32 @@ try {
 	let activity = readFileSync(activityPath, "utf8");
 	// tauri-cli writes platform line endings (CRLF on Windows); the call-site insertions below match on "\n".
 	activity = activity.replace(/\r\n/g, "\n");
-	if (!activity.includes("startPrometheusService")) {
+	if (!activity.includes("startBambaoService")) {
 		const helpers = activityHelpersSource();
 		if (/super\.onCreate\(savedInstanceState\)/.test(activity)) {
-			activity = activity.replace(/super\.onCreate\(savedInstanceState\)/, "super.onCreate(savedInstanceState)\n    startPrometheusService()");
+			activity = activity.replace(/super\.onCreate\(savedInstanceState\)/, "super.onCreate(savedInstanceState)\n    startBambaoService()");
 			activity = activity.replace(/\n\}\s*$/, () => `\n${helpers}}\n`);
 		} else {
 			activity = activity.replace(
 				/class MainActivity\s*:\s*TauriActivity\(\)(\s*\{\s*\})?/,
-				() => `class MainActivity : TauriActivity() {\n  override fun onCreate(savedInstanceState: android.os.Bundle?) {\n    super.onCreate(savedInstanceState)\n    startPrometheusService()\n  }\n${helpers}}`,
+				() => `class MainActivity : TauriActivity() {\n  override fun onCreate(savedInstanceState: android.os.Bundle?) {\n    super.onCreate(savedInstanceState)\n    startBambaoService()\n  }\n${helpers}}`,
 			);
 		}
-		if (!activity.includes("startPrometheusService()") || !activity.includes("private fun startPrometheusService")) throw new Error("could not patch MainActivity.kt (template changed?)");
+		if (!activity.includes("startBambaoService()") || !activity.includes("private fun startBambaoService")) throw new Error("could not patch MainActivity.kt (template changed?)");
 	}
 	// The system bars are a second, independent patch: projects generated before it existed get it too.
 	if (!activity.includes("SystemBarBridge")) {
 		activity = activity.replace(/\n\}\s*$/, () => `\n${systemBarSource()}}\n`);
 		// Start dark, matching the default theme; the page corrects this as soon as the splash script runs.
-		if (/startPrometheusService\(\)\n/.test(activity)) activity = activity.replace(/startPrometheusService\(\)\n/, "startPrometheusService()\n    applySystemBarTheme(true)\n");
+		if (/startBambaoService\(\)\n/.test(activity)) activity = activity.replace(/startBambaoService\(\)\n/, "startBambaoService()\n    applySystemBarTheme(true)\n");
 		if (!activity.includes("applySystemBarTheme")) throw new Error("could not patch MainActivity.kt (template changed?)");
 	}
 	// The back gesture is a third one: the page decides what it closes, so it has to be patched in even on projects
 	// that already carry the other two.
-	if (!activity.includes("PrometheusBack")) {
+	if (!activity.includes("BambaoBack")) {
 		activity = activity.replace(/\n\}\s*$/, () => `\n${backSource()}}\n`);
 		if (/applySystemBarTheme\(true\)\n/.test(activity)) activity = activity.replace(/applySystemBarTheme\(true\)\n/, "applySystemBarTheme(true)\n    installBackBridge()\n");
-		else if (/startPrometheusService\(\)\n/.test(activity)) activity = activity.replace(/startPrometheusService\(\)\n/, "startPrometheusService()\n    installBackBridge()\n");
+		else if (/startBambaoService\(\)\n/.test(activity)) activity = activity.replace(/startBambaoService\(\)\n/, "startBambaoService()\n    installBackBridge()\n");
 		if (!/\n\s+installBackBridge\(\)\n/.test(activity)) throw new Error("could not patch MainActivity.kt (template changed?)");
 	}
 	// Download, status-bar height and keyboard insets live in the same bridge; older generated projects get them added.
@@ -439,12 +439,12 @@ class KeepAliveService : Service() {
   private fun held(): Boolean = lock?.isHeld == true
 
   private fun acquire() {
-    if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "prometheus:server")
+    if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bambao:server")
     if (lock?.isHeld != true) lock?.acquire()
     if (wifi == null) {
       @Suppress("DEPRECATION")
       wifi = (applicationContext.getSystemService(WIFI_SERVICE) as WifiManager)
-        .createWifiLock(if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF, "prometheus:wifi")
+        .createWifiLock(if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF, "bambao:wifi")
     }
     if (wifi?.isHeld != true) wifi?.acquire()
   }
@@ -505,7 +505,7 @@ class KeepAliveService : Service() {
 
 function activityHelpersSource(): string {
 	return `
-  private fun startPrometheusService() {
+  private fun startBambaoService() {
     try {
       startForegroundService(android.content.Intent(this, KeepAliveService::class.java))
     } catch (_: Exception) {
@@ -563,7 +563,7 @@ function activityHelpersSource(): string {
 /**
  * The system back gesture, handed to the page instead of finishing the activity from wherever the user was.
  *
- * The page exposes `window.PrometheusBack` (apps/web/src/lib/back.ts): it closes the topmost thing that can be closed
+ * The page exposes `window.BambaoBack` (apps/web/src/lib/back.ts): it closes the topmost thing that can be closed
  * — the full-screen composer, a view, the drawer — and answers false when nothing wanted the gesture, which is when
  * the app goes to the background. The local server keeps running as a foreground service either way.
  */
@@ -571,38 +571,38 @@ function backSource(): string {
 	return `
   // Both paths, because predictive back (API 33+) routes around onBackPressed when the app opts in. Only one of them
   // is live per system configuration; the timestamp keeps a doubled event from closing two layers.
-  private var prometheusBackAt = 0L
+  private var bambaoBackAt = 0L
 
   private fun installBackBridge() {
     if (android.os.Build.VERSION.SDK_INT < 33) return
     try {
-      onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { prometheusHandleBack() }
+      onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { bambaoHandleBack() }
     } catch (_: Throwable) {
     }
   }
 
   @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
   override fun onBackPressed() {
-    if (!prometheusHandleBack()) super.onBackPressed()
+    if (!bambaoHandleBack()) super.onBackPressed()
   }
 
   /** True when the page took the gesture; false lets the caller fall back to the shell's own behaviour. */
-  private fun prometheusHandleBack(): Boolean {
-    val page = findPrometheusWebView(window.decorView) ?: return false
+  private fun bambaoHandleBack(): Boolean {
+    val page = findBambaoWebView(window.decorView) ?: return false
     val now = android.os.SystemClock.elapsedRealtime()
-    if (now - prometheusBackAt < 300) return true
-    prometheusBackAt = now
-    page.evaluateJavascript("window.PrometheusBack ? (window.PrometheusBack() === true) : false") { answer ->
+    if (now - bambaoBackAt < 300) return true
+    bambaoBackAt = now
+    page.evaluateJavascript("window.BambaoBack ? (window.BambaoBack() === true) : false") { answer ->
       if (answer?.trim('"') != "true") moveTaskToBack(true)
     }
     return true
   }
 
-  private fun findPrometheusWebView(view: android.view.View): android.webkit.WebView? {
+  private fun findBambaoWebView(view: android.view.View): android.webkit.WebView? {
     if (view is android.webkit.WebView) return view
     if (view is android.view.ViewGroup) {
       for (i in 0 until view.childCount) {
-        findPrometheusWebView(view.getChildAt(i))?.let { return it }
+        findBambaoWebView(view.getChildAt(i))?.let { return it }
       }
     }
     return null
@@ -611,7 +611,7 @@ function backSource(): string {
 }
 
 /**
- * System bar appearance, driven by the page through the `PrometheusHost` bridge. Android picks the bar icon colour
+ * System bar appearance, driven by the page through the `BambaoHost` bridge. Android picks the bar icon colour
  * from the phone's theme, but the app theme is a user preference and the two often disagree (a dark app on a light
  * phone got invisible icons). Calling `theme(true)` means a dark app theme, so the icons go light.
  */
@@ -622,7 +622,7 @@ function systemBarSource(): string {
     super.onWebViewCreate(webView)
     installInsets(webView)
     try {
-      webView.addJavascriptInterface(SystemBarBridge(), "PrometheusHost")
+      webView.addJavascriptInterface(SystemBarBridge(), "BambaoHost")
     } catch (_: Throwable) {
     }
   }
@@ -662,7 +662,7 @@ ${bridgeExtraSource()}
 ${insetsSource()}`;
 }
 
-/** Methods of the PrometheusHost bridge beyond theme(): file download, status bar height and haptics. */
+/** Methods of the BambaoHost bridge beyond theme(): file download, status bar height and haptics. */
 function bridgeExtraSource(): string {
 	return `
     /** Saves a one-time download link into the public Downloads folder with the system DownloadManager (the opener plugin refuses loopback URLs). */

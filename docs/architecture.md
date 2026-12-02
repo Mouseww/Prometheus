@@ -16,11 +16,11 @@
 | 1 | Runtime 核心为 PI Agent | 进程内嵌 PI SDK（`createAgentSession`），不 fork、不重写 agent loop |
 | 2 | Windows / macOS / Linux / Android | 桌面三端：Tauri 2 + Node sidecar；Android：Tauri 2 Mobile 瘦客户端连接 Server |
 | 3 | TUI + GUI | TUI 直接复用 PI 原生 `main()`，注入 Bambao 插件；GUI = Tauri 壳 + 同一套 Web UI |
-| 4 | 知识库 | `@prometheus/knowledge` 定义 Store/Embedder 抽象，默认 LanceDB 插件，可替换为 Qdrant/pgvector |
-| 5 | 自定义 AI 网关 | `@prometheus/gateway`：四种协议 × 多种鉴权，编译为 PI `ProviderConfig` |
+| 4 | 知识库 | `@bambao/knowledge` 定义 Store/Embedder 抽象，默认 LanceDB 插件，可替换为 Qdrant/pgvector |
+| 5 | 自定义 AI 网关 | `@bambao/gateway`：四种协议 × 多种鉴权，编译为 PI `ProviderConfig` |
 | 6 | 服务器部署 + Web 访问 | `apps/server`：HTTP + WebSocket，同时托管 Web UI 静态资源 |
 | 7 | 万物皆插件 | 网关、知识库、工具、命令、HTTP 路由、UI 面板全部通过 `definePlugin` 贡献 |
-| 8 | PI 全能力 UI 化 | 统一线协议 `@prometheus/protocol` 映射 PI 的全部会话事件与命令（见 §7 能力矩阵） |
+| 8 | PI 全能力 UI 化 | 统一线协议 `@bambao/protocol` 映射 PI 的全部会话事件与命令（见 §7 能力矩阵） |
 
 **非目标**：不实现自己的 LLM 抽象层（复用 `pi-ai`）。
 
@@ -39,10 +39,10 @@ flowchart TB
 
   subgraph Server["Bambao Host（Node 进程）"]
     WS["apps/server<br/>HTTP + WebSocket"]
-    Core["@prometheus/core<br/>PrometheusHost / SessionHub / UIBridge"]
+    Core["@bambao/core<br/>BambaoHost / SessionHub / UIBridge"]
     PH["PluginHost"]
-    GW["@prometheus/gateway"]
-    KB["@prometheus/knowledge"]
+    GW["@bambao/gateway"]
+    KB["@bambao/knowledge"]
   end
 
   subgraph PI["PI Runtime（进程内）"]
@@ -82,7 +82,7 @@ prometheus/
 │  ├─ plugin-sdk/      definePlugin / PluginContext 契约
 │  ├─ gateway/         AI 网关：配置 schema、鉴权、→ PI ProviderConfig
 │  ├─ knowledge/       知识库抽象：Chunker / Embedder / KnowledgeStore / 检索工具
-│  └─ core/            PrometheusHost：配置、插件宿主、SessionHub、扩展 UI 桥
+│  └─ core/            BambaoHost：配置、插件宿主、SessionHub、扩展 UI 桥
 ├─ plugins/
 │  └─ knowledge-lancedb/   默认向量存储
 ├─ apps/
@@ -264,7 +264,7 @@ flowchart LR
 
 ## 8. 线协议（WebSocket）
 
-单连接、JSON 文本帧。所有类型定义在 `@prometheus/protocol`。
+单连接、JSON 文本帧。所有类型定义在 `@bambao/protocol`。
 
 ```ts
 // Client → Server
@@ -292,7 +292,7 @@ flowchart LR
 
 ### 服务器部署安全基线
 
-- 默认只监听 `127.0.0.1`；监听非回环地址时**必须**设置 `PROMETHEUS_TOKEN`，否则拒绝启动。
+- 默认只监听 `127.0.0.1`；监听非回环地址时**必须**设置 `BAMBAO_TOKEN`，否则拒绝启动。
 - PI 自带 `bash`/`write` 等工具：**通过鉴权的访问者等同于获得服务器 shell 权限**。公网部署应放在容器或沙箱中（参考 PI containerization 文档），并在前面加 TLS 反向代理。
 - API Key 落盘权限为 0600，任何接口都不回传明文。
 - 静态文件服务做路径规范化，防止目录穿越。
@@ -313,7 +313,7 @@ flowchart LR
 
 1. **只写插件**：`definePlugin` 注册工具/命令/面板，放进 `<dataDir>/plugins/`。
 2. **定制品牌**：Fork `apps/web` 主题变量（`src/styles.css` 中的 CSS 变量）与 `apps/desktop/tauri.conf.json`。
-3. **嵌入式**：在自己的 Node 服务中直接 `new PrometheusHost(options)`，复用会话、网关与知识库。
+3. **嵌入式**：在自己的 Node 服务中直接 `new BambaoHost(options)`，复用会话、网关与知识库。
 
 ---
 

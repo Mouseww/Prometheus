@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import type { ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
 import { AuditLog } from "./audit.ts";
 import { type ComputerSettings, ComputerService, DEFAULT_SETTINGS } from "./computer.ts";
 import { Decider, type DeciderConfig, describeDecider, parseDeciderConfig } from "./decider.ts";

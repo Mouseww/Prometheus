@@ -1,6 +1,6 @@
 import type { InlineExtension } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
-import type { SubagentDetail, SubagentRun, SubagentState, SubagentStep } from "@prometheus/protocol";
+import type { SubagentDetail, SubagentRun, SubagentState, SubagentStep } from "@bambao/protocol";
 import type { AgentStore, AgentView, RunnerKind } from "./agents.ts";
 import { CLI_BINARY, cliAvailable } from "./cli-runner.ts";
 import { DEFAULT_LIMITS, type SubagentLimits } from "./limits.ts";
@@ -217,7 +217,7 @@ export class SubagentRuntime {
 
 	extension(): InlineExtension {
 		return {
-			name: "prometheus:subagents",
+			name: "bambao:subagents",
 			factory: (pi) => {
 				this.send = (message) => pi.sendMessage(message, { triggerTurn: true, deliverAs: "followUp" });
 				pi.on("session_shutdown", () => this.dispose());

@@ -30,7 +30,7 @@ import { Toasts } from "./components/Toasts.tsx";
 import { Modal } from "./components/ui.tsx";
 import { UpdateDialog } from "./components/UpdateDialog.tsx";
 import type { BackendTarget } from "./lib/client.ts";
-import { PrometheusClient } from "./lib/client.ts";
+import { BambaoClient } from "./lib/client.ts";
 import { BACK_LAYER, useBackLayer } from "./lib/back.ts";
 import { BACKEND_RESTARTED_EVENT, clearSession, discoverBackend, establishCookie, isDesktopShell, parseSetupNeeded, restartLocalBackend, type SetupComponent, saveMode, saveSession, startLocal } from "./lib/backend.ts";
 import { bindClient, openSession, pluginActive, setSpace, setView, toggleWorkbenchKind, useStore } from "./lib/store.ts";
@@ -258,6 +258,9 @@ function MobileDrawer({ enabled, open, onOpen, onClose, children }: { enabled: b
 	);
 }
 
+/** Wide enough for the brand name beside the macOS traffic lights, the space switcher and the fold button. */
+const DEFAULT_SIDEBAR_WIDTH = 320;
+
 export function App() {
 	useAutoSync();
 	const [target, setTarget] = useState<BackendTarget | null | undefined>(undefined);
@@ -364,7 +367,7 @@ export function App() {
 
 	useEffect(() => {
 		if (!target) return;
-		const client = new PrometheusClient(target);
+		const client = new BambaoClient(target);
 		client.onSession = (token) => saveSession(target, token);
 		client.onState((s) => {
 			if (s === "unauthorized") setWantsPassword(client.loginKind === "password");
@@ -525,7 +528,7 @@ export function App() {
 		<div className={split ? "forge-bg flex h-full" : "forge-bg flex h-full flex-col"}>
 			{split ? (
 				<>
-					<div className="relative flex shrink-0 animate-slide-in flex-col" style={{ width: sb.width ?? 288 }}>
+					<div className="relative flex shrink-0 animate-slide-in flex-col" style={{ width: sb.width ?? DEFAULT_SIDEBAR_WIDTH }}>
 						<SidebarHeader onToggleSidebar={toggle} />
 						<div className="flex min-h-0 flex-1">
 							<Sidebar target={target} onDisconnect={() => setTarget(null)} />

@@ -57,15 +57,15 @@ plugins/connectors
 ### OAuth 策略
 - 首选设备码（GitHub、Microsoft）：不需要回调地址，对 Web/Android/远程服务器都适用。
 - 授权码 + PKCE（Atlassian、Bitbucket、飞书、Microsoft 可选）：回调到 `/plugins/connectors/oauth/callback`。
-- 固定回调端口（`src/callback-server.ts`）：桌面版服务端口每次随机（`PROMETHEUS_PORT=0`），而 Atlassian、飞书、Bitbucket 要求回调地址完全一致。所以本机使用时，浏览器授权统一回到 `http://localhost:47420/plugins/connectors/oauth/callback`，该端口只在有授权进行时监听，空闲 10 分钟后关闭。端口可用 `PROMETHEUS_OAUTH_CALLBACK_PORT` 改。远程部署（浏览器不在服务器本机）仍回调到服务器自己的地址。
+- 固定回调端口（`src/callback-server.ts`）：桌面版服务端口每次随机（`BAMBAO_PORT=0`），而 Atlassian、飞书、Bitbucket 要求回调地址完全一致。所以本机使用时，浏览器授权统一回到 `http://localhost:47420/plugins/connectors/oauth/callback`，该端口只在有授权进行时监听，空闲 10 分钟后关闭。端口可用 `BAMBAO_OAUTH_CALLBACK_PORT` 改。远程部署（浏览器不在服务器本机）仍回调到服务器自己的地址。
 - 内置应用：有内置应用时用户只需点按钮授权，不用填 Client ID。来源按优先级：
-  1. 部署方注册的应用，用环境变量注入（`src/builtin-apps.ts`）：`PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_ID` 和 `PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_SECRET`，`<PROVIDER>` 为 `GITHUB` / `ATLASSIAN` / `BITBUCKET` / `MICROSOFT` / `FEISHU`。对该提供方的所有 OAuth 方式生效。Secret 只存在于服务端环境和加密保险库，绝不进源码，也不下发给客户端。
+  1. 部署方注册的应用，用环境变量注入（`src/builtin-apps.ts`）：`BAMBAO_OAUTH_<PROVIDER>_CLIENT_ID` 和 `BAMBAO_OAUTH_<PROVIDER>_CLIENT_SECRET`，`<PROVIDER>` 为 `GITHUB` / `ATLASSIAN` / `BITBUCKET` / `MICROSOFT` / `FEISHU`。对该提供方的所有 OAuth 方式生效。Secret 只存在于服务端环境和加密保险库，绝不进源码，也不下发给客户端。
   2. 源码里的公开 Client ID（`builtinClientIds`）：目前只有 GitHub 设备码应用。
   3. 都没有时，用户自己填 Client ID/Secret。
 - 注册各平台应用的设置见下方「注册内置 OAuth 应用」。
 
 ### 注册内置 OAuth 应用
-下表中「回调地址」指 `http://localhost:47420/plugins/connectors/oauth/callback`（改过 `PROMETHEUS_OAUTH_CALLBACK_PORT` 则用对应端口；远程部署填服务器地址加同样路径）。
+下表中「回调地址」指 `http://localhost:47420/plugins/connectors/oauth/callback`（改过 `BAMBAO_OAUTH_CALLBACK_PORT` 则用对应端口；远程部署填服务器地址加同样路径）。
 
 | 平台 | 在哪注册 | 关键设置 | 需要 Secret |
 | --- | --- | --- | --- |

@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { useState } from "react";
-import type { AutomationSchedule } from "@prometheus/protocol";
+import type { AutomationSchedule } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import type { Flow } from "@prometheus/protocol";
+import type { Flow } from "@bambao/protocol";
 import { LocationField } from "./FlowLocation.tsx";
 import { Button, Dialog, Field, Input, Select, Textarea } from "./ui.tsx";
 

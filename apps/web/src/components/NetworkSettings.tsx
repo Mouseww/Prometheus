@@ -2,7 +2,7 @@ import { copyToClipboard } from "../lib/clipboard.ts";
 import clsx from "clsx";
 import { Copy, LoaderCircle, Lock, ShieldAlert, Wifi } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { NetworkPatch, NetworkStatus } from "@prometheus/protocol";
+import type { NetworkPatch, NetworkStatus } from "@bambao/protocol";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { toast, useStore } from "../lib/store.ts";
@@ -14,7 +14,7 @@ const M = defineMessages({
 		title: "网络访问",
 		subtitle: "让局域网里的其他设备，或通过域名（如 nginx 反向代理），访问这台电脑上的 Bambao",
 		remoteBlocked: "为了安全，网络访问只能在运行 Bambao 的这台电脑上修改。以下是当前状态。",
-		managed: "监听地址由环境变量（PROMETHEUS_HOST）管理，这里的设置不生效。",
+		managed: "监听地址由环境变量（BAMBAO_HOST）管理，这里的设置不生效。",
 		lan: "允许局域网访问",
 		lanDesc: "开启后，同一网络里的设备可以通过这台电脑的 IP 打开 Bambao，并需要输入下面的登录密码。",
 		needPasswordFirst: "请先设置登录密码，才能开启局域网访问",
@@ -66,7 +66,7 @@ const M = defineMessages({
 		title: "Network access",
 		subtitle: "Let other devices on your network, or a domain name (such as through an nginx reverse proxy), reach the Bambao running on this computer",
 		remoteBlocked: "For safety, network access can only be changed on the computer running Bambao. Current state shown below.",
-		managed: "The listen address is managed by the PROMETHEUS_HOST environment variable, so these settings have no effect.",
+		managed: "The listen address is managed by the BAMBAO_HOST environment variable, so these settings have no effect.",
 		lan: "Allow LAN access",
 		lanDesc: "When on, devices on the same network can open Bambao through this computer's IP and must sign in with the password below.",
 		needPasswordFirst: "Set a login password first to turn on LAN access",

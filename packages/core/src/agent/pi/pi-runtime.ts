@@ -15,9 +15,9 @@ import {
 	SettingsManager,
 	VERSION as PI_VERSION,
 } from "@earendil-works/pi-coding-agent";
-import { parsePiModels, toProviderConfig } from "@prometheus/gateway";
-import { AppError, encodeError, type ModelInfo, type UsageStats } from "@prometheus/protocol";
-import { createPiRunner, type SubagentRuntime } from "@prometheus/subagents";
+import { parsePiModels, toProviderConfig } from "@bambao/gateway";
+import { AppError, encodeError, type ModelInfo, type UsageStats } from "@bambao/protocol";
+import { createPiRunner, type SubagentRuntime } from "@bambao/subagents";
 import { skipPiImageAutoResize } from "../../images.ts";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { pluginBuilderExtension } from "../../plugin-tool.ts";

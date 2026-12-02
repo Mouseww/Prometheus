@@ -61,13 +61,13 @@ jobs:
       - name: Server starts with no agent installed (the PI agent is optional)
         shell: bash
         run: |
-          export PROMETHEUS_HOST=127.0.0.1 PROMETHEUS_PORT=0 PROMETHEUS_HOME="$RUNNER_TEMP/prom-home" PROMETHEUS_PI_DIR="$RUNNER_TEMP/no-pi"
+          export BAMBAO_HOST=127.0.0.1 BAMBAO_PORT=0 BAMBAO_HOME="$RUNNER_TEMP/prom-home" BAMBAO_PI_DIR="$RUNNER_TEMP/no-pi"
           node dist/server-bundle/main.js > server.log 2>&1 &
           pid=$!
-          for i in $(seq 1 60); do grep -q PROMETHEUS_READY server.log && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 60); do grep -q BAMBAO_READY server.log && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
           cat server.log
           kill $pid 2>/dev/null || true
-          grep -q PROMETHEUS_READY server.log
+          grep -q BAMBAO_READY server.log
 
       - uses: actions/upload-artifact@v4
         with:

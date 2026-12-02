@@ -1,6 +1,6 @@
 import type { ClassifierAnswer, ClassifierContext, ClassifierQuestion } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
 
 /**
  * Small "decision" questions (is this action irreversible? which of these elements did the user

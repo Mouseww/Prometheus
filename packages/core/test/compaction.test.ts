@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { SettingsManager, shouldCompact } from "@earendil-works/pi-coding-agent";
-import { DEFAULT_COMPACT_PERCENT, MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@prometheus/protocol";
+import { DEFAULT_COMPACT_PERCENT, MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@bambao/protocol";
 import { applyCompactPercent, reserveForPercent } from "../src/agent/pi/compaction.ts";
 
 const MODEL = { provider: "test", id: "m" } as never;

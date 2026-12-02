@@ -59,7 +59,7 @@ ws.on("open", async () => {
 
 		await plug("skills", "create", { name: "smoke-skill", description: "Smoke test skill", body: "# Smoke" });
 		const skills = (await plug("skills", "list")) as { name: string; scope: string }[];
-		console.log("skills.list", skills.filter((s) => s.scope === "prometheus").map((s) => s.name));
+		console.log("skills.list", skills.filter((s) => s.scope === "bambao").map((s) => s.name));
 
 		const mem = (await plug("memory", "add", { content: "冒烟测试：用户偏好 pnpm", tags: ["smoke"], scope: "user" })) as { id: string };
 		console.log("memory.add", mem.id);

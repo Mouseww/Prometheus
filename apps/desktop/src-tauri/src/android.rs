@@ -201,11 +201,11 @@ pub fn tool_env(data_dir: &Path, runtime: &Runtime, rt_root: &Path, guest_ids: &
     let mut env: Vec<(&'static str, OsString)> = vec![
         ("PATH", path),
         ("SHELL", shell.into()),
-        ("PROMETHEUS_NODE", runtime.node.clone().into()),
-        ("PROMETHEUS_NPM_CLI", npm_cli.into()),
-        ("PROMETHEUS_NPX_JS", server.join("tools/npx.mjs").into()),
-        ("PROMETHEUS_TOOLS_BIN", bin.into()),
-        ("PROMETHEUS_GUEST_BIN", guest_bin.into()),
+        ("BAMBAO_NODE", runtime.node.clone().into()),
+        ("BAMBAO_NPM_CLI", npm_cli.into()),
+        ("BAMBAO_NPX_JS", server.join("tools/npx.mjs").into()),
+        ("BAMBAO_TOOLS_BIN", bin.into()),
+        ("BAMBAO_GUEST_BIN", guest_bin.into()),
         ("OPENSSL_CONF", openssl_conf.into()),
         // npm: keep its state in app storage and use the system shell for lifecycle scripts (there is no /bin/sh).
         ("npm_config_cache", cache.join("npm").into()),
@@ -227,12 +227,12 @@ pub fn tool_env(data_dir: &Path, runtime: &Runtime, rt_root: &Path, guest_ids: &
         ("GIT_CONFIG_VALUE_1", "false".into()),
     ];
     // PRoot guest shims (python, go, cargo, ...) read these; see the `guestrun` script.
-    env.push(("PROMETHEUS_PROOT", native.join(PROOT_BIN).into()));
+    env.push(("BAMBAO_PROOT", native.join(PROOT_BIN).into()));
     env.push(("PROOT_LOADER", native.join(PROOT_LOADER).into()));
     env.push(("PROOT_TMP_DIR", data_dir.join("tmp").into()));
-    env.push(("PROMETHEUS_ROOTFS", crate::runtimes::rootfs_dir(rt_root).into()));
+    env.push(("BAMBAO_ROOTFS", crate::runtimes::rootfs_dir(rt_root).into()));
     if cacert.is_file() {
-        env.push(("PROMETHEUS_CACERT", cacert.clone().into()));
+        env.push(("BAMBAO_CACERT", cacert.clone().into()));
         env.push(("GIT_SSL_CAINFO", cacert.clone().into()));
         env.push(("SSL_CERT_FILE", cacert.into()));
     }

@@ -42,7 +42,7 @@ try {
 	// ---- Desktop ----
 	const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, locale: L.locale, colorScheme: "light",
 		recordVideo: { dir: out, size: { width: 1920, height: 1080 } } });
-	await ctx.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
+	await ctx.addInitScript(() => { if (!localStorage.getItem("bambao.prefs")) localStorage.setItem("bambao.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 	const page = await ctx.newPage();
 	await page.goto(URL_);                                         // the launch animation plays first
 	await pause(page, 2600);
@@ -91,7 +91,7 @@ try {
 	// ---- Phone ----
 	const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: L.locale, colorScheme: "light",
 		recordVideo: { dir: out, size: { width: 390, height: 844 } } });
-	await m.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
+	await m.addInitScript(() => { if (!localStorage.getItem("bambao.prefs")) localStorage.setItem("bambao.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 	const mp = await m.newPage();
 	await mp.goto(URL_);
 	await pause(mp, 2200);

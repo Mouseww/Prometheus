@@ -11,7 +11,7 @@ import { GroupChat } from "./GroupChat.tsx";
 import { M } from "./messages.ts";
 import { NewGroup } from "./NewGroup.tsx";
 
-const LAST_KEY = "prometheus.group";
+const LAST_KEY = "bambao.group";
 
 /** The groups page: the list of groups on the left, the open group's conversation on the right. */
 export function GroupsView() {

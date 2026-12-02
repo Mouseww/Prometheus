@@ -5,6 +5,7 @@ import { BranchPicker } from "./BranchPicker.tsx";
 import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { requestReview } from "../lib/sessionChanges.ts";
 import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
 import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
@@ -305,14 +306,20 @@ function ChangesToggle() {
 		window.addEventListener("prom:changes", on);
 		return () => window.removeEventListener("prom:changes", on);
 	}, []);
+	// Opens the changes tab beside the chat; pressed again while it is in front, folds the side panel like the other tabs.
+	const open = useStore((s) => !s.workbench.collapsed && s.workbench.tabs.some((x) => x.id === s.workbench.active && x.kind === "changes"));
 	return (
 		<button
 			type="button"
 			disabled={n === 0}
-			onClick={() => window.dispatchEvent(new Event("prom:review"))}
+			onClick={() => (open ? toggleWorkbenchPanel() : requestReview())}
+			aria-pressed={open}
 			title={n > 0 ? t("changesN", { n }) : t("changesNone")}
 			aria-label={t("changes")}
-			className="relative rounded-lg p-1.5 text-ink-400 hover:bg-[rgb(var(--hair)/0.08)] hover:text-ink-100 disabled:opacity-40 disabled:hover:bg-transparent max-md:p-2.5"
+			className={clsx(
+				"relative rounded-lg p-1.5 hover:bg-[rgb(var(--hair)/0.08)] disabled:opacity-40 disabled:hover:bg-transparent max-md:p-2.5",
+				open ? "bg-ember-500/12 text-ember-400" : "text-ink-400 hover:text-ink-100",
+			)}
 		>
 			<FileDiff className="size-4" />
 			{n > 0 && <span className="absolute top-0 right-0 grid min-w-3.5 place-items-center rounded-full bg-ember-500 px-1 text-xs leading-4 font-medium text-white">{n}</span>}

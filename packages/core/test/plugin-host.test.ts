@@ -208,7 +208,7 @@ describe("PluginHost live streams", () => {
 		const sent: { plugin: string; topic: string; data: unknown; binary?: number }[] = [];
 		host.publishPlugin = (plugin, topic, data, opts) => void sent.push({ plugin, topic, data, ...(opts?.binary ? { binary: opts.binary.length } : {}) });
 		const heard: [string, number][] = [];
-		let ctxRef: import("@prometheus/plugin-sdk").PluginContext | undefined;
+		let ctxRef: import("@bambao/plugin-sdk").PluginContext | undefined;
 		await host.load(
 			{
 				name: "streamer",

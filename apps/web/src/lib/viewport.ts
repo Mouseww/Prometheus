@@ -93,7 +93,7 @@ export function installSafeArea(): void {
 	const apply = () => {
 		let top = 0;
 		try {
-			top = Math.round(window.PrometheusHost?.safeTop?.() ?? 0);
+			top = Math.round(window.BambaoHost?.safeTop?.() ?? 0);
 		} catch {
 			top = 0;
 		}

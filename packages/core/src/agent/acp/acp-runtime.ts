@@ -1,7 +1,7 @@
 // AcpRuntime: any agent that speaks the Agent Client Protocol over stdio (Qwen Code, Goose, Kimi CLI,
 // the Claude Code and Codex ACP adapters, ...). One runtime instance per agent profile; one process per chat.
 import { randomUUID } from "node:crypto";
-import { type GatewayConfig, type ModelInfo, pickGatewayFormat, type UsageStats } from "@prometheus/protocol";
+import { type GatewayConfig, type ModelInfo, pickGatewayFormat, type UsageStats } from "@bambao/protocol";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeServices, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { AcpConnection, acpCommandExists, resolveAcpCommand } from "./acp-connection.ts";
 import { acpGatewayAdapter } from "./acp-gateway.ts";
@@ -62,7 +62,7 @@ export class AcpRuntime implements AgentRuntime {
 		});
 		try {
 			conn.start();
-			const init = await conn.request("initialize", { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "prometheus", version: "1" } }, 25_000);
+			const init = await conn.request("initialize", { protocolVersion: 1, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "bambao", version: "1" } }, 25_000);
 			const info = init?.agentInfo ?? {};
 			const version = info.version ? String(info.version) : undefined;
 			if (spec.minVersion && version && versionBelow(version, spec.minVersion)) {
@@ -102,14 +102,14 @@ export class AcpRuntime implements AgentRuntime {
 	}
 
 	async listModels(gateway: GatewayChoice): Promise<ModelInfo[]> {
-		if (gateway.mode !== "prometheus") return this.native();
+		if (gateway.mode !== "bambao") return this.native();
 		const adapter = acpGatewayAdapter(this.spec().command);
 		const g = (await this.getServices()).gateway(gateway.gatewayId);
 		return adapter && g && pickGatewayFormat(g, adapter.formats) ? this.fromGateway(g) : [];
 	}
 
 	private modelFor(init: { gateway?: GatewayChoice }): { provider: string; id: string } {
-		return init.gateway?.mode === "prometheus" ? init.gateway.model : { provider: ACP_PROVIDER, id: ACP_DEFAULT_MODEL };
+		return init.gateway?.mode === "bambao" ? init.gateway.model : { provider: ACP_PROVIDER, id: ACP_DEFAULT_MODEL };
 	}
 
 	private onModels = (models: { id: string; name: string; contextWindow?: number }[]): void => {

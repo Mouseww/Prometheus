@@ -76,6 +76,9 @@ export interface ToolResultMessage {
 export interface OtherMessage { role: "bashExecution" | "custom" | "branchSummary" | "compactionSummary"; timestamp: number; [key: string]: unknown }
 export type ChatMessage = UserMessage | AssistantMessage | ToolResultMessage | OtherMessage;
 
+/** A suggested next message. `long` ones (several lines, or a plan) are shown as cards and are never taken by Tab. */
+export interface ReplySuggestion { text: string; long: boolean }
+
 // ---------- Session events (PI AgentSessionEvent, with heavy `partial` stripped) ----------
 
 export type AssistantDelta =
@@ -214,7 +217,7 @@ export interface RuntimeHealth {
 }
 
 /** Where model traffic goes: the runtime's own login/config, or a Bambao gateway through the local relay. */
-export type GatewayChoice = { mode: "native" } | { mode: "prometheus"; gatewayId: string; model: ModelRef };
+export type GatewayChoice = { mode: "native" } | { mode: "bambao"; gatewayId: string; model: ModelRef };
 
 /**
  * A long-lived agent server to use instead of one process per chat (OpenCode's `opencode serve`).
@@ -346,7 +349,7 @@ export interface AgentUpdateInfo {
 	 * Bambao (Claude Code's SDK), an executable the profile names, a server the agent connects to, or none.
 	 * Updating a `path` or `bundled` CLI installs a copy into Bambao's folder, which is used from then on.
 	 */
-	source: "prometheus" | "path" | "bundled" | "custom" | "server" | "missing";
+	source: "bambao" | "path" | "bundled" | "custom" | "server" | "missing";
 	/** Why there is nothing Bambao can update: `noPackage` (not on npm), `custom`, `server`, `missing`. */
 	reason?: "noPackage" | "custom" | "server" | "missing";
 	/** The lookup of the latest version failed. */
@@ -721,9 +724,19 @@ export interface ContextCategory {
 	kind: "used" | "free" | "buffer" | "deferred";
 }
 
+/** One line of an expandable context group (an MCP tool, a memory file, a custom agent). */
+export interface ContextItem {
+	name: string;
+	tokens: number;
+	/** Longer text for a tooltip, such as a file's full path. */
+	title?: string;
+}
+
 /** The runtime's itemised context, when it reports one. */
 export interface ContextDetail {
 	categories: ContextCategory[];
+	/** What is behind the three counts below, when the runtime lists it. */
+	items?: { mcpTools: ContextItem[]; memoryFiles: ContextItem[]; agents: ContextItem[] };
 	mcpTools: number;
 	memoryFiles: number;
 	agents: number;
@@ -951,8 +964,8 @@ export interface McpServerSpec {
 export interface McpServerInfo {
 	name: string;
 	spec: McpServerSpec;
-	/** "prometheus" entries are editable here; "pi" ones come from PI's own mcp.json (read-only). */
-	source: "prometheus" | "pi";
+	/** "bambao" entries are editable here; "pi" ones come from PI's own mcp.json (read-only). */
+	source: "bambao" | "pi";
 }
 
 export interface McpProbeResult {
@@ -969,7 +982,7 @@ export interface SkillInfo {
 	/** Shipped skills add a short human title; a user's own skill is shown by its folder name. */
 	title?: string;
 	path: string;
-	scope: "builtin" | "prometheus" | "user" | "project";
+	scope: "builtin" | "bambao" | "user" | "project";
 	enabled: boolean;
 	editable: boolean;
 	modelInvocation: boolean;
@@ -1461,7 +1474,7 @@ export interface TunnelStatus {
 
 export interface NetworkStatus {
 	tunnel: TunnelStatus;
-	/** The listen address comes from PROMETHEUS_HOST, so the settings below do not apply. */
+	/** The listen address comes from BAMBAO_HOST, so the settings below do not apply. */
 	managed: boolean;
 	lan: boolean;
 	port: number;
@@ -1552,6 +1565,11 @@ export interface RpcMethods {
 	"file.link": { params: { sessionId: string; path: string }; result: { id: string; name: string } };
 	/** Turns before index `before`, as many as the server's page limit allows; `turns` can ask for fewer. */
 	"session.messages": { params: { sessionId: string; before: number; turns?: number }; result: { messages: ChatMessage[]; offset: number } };
+	/**
+	 * What the user may send next, from a separate tool-less model call that leaves the session untouched. Empty when
+	 * the "suggestions" plugin is off, the last message is not a finished reply, or the model had nothing useful.
+	 */
+	"session.suggestReplies": { params: { sessionId: string }; result: { replies: ReplySuggestion[] } };
 	"session.rename": { params: { sessionId: string; name: string }; result: null };
 	"session.close": { params: { sessionId: string }; result: null };
 	"session.archive": { params: { sessionId: string; archived: boolean }; result: null };
@@ -1608,6 +1626,8 @@ export interface RpcMethods {
 	"goal.set": { params: { sessionId: string; objective: string; maxTurns?: number }; result: GoalState };
 	/** Pause, resume or drop the conversation's goal; the result is the goal afterwards (null once cleared). */
 	"goal.control": { params: { sessionId: string; action: "pause" | "resume" | "clear" }; result: GoalState | null };
+	/** Change how many turns the open goal may run in total (at least the turns already used). */
+	"goal.setTurns": { params: { sessionId: string; maxTurns: number }; result: GoalState | null };
 	/** 问一下: the side thread of a conversation (loaded from disk on first use). */
 	"ask.get": { params: { sessionId: string }; result: AskState };
 	/** Ask about the conversation; the answer streams as ask_delta, then ask_update. Never touches the conversation. */

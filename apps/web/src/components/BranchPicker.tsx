@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Check, ChevronDown, GitBranch, Plus, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { GitBranch as Branch, GitStatus } from "@prometheus/protocol";
+import type { GitBranch as Branch, GitStatus } from "@bambao/protocol";
 import { promptDialog } from "../lib/dialogs.ts";
 import { gitQuiet } from "../lib/git.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";

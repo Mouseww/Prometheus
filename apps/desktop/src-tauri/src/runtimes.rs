@@ -1069,7 +1069,7 @@ pub fn installed_node(app: &AppHandle) -> Option<PathBuf> {
 /// The Node used to run npm and the server: the installed runtime first, then a suitable one from the system.
 #[cfg(not(target_os = "android"))]
 fn find_node(app: &AppHandle) -> Option<PathBuf> {
-    if let Some(custom) = std::env::var_os("PROMETHEUS_NODE").filter(|v| !v.is_empty()) {
+    if let Some(custom) = crate::env_var_os("NODE").filter(|v| !v.is_empty()) {
         let p = PathBuf::from(custom);
         if p.is_file() {
             return Some(p);

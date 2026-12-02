@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@prometheus/plugin-sdk";
-import { type Flow, type FlowInput, type FlowRefContext, type FlowResumeAction, type FlowRun, type FlowRunLocation, MAX_SUBFLOW_DEPTH, type RunAccess } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@bambao/plugin-sdk";
+import { type Flow, type FlowInput, type FlowRefContext, type FlowResumeAction, type FlowRun, type FlowRunLocation, MAX_SUBFLOW_DEPTH, type RunAccess } from "@bambao/protocol";
 import { ensureStart, extractJson, GENERATE_GUIDE, normalizeFlow, validateFlow } from "./graph.ts";
 import { type ResumeOpts, runFlow } from "./runner.ts";
 import { catchUpDue, nextRun, validateSchedule } from "./schedule.ts";

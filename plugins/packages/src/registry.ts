@@ -1,4 +1,4 @@
-import type { PackageListing, PackageSearchPage } from "@prometheus/protocol";
+import type { PackageListing, PackageSearchPage } from "@bambao/protocol";
 
 export const DEFAULT_REGISTRY = "https://registry.npmjs.org";
 /** PI's gallery convention: npm packages carrying this keyword are discoverable. */

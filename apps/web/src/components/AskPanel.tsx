@@ -1,6 +1,6 @@
 // 问一下 (/btw): a read-only side thread in the right-hand panel. Questions are answered from the conversation as it is
 // now, by a model call with no tools; nothing here is added to the conversation unless the user puts it in the composer.
-import type { AskTurn, ModelInfo } from "@prometheus/protocol";
+import type { AskTurn, ModelInfo } from "@bambao/protocol";
 import clsx from "clsx";
 import { ArrowUp, Check, Copy, CornerDownLeft, Lock, RefreshCw, Square, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";

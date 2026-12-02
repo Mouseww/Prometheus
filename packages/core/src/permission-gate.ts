@@ -1,7 +1,7 @@
 import { Type } from "typebox";
 import type { InlineExtension } from "@earendil-works/pi-coding-agent";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { PermissionMode, PermissionPrompt, RunAccess } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { PermissionMode, PermissionPrompt, RunAccess } from "@bambao/protocol";
 import { escapesWorktree } from "./worktree.ts";
 import { decide, EXIT_PLAN_MODE, INSTALL_PLUGIN_TOOL, isProjectPath, ruleKey, toolKind } from "./permissions.ts";
 
@@ -184,7 +184,7 @@ export class PermissionGate {
 
 	extension(): InlineExtension {
 		return {
-			name: "prometheus:permissions",
+			name: "bambao:permissions",
 			factory: (pi) => {
 				pi.registerTool({
 					name: EXIT_PLAN_MODE,

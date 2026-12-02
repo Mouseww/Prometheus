@@ -1,9 +1,9 @@
-import { MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@prometheus/protocol";
+import { MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@bambao/protocol";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { resolveDataDir } from "./legacy-migration.ts";
 import { join } from "node:path";
-import { mergeGatewayUpdate, validateGateway } from "@prometheus/gateway";
-import { type AgentProfile, type AgentServer, AppError, BUILTIN_AGENTS, type GatewayConfig } from "@prometheus/protocol";
+import { mergeGatewayUpdate, validateGateway } from "@bambao/gateway";
+import { type AgentProfile, type AgentServer, AppError, BUILTIN_AGENTS, type GatewayConfig } from "@bambao/protocol";
 
 export interface NetworkConfig {
 	/** Also listen on all network interfaces. */
@@ -19,7 +19,7 @@ export interface NetworkConfig {
 
 export const DEFAULT_LAN_PORT = 7421;
 
-export interface PrometheusConfig {
+export interface BambaoConfig {
 	gateways: GatewayConfig[];
 	/** Custom agents, plus overrides (executable, env) of the built-in ones, keyed by id. */
 	agents: AgentProfile[];
@@ -65,14 +65,14 @@ function normalizeNetwork(raw: Partial<NetworkConfig> | undefined): NetworkConfi
 }
 
 export function defaultDataDir(): string {
-	return process.env.PROMETHEUS_HOME || join(homedir(), ".prometheus");
+	return resolveDataDir().dataDir;
 }
 
-const EMPTY: PrometheusConfig = { gateways: [], agents: [], plugins: [], disabledPlugins: [], pluginSettings: {}, network: normalizeNetwork(undefined), workspaceRoot: "", defaultAgent: "", defaultPermission: "", defaultThinking: "", goalTurns: 0, compactPercent: 0, worktreeMode: "", worktreeDefault: true, worktreeStrategy: "", worktreeAutoPull: false, recycleDays: 0 };
+const EMPTY: BambaoConfig = { gateways: [], agents: [], plugins: [], disabledPlugins: [], pluginSettings: {}, network: normalizeNetwork(undefined), workspaceRoot: "", defaultAgent: "", defaultPermission: "", defaultThinking: "", goalTurns: 0, compactPercent: 0, worktreeMode: "", worktreeDefault: true, worktreeStrategy: "", worktreeAutoPull: false, recycleDays: 0 };
 
 /** config.json holds API keys, so it is always written owner-only. */
 export class ConfigStore {
-	private config: PrometheusConfig = structuredClone(EMPTY);
+	private config: BambaoConfig = structuredClone(EMPTY);
 	private writing: Promise<void> = Promise.resolve();
 	readonly path: string;
 	readonly dataDir: string;
@@ -85,7 +85,7 @@ export class ConfigStore {
 	async load(): Promise<void> {
 		await mkdir(this.dataDir, { recursive: true });
 		try {
-			const raw = JSON.parse(await readFile(this.path, "utf8")) as Partial<PrometheusConfig>;
+			const raw = JSON.parse(await readFile(this.path, "utf8")) as Partial<BambaoConfig>;
 			this.config = {
 				gateways: Array.isArray(raw.gateways) ? raw.gateways : [],
 				agents: Array.isArray(raw.agents) ? raw.agents : [],
@@ -115,7 +115,7 @@ export class ConfigStore {
 		}
 	}
 
-	get(): Readonly<PrometheusConfig> {
+	get(): Readonly<BambaoConfig> {
 		return this.config;
 	}
 

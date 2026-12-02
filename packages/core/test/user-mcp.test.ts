@@ -11,7 +11,7 @@ describe("user MCP servers for non-PI runtimes", () => {
 				{ name: "files", config: { type: "stdio", command: "npx", args: ["-y", "srv"], env: { A: "${MCP_TEST_TOKEN}" } } },
 				{ name: "web", config: { type: "http", url: "https://x.test/mcp", headers: { Authorization: "Bearer ${MCP_TEST_TOKEN}" } } },
 				{ name: "off", config: { type: "stdio", command: "x", enabled: false } },
-				{ name: "prometheus", config: { type: "stdio", command: "x" } },
+				{ name: "bambao", config: { type: "stdio", command: "x" } },
 				{ name: "bad name!", config: { type: "stdio", command: "x" } },
 			]),
 		);

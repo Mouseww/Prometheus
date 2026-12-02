@@ -4,7 +4,7 @@
 // threshold is really "how much headroom to leave free". Users think in percent ("compact at 80% full"), and the
 // window differs per model, so the percentage is converted here: reserve = window * (1 - percent/100).
 //
-import { DEFAULT_COMPACT_PERCENT, MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@prometheus/protocol";
+import { DEFAULT_COMPACT_PERCENT, MAX_COMPACT_PERCENT, MIN_COMPACT_PERCENT } from "@bambao/protocol";
 
 // The value is applied per SettingsManager instance because every session creates its own (see `attach`), and kept in
 // memory only: `applyOverrides` does not write settings.json, so a hand-edited PI config is left alone.

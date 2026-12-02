@@ -1,4 +1,4 @@
-import type { ModelRef, RunAccess } from "@prometheus/protocol";
+import type { ModelRef, RunAccess } from "@bambao/protocol";
 
 /** A member that can be added to groups: a name, a face and a persona, optionally pinned to a model. */
 export interface Bot {

@@ -1,5 +1,5 @@
 import { execFile, spawn } from "node:child_process";
-import { AppError, encodeError } from "@prometheus/protocol";
+import { AppError, encodeError } from "@bambao/protocol";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -82,7 +82,7 @@ public static class PrometheusFolderPick {
 '@
 $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false; Opacity = 0; StartPosition = 'CenterScreen' }
 $owner.Show()
-$path = [PrometheusFolderPick]::Pick($owner.Handle, $env:PROMETHEUS_PICK_START, $env:PROMETHEUS_PICK_TITLE)
+$path = [PrometheusFolderPick]::Pick($owner.Handle, $env:BAMBAO_PICK_START, $env:BAMBAO_PICK_TITLE)
 $owner.Close()
 if ($path) { Write-Output $path }
 `;
@@ -91,7 +91,7 @@ if ($path) { Write-Output $path }
  * Resolves to null when the user cancels; rejects when no dialog tool is available (e.g. a headless Linux box).
  */
 export async function pickFolderNative(start?: string, title = "Choose a folder"): Promise<string | null> {
-	const env = { ...process.env, PROMETHEUS_PICK_START: start ?? "", PROMETHEUS_PICK_TITLE: title };
+	const env = { ...process.env, BAMBAO_PICK_START: start ?? "", BAMBAO_PICK_TITLE: title };
 	const clean = (s: string) => s.replace(/[\r\n]+$/g, "").trim() || null;
 
 	if (process.platform === "win32") {

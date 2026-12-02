@@ -3,7 +3,7 @@
 // restarted afterwards. PI that came another way (a server deployment, a dev checkout) is updated the way it was installed.
 import { ArrowUpCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { PiUpdateInfo } from "@prometheus/protocol";
+import type { PiUpdateInfo } from "@bambao/protocol";
 import { isDesktopShell, restartLocalBackend } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { installRuntime, useRuntimes } from "../lib/runtimes.ts";

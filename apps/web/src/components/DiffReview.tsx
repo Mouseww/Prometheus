@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { GitChangedFile, GitDiff } from "@prometheus/protocol";
+import type { GitChangedFile, GitDiff } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { DiffText } from "./DiffText.tsx";
 

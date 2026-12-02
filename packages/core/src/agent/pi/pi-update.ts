@@ -1,7 +1,7 @@
 // Whether a newer PI agent is published that this Bambao can run. Bambao depends on PI as a `^` range, so any newer
 // release of the same major line works with this build; a new major needs a new Bambao. The desktop shell installs PI
 // into its own folder (runtimes.json `pi-agent`), and reinstalling it there picks up the newest release of the line.
-import type { PiUpdateInfo } from "@prometheus/protocol";
+import type { PiUpdateInfo } from "@bambao/protocol";
 import { compareVersions, runNpmWithFallback } from "../install.ts";
 
 /** The package whose version is PI's version (the others are released in lockstep). */

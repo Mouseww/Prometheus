@@ -59,7 +59,7 @@ async function readCapped(res: Response): Promise<string> {
 export async function request<T = unknown>(rawUrl: string, opts: RequestOptions = {}): Promise<T> {
 	const url = assertSafeUrl(rawUrl);
 	for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined) url.searchParams.set(k, String(v));
-	const headers: Record<string, string> = { accept: "application/json", "user-agent": "prometheus-connectors", ...opts.headers };
+	const headers: Record<string, string> = { accept: "application/json", "user-agent": "bambao-connectors", ...opts.headers };
 	let body: string | undefined = opts.body;
 	if (opts.form) {
 		headers["content-type"] = "application/x-www-form-urlencoded";

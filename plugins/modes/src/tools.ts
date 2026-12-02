@@ -25,7 +25,7 @@ const PLUGIN_TOOLS = [
 	"mcp_call",
 	"codemode",
 	"tool_search",
-	"prometheus_plugin_install",
+	"bambao_plugin_install",
 	"exit_plan_mode",
 ];
 

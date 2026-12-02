@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { BookOpen, FileText, Plus, RefreshCw, Search, Settings2, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { GatewayConfig, KnowledgeBaseInfo, KnowledgeDocumentInfo, KnowledgeHit } from "@prometheus/protocol";
+import type { GatewayConfig, KnowledgeBaseInfo, KnowledgeDocumentInfo, KnowledgeHit } from "@bambao/protocol";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, toast } from "../lib/store.ts";

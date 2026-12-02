@@ -59,7 +59,7 @@
 
 ## 给插件作者的接口
 
-`@prometheus/plugin-sdk` 新增：
+`@bambao/plugin-sdk` 新增：
 
 | 接口 | 作用 |
 |---|---|

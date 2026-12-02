@@ -1,4 +1,4 @@
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 
 export interface BriefingSettings {
 	enabled: boolean;

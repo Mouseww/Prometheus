@@ -1,5 +1,5 @@
-import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@prometheus/plugin-sdk";
-import type { RunAccess } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@bambao/plugin-sdk";
+import type { RunAccess } from "@bambao/protocol";
 import { sameDir } from "./home.ts";
 import type { PendingQuestion } from "./ask.ts";
 

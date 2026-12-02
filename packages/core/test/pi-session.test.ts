@@ -1,6 +1,6 @@
 // PiRuntimeSession over a stub AgentSession: only the adapter logic is exercised, no PI, model or network.
 import { type AgentSession, type AgentSessionEvent, type ModelRuntime, SessionManager } from "@earendil-works/pi-coding-agent";
-import type { MessageRef, SessionEvent } from "@prometheus/protocol";
+import type { MessageRef, SessionEvent } from "@bambao/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PendingForks } from "../src/agent/pi/forks.ts";
 import { PiRuntime } from "../src/agent/pi/pi-runtime.ts";

@@ -1,6 +1,6 @@
 // Agent CLI updates through the host, against the real npm registry: an older OpenCode installed by Bambao is
 // reported as outdated, `agent.install` upgrades it, and the runtime then runs the new copy.
-// Downloads packages, so it only runs with PROMETHEUS_TEST_UPDATES=1.
+// Downloads packages, so it only runs with BAMBAO_TEST_UPDATES=1.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { delimiter } from "node:path";
@@ -8,17 +8,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { agentInstallPrefix, npmPrefixOf } from "../src/agent/install.ts";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
-const enabled = process.env.PROMETHEUS_TEST_UPDATES === "1";
+const enabled = process.env.BAMBAO_TEST_UPDATES === "1";
 let root: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previous: string | undefined;
 
 beforeAll(async () => {
 	if (!enabled) return;
-	root = await mkdtemp(join(tmpdir(), "prometheus-update-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-update-"));
 	await mkdir(join(root, "work"));
 	previous = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
@@ -27,7 +27,7 @@ beforeAll(async () => {
 	const versions: string[] = JSON.parse(execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["view", "opencode-ai", "versions", "--json"], { encoding: "utf8", shell: process.platform === "win32" }));
 	const older = versions.filter((v) => /^\d+\.\d+\.\d+$/.test(v)).at(-2)!;
 	execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["install", "--global", "--prefix", agentInstallPrefix(data), "--no-fund", "--no-audit", "--loglevel=error", `opencode-ai@${older}`], { stdio: "ignore", shell: process.platform === "win32" });
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: data,
 		cwd: join(root, "work"),
 		listener: { event: () => {}, uiRequest: () => {}, uiResolved: () => {}, sessionsChanged: () => {}, gatewaysChanged: () => {}, pluginsChanged: () => {}, pluginNotify: () => {} },
@@ -44,14 +44,14 @@ afterAll(async () => {
 describe.skipIf(!enabled)("agent CLI updates", { timeout: 600_000 }, () => {
 	it("reports an outdated copy, upgrades it, and runs the new one", async () => {
 		const [before] = await host.call("agent.checkUpdates", { id: "opencode", refresh: true });
-		expect(before).toMatchObject({ id: "opencode", source: "prometheus", updateAvailable: true });
+		expect(before).toMatchObject({ id: "opencode", source: "bambao", updateAvailable: true });
 		expect(before!.latest).toBeDefined();
 		const running = (await host.call("runtime.list", {})).find((r) => r.id === "opencode")!;
 		expect(running.health.version).toContain(before!.current!);
 
 		await host.call("agent.install", { agent: "opencode" });
 		const [after] = await host.call("agent.checkUpdates", { id: "opencode" });
-		expect(after).toMatchObject({ source: "prometheus", current: before!.latest, updateAvailable: false });
+		expect(after).toMatchObject({ source: "bambao", current: before!.latest, updateAvailable: false });
 		const now = (await host.call("runtime.list", {})).find((r) => r.id === "opencode")!;
 		expect(now.health.version).toContain(before!.latest!);
 	});

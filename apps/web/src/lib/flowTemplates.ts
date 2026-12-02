@@ -1,4 +1,4 @@
-import type { FlowEdge, FlowInput, FlowNode } from "@prometheus/protocol";
+import type { FlowEdge, FlowInput, FlowNode } from "@bambao/protocol";
 import { layoutFlow } from "./flowLayout.ts";
 
 export interface FlowTemplate {

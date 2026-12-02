@@ -7,7 +7,7 @@ import { closeBrowser, launchBrowser, systemBrowsers } from "../src/chrome.ts";
 
 const found = systemBrowsers()[0];
 
-describe.skipIf(!found || process.env.PROMETHEUS_SKIP_BROWSER === "1")("browser over a debugging port", () => {
+describe.skipIf(!found || process.env.BAMBAO_SKIP_BROWSER === "1")("browser over a debugging port", () => {
 	let dir = "";
 	afterAll(async () => {
 		if (dir) await rm(dir, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});

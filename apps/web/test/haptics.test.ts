@@ -20,31 +20,31 @@ vi.stubGlobal("document", { querySelector: () => ({}), documentElement: { classL
 const { haptic } = await import("../src/lib/haptics.ts");
 const { setPrefs } = await import("../src/lib/prefs.ts");
 
-const host = globalThis as { PrometheusHost?: { haptic?: (kind: string) => void } };
+const host = globalThis as { BambaoHost?: { haptic?: (kind: string) => void } };
 
 beforeEach(() => {
 	vibrate.mockClear();
 	hostHaptic.mockClear();
-	delete host.PrometheusHost;
+	delete host.BambaoHost;
 	coarse = true;
 	setPrefs({ motion: true });
 });
 
 describe("haptic", () => {
 	it("is silent when motion is off", () => {
-		host.PrometheusHost = { haptic: hostHaptic };
+		host.BambaoHost = { haptic: hostHaptic };
 		setPrefs({ motion: false });
 		haptic("tap");
 		expect(hostHaptic).not.toHaveBeenCalled();
 		expect(vibrate).not.toHaveBeenCalled();
 
-		delete host.PrometheusHost;
+		delete host.BambaoHost;
 		haptic("confirm");
 		expect(vibrate).not.toHaveBeenCalled();
 	});
 
 	it("uses the Android bridge when present, without also vibrating", () => {
-		host.PrometheusHost = { haptic: hostHaptic };
+		host.BambaoHost = { haptic: hostHaptic };
 		haptic("confirm");
 		expect(hostHaptic).toHaveBeenCalledTimes(1);
 		expect(hostHaptic).toHaveBeenCalledWith("confirm");
@@ -52,7 +52,7 @@ describe("haptic", () => {
 	});
 
 	it("falls back to navigator.vibrate when the bridge throws", () => {
-		host.PrometheusHost = {
+		host.BambaoHost = {
 			haptic: () => {
 				throw new Error("bridge gone");
 			},

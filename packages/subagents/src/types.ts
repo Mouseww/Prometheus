@@ -1,4 +1,4 @@
-import type { SubagentStep } from "@prometheus/protocol";
+import type { SubagentStep } from "@bambao/protocol";
 import type { AgentDef } from "./agents.ts";
 
 /** One unit of delegated work, after the agent definition and the call's overrides are merged. */

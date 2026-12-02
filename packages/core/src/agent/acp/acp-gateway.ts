@@ -2,7 +2,7 @@
 // endpoint, so this is per agent: the environment and switches its CLI understands. Agents without an entry use their
 // own login only.
 import { basename, extname } from "node:path";
-import type { GatewayFormat } from "@prometheus/protocol";
+import type { GatewayFormat } from "@bambao/protocol";
 
 export interface AcpGatewayAdapter {
 	/** Protocols the agent can speak to the relay, best first. */

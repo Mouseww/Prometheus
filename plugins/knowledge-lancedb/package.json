@@ -1,5 +1,5 @@
 {
-  "name": "@prometheus/knowledge-lancedb",
+  "name": "@bambao/knowledge-lancedb",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -12,6 +12,6 @@
   },
   "dependencies": {
     "@lancedb/lancedb": "0.40.0",
-    "@prometheus/plugin-sdk": "workspace:*"
+    "@bambao/plugin-sdk": "workspace:*"
   }
 }

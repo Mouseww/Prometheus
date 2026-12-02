@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@prometheus/protocol";
+import type { ChatMessage } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { buildHandoff, handoffBlock } from "../src/agent/handoff.ts";
 

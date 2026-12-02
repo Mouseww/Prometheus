@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { PackageKind } from "@prometheus/protocol";
+import type { PackageKind } from "@bambao/protocol";
 
 const KINDS: PackageKind[] = ["extensions", "skills", "prompts", "themes"];
 

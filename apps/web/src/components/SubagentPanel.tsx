@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { Bot, Brain, Check, ChevronDown, ChevronRight, CircleAlert, Clock, ListTree, LoaderCircle, Square, Wrench, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { sortSubagents, type SubagentDetail, type SubagentRun, type SubagentState, type SubagentStep } from "@prometheus/protocol";
+import { sortSubagents, type SubagentDetail, type SubagentRun, type SubagentState, type SubagentStep } from "@bambao/protocol";
 import { fmtTokens } from "../lib/format.ts";
 import { usePanelWidth } from "../lib/panelWidth.ts";
 import { useIsMobile } from "../lib/viewport.ts";
@@ -85,7 +85,7 @@ export function formatElapsed(ms: number): string {
 
 const formatTokens = fmtTokens;
 
-function useNow(active: boolean): number {
+export function useNow(active: boolean): number {
 	const [now, setNow] = useState(() => Date.now());
 	useEffect(() => {
 		if (!active) return;

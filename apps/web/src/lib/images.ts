@@ -1,4 +1,4 @@
-import type { ImageContent } from "@prometheus/protocol";
+import type { ImageContent } from "@bambao/protocol";
 
 export const MAX_IMAGES = 6;
 export type ImageMime = "image/png" | "image/jpeg" | "image/gif" | "image/webp";

@@ -1,4 +1,4 @@
-import type { ModelRef } from "@prometheus/protocol";
+import type { ModelRef } from "@bambao/protocol";
 
 export { slimEvent } from "./agent/pi/events.ts";
 

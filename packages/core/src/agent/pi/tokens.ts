@@ -1,6 +1,6 @@
 // Pure helpers over a PI AgentSession: token estimates, context breakdown and message text.
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
-import type { ContextBreakdown } from "@prometheus/protocol";
+import type { ContextBreakdown } from "@bambao/protocol";
 
 const CJK = /[\u3000-\u9fff\uac00-\ud7af\uff00-\uffef]/gu;
 

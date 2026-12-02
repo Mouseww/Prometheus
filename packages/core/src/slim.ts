@@ -1,7 +1,7 @@
 // Tool results can be megabytes (a whole file read, a build log). Sent in a snapshot or a history page they dominate
 // the transfer and the browser's parsing, yet nobody reads them unless the card is opened. The wire carries the start
 // of each long text block; `truncatedChars` says how much the full result had, and `session.toolResult` fetches it.
-import type { ChatMessage, ToolResultMessage } from "@prometheus/protocol";
+import type { ChatMessage, ToolResultMessage } from "@bambao/protocol";
 
 /** Longest text of one tool result that goes out with the conversation. */
 export const MAX_RESULT_CHARS = 16 * 1024;

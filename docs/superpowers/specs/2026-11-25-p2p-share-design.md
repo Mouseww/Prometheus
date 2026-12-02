@@ -37,7 +37,7 @@
 - `packages/core/src/access.ts`：`RunAccess`（readonly / edits / full）和 `clampAccess`，用于权限封顶。
 - 设置页的局域网访问、一键公网地址、二维码。
 - 团队模式里"授权会话给成员"的交互和提示文案（`docs/team-hub.md` 授权与远程操作），语义可以照搬。
-- `apps/web/src/lib/client.ts`：`PrometheusClient` 和 `BackendTarget`，一个客户端连接一个后端。
+- `apps/web/src/lib/client.ts`：`BambaoClient` 和 `BackendTarget`，一个客户端连接一个后端。
 
 ## 3. 概念
 
@@ -61,7 +61,7 @@ interface ShareGrant {
 **凭据（Share Credential）**：发给对方的一段文本，包含访问地址、grant id 和 secret。
 
 ```
-prometheus-share:<base64url({ v: 1, url: "https://xxxx.trycloudflare.com", g: "<grantId>", s: "<secret>" })>
+bambao-share:<base64url({ v: 1, url: "https://xxxx.trycloudflare.com", g: "<grantId>", s: "<secret>" })>
 ```
 
 - 地址变化（隧道重启）时，我"复制新地址"发给对方，对方在客户端里更新地址；grant 和 secret 不变（见第 6 节取舍）。
@@ -120,7 +120,7 @@ share.revoke  { id } -> null
 ## 7. 访客端（对方的 Prometheus）
 
 - 侧边栏新增「共享给我的」分组，入口「添加共享」：粘贴凭据或扫码。
-- 客户端为每个共享建一个独立的 `PrometheusClient` 连接（`BackendTarget` 指向凭据里的 url，令牌是 secret）。这是**最大的前端改动**：目前界面假设只有一个后端，需要让会话列表、会话页、文件查看按"所属后端"路由。第一期可以简化为：共享工作区在**独立窗口 / 标签页**里打开，复用现有单后端界面，只是连到对方的 server，并按 `share.changed` 隐藏不可用的按钮。
+- 客户端为每个共享建一个独立的 `BambaoClient` 连接（`BackendTarget` 指向凭据里的 url，令牌是 secret）。这是**最大的前端改动**：目前界面假设只有一个后端，需要让会话列表、会话页、文件查看按"所属后端"路由。第一期可以简化为：共享工作区在**独立窗口 / 标签页**里打开，复用现有单后端界面，只是连到对方的 server，并按 `share.changed` 隐藏不可用的按钮。
 - 共享列表保存在本机（凭据加密存储），显示状态：在线、所有者离线、已暂停、已撤销。
 
 ## 8. 与团队模式的关系
@@ -183,7 +183,7 @@ share.revoke  { id } -> null
 ## 14. P3 实现记录（2026-11-25）
 
 - 侧边栏「共享给我的」分组（`apps/web/src/components/share/SharedWithMe.tsx`），位于工作区列表下方：
-  - 右上角链接图标打开「添加共享」：粘贴凭据，可选填显示名称。凭据只保存在本设备的 localStorage（`prometheus.sharedWithMe`），同一个共享（按 grantId）只保留最新一条。
+  - 右上角链接图标打开「添加共享」：粘贴凭据，可选填显示名称。凭据只保存在本设备的 localStorage（`bambao.sharedWithMe`），同一个共享（按 grantId）只保留最新一条。
   - 每个共享一行：显示名称、对方给的级别、连接状态（连接中、已停用、连不上）。「…」菜单可以重命名、更新地址（对方公网地址变了时用，令牌不变）、重新连接（对方恢复暂停后用）、移除。
   - 展开后列出对方的工作区及其会话。级别不低于「对话」且范围是工作区时，工作区行有「+」，可在对方机器上新建会话。
 - 路由（`apps/web/src/lib/client.ts`、`remotes.ts`）：主客户端新增 `SessionRouter`。凡是带 `sessionId` 且属于某个共享的 RPC、订阅、下载，都改发到那个共享的连接；对方推来的 `event`、`ui.request`、`ui.resolved` 帧转回主客户端。聊天界面本身不需要改动。

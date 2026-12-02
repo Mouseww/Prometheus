@@ -26,7 +26,7 @@ describe("PermissionGate unattended runs", () => {
 		const gate = new PermissionGate();
 		gate.unattended = "full";
 		expect(await gate.evaluate(call("bash", { command: "rm -rf build" }))).toBeUndefined();
-		expect((await gate.evaluate(call("prometheus_plugin_install", { name: "x" })))?.block).toBe(true);
+		expect((await gate.evaluate(call("bambao_plugin_install", { name: "x" })))?.block).toBe(true);
 	});
 
 	it("says which access level the refused call needed", async () => {

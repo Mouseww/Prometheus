@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 import { createRooms, type RoomDeps } from "../src/room.ts";
 import { cleanBot, createGroupsStore, hops, InputError, validId } from "../src/store.ts";
 import { cleanReply, extendQueue, groupSection, handoffs, isPass, parseMentions, planRound, transcript, turnPrompt } from "../src/turns.ts";

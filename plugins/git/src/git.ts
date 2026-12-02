@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import type { GitBranch, GitChangedFile, GitCommit, GitDiff, GitFileChange, GitRange, GitStatus } from "@prometheus/protocol";
+import type { GitBranch, GitChangedFile, GitCommit, GitDiff, GitFileChange, GitRange, GitStatus } from "@bambao/protocol";
 
 const MAX_OUTPUT = 4 * 1024 * 1024;
 const MAX_DIFF = 200_000;

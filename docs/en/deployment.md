@@ -14,10 +14,10 @@ pnpm install
 | Mode | Command | Notes |
 |------|---------|-------|
 | TUI terminal | `pnpm tui` | PI's native interactive UI; loads gateways and plugins automatically |
-| Web server | `pnpm --filter @prometheus/web build && pnpm dev:server` | Open http://127.0.0.1:7420 |
+| Web server | `pnpm --filter @bambao/web build && pnpm dev:server` | Open http://127.0.0.1:7420 |
 | Web development | `pnpm dev:server` + `pnpm dev:web` | Vite HMR, proxying to 7420 |
 | Desktop GUI | `pnpm dev:desktop` | Tauri window; starts the local server for you |
-| Desktop packaging | `pnpm --filter @prometheus/desktop build` | Produces an installer (server embedded; requires Node on the machine) |
+| Desktop packaging | `pnpm --filter @bambao/desktop build` | Produces an installer (server embedded; requires Node on the machine) |
 
 ### Server deployment
 
@@ -25,18 +25,18 @@ A token is mandatory when listening on a non-loopback address:
 
 ```bash
 docker build -t prometheus .
-docker run -p 7420:7420 -e PROMETHEUS_TOKEN=<random string, 16+ chars> \
+docker run -p 7420:7420 -e BAMBAO_TOKEN=<random string, 16+ chars> \
   -v prometheus-data:/data -v $PWD:/workspace prometheus
 ```
 
 | Environment variable | Default | Description |
 |----------------------|---------|-------------|
-| `PROMETHEUS_HOST` | `127.0.0.1` | Listen address |
-| `PROMETHEUS_PORT` | `7420` | Port; `0` picks a random one |
-| `PROMETHEUS_TOKEN` | — | Access token; required when not listening on loopback |
-| `PROMETHEUS_HOME` | `~/.prometheus` | Directory for config, knowledge bases and plugin data |
-| `PROMETHEUS_CWD` | current directory | Agent working directory |
-| `PROMETHEUS_ALLOWED_ORIGINS` | — | Extra allowed browser origins, comma separated |
+| `BAMBAO_HOST` | `127.0.0.1` | Listen address |
+| `BAMBAO_PORT` | `7420` | Port; `0` picks a random one |
+| `BAMBAO_TOKEN` | — | Access token; required when not listening on loopback |
+| `BAMBAO_HOME` | `~/.bambao` | Directory for config, knowledge bases and plugin data |
+| `BAMBAO_CWD` | current directory | Agent working directory |
+| `BAMBAO_ALLOWED_ORIGINS` | — | Extra allowed browser origins, comma separated |
 
 For public deployments, put it behind an HTTPS reverse proxy.
 
@@ -54,7 +54,7 @@ Access rules:
 | Direct local access (local port, no proxy) | No |
 | LAN IP, domain, or requests forwarded through a reverse proxy | Yes; a login stays valid for 30 days |
 
-Only clients on the same machine can change these settings; devices logged in over the LAN or a domain get read-only view. Changing the password or clicking "Sign out all devices" invalidates every logged-in device. Repeated wrong passwords are rate limited. If you deploy with a non-loopback `PROMETHEUS_HOST`, the token scheme above applies instead and these settings have no effect (the desktop's built-in server binds to loopback with a token, and the settings remain editable).
+Only clients on the same machine can change these settings; devices logged in over the LAN or a domain get read-only view. Changing the password or clicking "Sign out all devices" invalidates every logged-in device. Repeated wrong passwords are rate limited. If you deploy with a non-loopback `BAMBAO_HOST`, the token scheme above applies instead and these settings have no effect (the desktop's built-in server binds to loopback with a token, and the settings remain editable).
 
 The reverse proxy must preserve the `Upgrade` header and should use HTTPS; see the settings page for examples. If a browser on the same machine also goes through that reverse proxy, it is treated as external access and will require a password.
 
@@ -70,7 +70,7 @@ If you do not want to set up a domain, reverse proxy and DDNS, turn on "One-clic
 
 ### Bundled Node runtime
 
-The desktop installer **no longer ships Node or the PI Agent**, which keeps it small. Node is required by the backend and is installed in one click on first use (choosing "This computer" on the connect page opens a setup step, and Settings -> Runtimes manages or removes it afterwards); it is the official distribution (a pinned 22.x release, SHA-256 verified, with npm and npx). **The PI Agent is an optional agent engine, on a par with Claude Code and Codex**: as long as any one of them works, PI is not required. When none does, the app asks you to install one of the supported agents, with PI preselected (`@earendil-works/pi-*`, installed with npm into the app's data folder `runtimes/pi-agent`, nothing system-wide), and restarts the backend afterwards. LanceDB (vector search, about 320 MB) and the Claude Agent SDK (about 30 MB) are no longer in the installer either: the server installs them with npm into `packages/<name>` in the data folder (the knowledge page and the Claude Code "Install" button trigger it, via the `package.optionalInstall` RPC), and a resolve hook in the launcher makes them usable right after installing, without a restart. Without LanceDB you can still create knowledge bases but not search them by vector (a banner at the top of the page offers the install). The server bundle is about 20 MB as a result. Without PI the server starts normally; PI-specific features (PI packages, the skill library, the MCP client, gateway connectivity tests) are unavailable, and the other agents are unaffected. Node lookup order: `PROMETHEUS_NODE` -> the Node installed by the app -> `PATH` and common install locations (Homebrew, nvm, volta, asdf, fnm; it must be >= 22.19, older ones are ignored). `main.js` in the server bundle is only a launcher: when `PROMETHEUS_PI_DIR` (set automatically by the desktop shell) contains the PI Agent it lets the server import it from there; the server itself is `app.js`. The manifest is `apps/desktop/src-tauri/runtimes.json`, and the PI version has to match the workspace dependencies (checked by `apps/desktop/test/runtimesManifest.test.ts`). Self-contained flavours are unchanged: the Android build and the Electron build for macOS 10.15 still carry Node and the PI Agent (`SERVER_BUNDLE_PI=1` forces it). Releases build macOS twice, Apple Silicon (`macos-latest`) and Intel (`macos-15-intel`); the Intel build has no LanceDB native binding, so knowledge-base vector search is unavailable there and everything else works.
+The desktop installer **no longer ships Node or the PI Agent**, which keeps it small. Node is required by the backend and is installed in one click on first use (choosing "This computer" on the connect page opens a setup step, and Settings -> Runtimes manages or removes it afterwards); it is the official distribution (a pinned 22.x release, SHA-256 verified, with npm and npx). **The PI Agent is an optional agent engine, on a par with Claude Code and Codex**: as long as any one of them works, PI is not required. When none does, the app asks you to install one of the supported agents, with PI preselected (`@earendil-works/pi-*`, installed with npm into the app's data folder `runtimes/pi-agent`, nothing system-wide), and restarts the backend afterwards. LanceDB (vector search, about 320 MB) and the Claude Agent SDK (about 30 MB) are no longer in the installer either: the server installs them with npm into `packages/<name>` in the data folder (the knowledge page and the Claude Code "Install" button trigger it, via the `package.optionalInstall` RPC), and a resolve hook in the launcher makes them usable right after installing, without a restart. Without LanceDB you can still create knowledge bases but not search them by vector (a banner at the top of the page offers the install). The server bundle is about 20 MB as a result. Without PI the server starts normally; PI-specific features (PI packages, the skill library, the MCP client, gateway connectivity tests) are unavailable, and the other agents are unaffected. Node lookup order: `BAMBAO_NODE` -> the Node installed by the app -> `PATH` and common install locations (Homebrew, nvm, volta, asdf, fnm; it must be >= 22.19, older ones are ignored). `main.js` in the server bundle is only a launcher: when `BAMBAO_PI_DIR` (set automatically by the desktop shell) contains the PI Agent it lets the server import it from there; the server itself is `app.js`. The manifest is `apps/desktop/src-tauri/runtimes.json`, and the PI version has to match the workspace dependencies (checked by `apps/desktop/test/runtimesManifest.test.ts`). Self-contained flavours are unchanged: the Android build and the Electron build for macOS 10.15 still carry Node and the PI Agent (`SERVER_BUNDLE_PI=1` forces it). Releases build macOS twice, Apple Silicon (`macos-latest`) and Intel (`macos-15-intel`); the Intel build has no LanceDB native binding, so knowledge-base vector search is unavailable there and everything else works.
 
 ### Android
 
@@ -78,4 +78,4 @@ Like desktop, the Android build has two modes: **connect to server** (enter the 
 
 Command-line tools in local mode: the APK bundles `node`, `npm`, `npx`, `git`, `bash` and `rg` (taken from Termux, versions pinned in `apps/desktop/scripts/android-termux.lock.json`; run `node apps/desktop/scripts/android-runtime.ts --update-lock` to upgrade and commit the result). Android only allows executing files inside the native library directory, so these programs are shipped in the APK under names like `lib*.so`; on startup same-named symlinks are created in the app directory and added to `PATH`. The bundled `npx` is a slimmed-down version (the system has no `/usr/bin/env`, so the original cannot start packaged commands). The workspace defaults to `/storage/emulated/0/Prometheus`, which requires granting "All files access" in system settings (the app sends you there on first launch); without it the app falls back to its private directory. A foreground-service notification stays visible so the system does not kill the local server when the app is backgrounded. Limitations: npm packages that need to compile native extensions cannot be installed; Android 12+ phantom-process limits may kill child processes — disable it in developer options, or run `adb shell device_config put activity_manager max_phantom_processes 2147483647`.
 
-Local-mode limitation: knowledge-base vector search (LanceDB) is unavailable on Android; everything else works. If no release signing key is configured, CI signs with a temporary key and the file name contains `-unofficial`, which cannot be installed over a properly signed version; configuring the three repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` produces a proper signature. Local debugging requires JDK 17, the Android SDK and NDK; run `pnpm --filter @prometheus/desktop tauri android init`, then `bundle-server:android` and `android-runtime` (Linux required), and finally `tauri android dev`.
+Local-mode limitation: knowledge-base vector search (LanceDB) is unavailable on Android; everything else works. If no release signing key is configured, CI signs with a temporary key and the file name contains `-unofficial`, which cannot be installed over a properly signed version; configuring the three repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS` produces a proper signature. Local debugging requires JDK 17, the Android SDK and NDK; run `pnpm --filter @bambao/desktop tauri android init`, then `bundle-server:android` and `android-runtime` (Linux required), and finally `tauri android dev`.

@@ -1,5 +1,5 @@
 {
-  "name": "@prometheus/server",
+  "name": "@bambao/server",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -13,9 +13,9 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@prometheus/builtin-plugins": "workspace:*",
-    "@prometheus/core": "workspace:*",
-    "@prometheus/protocol": "workspace:*",
+    "@bambao/builtin-plugins": "workspace:*",
+    "@bambao/core": "workspace:*",
+    "@bambao/protocol": "workspace:*",
     "ws": "8.22.0"
   },
   "devDependencies": {

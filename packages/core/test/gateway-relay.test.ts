@@ -1,6 +1,6 @@
 import { createServer, type IncomingHttpHeaders, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GatewayRelay, gatewayAuth, upstreamUrl } from "../src/agent/relay/gateway-relay.ts";
 

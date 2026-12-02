@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm, utimes } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatAttachmentNote, splitAttachmentNote, withAttachmentNote } from "@prometheus/protocol";
+import { formatAttachmentNote, splitAttachmentNote, withAttachmentNote } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MAX_FILE_BYTES, pruneUploads, removeSessionUploads, safeFileName, saveAttachments } from "../src/uploads.ts";
 

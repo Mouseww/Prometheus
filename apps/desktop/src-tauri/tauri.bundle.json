@@ -1,6 +1,6 @@
 {
   "build": {
-    "beforeBuildCommand": "pnpm --filter @prometheus/web build && pnpm --filter @prometheus/desktop bundle-server"
+    "beforeBuildCommand": "pnpm --filter @bambao/web build && pnpm --filter @bambao/desktop bundle-server"
   },
   "bundle": {
     "createUpdaterArtifacts": true,

@@ -101,6 +101,9 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+      # The desktop app moved to dev.bambao.desktop, but the APK keeps its old package name: Android treats another name as another app,
+      # so an update would install beside the old one with none of its data. Every tauri command here reads TAURI_CONFIG.
+      TAURI_CONFIG: '{"identifier":"dev.prometheus.desktop"}'
     steps:
       - uses: actions/checkout@v4
 
@@ -139,8 +142,8 @@ jobs:
 
       - name: Build web UI and the Android server bundle
         run: |
-          pnpm --filter @prometheus/web build
-          pnpm --filter @prometheus/desktop bundle-server:android
+          pnpm --filter @bambao/web build
+          pnpm --filter @bambao/desktop bundle-server:android
 
       - name: Generate the Android project
         working-directory: apps/desktop
@@ -164,7 +167,7 @@ jobs:
       - name: Add Node, npm, git and the server to the project
         env:
           TERMUX_CACHE: ${{ github.workspace }}/.termux-cache
-        run: pnpm --filter @prometheus/desktop android-runtime
+        run: pnpm --filter @bambao/desktop android-runtime
 
       - name: Signing key
         id: key
@@ -231,9 +234,9 @@ jobs:
 
       - name: Build the web UI, server bundle and npm runtime
         run: |
-          pnpm --filter @prometheus/web build
-          pnpm --filter @prometheus/desktop bundle-server
-          pnpm --filter @prometheus/desktop bundle-node
+          pnpm --filter @bambao/web build
+          pnpm --filter @bambao/desktop bundle-server
+          pnpm --filter @bambao/desktop bundle-node
 
       - name: Package the Electron app
         working-directory: packaging/legacy-mac
@@ -251,14 +254,14 @@ jobs:
           # Start the server exactly like the shell does and require it to come up under Electron's Node 20.
           app="$(cd "$(dirname "$app")" && pwd)/$(basename "$app")"
           res="$app/Contents/Resources"
-          export ELECTRON_RUN_AS_NODE=1 PROMETHEUS_HOST=127.0.0.1 PROMETHEUS_PORT=0 PROMETHEUS_HOME="$RUNNER_TEMP/prom-home"
+          export ELECTRON_RUN_AS_NODE=1 BAMBAO_HOST=127.0.0.1 BAMBAO_PORT=0 BAMBAO_HOME="$RUNNER_TEMP/prom-home"
           "$app/Contents/MacOS/Bambao" --version
           "$app/Contents/MacOS/Bambao" --import "file://$res/server/polyfills.js" "$res/server/main.js" > server.log 2>&1 &
           pid=$!
-          for i in $(seq 1 60); do grep -q PROMETHEUS_READY server.log && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 60); do grep -q BAMBAO_READY server.log && break; kill -0 $pid 2>/dev/null || break; sleep 1; done
           cat server.log
           kill $pid 2>/dev/null || true
-          grep -q PROMETHEUS_READY server.log || { echo "server did not become ready under Node 20" >&2; exit 1; }
+          grep -q BAMBAO_READY server.log || { echo "server did not become ready under Node 20" >&2; exit 1; }
 
       - name: Publish
         env:

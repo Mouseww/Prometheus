@@ -5,7 +5,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { PluginTool, PluginToolContext, PluginToolResult } from "@prometheus/plugin-sdk";
+import type { PluginTool, PluginToolContext, PluginToolResult } from "@bambao/plugin-sdk";
 
 const PROTOCOL_VERSION = "2025-06-18";
 const SUPPORTED_VERSIONS = new Set(["2025-06-18", "2025-03-26", "2024-11-05"]);
@@ -175,7 +175,7 @@ export class ToolBus {
 				return this.ok(res, id, {
 					protocolVersion: SUPPORTED_VERSIONS.has(asked) ? asked : PROTOCOL_VERSION,
 					capabilities: { tools: { listChanged: false } },
-					serverInfo: { name: "prometheus", version: "1" },
+					serverInfo: { name: "bambao", version: "1" },
 				});
 			}
 			case "ping":

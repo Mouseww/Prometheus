@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { HttpTransport, McpClient, StdioTransport, type Transport } from "./client.ts";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { McpProbeResult, McpServerInfo, McpServerSpec } from "@prometheus/protocol";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { McpProbeResult, McpServerInfo, McpServerSpec } from "@bambao/protocol";
 import { fromPiConfig, mergeSpec, NAME_PATTERN, parseSpec, redactSpec, toPiConfig } from "./spec.ts";
 
 interface State {
@@ -84,7 +84,7 @@ export default definePlugin({
 
 		ctx.rpc("list", async (): Promise<McpServerInfo[]> => {
 			const { servers } = await store.read();
-			const own = Object.entries(servers).map(([name, spec]) => ({ name, spec: redactSpec(spec), source: "prometheus" as const }));
+			const own = Object.entries(servers).map(([name, spec]) => ({ name, spec: redactSpec(spec), source: "bambao" as const }));
 			const pi = Object.entries(readPiServers(ctx.agentDir))
 				.filter(([name]) => !servers[name])
 				.map(([name, spec]) => ({ name, spec: redactSpec(spec), source: "pi" as const }));

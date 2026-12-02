@@ -1,6 +1,6 @@
 import { Mic } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { VoiceState } from "@prometheus/protocol";
+import type { VoiceState } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginActive, pluginCall, toast, useStore } from "../lib/store.ts";
 import { Button, Empty, Field, Input, PageHeader, Select } from "./ui.tsx";

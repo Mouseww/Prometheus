@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Cable, Plus, Trash2, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { McpExposure, McpProbeResult, McpServerInfo, McpServerSpec } from "@prometheus/protocol";
+import type { McpExposure, McpProbeResult, McpServerInfo, McpServerSpec } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginCall, toast } from "../lib/store.ts";
 import { Badge, Button, Empty, Field, Input, PageHeader, Select, Textarea } from "./ui.tsx";
@@ -133,7 +133,7 @@ export function McpView() {
 				title={t("title")}
 				subtitle={t("subtitle")}
 				actions={
-					<Button variant="primary" onClick={() => setEditing({ info: { name: "", source: "prometheus", spec: { type: "stdio", args: [], exposure: "codemode", enabled: true } }, isNew: true })}>
+					<Button variant="primary" onClick={() => setEditing({ info: { name: "", source: "bambao", spec: { type: "stdio", args: [], exposure: "codemode", enabled: true } }, isNew: true })}>
 						<Plus className="size-4" /> {t("addServer")}
 					</Button>
 				}

@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SubagentRun } from "@prometheus/protocol";
+import type { SubagentRun } from "@bambao/protocol";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AgentStore } from "../src/agents.ts";
 import type { SubagentLimits } from "../src/limits.ts";

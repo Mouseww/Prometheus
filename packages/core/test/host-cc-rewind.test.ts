@@ -3,20 +3,20 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ChatMessage, SessionEvent, SessionSnapshot } from "@prometheus/protocol";
+import type { ChatMessage, SessionEvent, SessionSnapshot } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 import { FakeLlm, type FakeBlock } from "./support/fake-llm.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 const llm = new FakeLlm();
 let root: string;
 let cwd: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previous: string | undefined;
 let events: { sessionId: string; event: SessionEvent }[] = [];
 
-const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 
 // What the model says, by what it was asked. Claude Code also makes side requests of its own (titles and the like),
 // so replies cannot simply be queued in order.
@@ -74,12 +74,12 @@ async function twoTurns(): Promise<{ id: string; snap: SessionSnapshot }> {
 
 beforeAll(async () => {
 	await llm.start();
-	root = await mkdtemp(join(tmpdir(), "prometheus-hostcc-rewind-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-hostcc-rewind-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	previous = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		builtinPlugins: [],

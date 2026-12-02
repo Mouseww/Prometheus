@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AutomationInput, AutomationSchedule } from "@prometheus/protocol";
-import type { AgentRunResult } from "@prometheus/plugin-sdk";
+import type { AutomationInput, AutomationSchedule } from "@bambao/protocol";
+import type { AgentRunResult } from "@bambao/plugin-sdk";
 import { AutomationEngine, type AutomationState, validateInput } from "../src/engine.ts";
 import { catchUpDue, describeSchedule, nextRun, validateSchedule } from "../src/schedule.ts";
 

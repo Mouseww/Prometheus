@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { Flow, FlowInput, FlowRun, RunAccess } from "@prometheus/protocol";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { Flow, FlowInput, FlowRun, RunAccess } from "@bambao/protocol";
 import { FlowEngine, type FlowState } from "./engine.ts";
 import { ensureStart, normalizeFlow } from "./graph.ts";
 

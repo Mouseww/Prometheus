@@ -16,12 +16,12 @@ interface AndroidHost {
 
 declare global {
 	interface Window {
-		PrometheusHost?: AndroidHost;
+		BambaoHost?: AndroidHost;
 		/**
 		 * The other direction: the shell asks the page what a back gesture should close (lib/back.ts answers, and
 		 * `false` means the shell backgrounds the app).
 		 */
-		PrometheusBack?: () => boolean;
+		BambaoBack?: () => boolean;
 	}
 }
 
@@ -30,11 +30,11 @@ let frameDark: boolean | null = null;
 /** Tells the shell the resolved theme: the Android system bars, and the window border of the Windows desktop app. A no-op in browsers. */
 export function syncNativeTheme(dark: boolean): void {
 	try {
-		window.PrometheusHost?.theme?.(dark);
+		window.BambaoHost?.theme?.(dark);
 	} catch {
 		// A refused call means the bridge is missing or changed; the UI has to keep working either way.
 	}
-	if (frameDark === dark || window.PrometheusHost || !("__TAURI_INTERNALS__" in window)) return;
+	if (frameDark === dark || window.BambaoHost || !("__TAURI_INTERNALS__" in window)) return;
 	frameDark = dark;
 	// The system draws the whole window frame (win_frame.rs); the page only reports the theme and always fills the window.
 	void import("@tauri-apps/api/core")
@@ -49,7 +49,7 @@ export function syncNativeTheme(dark: boolean): void {
  * `data-fullscreen` on <html> lets the CSS drop that room (`.mac-lights`, styles.css) while the window is full screen.
  */
 export function watchFullscreen(): void {
-	if (!("__TAURI_INTERNALS__" in window) || window.PrometheusHost) return;
+	if (!("__TAURI_INTERNALS__" in window) || window.BambaoHost) return;
 	void import("@tauri-apps/api/window").then(({ getCurrentWindow }) => {
 		const win = getCurrentWindow();
 		let timer = 0;

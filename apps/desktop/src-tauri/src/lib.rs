@@ -9,6 +9,8 @@ use serde::Serialize;
 use tauri::{Manager, RunEvent};
 
 mod runtimes;
+#[cfg(desktop)]
+mod legacy_id;
 #[cfg(windows)]
 mod win_frame;
 
@@ -151,10 +153,10 @@ fn strip_verbatim(p: PathBuf) -> PathBuf {
     }
 }
 
-/// Resolution order: PROMETHEUS_SERVER_ENTRY, bundled resource, then the repo source in debug builds.
+/// Resolution order: BAMBAO_SERVER_ENTRY, bundled resource, then the repo source in debug builds.
 #[cfg(not(target_os = "android"))]
 fn server_entry(app: &tauri::AppHandle) -> Option<PathBuf> {
-    if let Ok(p) = std::env::var("PROMETHEUS_SERVER_ENTRY") {
+    if let Some(p) = env_var_os("SERVER_ENTRY") {
         return Some(PathBuf::from(p));
     }
     if let Ok(dir) = app.path().resource_dir() {
@@ -287,16 +289,16 @@ pub(crate) fn system_node() -> Option<(PathBuf, Vec<PathBuf>)> {
     node_dirs().into_iter().map(|d| d.join(NODE_EXE)).find(|c| is_executable(c) && node_is_new_enough(c)).map(|c| (c, node_dirs()))
 }
 
-/// Locates the `node` that runs the server. `PROMETHEUS_NODE` wins, then the runtime installed from the app, then one the
+/// Locates the `node` that runs the server. `BAMBAO_NODE` wins, then the runtime installed from the app, then one the
 /// machine already has. The installer ships none: with nothing usable the error asks the UI to offer the install
 /// (`SETUP_NEEDED:node`, see `setup_needed`). Returns the binary and the directories to prepend to the child PATH.
 #[cfg(not(target_os = "android"))]
 fn resolve_node(app: &tauri::AppHandle) -> Result<(PathBuf, Vec<PathBuf>, Vec<PathBuf>), String> {
-    if let Some(custom) = std::env::var_os("PROMETHEUS_NODE").filter(|v| !v.is_empty()) {
+    if let Some(custom) = env_var_os("NODE").filter(|v| !v.is_empty()) {
         let p = PathBuf::from(custom);
         // A bare name is left to the OS path search; an explicit path is checked before we try to run it.
         if p.components().count() > 1 && !is_executable(&p) {
-            return Err(format!("PROMETHEUS_NODE 指向的 Node 不可执行：{}", p.display()));
+            return Err(format!("BAMBAO_NODE 指向的 Node 不可执行：{}", p.display()));
         }
         return Ok((p, Vec::new(), Vec::new()));
     }
@@ -338,9 +340,14 @@ fn node_env(prepend: Vec<PathBuf>, append: Vec<PathBuf>) -> Vec<(&'static str, s
     }
 }
 
+/// Reads a setting that used to be named `PROMETHEUS_<NAME>` and is now `BAMBAO_<NAME>`: the new name wins, the old one still works.
+pub(crate) fn env_var_os(name: &str) -> Option<std::ffi::OsString> {
+    std::env::var_os(format!("BAMBAO_{name}")).or_else(|| std::env::var_os(format!("PROMETHEUS_{name}")))
+}
+
 #[cfg(not(target_os = "android"))]
 fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
-    let entry = server_entry(app).ok_or("找不到 Bambao 服务端入口（可设置 PROMETHEUS_SERVER_ENTRY）")?;
+    let entry = server_entry(app).ok_or("找不到 Bambao 服务端入口（可设置 BAMBAO_SERVER_ENTRY）")?;
     // Node.js is the one thing the server cannot start without. The PI agent is optional like any other agent runtime: when it
     // is installed (from the app) the server is told where, and without it the server starts and offers the install.
     let (node, mut prepend, append) = resolve_node(app)?;
@@ -348,9 +355,9 @@ fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
     let (rt_bins, mut extra_env) = runtimes::desktop_env(app);
     prepend.splice(0..0, rt_bins);
     if let Some(dir) = runtimes::pi_dir(app) {
-        extra_env.push(("PROMETHEUS_PI_DIR".to_string(), dir.into_os_string()));
+        extra_env.push(("BAMBAO_PI_DIR".to_string(), dir.into_os_string()));
     }
-    let cwd = if std::env::var_os("PROMETHEUS_CWD").is_none() { app.path().home_dir().ok() } else { None };
+    let cwd = if env_var_os("CWD").is_none() { app.path().home_dir().ok() } else { None };
     Ok(Launch { node, entry, env: node_env(prepend, append), extra_env, cwd })
 }
 
@@ -358,6 +365,12 @@ fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
 fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
     let data = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let runtime = android::prepare(&data)?;
+    // The server data used to live in `prometheus` next to these; the folder is renamed once, in place.
+    let home_dir = data.join("bambao");
+    let old_home_dir = data.join("prometheus");
+    if old_home_dir.is_dir() && !home_dir.exists() {
+        let _ = std::fs::rename(&old_home_dir, &home_dir);
+    }
     let (home, tmp) = (data.join("home"), data.join("tmp"));
     // Prefer shared storage so the user can see the files; that needs "all files access", which the app asks for on first launch.
     let work = android::workspace_dir(&data);
@@ -367,8 +380,8 @@ fn launch_target(app: &tauri::AppHandle) -> Result<Launch, String> {
     let mut env: Vec<(&'static str, std::ffi::OsString)> = vec![
         ("HOME", home.into()),
         ("TMPDIR", tmp.into()),
-        ("PROMETHEUS_HOME", data.join("prometheus").into()),
-        ("PROMETHEUS_CWD", work.clone().into()),
+        ("BAMBAO_HOME", home_dir.into()),
+        ("BAMBAO_CWD", work.clone().into()),
         ("LD_LIBRARY_PATH", runtime.lib_dir.clone().into()),
     ];
     let rt_root = runtimes::root_dir(app)?;
@@ -384,18 +397,18 @@ fn spawn_backend(app: &tauri::AppHandle, backend: &Backend) -> Result<(), String
 
     let mut cmd = Command::new(&launch.node);
     cmd.arg(&launch.entry)
-        .env("PROMETHEUS_HOST", "127.0.0.1")
-        .env("PROMETHEUS_PORT", "0")
-        .env("PROMETHEUS_TOKEN", &token)
-        .env("PROMETHEUS_PARENT_WATCH", "1")
+        .env("BAMBAO_HOST", "127.0.0.1")
+        .env("BAMBAO_PORT", "0")
+        .env("BAMBAO_TOKEN", &token)
+        .env("BAMBAO_PARENT_WATCH", "1")
         .envs(launch.env.iter().map(|(k, v)| (k, v)))
         .envs(launch.extra_env.iter().map(|(k, v)| (k, v)))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     // `tauri dev` serves the UI from the Vite dev server, whose origin the server would otherwise reject.
-    if cfg!(debug_assertions) && std::env::var_os("PROMETHEUS_ALLOWED_ORIGINS").is_none() {
-        cmd.env("PROMETHEUS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173");
+    if cfg!(debug_assertions) && env_var_os("ALLOWED_ORIGINS").is_none() {
+        cmd.env("BAMBAO_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173");
     }
     if let Some(dir) = &launch.cwd {
         cmd.current_dir(dir);
@@ -408,8 +421,8 @@ fn spawn_backend(app: &tauri::AppHandle, backend: &Backend) -> Result<(), String
     }
 
     let mut child = cmd.spawn().map_err(|e| match e.kind() {
-        std::io::ErrorKind::NotFound => format!("找不到 Node（node）：{e}。请安装 Node ≥ 22.19，或设置 PROMETHEUS_NODE 指向 node 的完整路径"),
-        _ => format!("无法启动 Node（{node}）：{e}。请确认它是可执行的 Node ≥ 22.19，或设置 PROMETHEUS_NODE"),
+        std::io::ErrorKind::NotFound => format!("找不到 Node（node）：{e}。请安装 Node ≥ 22.19，或设置 BAMBAO_NODE 指向 node 的完整路径"),
+        _ => format!("无法启动 Node（{node}）：{e}。请确认它是可执行的 Node ≥ 22.19，或设置 BAMBAO_NODE"),
     })?;
     let stdout = child.stdout.take().ok_or("无法读取后端输出")?;
     let stderr = child.stderr.take().ok_or("无法读取后端输出")?;
@@ -438,7 +451,7 @@ fn spawn_backend(app: &tauri::AppHandle, backend: &Backend) -> Result<(), String
         for line in BufReader::new(stdout).lines() {
             let Ok(line) = line else { break };
             if !ready {
-                if let Some(port) = line.strip_prefix("PROMETHEUS_READY ").and_then(|p| p.trim().parse().ok()) {
+                if let Some(port) = line.strip_prefix("BAMBAO_READY ").and_then(|p| p.trim().parse().ok()) {
                     ready = true;
                     backend.set(Status::Ready(BackendInfo { port, token: token.clone() }));
                     continue;
@@ -593,6 +606,9 @@ fn local_supported() -> bool {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Before the web view exists: bring the data kept under the old app identifier across to the new one.
+    #[cfg(desktop)]
+    legacy_id::run();
     let backend = Backend::new();
     let builder = tauri::Builder::default();
     // Single-instance must be registered first so a second launch just surfaces the hidden window.

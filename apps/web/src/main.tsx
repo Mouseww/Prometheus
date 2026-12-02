@@ -1,3 +1,4 @@
+import "./lib/legacy-storage.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -17,9 +18,9 @@ installKeyboardInset();
 installSafeArea();
 
 // The desktop tray panel is a second window running this same bundle.
-const isPanel = (window as { __PROMETHEUS_PANEL__?: boolean }).__PROMETHEUS_PANEL__ === true;
+const isPanel = (window as { __BAMBAO_PANEL__?: boolean }).__BAMBAO_PANEL__ === true;
 // ... and so is the tray's right-click menu, which draws only its card on a transparent window.
-const isTrayMenu = (window as { __PROMETHEUS_TRAYMENU__?: boolean }).__PROMETHEUS_TRAYMENU__ === true;
+const isTrayMenu = (window as { __BAMBAO_TRAYMENU__?: boolean }).__BAMBAO_TRAYMENU__ === true;
 if (isPanel || isTrayMenu) document.getElementById("splash")?.remove();
 if (isTrayMenu) {
 	document.documentElement.style.background = "transparent";

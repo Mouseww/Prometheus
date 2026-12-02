@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { InlineExtension } from "@earendil-works/pi-coding-agent";
-import type { KnowledgeService } from "@prometheus/knowledge";
-import { registerKnowledge } from "@prometheus/knowledge";
-import type { PluginTool, PluginToolContext, PrometheusPlugin } from "@prometheus/plugin-sdk";
-import { OPEN_FILE_TOOL, TODO_TOOL } from "@prometheus/protocol";
+import type { KnowledgeService } from "@bambao/knowledge";
+import { registerKnowledge } from "@bambao/knowledge";
+import type { PluginTool, PluginToolContext, BambaoPlugin } from "@bambao/plugin-sdk";
+import { OPEN_FILE_TOOL, TODO_TOOL } from "@bambao/protocol";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import automations from "../../../plugins/automations/src/index.ts";
 import flows from "../../../plugins/flows/src/index.ts";
@@ -60,10 +60,10 @@ const fakeKnowledge = {
 	search: async (id: string) => [{ documentId: "d1", title: "Guide", text: `passage from ${id}`, score: 0.9 }],
 } as unknown as KnowledgeService;
 
-const knowledge: PrometheusPlugin = { name: "knowledge", version: "0.1.0", setup: (ctx) => registerKnowledge(ctx, fakeKnowledge) };
+const knowledge: BambaoPlugin = { name: "knowledge", version: "0.1.0", setup: (ctx) => registerKnowledge(ctx, fakeKnowledge) };
 
 /** Every plugin migrated in P2-c and the tools it must register. */
-const MIGRATED: { plugin: PrometheusPlugin; tools: string[] }[] = [
+const MIGRATED: { plugin: BambaoPlugin; tools: string[] }[] = [
 	{ plugin: memory, tools: ["memory_save", "memory_search", "memory_forget"] },
 	{ plugin: knowledge, tools: ["knowledge_search"] },
 	{ plugin: connectors, tools: ["connector_list", "connector_describe", "connector_call"] },
@@ -118,7 +118,7 @@ describe("migrated built-ins are fully neutral", () => {
 		expect(handlers.map((h) => h.event)).toEqual(["before_agent_start"]);
 		// The TUI path hands PI the same: the bridge first, then one entry per plugin that has tools.
 		const names = host.extensions.map((e) => (typeof e === "function" ? "" : e.name));
-		expect(names).toEqual(["prometheus:context", ...MIGRATED.map((m) => `prometheus:${m.plugin.name}`)]);
+		expect(names).toEqual(["bambao:context", ...MIGRATED.map((m) => `bambao:${m.plugin.name}`)]);
 	});
 });
 

@@ -35,7 +35,7 @@ jobs:
 
       - name: End-to-end with TextEdit
         env:
-          PROMETHEUS_CU_DRIVER: ${{ github.workspace }}/cu-driver
+          BAMBAO_CU_DRIVER: ${{ github.workspace }}/cu-driver
         # Hosted runners may not have granted Accessibility to this process; the script prints what the
         # driver reports either way, and fails only on a real assertion.
         run: node --experimental-strip-types --no-warnings plugins/computer-use/scripts/e2e-textedit.ts

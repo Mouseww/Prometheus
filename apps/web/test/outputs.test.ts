@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChatMessage } from "@prometheus/protocol";
+import type { ChatMessage } from "@bambao/protocol";
 import { writtenFiles } from "../src/lib/outputs.ts";
 
 const call = (name: string, path?: unknown) => ({ type: "toolCall", id: `${name}-${String(path)}`, name, arguments: path === undefined ? {} : { path } });

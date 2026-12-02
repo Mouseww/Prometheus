@@ -4,12 +4,12 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 let root: string;
 let cwd: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previousAgentDir: string | undefined;
 type Plugins = {
 	openSession(o: { cwd: string; name?: string }): Promise<{ sessionId: string }>;
@@ -20,12 +20,12 @@ type Plugins = {
 const plugins = () => (host as unknown as { runtime: { plugins: Plugins } }).runtime.plugins;
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-deleg-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-deleg-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	previousAgentDir = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		listener: { event: () => {}, uiRequest: () => {}, uiResolved: () => {}, sessionsChanged: () => {}, gatewaysChanged: () => {}, pluginsChanged: () => {}, pluginNotify: () => {} },

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Check, Layers, Radio } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ModeInEffect, ModeSummary } from "@prometheus/protocol";
+import type { ModeInEffect, ModeSummary } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginActive, pluginCall, toast, useStore } from "../lib/store.ts";
 import { usePopover } from "./TitleBar.tsx";

@@ -1,4 +1,4 @@
-import type { SessionSummary, SyncReport, SyncScope } from "@prometheus/protocol";
+import type { SessionSummary, SyncReport, SyncScope } from "@bambao/protocol";
 import { ArrowDownToLine, ArrowUpFromLine, LoaderCircle, RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";

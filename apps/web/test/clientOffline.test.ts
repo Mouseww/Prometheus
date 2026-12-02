@@ -13,7 +13,7 @@ vi.stubGlobal("document", {
 	visibilityState: "visible",
 });
 // i18n reads browser globals while loading, so the client is imported after they exist.
-const { OfflineError, PrometheusClient } = await import("../src/lib/client.ts");
+const { OfflineError, BambaoClient } = await import("../src/lib/client.ts");
 
 class FakeSocket {
 	static last: FakeSocket | undefined;
@@ -36,7 +36,7 @@ class FakeSocket {
 	}
 }
 
-const make = () => new PrometheusClient({ wsUrl: "ws://x", httpBase: "http://x", label: "t" });
+const make = () => new BambaoClient({ wsUrl: "ws://x", httpBase: "http://x", label: "t" });
 
 afterEach(() => {
 	vi.useRealTimers();

@@ -96,7 +96,7 @@ interface Item {
 
 /** Opens the palette from anywhere (the sidebar's search row uses this). */
 export function openPalette(): void {
-	window.dispatchEvent(new Event("prometheus:palette"));
+	window.dispatchEvent(new Event("bambao:palette"));
 }
 
 /** Ctrl/Cmd+K: jump to a chat, a page or a settings tab, or start a new chat. Ctrl/Cmd+N starts a new chat. */
@@ -123,10 +123,10 @@ export function CommandPalette() {
 		};
 		const onOpen = () => setOpen(true);
 		window.addEventListener("keydown", onKey);
-		window.addEventListener("prometheus:palette", onOpen);
+		window.addEventListener("bambao:palette", onOpen);
 		return () => {
 			window.removeEventListener("keydown", onKey);
-			window.removeEventListener("prometheus:palette", onOpen);
+			window.removeEventListener("bambao:palette", onOpen);
 		};
 	}, [space]);
 

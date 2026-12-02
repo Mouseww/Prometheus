@@ -11,7 +11,7 @@ describe("built-in skills", () => {
 		const dir = mkdtempSync(join(tmpdir(), "prom-skills-"));
 		try {
 			await installBuiltinSkills(dir);
-			const { skills, diagnostics } = loadSkillsFromDir({ dir, source: "prometheus" });
+			const { skills, diagnostics } = loadSkillsFromDir({ dir, source: "bambao" });
 			expect(diagnostics).toEqual([]);
 			expect(skills.map((s) => s.name).sort()).toEqual(BUILTIN_SKILLS.map((s) => s.name).sort());
 			for (const s of BUILTIN_SKILLS) {
@@ -34,8 +34,8 @@ describe("built-in skills", () => {
 		const dir = mkdtempSync(join(tmpdir(), "prom-skills-"));
 		try {
 			await installBuiltinSkills(dir);
-			expect(readFileSync(join(dir, "prometheus", "plugin-development.md"), "utf8")).toContain("definePlugin");
-			expect(readFileSync(join(dir, "prometheus", "SKILL.md"), "utf8")).toContain("plugin-development.md");
+			expect(readFileSync(join(dir, "bambao", "plugin-development.md"), "utf8")).toContain("definePlugin");
+			expect(readFileSync(join(dir, "bambao", "SKILL.md"), "utf8")).toContain("plugin-development.md");
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

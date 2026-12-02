@@ -2,7 +2,7 @@ import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { chmod, mkdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { TunnelStatus } from "@prometheus/protocol";
+import type { TunnelStatus } from "@bambao/protocol";
 
 const RELEASE = "https://github.com/cloudflare/cloudflared/releases/latest/download";
 const URL_RE = /https:\/\/([a-z0-9-]+\.trycloudflare\.com)/gi;

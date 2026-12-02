@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type AskState, type ChatMessage, type SessionEvent, parseAskCommand } from "@prometheus/protocol";
+import { type AskState, type ChatMessage, type SessionEvent, parseAskCommand } from "@bambao/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderTranscript } from "../src/agent/handoff.ts";
 import { ASK_SYSTEM_PROMPT, type AskContext, type AskModel, AskService, type AskStream, type AskStreamEvent, askPrompt } from "../src/ask/service.ts";

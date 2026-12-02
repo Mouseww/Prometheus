@@ -1,9 +1,9 @@
 import { isAbsolute, relative, resolve } from "node:path";
-import { OPEN_FILE_TOOL, type PermissionMode, TODO_TOOL } from "@prometheus/protocol";
+import { OPEN_FILE_TOOL, type PermissionMode, TODO_TOOL } from "@bambao/protocol";
 
 export const EXIT_PLAN_MODE = "exit_plan_mode";
 /** Installs code that runs with the app's own permissions, so every use is confirmed and no answer is remembered. */
-export const INSTALL_PLUGIN_TOOL = "prometheus_plugin_install";
+export const INSTALL_PLUGIN_TOOL = "bambao_plugin_install";
 
 export type ToolKind = "read" | "edit" | "exec" | "safe" | "other";
 

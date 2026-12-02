@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
 import { formatResult, scpTransfer, type SshHost, sshExec, validateHost } from "./ssh.ts";
 
 interface State {
@@ -69,8 +69,8 @@ export default definePlugin({
 			const h = await find(p.id);
 			const started = Date.now();
 			try {
-				const r = await sshExec(h, "echo prometheus-ok", 20_000);
-				const ok = r.code === 0 && r.stdout.includes("prometheus-ok");
+				const r = await sshExec(h, "echo bambao-ok", 20_000);
+				const ok = r.code === 0 && r.stdout.includes("bambao-ok");
 				return { ok, latencyMs: Date.now() - started, message: ok ? "连接成功" : (r.stderr || r.stdout || "连接失败").trim().slice(0, 400) };
 			} catch (err) {
 				return { ok: false, latencyMs: Date.now() - started, message: err instanceof Error ? err.message : String(err) };

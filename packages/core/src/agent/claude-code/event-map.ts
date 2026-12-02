@@ -1,7 +1,7 @@
 // Translates Claude Agent SDK messages into Bambao wire events and ChatMessages (docs §3, §4.3).
 // Pure and synchronous apart from the emit callback, so it is tested with recorded/synthetic streams.
-import type { AssistantMessage, ChatMessage, StopReason, ToolCallContent, ToolResultMessage, Usage } from "@prometheus/protocol";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { AssistantMessage, ChatMessage, StopReason, ToolCallContent, ToolResultMessage, Usage } from "@bambao/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 import type { BusToolEvent } from "../bus/tool-bus.ts";
 import { canonicalTool } from "./tool-map.ts";
 

@@ -1,4 +1,4 @@
-import type { SyncScope } from "@prometheus/protocol";
+import type { SyncScope } from "@bambao/protocol";
 import { create } from "zustand";
 
 export type ThemeMode = "dark" | "light" | "system";
@@ -33,6 +33,10 @@ interface Prefs {
 	profileName: string;
 	/** The session panel on the right (environment, context, connectors, output files) is open. */
 	sessionPanel: boolean;
+	/** Order of the session panel's sections, as the user dragged them; empty means the default. Applies to every chat. */
+	sessionPanelOrder: string[];
+	/** Sections of the session panel the user folded or opened, by id; missing ids use the section's default. */
+	sessionPanelFolded: Record<string, boolean>;
 	/** Avatar colour (one of PROFILE_COLORS); empty means the first. */
 	profileColor: string;
 	/** The first-run name card has been answered or skipped. Users from before it existed count as asked. */
@@ -76,7 +80,7 @@ export const DEFAULT_SYNC: SyncPrefs = { auto: false, peerId: "", direction: "pu
 
 export const aliasKey = (provider: string, id: string) => `${provider}/${id}`;
 
-const KEY = "prometheus.prefs";
+const KEY = "bambao.prefs";
 export const PROFILE_COLORS = ["#12a566", "#e8622c", "#3b82f6", "#16a34a", "#9333ea", "#64748b"];
 // Touch keyboards have no comfortable Enter-to-send: there, Enter breaks the line unless the user opts in.
 const touchFirst = window.matchMedia("(pointer: coarse)").matches;
@@ -96,6 +100,8 @@ function load(): Prefs {
 		showThinking: false,
 		profileName: "",
 		sessionPanel: false,
+		sessionPanelOrder: [],
+		sessionPanelFolded: {},
 		profileColor: "",
 		profileAsked: localStorage.getItem(KEY) !== null,
 		chatWidth: null,

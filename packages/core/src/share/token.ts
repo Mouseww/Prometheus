@@ -3,7 +3,9 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 export const TOKEN_PREFIX = "pshare.";
-export const CREDENTIAL_PREFIX = "prometheus-share:";
+export const CREDENTIAL_PREFIX = "bambao-share:";
+/** Credentials handed out before the rename start with the old name and stay valid. */
+const LEGACY_CREDENTIAL_PREFIX = "prometheus-share:";
 
 const ID_RE = /^[a-f0-9]{16}$/;
 const SECRET_RE = /^[A-Za-z0-9_-]{43}$/;
@@ -57,10 +59,11 @@ export function encodeCredential(credential: ShareCredential): string {
 /** Parses a pasted credential; rejects anything that is not an http(s) address plus a well-formed token. */
 export function decodeCredential(text: string): ShareCredential | undefined {
 	const trimmed = text.trim();
-	if (!trimmed.startsWith(CREDENTIAL_PREFIX)) return undefined;
+	const prefix = [CREDENTIAL_PREFIX, LEGACY_CREDENTIAL_PREFIX].find((p) => trimmed.startsWith(p));
+	if (!prefix) return undefined;
 	let data: unknown;
 	try {
-		data = JSON.parse(Buffer.from(trimmed.slice(CREDENTIAL_PREFIX.length), "base64url").toString("utf8"));
+		data = JSON.parse(Buffer.from(trimmed.slice(prefix.length), "base64url").toString("utf8"));
 	} catch {
 		return undefined;
 	}

@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { MemoryEntry, MemoryScope } from "@prometheus/protocol";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { MemoryEntry, MemoryScope } from "@bambao/protocol";
 import { cleanTags, MAX_CONTENT, normalizeProject, renderMemoryIndex, renderMemorySection, search, selectForPrompt, visibleTo } from "./recall.ts";
 
 interface State {

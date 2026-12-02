@@ -1,4 +1,4 @@
-import { type ClientFrame, decodeBinaryFrame, type RpcMethod, type RpcParams, type RpcResult, type ServerFrame } from "@prometheus/protocol";
+import { type ClientFrame, decodeBinaryFrame, type RpcMethod, type RpcParams, type RpcResult, type ServerFrame } from "@bambao/protocol";
 import { defineMessages, tr } from "./i18n.ts";
 
 const M = defineMessages({
@@ -47,7 +47,7 @@ interface Pending {
  * machine, but the chat screens only know this client. Anything addressed to such a session goes to the owning client.
  */
 export interface SessionRouter {
-	clientFor(sessionId: string): PrometheusClient | undefined;
+	clientFor(sessionId: string): BambaoClient | undefined;
 }
 
 /** The session a request is about, when its params name one. */
@@ -57,7 +57,7 @@ export function sessionOf(params: unknown): string | undefined {
 }
 
 /** WebSocket client with first-frame auth, request correlation and exponential-backoff reconnect. */
-export class PrometheusClient {
+export class BambaoClient {
 	readonly target: BackendTarget;
 	state: ConnState = "idle";
 	/** Set from the server's hello; settings that reshape network access are only offered when true. */
@@ -231,7 +231,7 @@ export class PrometheusClient {
 	}
 
 	/** The client that actually serves this session (another backend for a shared one). */
-	clientFor(sessionId: string | undefined): PrometheusClient {
+	clientFor(sessionId: string | undefined): BambaoClient {
 		const other = sessionId === undefined ? undefined : this.router?.clientFor(sessionId);
 		return other && other !== this ? other : this;
 	}

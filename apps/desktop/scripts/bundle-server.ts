@@ -40,6 +40,7 @@ const sources = [
 	"plugins/memory",
 	"plugins/packages",
 	"plugins/todos",
+	"plugins/suggestions",
 	"plugins/git",
 	"plugins/automations",
 	"plugins/flows",
@@ -80,7 +81,7 @@ const built = await build({
 			name: "externalize-third-party",
 			setup(b) {
 				b.onResolve({ filter: /^[^./]/ }, (args) =>
-					args.kind === "entry-point" || isAbsolute(args.path) || args.path.startsWith("@prometheus/")
+					args.kind === "entry-point" || isAbsolute(args.path) || args.path.startsWith("@bambao/")
 						? undefined
 						: { path: args.path, external: true },
 				);
@@ -96,7 +97,7 @@ const built = await build({
 	for (const output of Object.values(built.metafile.outputs)) {
 		for (const imp of output.imports) {
 			const spec = imp.path;
-			if (!imp.external || spec.startsWith("node:") || spec.startsWith("@prometheus/")) continue;
+			if (!imp.external || spec.startsWith("node:") || spec.startsWith("@bambao/")) continue;
 			used.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : (spec.split("/")[0] as string));
 		}
 	}
@@ -134,7 +135,7 @@ if (!withPi) {
 
 // LAN and domain visitors load the UI from this server (the desktop window serves its own copy), so ship it alongside.
 const webDist = join(root, "apps/web/dist");
-if (!existsSync(join(webDist, "index.html"))) throw new Error("apps/web/dist is missing; build @prometheus/web before bundling the server");
+if (!existsSync(join(webDist, "index.html"))) throw new Error("apps/web/dist is missing; build @bambao/web before bundling the server");
 cpSync(webDist, join(out, "web"), { recursive: true });
 
 writeFileSync(

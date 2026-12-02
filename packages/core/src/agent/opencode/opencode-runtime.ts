@@ -5,7 +5,7 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
-import { type AgentServer, type GatewayConfig, type ModelInfo, pickGatewayFormat, type UsageStats } from "@prometheus/protocol";
+import { type AgentServer, type GatewayConfig, type ModelInfo, pickGatewayFormat, type UsageStats } from "@bambao/protocol";
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeServices, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { DEFAULT_MODEL, OPENCODE_FORMATS, OpenCodeSession } from "./opencode-session.ts";
@@ -186,14 +186,14 @@ export class OpenCodeRuntime implements AgentRuntime {
 	}
 
 	async listModels(gateway: GatewayChoice): Promise<ModelInfo[]> {
-		if (gateway.mode !== "prometheus") return this.native();
+		if (gateway.mode !== "bambao") return this.native();
 		if (this.serverMode) return [];
 		const g = (await this.getServices()).gateway(gateway.gatewayId);
 		return g && pickGatewayFormat(g, OPENCODE_FORMATS) ? this.fromGateway(g) : [];
 	}
 
 	private modelFor(init: { gateway?: GatewayChoice }): { provider: string; id: string } {
-		return init.gateway?.mode === "prometheus" ? init.gateway.model : { provider: "opencode", id: DEFAULT_MODEL };
+		return init.gateway?.mode === "bambao" ? init.gateway.model : { provider: "opencode", id: DEFAULT_MODEL };
 	}
 
 	private sessionEndpoint(): { endpoint?: () => Promise<OpenCodeEndpoint> } {

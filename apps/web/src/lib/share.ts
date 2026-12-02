@@ -1,8 +1,10 @@
 // Point-to-point sharing, the parts the owner's screens need without React: which address to hand out, how a credential is
 // written (must match decodeCredential in packages/core/src/share/token.ts), and expiry choices.
-import { type NetworkStatus, PERMISSION_MODES, type PermissionMode, type ShareGrantView } from "@prometheus/protocol";
+import { type NetworkStatus, PERMISSION_MODES, type PermissionMode, type ShareGrantView } from "@bambao/protocol";
 
-export const CREDENTIAL_PREFIX = "prometheus-share:";
+export const CREDENTIAL_PREFIX = "bambao-share:";
+/** Credentials handed out before the rename start with the old name and stay valid. */
+const LEGACY_CREDENTIAL_PREFIX = "prometheus-share:";
 
 export type AddressKind = "tunnel" | "domain" | "lan";
 export interface ShareAddress {
@@ -27,10 +29,11 @@ const TOKEN_RE = /^pshare\.([a-f0-9]{16})\.[A-Za-z0-9_-]{43}$/;
 /** Reads a pasted credential: an http(s) address plus a well-formed token, or undefined. `grantId` keys the saved entry. */
 export function decodeCredential(text: string): { url: string; token: string; grantId: string } | undefined {
 	const trimmed = text.trim();
-	if (!trimmed.startsWith(CREDENTIAL_PREFIX)) return undefined;
+	const prefix = [CREDENTIAL_PREFIX, LEGACY_CREDENTIAL_PREFIX].find((p) => trimmed.startsWith(p));
+	if (!prefix) return undefined;
 	let data: unknown;
 	try {
-		const b64 = trimmed.slice(CREDENTIAL_PREFIX.length).replace(/-/g, "+").replace(/_/g, "/");
+		const b64 = trimmed.slice(prefix.length).replace(/-/g, "+").replace(/_/g, "/");
 		const binary = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
 		data = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0))));
 	} catch {

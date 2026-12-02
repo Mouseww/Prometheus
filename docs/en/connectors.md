@@ -63,10 +63,10 @@ Database providers additionally validate SQL for read-only access (under the rea
 - Device code first (GitHub, Microsoft): no callback URL needed, works for web/Android/remote servers.
 - Authorization code + PKCE (Atlassian, Bitbucket, optionally Microsoft): callbacks to `/plugins/connectors/oauth/callback`.
 - Built-in apps: when one exists, the user just clicks to authorize and never types a Client ID. Sources, in order:
-  1. An app registered by the operator, injected through the environment (`src/builtin-apps.ts`): `PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_ID` and `PROMETHEUS_OAUTH_<PROVIDER>_CLIENT_SECRET`, where `<PROVIDER>` is `GITHUB` / `ATLASSIAN` / `BITBUCKET` / `MICROSOFT` / `FEISHU`. It applies to every OAuth method of that provider. The secret lives only in the server environment and the encrypted vault; it never goes into source and is never sent to clients.
+  1. An app registered by the operator, injected through the environment (`src/builtin-apps.ts`): `BAMBAO_OAUTH_<PROVIDER>_CLIENT_ID` and `BAMBAO_OAUTH_<PROVIDER>_CLIENT_SECRET`, where `<PROVIDER>` is `GITHUB` / `ATLASSIAN` / `BITBUCKET` / `MICROSOFT` / `FEISHU`. It applies to every OAuth method of that provider. The secret lives only in the server environment and the encrypted vault; it never goes into source and is never sent to clients.
   2. A public Client ID in source (`builtinClientIds`): currently only the GitHub device-flow app.
   3. Otherwise the user enters their own Client ID/Secret.
-- Fixed callback port (`src/callback-server.ts`): the desktop server port is random on every run, but Atlassian, Feishu and Bitbucket match the callback exactly. When the app runs locally, browser sign-in returns to `http://localhost:47420/plugins/connectors/oauth/callback`, listened on only while a sign-in is pending (override with `PROMETHEUS_OAUTH_CALLBACK_PORT`). Remote deployments keep using the server's own address.
+- Fixed callback port (`src/callback-server.ts`): the desktop server port is random on every run, but Atlassian, Feishu and Bitbucket match the callback exactly. When the app runs locally, browser sign-in returns to `http://localhost:47420/plugins/connectors/oauth/callback`, listened on only while a sign-in is pending (override with `BAMBAO_OAUTH_CALLBACK_PORT`). Remote deployments keep using the server's own address.
 - Registration settings for each platform, cloud drive options (WebDAV) and notes on registering apps with personal accounts are in the Chinese doc (`docs/connectors.md`, section 注册内置 OAuth 应用).
 
 ## 3. Data model

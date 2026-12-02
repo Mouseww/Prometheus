@@ -1,5 +1,5 @@
 // Version gate of ACP presets (Antigravity needs agy >= 1.5.1).
-import { ACP_PRESETS } from "@prometheus/protocol";
+import { ACP_PRESETS } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { versionBelow } from "../src/agent/acp/acp-runtime.ts";
 

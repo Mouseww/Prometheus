@@ -23,10 +23,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/builtin-plugins':
+      '@bambao/builtin-plugins':
         specifier: workspace:*
         version: link:../../plugins/builtin
-      '@prometheus/core':
+      '@bambao/core':
         specifier: workspace:*
         version: link:../../packages/core
 
@@ -41,13 +41,13 @@ importers:
 
   apps/server:
     dependencies:
-      '@prometheus/builtin-plugins':
+      '@bambao/builtin-plugins':
         specifier: workspace:*
         version: link:../../plugins/builtin
-      '@prometheus/core':
+      '@bambao/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       ws:
@@ -75,7 +75,7 @@ importers:
       '@open-file-viewer/react':
         specifier: 1.0.0
         version: 1.0.0(@open-file-viewer/core@1.0.0(@napi-rs/canvas@1.0.13)(lodash-es@4.18.1)(pdfjs-dist@6.4.299))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       '@tauri-apps/api':
@@ -160,19 +160,19 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/gateway':
+      '@bambao/gateway':
         specifier: workspace:*
         version: link:../gateway
-      '@prometheus/knowledge':
+      '@bambao/knowledge':
         specifier: workspace:*
         version: link:../knowledge
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../protocol
-      '@prometheus/subagents':
+      '@bambao/subagents':
         specifier: workspace:*
         version: link:../subagents
       typebox:
@@ -181,7 +181,7 @@ importers:
 
   packages/gateway:
     dependencies:
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../protocol
 
@@ -190,13 +190,13 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/gateway':
+      '@bambao/gateway':
         specifier: workspace:*
         version: link:../gateway
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../protocol
       typebox:
@@ -208,7 +208,7 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../protocol
 
@@ -222,7 +222,7 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../protocol
       typebox:
@@ -234,10 +234,10 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -249,10 +249,10 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -261,88 +261,91 @@ importers:
 
   plugins/browser:
     dependencies:
-      '@prometheus/plugin-computer-use':
+      '@bambao/plugin-computer-use':
         specifier: workspace:*
         version: link:../computer-use
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
   plugins/builtin:
     dependencies:
-      '@prometheus/knowledge-lancedb':
+      '@bambao/knowledge-lancedb':
         specifier: workspace:*
         version: link:../knowledge-lancedb
-      '@prometheus/plugin-assistant':
+      '@bambao/plugin-assistant':
         specifier: workspace:*
         version: link:../assistant
-      '@prometheus/plugin-automations':
+      '@bambao/plugin-automations':
         specifier: workspace:*
         version: link:../automations
-      '@prometheus/plugin-browser':
+      '@bambao/plugin-browser':
         specifier: workspace:*
         version: link:../browser
-      '@prometheus/plugin-computer-use':
+      '@bambao/plugin-computer-use':
         specifier: workspace:*
         version: link:../computer-use
-      '@prometheus/plugin-connectors':
+      '@bambao/plugin-connectors':
         specifier: workspace:*
         version: link:../connectors
-      '@prometheus/plugin-flows':
+      '@bambao/plugin-flows':
         specifier: workspace:*
         version: link:../flows
-      '@prometheus/plugin-folder':
+      '@bambao/plugin-folder':
         specifier: workspace:*
         version: link:../folder
-      '@prometheus/plugin-git':
+      '@bambao/plugin-git':
         specifier: workspace:*
         version: link:../git
-      '@prometheus/plugin-groups':
+      '@bambao/plugin-groups':
         specifier: workspace:*
         version: link:../groups
-      '@prometheus/plugin-logs':
+      '@bambao/plugin-logs':
         specifier: workspace:*
         version: link:../logs
-      '@prometheus/plugin-mcp':
+      '@bambao/plugin-mcp':
         specifier: workspace:*
         version: link:../mcp
-      '@prometheus/plugin-memory':
+      '@bambao/plugin-memory':
         specifier: workspace:*
         version: link:../memory
-      '@prometheus/plugin-modes':
+      '@bambao/plugin-modes':
         specifier: workspace:*
         version: link:../modes
-      '@prometheus/plugin-packages':
+      '@bambao/plugin-packages':
         specifier: workspace:*
         version: link:../packages
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/plugin-skills':
+      '@bambao/plugin-skills':
         specifier: workspace:*
         version: link:../skills
-      '@prometheus/plugin-ssh':
+      '@bambao/plugin-ssh':
         specifier: workspace:*
         version: link:../ssh
-      '@prometheus/plugin-subagents':
+      '@bambao/plugin-subagents':
         specifier: workspace:*
         version: link:../subagents
-      '@prometheus/plugin-terminal':
+      '@bambao/plugin-suggestions':
+        specifier: workspace:*
+        version: link:../suggestions
+      '@bambao/plugin-terminal':
         specifier: workspace:*
         version: link:../terminal
-      '@prometheus/plugin-todos':
+      '@bambao/plugin-todos':
         specifier: workspace:*
         version: link:../todos
-      '@prometheus/plugin-veil':
+      '@bambao/plugin-veil':
         specifier: workspace:*
         version: link:../veil
-      '@prometheus/plugin-voice':
+      '@bambao/plugin-voice':
         specifier: workspace:*
         version: link:../voice
-      '@prometheus/plugin-workbench':
+      '@bambao/plugin-workbench':
         specifier: workspace:*
         version: link:../workbench
 
@@ -354,10 +357,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -372,10 +375,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -387,10 +390,10 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -399,28 +402,28 @@ importers:
 
   plugins/folder:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
   plugins/git:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
   plugins/groups:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
@@ -429,13 +432,13 @@ importers:
       '@lancedb/lancedb':
         specifier: 0.40.0
         version: 0.40.0(@types/node@26.6.5)(apache-arrow@18.1.0)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
 
   plugins/logs:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
 
@@ -447,10 +450,10 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.7.0
         version: 1.7.0
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
@@ -462,10 +465,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -477,10 +480,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
@@ -489,10 +492,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
@@ -501,10 +504,10 @@ importers:
       '@earendil-works/pi-coding-agent':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -516,7 +519,7 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
       typebox:
@@ -525,16 +528,22 @@ importers:
 
   plugins/subagents:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/subagents':
+      '@bambao/subagents':
         specifier: workspace:*
         version: link:../../packages/subagents
 
+  plugins/suggestions:
+    dependencies:
+      '@bambao/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+
   plugins/terminal:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
 
@@ -543,10 +552,10 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:
@@ -555,19 +564,19 @@ importers:
 
   plugins/veil:
     dependencies:
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
 
   plugins/voice:
     dependencies:
-      '@prometheus/gateway':
+      '@bambao/gateway':
         specifier: workspace:*
         version: link:../../packages/gateway
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
 
@@ -576,10 +585,10 @@ importers:
       '@earendil-works/pi-ai':
         specifier: ^1.7.0
         version: 1.7.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.4)(google-auth-library@10.9.1)(undici@8.12.4)(ws@8.22.0)(zod@4.6.7)
-      '@prometheus/plugin-sdk':
+      '@bambao/plugin-sdk':
         specifier: workspace:*
         version: link:../../packages/plugin-sdk
-      '@prometheus/protocol':
+      '@bambao/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
       typebox:

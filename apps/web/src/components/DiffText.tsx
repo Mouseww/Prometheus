@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { WrapText } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { GitDiff } from "@prometheus/protocol";
+import type { GitDiff } from "@bambao/protocol";
 import { type DiffRow, parseDiff } from "../lib/diffParse.ts";
 import { highlightLines, languageFor } from "../lib/highlight.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";

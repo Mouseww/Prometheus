@@ -4,7 +4,7 @@
  * Settings → Error log. The view is native (`apps/web/src/components/LogsView.tsx`), so there is no HTTP surface.
  */
 import { join } from "node:path";
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import { captureConsole, LogStore, type LogLevel } from "./log-store.ts";
 
 export default definePlugin({

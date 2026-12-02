@@ -164,7 +164,7 @@ fn build_panel(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .visible(false)
         .shadow(true)
-        .initialization_script("window.__PROMETHEUS_PANEL__ = true;")
+        .initialization_script("window.__BAMBAO_PANEL__ = true;")
         .build()?;
     Ok(())
 }
@@ -180,7 +180,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<()> {
         .skip_taskbar(true)
         .visible(false)
         .shadow(false)
-        .initialization_script("window.__PROMETHEUS_TRAYMENU__ = true;")
+        .initialization_script("window.__BAMBAO_TRAYMENU__ = true;")
         .build()?;
     Ok(())
 }

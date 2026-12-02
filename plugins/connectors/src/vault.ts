@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createJsonStore, type JsonStore } from "@prometheus/plugin-sdk";
+import { createJsonStore, type JsonStore } from "@bambao/plugin-sdk";
 import type { ConnectionRecord, StoredSecrets } from "./types.ts";
 
 interface VaultFile {

@@ -1,6 +1,6 @@
 import type { ClassifierContext } from "@earendil-works/pi-ai";
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { Decider, type DeciderConfig, framing, parseDeciderConfig } from "../src/decider.ts";
 

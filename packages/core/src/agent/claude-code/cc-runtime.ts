@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { AppError, gatewayAs, type GatewayConfig, type ModelInfo, type UsageStats } from "@prometheus/protocol";
+import { AppError, gatewayAs, type GatewayConfig, type ModelInfo, type UsageStats } from "@bambao/protocol";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeServices, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { ClaudeCodeSession } from "./cc-session.ts";
 import { transcriptToMessages } from "./transcript.ts";
@@ -127,7 +127,7 @@ export class ClaudeCodeRuntime implements AgentRuntime {
 
 	private modelFor(init: { gateway?: GatewayChoice }, fallback?: string): { provider: string; id: string } {
 		const g = init.gateway;
-		if (g?.mode === "prometheus") return g.model;
+		if (g?.mode === "bambao") return g.model;
 		return { provider: "claude-code", id: fallback ?? "sonnet" };
 	}
 

@@ -1,11 +1,13 @@
 import clsx from "clsx";
 import { ChevronRight, GitBranch, GitMerge, RefreshCw, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { GitChangedFile, GitDiff, WorktreeResolve, WorktreeStatus, WorktreeStrategy } from "@prometheus/protocol";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { GitChangedFile, GitDiff, WorktreeResolve, WorktreeStatus, WorktreeStrategy } from "@bambao/protocol";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import { call, draftWorktreeOn, sendPrompt, setDraftWorktree, useStore, worktreeDiscard, worktreeMerge, worktreePullBase, worktreeRestoreBackup, worktreeSync } from "../lib/store.ts";
-import { DiffReview, LineCounts } from "./DiffReview.tsx";
+import { usePrefs } from "../lib/prefs.ts";
+import { publishChangedFiles, publishWorktree, requestReview } from "../lib/sessionChanges.ts";
+import { call, draftWorktreeOn, openChangesTab, sendPrompt, setDraftWorktree, useStore, worktreeDiscard, worktreeMerge, worktreePullBase, worktreeRestoreBackup, worktreeSync } from "../lib/store.ts";
+import { LineCounts } from "./DiffReview.tsx";
 import { Button, Collapse, Select } from "./ui.tsx";
 
 const M = defineMessages({
@@ -15,6 +17,7 @@ const M = defineMessages({
 		hint: "这些改动在独立分支 {branch} 里，合并后才会进入项目文件夹。",
 		behind: "基础分支有 {b} 个新提交，可先同步。",
 		review: "审查",
+		reviewAndMerge: "审查并合并",
 		reviewTitle: "本对话在独立工作树里的改动",
 		reviewSub: "相对本对话开始时的版本",
 		pullLanded: "拉取到本地",
@@ -62,6 +65,7 @@ const M = defineMessages({
 		hint: "These changes live on branch {branch} and reach the project folder only after you merge.",
 		behind: "The base branch has {b} new commits; you can sync first.",
 		review: "Review",
+		reviewAndMerge: "Review and merge",
 		reviewTitle: "Changes in this chat's worktree",
 		reviewSub: "Against where this chat started",
 		pullLanded: "Pull into local",
@@ -111,12 +115,9 @@ export function WorktreePanel() {
 	const id = useStore((s) => s.session?.id);
 	const wt = useStore((s) => s.session?.worktree);
 	const streaming = useStore((s) => s.session?.isStreaming ?? false);
-	const hostStrategy = useStore((s) => s.hostSettings?.worktreeStrategy ?? "squash");
 	const [status, setStatus] = useState<WorktreeStatus | undefined>();
 	const [open, setOpen] = useState(false);
-	const [review, setReview] = useState<{ initial?: string } | null>(null);
-	const [strategy, setStrategy] = useState<WorktreeStrategy | null>(null);
-	const [message, setMessage] = useState("");
+	const panelOpen = usePrefs((p) => p.sessionPanel);
 	const [busy, setBusy] = useState(false);
 	const active = wt?.state === "active";
 
@@ -147,6 +148,26 @@ export function WorktreePanel() {
 		[id],
 	);
 
+	// The changes tab and the title bar read the files from here: this strip is the one that asks the server.
+	useEffect(() => {
+		window.dispatchEvent(new CustomEvent("prom:changes", { detail: active ? files.length : 0 }));
+		publishChangedFiles(active ? files : [], loadDiff);
+		publishWorktree(active && status ? { status, refresh } : null);
+	}, [active, files, loadDiff, status, refresh]);
+	useEffect(() => {
+		const ask = (e: Event) => files.length > 0 && openChangesTab((e as CustomEvent<{ initial?: string } | undefined>).detail?.initial);
+		window.addEventListener("prom:review", ask);
+		return () => window.removeEventListener("prom:review", ask);
+	}, [files.length]);
+	useEffect(
+		() => () => {
+			window.dispatchEvent(new CustomEvent("prom:changes", { detail: 0 }));
+			publishChangedFiles([]);
+			publishWorktree(null);
+		},
+		[],
+	);
+
 	if (!wt) return null;
 	if (!active) {
 		return <div className="mb-2 rounded-xl border hairline bg-ink-900/60 px-3 py-1.5 text-xs text-ink-400">{t("gone")}</div>;
@@ -158,6 +179,98 @@ export function WorktreePanel() {
 	if (files.length === 0 && !backup) return null;
 
 	const totals = files.reduce((a, f) => ({ added: a.added + f.added, deleted: a.deleted + f.deleted }), { added: 0, deleted: 0 });
+	const act = async (fn: () => Promise<unknown>) => {
+		setBusy(true);
+		try {
+			await fn();
+		} finally {
+			setBusy(false);
+			void refresh();
+		}
+	};
+
+	const backupBar = backup && (
+		<div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-green-500/20 bg-green-500/10 px-3 py-2 text-xs text-green-300">
+			<span>{t("backedUp", { n: backup.files.length })}</span>
+			<button type="button" disabled={busy} onClick={() => void act(() => worktreeRestoreBackup(id!))} className="text-ember-300 underline hover:text-ember-200">
+				{t("restore")}
+			</button>
+			<button type="button" disabled={busy} onClick={() => void act(() => worktreeRestoreBackup(id!, true))} className="text-ink-400 hover:text-ink-200">
+				{t("dismiss")}
+			</button>
+		</div>
+	);
+	if (files.length === 0) return <div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">{backupBar}</div>;
+
+	const fileList = files.length > 0 && (
+		<ul className="max-h-40 overflow-y-auto p-1">
+			{files.map((f) => (
+				<li key={f.path}>
+					<button
+						type="button"
+						onClick={() => openChangesTab(f.path)}
+						title={f.path}
+						className={clsx("flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-ink-800 hover:text-ink-100", status.conflicts.includes(f.path) ? "text-rose-400" : "text-ink-300")}
+					>
+						<span className="w-3 shrink-0 font-mono text-xs text-ink-500">{f.status}</span>
+						<span className="min-w-0 flex-1 truncate">{f.path}</span>
+						<LineCounts added={f.added} deleted={f.deleted} binary={f.binary} />
+					</button>
+				</li>
+			))}
+		</ul>
+	);
+
+	return (
+		<div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">
+			{backupBar}
+			<div className="flex items-center">
+				<button
+					type="button"
+					onClick={() => (panelOpen ? openChangesTab() : setOpen(!open))}
+					aria-expanded={panelOpen ? undefined : open}
+					title={wt.branch}
+					className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 text-left text-xs text-ink-400 transition-colors hover:text-ink-200"
+				>
+					{!panelOpen && <ChevronRight className={clsx("size-3.5 shrink-0 transition-transform", open && "rotate-90")} />}
+					<span className={clsx("truncate", status.blocked === "worktreeLanded" && "text-amber-400")}>
+						{status.blocked === "worktreeLanded" ? t("landed", { ref: status.remote?.ref ?? "" }) : t("pending", { n: files.length })}
+					</span>
+					{files.length > 0 && <LineCounts {...totals} />}
+				</button>
+				{files.length > 0 && (
+					<button type="button" onClick={() => openChangesTab()} className="shrink-0 px-3 py-1 text-xs text-ember-300 hover:underline">
+						{panelOpen ? t("reviewAndMerge") : t("review")}
+					</button>
+				)}
+			</div>
+			{/* With the session panel open, merging happens at the foot of the changes tab. */}
+			{!panelOpen && <WorktreeControls status={status} files={files} refresh={refresh} open={open} list={fileList} />}
+		</div>
+	);
+}
+
+interface ControlsProps {
+	status: WorktreeStatus;
+	files: GitChangedFile[];
+	refresh: () => Promise<void> | void;
+	/** Whether the merge area is unfolded (the strip folds it; the changes tab always shows it). */
+	open: boolean;
+	/** Extra rows above the merge buttons (the strip lists the files there). */
+	list?: ReactNode;
+}
+
+/** Merge, sync and discard for a worktree chat, plus whatever blocks the merge. Used under the strip and at the foot of the changes tab. */
+export function WorktreeControls({ status, files, refresh, open, list }: ControlsProps) {
+	const t = useT(M);
+	const id = useStore((s) => s.session?.id);
+	const wt = useStore((s) => s.session?.worktree);
+	const streaming = useStore((s) => s.session?.isStreaming ?? false);
+	const hostStrategy = useStore((s) => s.hostSettings?.worktreeStrategy ?? "squash");
+	const [strategy, setStrategy] = useState<WorktreeStrategy | null>(null);
+	const [message, setMessage] = useState("");
+	const [busy, setBusy] = useState(false);
+	if (!wt || !id) return null;
 	const chosen = strategy ?? hostStrategy;
 	const reason = streaming
 		? t("running")
@@ -193,19 +306,6 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 		if (ok) await act(() => worktreeDiscard(id!));
 	};
 
-	const backupBar = backup && (
-		<div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-green-500/20 bg-green-500/10 px-3 py-2 text-xs text-green-300">
-			<span>{t("backedUp", { n: backup.files.length })}</span>
-			<button type="button" disabled={busy} onClick={() => void act(() => worktreeRestoreBackup(id!))} className="text-ember-300 underline hover:text-ember-200">
-				{t("restore")}
-			</button>
-			<button type="button" disabled={busy} onClick={() => void act(() => worktreeRestoreBackup(id!, true))} className="text-ink-400 hover:text-ink-200">
-				{t("dismiss")}
-			</button>
-		</div>
-	);
-	if (files.length === 0) return <div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">{backupBar}</div>;
-
 	const blocker = streaming ? null : status.blocked === "worktreeMainDirty" ? (
 		<div className="m-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
 			<p className="text-sm text-ink-100">{t("dirtyTitle", { n: status.mainDirty.length })}</p>
@@ -232,34 +332,13 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 			<p className="mb-2 text-xs text-ink-400">{t("conflictBody")}</p>
 			<div className="flex flex-wrap gap-2">
 				<Button variant="primary" disabled={busy} onClick={() => void sendPrompt(t("aiPrompt", { base: wt.baseBranch, files: status.conflicts.join(", ") }))}>{t("aiFix")}</Button>
-				<Button variant="ghost" onClick={() => setReview({ initial: status.conflicts[0] })}>{t("viewConflict")}</Button>
+				<Button variant="ghost" onClick={() => requestReview(status.conflicts[0])}>{t("viewConflict")}</Button>
 			</div>
 		</div>
 	) : null;
 
 	return (
-		<div className="mb-2 overflow-hidden rounded-xl border hairline bg-ink-900/40">
-			{backupBar}
-			<div className="flex items-center">
-				<button
-					type="button"
-					onClick={() => setOpen(!open)}
-					aria-expanded={open}
-					title={wt.branch}
-					className="flex min-w-0 flex-1 items-center gap-2 px-3 py-1 text-left text-xs text-ink-400 transition-colors hover:text-ink-200"
-				>
-					<ChevronRight className={clsx("size-3.5 shrink-0 transition-transform", open && "rotate-90")} />
-					<span className={clsx("truncate", status.blocked === "worktreeLanded" && "text-amber-400")}>
-						{status.blocked === "worktreeLanded" ? t("landed", { ref: status.remote?.ref ?? "" }) : t("pending", { n: files.length })}
-					</span>
-					{files.length > 0 && <LineCounts {...totals} />}
-				</button>
-				{files.length > 0 && (
-					<button type="button" onClick={() => setReview({})} className="shrink-0 px-3 py-1 text-xs text-ember-300 hover:underline">
-						{t("review")}
-					</button>
-				)}
-			</div>
+		<>
 			{blocker}
 			<Collapse open={open}>
 				<div className="border-t hairline">
@@ -268,27 +347,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 						{status.behind > 0 && ` ${t("behind", { b: status.behind })}`}
 						{status.remote && status.remote.behind > 0 && ` ${t("remoteBehind", { ref: status.remote.ref, b: status.remote.behind })}`}
 					</p>
-					{files.length > 0 && (
-						<ul className="max-h-40 overflow-y-auto p-1">
-							{files.map((f) => (
-								<li key={f.path}>
-									<button
-										type="button"
-										onClick={() => setReview({ initial: f.path })}
-										title={f.path}
-										className={clsx(
-											"flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm hover:bg-ink-800 hover:text-ink-100",
-											status.conflicts.includes(f.path) ? "text-rose-400" : "text-ink-300",
-										)}
-									>
-										<span className="w-3 shrink-0 font-mono text-xs text-ink-500">{f.status}</span>
-										<span className="min-w-0 flex-1 truncate">{f.path}</span>
-										<LineCounts added={f.added} deleted={f.deleted} binary={f.binary} />
-									</button>
-								</li>
-							))}
-						</ul>
-					)}
+						{list}
 					{!blocker && status.overlaps.map((o) => (
 						<p key={o.sessionId} className="px-3 py-1 text-xs text-amber-400">
 							{t("overlap", { files: o.files.slice(0, 4).join(", ") })}
@@ -330,8 +389,7 @@ ${t("discardBody", { n: files.length, branch: wt.branch })}`, { danger: true, co
 					</div>
 				</div>
 			</Collapse>
-			{review && <DiffReview title={t("reviewTitle")} subtitle={t("reviewSub")} files={files} initial={review.initial} loadDiff={loadDiff} onClose={() => setReview(null)} />}
-		</div>
+		</>
 	);
 }
 

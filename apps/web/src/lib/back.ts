@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * The system back gesture, as Android hands it to the page through `window.PrometheusBack` (see `installBackHandler`
+ * The system back gesture, as Android hands it to the page through `window.BambaoBack` (see `installBackHandler`
  * and the MainActivity patch in apps/desktop/scripts/android-runtime.ts).
  *
  * Without it the shell had nothing to ask, so back left the app from anywhere — including a full-screen composer the
@@ -51,5 +51,5 @@ export function handleBack(): boolean {
 
 /** Must run before the shell can ask; a page that never installs it simply keeps the shell's old behaviour. */
 export function installBackHandler(): void {
-	window.PrometheusBack = handleBack;
+	window.BambaoBack = handleBack;
 }

@@ -1,7 +1,7 @@
 // PI adapter: converts PI session events into the slim wire events (re-exported from ../../events.ts).
 import type { AgentSessionEvent } from "@earendil-works/pi-coding-agent";
 import { slimMessage } from "../../slim.ts";
-import type { AssistantDelta, ChatMessage, SessionEvent, ToolCallContent } from "@prometheus/protocol";
+import type { AssistantDelta, ChatMessage, SessionEvent, ToolCallContent } from "@bambao/protocol";
 
 const MAX_TOOL_PAYLOAD = 64 * 1024;
 

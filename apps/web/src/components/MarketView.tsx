@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { ArrowUpCircle, CircleAlert, CircleCheck, Download, ExternalLink, LoaderCircle, Package, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { PackageInfo, PackageJob, PackageListing, PackageSearchPage, PackageUpdateInfo } from "@prometheus/protocol";
+import type { PackageInfo, PackageJob, PackageListing, PackageSearchPage, PackageUpdateInfo } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { dismissPackageJob, pluginCall, refreshPackageJobs, startPackageJob, toast, useStore } from "../lib/store.ts";
 import { Badge, Button, Empty, Input, PageHeader } from "./ui.tsx";

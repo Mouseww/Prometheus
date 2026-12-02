@@ -5,7 +5,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { AppError, type ChatMessage, type SnapshotBundle, type SnapshotFile } from "@prometheus/protocol";
+import { AppError, type ChatMessage, type SnapshotBundle, type SnapshotFile } from "@bambao/protocol";
 
 const exec = promisify(execFile);
 

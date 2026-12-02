@@ -1,9 +1,9 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Caller } from "@prometheus/protocol";
+import type { Caller } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 type Live = Map<string, { gate: { mode: string } }>;
@@ -12,11 +12,11 @@ describe("a share guest through the host", () => {
 	let root: string;
 	let proj: string;
 	let other: string;
-	let host: PrometheusHost;
+	let host: BambaoHost;
 	let previous: string | undefined;
 
 	beforeAll(async () => {
-		root = await mkdtemp(join(tmpdir(), "prometheus-share-"));
+		root = await mkdtemp(join(tmpdir(), "bambao-share-"));
 		proj = join(root, "proj");
 		other = join(root, "other");
 		await mkdir(proj);
@@ -26,7 +26,7 @@ describe("a share guest through the host", () => {
 		await writeFile(join(root, "secret.txt"), "nope");
 		previous = process.env[AGENT_DIR_ENV];
 		process.env[AGENT_DIR_ENV] = join(root, "agent");
-		host = await PrometheusHost.create({
+		host = await BambaoHost.create({
 			dataDir: join(root, "data"),
 			cwd: proj,
 			listener: { event: () => {}, uiRequest: () => {}, uiResolved: () => {}, sessionsChanged: () => {}, gatewaysChanged: () => {}, pluginsChanged: () => {}, pluginNotify: () => {} },

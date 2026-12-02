@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@prometheus/protocol";
+import type { ChatMessage } from "@bambao/protocol";
 
 const TOOL_RESULT_CHARS = 300;
 const TOTAL_CHARS = 40_000;

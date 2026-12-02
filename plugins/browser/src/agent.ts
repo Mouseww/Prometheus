@@ -1,9 +1,9 @@
 // What the browser tools do: read the page as an accessibility tree, act on elements by ref, report what changed.
 import { existsSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
-import { diff, treeSignature } from "@prometheus/plugin-computer-use/engine/diff.ts";
-import { indexTree, type PNode, prune } from "@prometheus/plugin-computer-use/engine/prune.ts";
-import { render } from "@prometheus/plugin-computer-use/engine/render.ts";
+import { diff, treeSignature } from "@bambao/plugin-computer-use/engine/diff.ts";
+import { indexTree, type PNode, prune } from "@bambao/plugin-computer-use/engine/prune.ts";
+import { render } from "@bambao/plugin-computer-use/engine/render.ts";
 import { type BrowserCore, UserFacingError } from "./browser.ts";
 import { comboEvents, parseCombo } from "./keys.ts";
 import { backendIdOf, readTree } from "./snapshot.ts";

@@ -1,6 +1,6 @@
 // The browser view's link to the server-side browser plugin: live state and frames over a plugin stream, commands
 // over plugin RPC. Frames never pass through React state; they go straight to whoever draws them.
-import type { ServerFrame } from "@prometheus/protocol";
+import type { ServerFrame } from "@bambao/protocol";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../../lib/store.ts";
 import type { BrowserSettings, BrowserState, InputEvent, ViewMessage } from "./types.ts";

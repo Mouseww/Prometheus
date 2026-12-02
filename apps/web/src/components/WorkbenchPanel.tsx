@@ -1,6 +1,6 @@
 import { DownloadButton } from "./FileDownloadButton.tsx";
 import clsx from "clsx";
-import { Check, Copy, ExternalLink, Eye, FileText, FolderTree, Globe, LoaderCircle, MessageCircleQuestion, PanelRightClose, RefreshCw, SquareTerminal, X } from "lucide-react";
+import { Check, Copy, ExternalLink, Eye, FileDiff, FileText, FolderTree, Globe, LoaderCircle, MessageCircleQuestion, PanelRightClose, RefreshCw, SquareTerminal, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { htmlViewUrl, previewInBrowser } from "../lib/download.ts";
 import { copyToClipboard } from "../lib/clipboard.ts";
@@ -8,13 +8,15 @@ import { usePanelWidth } from "../lib/panelWidth.ts";
 import { useIsMobile } from "../lib/viewport.ts";
 import { ResizeHandle } from "./ResizeHandle.tsx";
 import { highlightLines, languageFor } from "../lib/highlight.ts";
-import type { WorkbenchFile } from "@prometheus/protocol";
+import type { WorkbenchFile } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { activateWorkbenchTab, closeWorkbenchTab, pluginCall, toast, toggleWorkbenchPanel, useStore, type WorkbenchTab } from "../lib/store.ts";
 import { Markdown } from "./Markdown.tsx";
 import { FolderView } from "./FolderView.tsx";
 import { TerminalView } from "./TerminalView.tsx";
 import { AskPanel } from "./AskPanel.tsx";
+import { ChangesView } from "./ChangesView.tsx";
+import { useChangedFiles } from "../lib/sessionChanges.ts";
 import { useRailX } from "../lib/railX.ts";
 
 const DocumentPreview = lazy(() => import("./DocumentPreview.tsx"));
@@ -29,6 +31,7 @@ const M = defineMessages({
 		folder: "文件夹",
 		browser: "浏览器",
 		ask: "问一下",
+		changes: "变更",
 		refresh: "刷新",
 		copy: "复制内容",
 		loading: "加载中…",
@@ -47,6 +50,7 @@ const M = defineMessages({
 		folder: "Folder",
 		browser: "Browser",
 		ask: "Ask",
+		changes: "Changes",
 		refresh: "Refresh",
 		copy: "Copy content",
 		loading: "Loading…",
@@ -75,8 +79,9 @@ export function WorkbenchPanel() {
 	const fileWidth = usePanelWidth("workbench", { min: 320, max: 1100, edge: "left" });
 	const browserWidth = usePanelWidth("workbench.browser", { min: 360, max: 1400, edge: "left" });
 	const askWidth = usePanelWidth("workbench.ask", { min: 320, max: 900, edge: "left" });
-	// 问一下 is part of the chat, not of the workbench plugin: it stays available when the plugin is off.
-	const tabs = enabled ? allTabs : allTabs.filter((x) => x.kind === "ask");
+	const changed = useChangedFiles((s) => s.files.length);
+	// 问一下 and the changes are part of the chat, not of the workbench plugin: they stay available when the plugin is off.
+	const tabs = enabled ? allTabs : allTabs.filter((x) => x.kind === "ask" || x.kind === "changes");
 	if (!tabs.length) return null;
 	const tab = tabs.find((x) => x.id === active) ?? tabs[0];
 	if (!tab) return null;
@@ -107,10 +112,13 @@ export function WorkbenchPanel() {
 								<Globe className="size-3.5 shrink-0" />
 							) : x.kind === "ask" ? (
 								<MessageCircleQuestion className="size-3.5 shrink-0" />
+							) : x.kind === "changes" ? (
+								<FileDiff className="size-3.5 shrink-0" />
 							) : (
 								<FileText className="size-3.5 shrink-0" />
 							)}
 							<span className="truncate">{x.kind === "file" ? baseName(x.path) : t(x.kind)}</span>
+							{x.kind === "changes" && changed > 0 && <span className="font-mono text-ink-500">{changed}</span>}
 						</button>
 						<button type="button" onClick={() => closeWorkbenchTab(x.id)} className="grid size-4 place-items-center rounded hover:bg-ink-700" aria-label={t("close")}>
 							<X className="size-3" />
@@ -128,6 +136,8 @@ export function WorkbenchPanel() {
 					<FolderView key={tab.id} cwd={tab.cwd} />
 				) : tab.kind === "ask" ? (
 					<AskPanel />
+				) : tab.kind === "changes" ? (
+					<ChangesView tab={tab} />
 				) : tab.kind === "browser" ? (
 					<Suspense fallback={<LoaderCircle className="m-4 size-5 animate-spin text-ink-500" />}>
 						<BrowserView />

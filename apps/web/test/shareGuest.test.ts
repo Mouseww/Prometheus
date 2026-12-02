@@ -1,6 +1,6 @@
-import type { ServerFrame } from "@prometheus/protocol";
+import type { ServerFrame } from "@bambao/protocol";
 import { describe, expect, it, vi } from "vitest";
-import type { ShareGrantView } from "@prometheus/protocol";
+import type { ShareGrantView } from "@bambao/protocol";
 import { decodeCredential, encodeCredential, modesFor, normalizeAddress, settingsLocked } from "../src/lib/share.ts";
 
 const noop = () => undefined;
@@ -16,13 +16,13 @@ vi.stubGlobal("document", {
 	visibilityState: "visible",
 });
 // i18n reads browser globals while loading, so these are imported after the stubs exist.
-const { PrometheusClient, sessionOf } = await import("../src/lib/client.ts");
+const { BambaoClient, sessionOf } = await import("../src/lib/client.ts");
 const { parseSaved, withShare } = await import("../src/lib/remotes.ts");
 const { nextPermissionMode } = await import("../src/components/PermissionPicker.tsx");
 
 /** Same string as apps/web/test/share.test.ts and the core decoder test. */
 const REFERENCE_CREDENTIAL =
-	"prometheus-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
+	"bambao-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
 
 const token = `pshare.0123456789abcdef.${"A".repeat(43)}`;
 const target = (host: string) => ({ wsUrl: `ws://${host}/ws`, httpBase: `http://${host}`, label: host });
@@ -34,7 +34,7 @@ describe("guest credential handling", () => {
 	});
 
 	it("rejects junk, foreign schemes and malformed tokens", () => {
-		for (const bad of ["", "hello", "prometheus-share:%%%", encodeCredential("file:///x", token), encodeCredential("https://x", "pshare.nothex.abc")]) {
+		for (const bad of ["", "hello", "bambao-share:%%%", encodeCredential("file:///x", token), encodeCredential("https://x", "pshare.nothex.abc")]) {
 			expect(decodeCredential(bad), bad).toBeUndefined();
 		}
 	});
@@ -62,13 +62,13 @@ describe("session routing on the main client", () => {
 	});
 
 	it("sends a shared session's requests and subscriptions to the owning client, everything else stays", async () => {
-		const main = new PrometheusClient(target("home"));
-		const remote = new PrometheusClient(target("owner"));
+		const main = new BambaoClient(target("home"));
+		const remote = new BambaoClient(target("owner"));
 		const calls: string[] = [];
 		remote.rpc = (async (method: string, params: unknown) => {
 			calls.push(`${method}:${sessionOf(params)}`);
 			return "from-remote";
-		}) as PrometheusClient["rpc"];
+		}) as BambaoClient["rpc"];
 		remote.subscribe = (id: string) => void calls.push(`subscribe:${id}`);
 		main.router = { clientFor: (id) => (id === "shared" ? remote : undefined) };
 
@@ -81,7 +81,7 @@ describe("session routing on the main client", () => {
 	});
 
 	it("relays another backend's frames to the main client's listeners", () => {
-		const main = new PrometheusClient(target("home"));
+		const main = new BambaoClient(target("home"));
 		const seen: ServerFrame[] = [];
 		main.onFrame((f) => seen.push(f));
 		const frame: ServerFrame = { type: "ui.resolved", sessionId: "shared", requestId: "r1" };

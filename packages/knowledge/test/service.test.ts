@@ -1,8 +1,8 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { KnowledgeStore } from "@prometheus/plugin-sdk";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { KnowledgeStore } from "@bambao/plugin-sdk";
+import type { GatewayConfig } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { KnowledgeService } from "../src/service.ts";
 

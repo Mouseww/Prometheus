@@ -1,4 +1,4 @@
-import { PERMISSION_MODES } from "@prometheus/protocol";
+import { PERMISSION_MODES } from "@bambao/protocol";
 import type { RuntimeCapabilities } from "../types.ts";
 
 /** PI supports everything the interface can express. */

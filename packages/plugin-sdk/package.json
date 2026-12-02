@@ -1,5 +1,5 @@
 {
-  "name": "@prometheus/plugin-sdk",
+  "name": "@bambao/plugin-sdk",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -12,6 +12,6 @@
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "^1.7.0",
-    "@prometheus/protocol": "workspace:*"
+    "@bambao/protocol": "workspace:*"
   }
 }

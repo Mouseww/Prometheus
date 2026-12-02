@@ -39,7 +39,7 @@ describe("drafts", () => {
 		saveDraft("a", typed("x"));
 		saveDraft("a", typed(""));
 		expect(loadDraft("a").text).toBe("");
-		expect(JSON.parse(ls.get("prometheus.drafts") ?? "{}")).toEqual({});
+		expect(JSON.parse(ls.get("bambao.drafts") ?? "{}")).toEqual({});
 	});
 
 	it("scopes the new-chat page to the workspace it is set up in", async () => {

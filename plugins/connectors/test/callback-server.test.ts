@@ -12,9 +12,9 @@ afterEach(() => {
 describe("callback port", () => {
 	it("defaults to a fixed port and accepts a valid override only", () => {
 		expect(callbackPort({})).toBe(DEFAULT_CALLBACK_PORT);
-		expect(callbackPort({ PROMETHEUS_OAUTH_CALLBACK_PORT: "50000" })).toBe(50000);
-		expect(callbackPort({ PROMETHEUS_OAUTH_CALLBACK_PORT: "abc" })).toBe(DEFAULT_CALLBACK_PORT);
-		expect(callbackPort({ PROMETHEUS_OAUTH_CALLBACK_PORT: "70000" })).toBe(DEFAULT_CALLBACK_PORT);
+		expect(callbackPort({ BAMBAO_OAUTH_CALLBACK_PORT: "50000" })).toBe(50000);
+		expect(callbackPort({ BAMBAO_OAUTH_CALLBACK_PORT: "abc" })).toBe(DEFAULT_CALLBACK_PORT);
+		expect(callbackPort({ BAMBAO_OAUTH_CALLBACK_PORT: "70000" })).toBe(DEFAULT_CALLBACK_PORT);
 	});
 
 	it("treats only loopback redirect hosts as local", () => {

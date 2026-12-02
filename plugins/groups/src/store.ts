@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { createJsonStore, type JsonStore } from "@prometheus/plugin-sdk";
-import type { ModelRef } from "@prometheus/protocol";
+import { createJsonStore, type JsonStore } from "@bambao/plugin-sdk";
+import type { ModelRef } from "@bambao/protocol";
 import { PRESETS, presetBot, TEMPLATES } from "./presets.ts";
 import {
 	type Bot,

@@ -1,6 +1,6 @@
 // UI smoke test: starts a Bambao server with the built web app, opens it in a (separate) headless browser
 // driven by this plugin's own core, opens the built-in browser panel and saves screenshots.
-// Usage: node plugins/browser/test/ui-smoke.ts <outDir>   (needs apps/web/dist: pnpm --filter @prometheus/web build)
+// Usage: node plugins/browser/test/ui-smoke.ts <outDir>   (needs apps/web/dist: pnpm --filter @bambao/web build)
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -20,14 +20,14 @@ const PORT = 17600 + Math.floor(Math.random() * 300);
 const site = await startSite();
 
 const server = spawn(process.execPath, [join(root, "apps/server/src/main.ts")], {
-	env: { ...process.env, PROMETHEUS_PORT: String(PORT), PROMETHEUS_HOME: home, PROMETHEUS_HOST: "127.0.0.1", PROMETHEUS_TOKEN: "", PROMETHEUS_CWD: work, PROMETHEUS_PARENT_WATCH: "", HTTP_PROXY: "", HTTPS_PROXY: "", NO_PROXY: "*" },
+	env: { ...process.env, BAMBAO_PORT: String(PORT), BAMBAO_HOME: home, BAMBAO_HOST: "127.0.0.1", BAMBAO_TOKEN: "", BAMBAO_CWD: work, BAMBAO_PARENT_WATCH: "", HTTP_PROXY: "", HTTPS_PROXY: "", NO_PROXY: "*" },
 	stdio: ["ignore", "pipe", "pipe"],
 });
 let log = "";
 server.stdout.on("data", (d) => (log += d));
 server.stderr.on("data", (d) => (log += d));
-for (let i = 0; i < 120 && !log.includes("PROMETHEUS_READY"); i++) await new Promise((r) => setTimeout(r, 250));
-if (!log.includes("PROMETHEUS_READY")) throw new Error(`server did not start:\n${log}`);
+for (let i = 0; i < 120 && !log.includes("BAMBAO_READY"); i++) await new Promise((r) => setTimeout(r, 250));
+if (!log.includes("BAMBAO_READY")) throw new Error(`server did not start:\n${log}`);
 console.log(log.trim());
 
 const viewer = new BrowserCore({
@@ -67,7 +67,7 @@ try {
 	console.log(`session.create ${Date.now() - t1} ms`, created);
 	ws.close();
 	const sessionId = /"id":"([^"]+)"/.exec(created.replace(/^.*?"data":/, ""))?.[1] ?? "";
-	await evalJs(`localStorage.setItem("prometheus.lastSession", ${JSON.stringify(sessionId)})`);
+	await evalJs(`localStorage.setItem("bambao.lastSession", ${JSON.stringify(sessionId)})`);
 	await agent.navigate("v", { action: "reload" }, signal);
 	await sleep(6000);
 	// The splash waits for every start-up request; a fresh data folder may keep one of them busy for a while.

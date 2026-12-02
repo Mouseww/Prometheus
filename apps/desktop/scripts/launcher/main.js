@@ -1,5 +1,5 @@
 // Entry of the desktop server bundle. The installer carries neither the PI agent (@earendil-works/*, an optional agent engine
-// like Claude Code or Codex; the desktop shell installs it and sets PROMETHEUS_PI_DIR) nor the big optional packages (LanceDB, the
+// like Claude Code or Codex; the desktop shell installs it and sets BAMBAO_PI_DIR) nor the big optional packages (LanceDB, the
 // Claude Agent SDK; the server installs them into <home>/packages on demand). This launcher lets the server import them from
 // those folders. The server itself is ./app.js.
 import { existsSync } from "node:fs";
@@ -8,8 +8,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const home = process.env.PROMETHEUS_HOME || join(homedir(), ".prometheus");
-const piDir = process.env.PROMETHEUS_PI_DIR || join(home, "pi-agent");
+const home = process.env.BAMBAO_HOME || join(homedir(), ".bambao");
+const piDir = process.env.BAMBAO_PI_DIR || join(home, "pi-agent");
 const piMarker = join(piDir, "node_modules", "@earendil-works", "pi-coding-agent", "package.json");
 
 register("./pi-hooks.mjs", {

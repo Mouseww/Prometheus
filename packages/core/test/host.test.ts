@@ -1,20 +1,20 @@
-// Characterization tests for PrometheusHost's RPC surface. They pin CURRENT behavior ahead of the
+// Characterization tests for BambaoHost's RPC surface. They pin CURRENT behavior ahead of the
 // AgentRuntime refactor (docs/agent-runtime.md §3); no model or network is involved.
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
-import { type SessionEvent, THINKING_LEVELS } from "@prometheus/protocol";
+import { type SessionEvent, THINKING_LEVELS } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { OPEN_TURNS, PAGE_TURNS, PrometheusHost, tailPage, turnStart } from "../src/host.ts";
+import { OPEN_TURNS, PAGE_TURNS, BambaoHost, tailPage, turnStart } from "../src/host.ts";
 
 // PI's getAgentDir() reads this; it decides where sessions, auth.json, models.json and settings.json live.
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 
 let root: string;
 let cwd: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previousAgentDir: string | undefined;
 const events: { sessionId: string; event: SessionEvent }[] = [];
 let sessionsChanged = 0;
@@ -48,12 +48,12 @@ function seedLong(turns: number): { id: string } {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-host-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-host-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	previousAgentDir = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		listener: {
@@ -75,7 +75,7 @@ afterAll(async () => {
 	if (root) await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-describe("PrometheusHost RPC (characterization)", () => {
+describe("BambaoHost RPC (characterization)", () => {
 	it("rejects unknown methods", async () => {
 		await expect(host.call("no.such.method" as never, {} as never)).rejects.toMatchObject({ code: "notFound" });
 	});

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
-import type { Flow, FlowEdge, FlowNode } from "@prometheus/protocol";
-import { flowIssues, flowLoopBackIds, MAX_FLOW_LOOPS } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
+import type { Flow, FlowEdge, FlowNode } from "@bambao/protocol";
+import { flowIssues, flowLoopBackIds, MAX_FLOW_LOOPS } from "@bambao/protocol";
 import { normalizeFlow } from "../src/graph.ts";
 import { MAX_STEPS_PER_RUN, OUTPUT_CHARS, parseVerdict, runFlow } from "../src/runner.ts";
 

@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { ExtensionAPI } from "@prometheus/plugin-sdk";
+import type { ExtensionAPI } from "@bambao/plugin-sdk";
 import { type ComputerService, UserFacingError } from "./computer.ts";
 import { OPS, type WindowAction } from "./protocol.ts";
 

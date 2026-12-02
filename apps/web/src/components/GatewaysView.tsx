@@ -2,8 +2,8 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { CloudDownload, Coins, DatabaseZap, Download, ExternalLink, KeyRound, LoaderCircle, Network, Plus, Search, SlidersHorizontal, Trash2, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
-import { GATEWAY_PRESETS, gatewayFormats } from "@prometheus/protocol";
-import type { GatewayAuth, GatewayConfig, GatewayFormat, GatewayModel, GatewayPreset, ModelPricing, PiGatewayInfo } from "@prometheus/protocol";
+import { GATEWAY_PRESETS, gatewayFormats } from "@bambao/protocol";
+import type { GatewayAuth, GatewayConfig, GatewayFormat, GatewayModel, GatewayPreset, ModelPricing, PiGatewayInfo } from "@bambao/protocol";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
@@ -493,14 +493,14 @@ function GatewayEditor({ initial, isNew, preset, onClose, onSaved }: { initial: 
 		toast(n ? t("pricesDone", { n }) : t("pricesNone"));
 	};
 
-	const [defaultsUrl, setDefaultsUrl] = useState(() => localStorage.getItem("prometheus.modelDefaultsUrl") ?? "");
+	const [defaultsUrl, setDefaultsUrl] = useState(() => localStorage.getItem("bambao.modelDefaultsUrl") ?? "");
 	const [loadingDefaults, setLoadingDefaults] = useState(false);
 	const loadDefaults = async () => {
 		const ids = g.models.map((m) => m.id.trim()).filter(Boolean);
 		if (!ids.length) return;
 		const url = defaultsUrl.trim();
-		if (url) localStorage.setItem("prometheus.modelDefaultsUrl", url);
-		else localStorage.removeItem("prometheus.modelDefaultsUrl");
+		if (url) localStorage.setItem("bambao.modelDefaultsUrl", url);
+		else localStorage.removeItem("bambao.modelDefaultsUrl");
 		setLoadingDefaults(true);
 		const r = await call((c) => c.rpc("gateway.defaults", { models: ids, url: url || undefined }));
 		setLoadingDefaults(false);

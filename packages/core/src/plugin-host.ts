@@ -18,13 +18,13 @@ import type {
 	PluginContext,
 	PluginTool,
 	PluginToolContext,
-	PrometheusPlugin,
+	BambaoPlugin,
 	RouteHandler,
 	RpcHandler,
 	StreamPublishOptions,
 	WorkspaceRef,
-} from "@prometheus/plugin-sdk";
-import { AppError, encodeError, type GatewayConfig, type PanelInfo, type PluginFile, type PluginInfo, type PluginInstallResult, type RunAccess } from "@prometheus/protocol";
+} from "@bambao/plugin-sdk";
+import { AppError, encodeError, type GatewayConfig, type PanelInfo, type PluginFile, type PluginInfo, type PluginInstallResult, type RunAccess } from "@bambao/protocol";
 import { type Captured, type CapturedCommand, captureExtension, type Handler, HOOK_NAMES, type HookName } from "./agent/facade/pi-facade.ts";
 
 export interface PluginRoute {
@@ -82,6 +82,8 @@ export const RESERVED_TOOL_NAMES: ReadonlySet<string> = new Set([
 	"codemode",
 	"tool_search",
 	"exit_plan_mode",
+	"bambao_plugin_install",
+	// The name before the rename stays reserved: a plugin must not claim it either.
 	"prometheus_plugin_install",
 ]);
 
@@ -180,7 +182,7 @@ interface Entry {
 	info: PluginInfo;
 	optional: boolean;
 	/** Yields the plugin object; folder and config plugins are imported afresh on every call. */
-	fetch: () => Promise<PrometheusPlugin>;
+	fetch: () => Promise<BambaoPlugin>;
 	reg?: Registration;
 }
 
@@ -288,7 +290,7 @@ export class PluginHost {
 	 */
 	async collectContext(req: ContextRequest): Promise<CollectedContext> {
 		const jobs = [...this.entries].flatMap((entry) => [...(entry.reg?.providers ?? [])].map((provider) => ({ plugin: entry.info.name, provider })));
-		for (const provider of this.hostProviders) jobs.push({ plugin: "prometheus", provider });
+		for (const provider of this.hostProviders) jobs.push({ plugin: "bambao", provider });
 		return this.gather(jobs, req);
 	}
 
@@ -396,7 +398,7 @@ export class PluginHost {
 
 	/** Like `collectContext`, but also runs the context providers captured from legacy `extension` factories (their output arrives as `turn`). */
 	async collectContextExternal(req: ContextRequest): Promise<CollectedContext> {
-		return this.gather([...(await this.externalView()).contextProviders, ...this.hostProviders.map((provider) => ({ plugin: "prometheus", provider }))], req);
+		return this.gather([...(await this.externalView()).contextProviders, ...this.hostProviders.map((provider) => ({ plugin: "bambao", provider }))], req);
 	}
 
 	/** What does not work outside PI, per plugin; plugins without findings are left out. */
@@ -409,14 +411,14 @@ export class PluginHost {
 		// Shared by every factory below so a duplicate tool name across plugins gets a warning.
 		const seen = new Map<string, string>();
 		const plugins: InlineExtension[] = this.entries.flatMap((e) => {
-			const name = `prometheus:${e.info.name}`;
+			const name = `bambao:${e.info.name}`;
 			const items: InlineExtension[] = (e.reg?.factories ?? []).map((factory) => ({ name, factory: (pi) => factory(trackTools(pi, e.info.name, seen)) }));
 			if (e.reg?.tools.length) items.push({ name, factory: (pi) => registerNeutralTools(pi, e.info.name, e.reg?.tools ?? [], seen) });
 			return items;
 		});
 		// The bridge goes first: legacy handlers such as `modes` fold `event.systemPrompt` into a replacement
 		// prompt, so the neutral sections must already be in it by the time they run.
-		const bridge: InlineExtension[] = this.entries.some((e) => e.reg?.providers.length) ? [{ name: "prometheus:context", factory: (pi) => this.registerContextBridge(pi) }] : [];
+		const bridge: InlineExtension[] = this.entries.some((e) => e.reg?.providers.length) ? [{ name: "bambao:context", factory: (pi) => this.registerContextBridge(pi) }] : [];
 		return [...bridge, ...plugins];
 	}
 
@@ -426,7 +428,7 @@ export class PluginHost {
 	 */
 	dynamicExtension(): InlineExtension {
 		return {
-			name: "prometheus:plugins",
+			name: "bambao:plugins",
 			factory: async (pi) => {
 				const seen = new Map<string, string>();
 				// First, so handlers of legacy factories (e.g. `modes`, which freezes `event.systemPrompt`) see the neutral sections.
@@ -467,7 +469,7 @@ export class PluginHost {
 
 	// ---------- loading ----------
 
-	private newEntry(source: PluginInfo["source"], key: string, fetch: () => Promise<PrometheusPlugin>, optional: boolean): Entry {
+	private newEntry(source: PluginInfo["source"], key: string, fetch: () => Promise<BambaoPlugin>, optional: boolean): Entry {
 		const id = `${source}:${key}`;
 		const entry: Entry = {
 			id,
@@ -532,7 +534,7 @@ export class PluginHost {
 		}
 	}
 
-	async load(plugin: PrometheusPlugin, source: PluginInfo["source"]): Promise<void> {
+	async load(plugin: BambaoPlugin, source: PluginInfo["source"]): Promise<void> {
 		const entry = this.newEntry(source, plugin?.name ?? "unknown", async () => plugin, plugin?.optional === true);
 		await this.startEntry(entry);
 	}
@@ -567,9 +569,9 @@ export class PluginHost {
 	}
 
 	/** A fresh URL per import defeats Node's module cache, so an edited entry file really is re-read. */
-	private async importPlugin(file: string): Promise<PrometheusPlugin> {
-		const mod = (await import(`${pathToFileURL(file).href}?v=${++this.importSeq}`)) as { default?: PrometheusPlugin };
-		return mod.default as PrometheusPlugin;
+	private async importPlugin(file: string): Promise<BambaoPlugin> {
+		const mod = (await import(`${pathToFileURL(file).href}?v=${++this.importSeq}`)) as { default?: BambaoPlugin };
+		return mod.default as BambaoPlugin;
 	}
 
 	// ---------- hot management ----------

@@ -1,6 +1,6 @@
 // 问一下 (/btw): the side thread of the open conversation. Kept apart from the session state on purpose: nothing here
 // is part of the conversation, and the panel only reads the conversation to show how far it has moved on.
-import { ASK_UNDO_MS, type AskState, type ModelRef, type SessionEvent } from "@prometheus/protocol";
+import { ASK_UNDO_MS, type AskState, type ModelRef, type SessionEvent } from "@bambao/protocol";
 import { create } from "zustand";
 import { call, useStore } from "./store.ts";
 

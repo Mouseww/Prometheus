@@ -1,10 +1,10 @@
 // P6: opencode (`opencode serve`) -> gateway relay -> scripted fake Chat Completions LLM.
-// Needs the opencode CLI on PATH (or PROMETHEUS_TEST_OPENCODE); the suite skips itself when it is missing.
+// Needs the opencode CLI on PATH (or BAMBAO_TEST_OPENCODE); the suite skips itself when it is missing.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { GatewayConfig, SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { GatewayConfig, SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ToolBus } from "../src/agent/bus/tool-bus.ts";
 import { OpenCodeRuntime } from "../src/agent/opencode/opencode-runtime.ts";
@@ -50,7 +50,7 @@ async function settle(timeoutMs = 90_000): Promise<void> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-opencode-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-opencode-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	await llm.start();
@@ -75,7 +75,7 @@ beforeAll(async () => {
 	};
 	// opencode keeps its sessions and settings under XDG directories: give the tests their own.
 	const xdg = { XDG_DATA_HOME: join(root, "xdg", "data"), XDG_CONFIG_HOME: join(root, "xdg", "config"), XDG_STATE_HOME: join(root, "xdg", "state"), XDG_CACHE_HOME: join(root, "xdg", "cache") };
-	runtime = new OpenCodeRuntime(async () => services, () => process.env.PROMETHEUS_TEST_OPENCODE || undefined, () => xdg);
+	runtime = new OpenCodeRuntime(async () => services, () => process.env.BAMBAO_TEST_OPENCODE || undefined, () => xdg);
 	available = (await runtime.probe()).available;
 }, 60_000);
 
@@ -102,7 +102,7 @@ beforeEach(async (ctx) => {
 		};
 		session = await runtime.create({
 			cwd,
-			gateway: { mode: "prometheus", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
+			gateway: { mode: "bambao", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
 			permission: gate,
 			ui: new UIBridge({ request: () => {}, resolved: () => {} }),
 			hooks: { event: (e) => void events.push(e) },
@@ -144,7 +144,7 @@ describe("conformance harness on opencode", { timeout: 120_000 }, () => {
 	});
 
 	it("a Bambao tool round-trips through the bus with its canonical name and details", async () => {
-		llm.enqueue({ blocks: [{ type: "tool", name: "prometheus_echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
+		llm.enqueue({ blocks: [{ type: "tool", name: "bambao_echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
 		await session!.prompt({ text: "use the tool" }, "send");
 		await settle();
 		const start = find("tool_execution_start");
@@ -159,7 +159,7 @@ describe("conformance harness on opencode", { timeout: 120_000 }, () => {
 
 	it("plan mode: exit_plan_mode asks the user, and approval leaves plan mode", async () => {
 		gate.setMode("plan");
-		llm.enqueue({ blocks: [{ type: "tool", name: "prometheus_exit_plan_mode", input: { plan: "1. do it" } }] }, { blocks: [{ type: "text", text: "starting" }] });
+		llm.enqueue({ blocks: [{ type: "tool", name: "bambao_exit_plan_mode", input: { plan: "1. do it" } }] }, { blocks: [{ type: "text", text: "starting" }] });
 		const prev = gate.ask;
 		gate.ask = async (p) => {
 			asked.push(p);
@@ -271,7 +271,7 @@ describe("conformance harness on opencode", { timeout: 120_000 }, () => {
 		await session!.dispose();
 		session = undefined;
 		events = [];
-		const resumed = await runtime.resume({ ...ref, cwd }, { gateway: { mode: "prometheus", gatewayId: "up", model: { provider: "up", id: "fake-model" } }, permission: new PermissionGate(), ui: new UIBridge({ request: () => {}, resolved: () => {} }), hooks: { event: (e) => void events.push(e) } });
+		const resumed = await runtime.resume({ ...ref, cwd }, { gateway: { mode: "bambao", gatewayId: "up", model: { provider: "up", id: "fake-model" } }, permission: new PermissionGate(), ui: new UIBridge({ request: () => {}, resolved: () => {} }), hooks: { event: (e) => void events.push(e) } });
 		session = resumed;
 		const text = JSON.stringify(resumed.messages());
 		expect(text).toContain("back again");

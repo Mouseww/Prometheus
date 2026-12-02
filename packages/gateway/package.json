@@ -1,5 +1,5 @@
 {
-  "name": "@prometheus/gateway",
+  "name": "@bambao/gateway",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -11,6 +11,6 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@prometheus/protocol": "workspace:*"
+    "@bambao/protocol": "workspace:*"
   }
 }

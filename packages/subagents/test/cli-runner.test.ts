@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SubagentStep } from "@prometheus/protocol";
+import type { SubagentStep } from "@bambao/protocol";
 import type { AgentDef } from "../src/agents.ts";
 import { claudeArgs, codexArgs, composePrompt, readClaudeLine, readCodexLine } from "../src/cli-runner.ts";
 import type { RunHooks } from "../src/types.ts";

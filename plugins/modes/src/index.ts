@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import type { AgentMode, LastCut, ModesState } from "./store.ts";
 import { bodyOf, composeSystemPrompt, makeStore, modeFor, newMode, planTools, sanitizeMode, seedModes } from "./store.ts";
 import { knownTools } from "./tools.ts";

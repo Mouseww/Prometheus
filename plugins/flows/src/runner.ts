@@ -1,6 +1,6 @@
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
-import { flowLoopBackIds, MAX_FLOW_LOOPS, MAX_FLOW_RETRIES } from "@prometheus/protocol";
-import type { BlockedCall, Flow, FlowEdge, FlowNode, FlowNodeRun, FlowNodeVisit, FlowResumeAction, FlowRun, RunAccess } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
+import { flowLoopBackIds, MAX_FLOW_LOOPS, MAX_FLOW_RETRIES } from "@bambao/protocol";
+import type { BlockedCall, Flow, FlowEdge, FlowNode, FlowNodeRun, FlowNodeVisit, FlowResumeAction, FlowRun, RunAccess } from "@bambao/protocol";
 
 export interface RunnerDeps {
 	runAgent(options: AgentRunOptions): Promise<AgentRunResult>;

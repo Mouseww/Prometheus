@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import { ShellSession } from "./shell.ts";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");

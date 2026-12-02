@@ -4,7 +4,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { ChatMessage, GatewayChoice, RuntimeKind } from "@prometheus/protocol";
+import type { ChatMessage, GatewayChoice, RuntimeKind } from "@bambao/protocol";
 
 export interface IndexEntry {
 	id: string;

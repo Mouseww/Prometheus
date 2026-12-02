@@ -1,12 +1,12 @@
 // OpenCode server mode: chats attach to one long-lived `opencode serve` (the user's own, reached by URL, or one
 // Bambao starts on a fixed port) instead of a process each. The server's own provider talks to a scripted fake
-// LLM. Needs the opencode CLI (PATH or PROMETHEUS_TEST_OPENCODE); the suite skips itself when it is missing.
+// LLM. Needs the opencode CLI (PATH or BAMBAO_TEST_OPENCODE); the suite skips itself when it is missing.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { AgentServer, SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { AgentServer, SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ToolBus } from "../src/agent/bus/tool-bus.ts";
 import { OpenCodeRuntime } from "../src/agent/opencode/opencode-runtime.ts";
@@ -81,7 +81,7 @@ async function settle(h: Harness, count = 1, timeoutMs = 90_000): Promise<void> 
 const of = <T extends SessionEvent["type"]>(h: Harness, type: T) => h.events.filter((e): e is Extract<SessionEvent, { type: T }> => e.type === type);
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-ocserver-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-ocserver-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	await llm.start();
@@ -111,10 +111,10 @@ beforeAll(async () => {
 			provider: { fake: { npm: "@ai-sdk/openai-compatible", name: "Fake", options: { baseURL: `${llm.baseUrl}/v1`, apiKey: "k" }, models: { "fake-model": { name: "Fake Model", tool_call: true, limit: { context: 100000, output: 4096 } } } } },
 		}),
 	};
-	const probe = new OpenCodeRuntime(async () => services, () => process.env.PROMETHEUS_TEST_OPENCODE || undefined, () => env);
+	const probe = new OpenCodeRuntime(async () => services, () => process.env.BAMBAO_TEST_OPENCODE || undefined, () => env);
 	available = (await probe.probe()).available;
 	if (!available) return;
-	external = new OpenCodeServer({ env: { ...process.env, ...env }, cwd: root, executable: process.env.PROMETHEUS_TEST_OPENCODE || undefined, port: await freePort(), secret: SECRET, events: false, onEvent: () => {}, onExit: () => {} });
+	external = new OpenCodeServer({ env: { ...process.env, ...env }, cwd: root, executable: process.env.BAMBAO_TEST_OPENCODE || undefined, port: await freePort(), secret: SECRET, events: false, onEvent: () => {}, onExit: () => {} });
 	await external.start();
 }, 120_000);
 
@@ -146,7 +146,7 @@ describe("OpenCode server mode", { timeout: 180_000 }, () => {
 	it("attaches to a running server by URL: chats share it, see only their own tools, and ask through the gate", async (ctx) => {
 		if (!available) ctx.skip();
 		const server: AgentServer = { url: external!.endpoint.url, password: SECRET };
-		const rt = new OpenCodeRuntime(async () => services, () => process.env.PROMETHEUS_TEST_OPENCODE || undefined, () => env, () => server);
+		const rt = new OpenCodeRuntime(async () => services, () => process.env.BAMBAO_TEST_OPENCODE || undefined, () => env, () => server);
 		expect(await rt.probe()).toMatchObject({ available: true });
 		const wrong = new OpenCodeRuntime(async () => services, () => undefined, () => env, () => ({ url: server.url, password: "nope" }));
 		expect(await wrong.probe()).toMatchObject({ available: false });
@@ -194,7 +194,7 @@ describe("OpenCode server mode", { timeout: 180_000 }, () => {
 	it("starts one server on a fixed port and shares it between chats", async (ctx) => {
 		if (!available) ctx.skip();
 		const port = await freePort();
-		const rt = new OpenCodeRuntime(async () => services, () => process.env.PROMETHEUS_TEST_OPENCODE || undefined, () => env, () => ({ port, password: SECRET }));
+		const rt = new OpenCodeRuntime(async () => services, () => process.env.BAMBAO_TEST_OPENCODE || undefined, () => env, () => ({ port, password: SECRET }));
 		const a = await open(rt);
 		const b = await open(rt);
 		// both chats are on the server at that port, reachable by other clients with the same credentials

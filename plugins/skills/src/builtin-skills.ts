@@ -41,7 +41,7 @@ Bambao is the application you are running inside. It embeds the PI agent SDK (th
 | Form | Notes |
 | --- | --- |
 | Desktop app (Tauri) | Starts a local Node server and connects to it |
-| Web / server | HTTP + WebSocket, default \`127.0.0.1:7420\`; set \`PROMETHEUS_TOKEN\` when listening on non-loopback addresses |
+| Web / server | HTTP + WebSocket, default \`127.0.0.1:7420\`; set \`BAMBAO_TOKEN\` when listening on non-loopback addresses |
 | Android | Thin client for a remote server |
 | TUI (\`prometheus\` CLI) | PI's native terminal UI with the same plugins and gateways injected |
 
@@ -58,7 +58,7 @@ Tell the user which tab to open rather than editing files when a UI exists for t
 
 ## Features and where their data is
 
-\`<home>\` is \`$PROMETHEUS_HOME\`, default \`~/.prometheus\`. \`<pi>\` is \`~/.pi/agent\` (override: \`PI_CODING_AGENT_DIR\`).
+\`<home>\` is \`$BAMBAO_HOME\`, default \`~/.prometheus\`. \`<pi>\` is \`~/.pi/agent\` (override: \`PI_CODING_AGENT_DIR\`).
 
 | Feature | What it is | Data |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ The ring in the composer shows context usage; when the provider reports no usage
 
 ## Environment variables
 
-\`PROMETHEUS_HOME\` (data dir), \`PROMETHEUS_HOST\`, \`PROMETHEUS_PORT\` (default 7420, \`0\` for random), \`PROMETHEUS_TOKEN\` (required, 16+ chars, for non-loopback), \`PROMETHEUS_CWD\` (default working directory), \`PROMETHEUS_ALLOWED_ORIGINS\` (extra browser origins), \`PROMETHEUS_WEB_ROOT\`.
+\`BAMBAO_HOME\` (data dir), \`BAMBAO_HOST\`, \`BAMBAO_PORT\` (default 7420, \`0\` for random), \`BAMBAO_TOKEN\` (required, 16+ chars, for non-loopback), \`BAMBAO_CWD\` (default working directory), \`BAMBAO_ALLOWED_ORIGINS\` (extra browser origins), \`BAMBAO_WEB_ROOT\`.
 
 ## Unsure?
 
@@ -98,10 +98,10 @@ If a question depends on details not covered here (exact UI wording, version-spe
 
 const PLUGIN_DEV = `# Writing Bambao plugins
 
-A plugin is a module whose default export is \`definePlugin({ name, version?, setup(ctx) })\` from \`@prometheus/plugin-sdk\`. The same plugin runs in the GUI/server and in the TUI. A plugin that throws in \`setup\` is reported as failed in Settings → Bambao Plugins and does not affect the host.
+A plugin is a module whose default export is \`definePlugin({ name, version?, setup(ctx) })\` from \`@bambao/plugin-sdk\`. The same plugin runs in the GUI/server and in the TUI. A plugin that throws in \`setup\` is reported as failed in Settings → Bambao Plugins and does not affect the host.
 
 \`\`\`ts
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import { Type } from "typebox";
 
 export default definePlugin({
@@ -149,8 +149,8 @@ export default {
 
 ## Where to put it
 
-- **From inside a chat (preferred)**: call the \`prometheus_plugin_install\` tool with \`name\` and \`files\` (\`[{ path: "index.js", content }]\`; \`index.js\` is required, paths are relative with \`/\`, up to 40 files). The user is shown every file and must approve, even in bypass mode; the answer is never remembered. It is installed and live straight away: the plugin's tools reach open chats from the next message, a sidebar panel appears at once, and no restart is needed. Calling it again with the same name updates the plugin; if the new code fails to load, the previous version is restored and you get the error. You cannot call it in plan mode or from an unattended run.
-- **By hand**: a folder with a \`package.json\` (\`main\`: \`index.js\`) under \`<home>/plugins/<name>/\` (\`<home>\` = \`$PROMETHEUS_HOME\`, default \`~/.prometheus\`). The user presses *Scan for new plugins* in Settings → Bambao Plugins; after editing the code, *Reload*.
+- **From inside a chat (preferred)**: call the \`bambao_plugin_install\` tool with \`name\` and \`files\` (\`[{ path: "index.js", content }]\`; \`index.js\` is required, paths are relative with \`/\`, up to 40 files). The user is shown every file and must approve, even in bypass mode; the answer is never remembered. It is installed and live straight away: the plugin's tools reach open chats from the next message, a sidebar panel appears at once, and no restart is needed. Calling it again with the same name updates the plugin; if the new code fails to load, the previous version is restored and you get the error. You cannot call it in plan mode or from an unattended run.
+- **By hand**: a folder with a \`package.json\` (\`main\`: \`index.js\`) under \`<home>/plugins/<name>/\` (\`<home>\` = \`$BAMBAO_HOME\`, default \`~/.prometheus\`). The user presses *Scan for new plugins* in Settings → Bambao Plugins; after editing the code, *Reload*.
 - An npm package name or a path (relative to \`<home>\`) listed in \`config.json\` → \`plugins\`; this one needs an app restart.
 
 ### What still needs a restart (tell the user plainly)
@@ -207,7 +207,7 @@ If the goal is to share tools, skills, prompts or themes with PI users generally
 
 export const BUILTIN_SKILLS: BuiltinSkill[] = [
 	{
-		name: "prometheus",
+		name: "bambao",
 		description:
 			"You are running inside Bambao, a GUI/Web/TUI host built on the PI agent SDK, not the plain PI CLI. Load this when the user asks about Bambao itself or its features: AI gateways and models, knowledge bases, memory, MCP servers, skills, the PI marketplace (PI packages), Bambao plugins, settings, sessions and workspaces, context compaction, where its data and config files live, deployment, or how to extend it. Also load before editing Bambao or PI configuration files.",
 		title: "关于 Bambao",

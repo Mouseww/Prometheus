@@ -9,7 +9,7 @@
  *
  * Neither touches Bambao's own code: everything happens through extension hooks, RPC and routes.
  */
-import { definePlugin, type RpcHandler } from "@prometheus/plugin-sdk";
+import { definePlugin, type RpcHandler } from "@bambao/plugin-sdk";
 import { ConfigFile, type VeilConfig } from "./config.ts";
 import { RuleSet, builtinRules, validateRule, type Rule } from "./engine/rules.ts";
 import { MappingStore, loadOrCreateKey } from "./engine/store.ts";

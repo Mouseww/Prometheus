@@ -9,7 +9,7 @@ export type CallbackHandler = (url: URL, res: ServerResponse) => Promise<void>;
 
 /** OAuth platforms that match callbacks exactly (Atlassian, Feishu, Bitbucket) need a port that does not change between runs. */
 export function callbackPort(env: Readonly<Record<string, string | undefined>> = process.env): number {
-	const n = Number(env.PROMETHEUS_OAUTH_CALLBACK_PORT);
+	const n = Number(env.BAMBAO_OAUTH_CALLBACK_PORT);
 	return Number.isInteger(n) && n > 0 && n < 65536 ? n : DEFAULT_CALLBACK_PORT;
 }
 
@@ -73,7 +73,7 @@ export function createCallbackServer(handler: CallbackHandler, port: number = ca
 			await listen(v4, port, "127.0.0.1");
 		} catch (err) {
 			const code = (err as NodeJS.ErrnoException).code;
-			throw new Error(code === "EADDRINUSE" ? `授权回调端口 ${port} 被占用，请关闭占用程序，或设置 PROMETHEUS_OAUTH_CALLBACK_PORT 后在 OAuth 应用里登记对应地址` : `无法监听授权回调端口 ${port}：${String(err)}`);
+			throw new Error(code === "EADDRINUSE" ? `授权回调端口 ${port} 被占用，请关闭占用程序，或设置 BAMBAO_OAUTH_CALLBACK_PORT 后在 OAuth 应用里登记对应地址` : `无法监听授权回调端口 ${port}：${String(err)}`);
 		}
 		const v6 = createServer(onRequest);
 		servers = (await listen(v6, port, "::1").catch(() => false)) ? [v4, v6] : [v4];

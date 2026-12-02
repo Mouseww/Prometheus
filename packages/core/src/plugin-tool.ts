@@ -28,7 +28,7 @@ In a chat that is running, new tools appear from the next message on.`;
  */
 export function pluginBuilderExtension(plugins: PluginHost): InlineExtension {
 	return {
-		name: "prometheus:plugin-builder",
+		name: "bambao:plugin-builder",
 		factory: (pi) => {
 			pi.registerTool({
 				name: INSTALL_PLUGIN_TOOL,

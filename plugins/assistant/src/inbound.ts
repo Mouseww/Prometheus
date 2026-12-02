@@ -1,4 +1,4 @@
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 
 export const MAX_BODY = 64 * 1024;
 export const MAX_TEXT = 4000;

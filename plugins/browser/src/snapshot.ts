@@ -1,6 +1,6 @@
 // The page's accessibility tree (Chromium's, through CDP) in the node shape the computer-use engine prunes, renders
 // and diffs. Refs are `e<backendNodeId>`: stable while the element lives, so a diff after an action lines up.
-import type { CUNode } from "@prometheus/plugin-computer-use/protocol.ts";
+import type { CUNode } from "@bambao/plugin-computer-use/protocol.ts";
 import type { Tab } from "./tab.ts";
 
 interface AXValue {

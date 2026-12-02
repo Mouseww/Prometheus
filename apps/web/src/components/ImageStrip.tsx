@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { ImageContent } from "@prometheus/protocol";
+import type { ImageContent } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { imageSrc } from "../lib/images.ts";
 

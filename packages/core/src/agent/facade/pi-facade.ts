@@ -2,7 +2,7 @@
 // non-PI runtimes. Their factories run against a recording fake `pi`; what they registered is
 // translated into the runtime-neutral model (PluginTool, ContextProvider) or kept for later phases.
 import type { ExtensionAPI, ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import type { ContextProvider, ContextRequest, PluginLogger, PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
+import type { ContextProvider, ContextRequest, PluginLogger, PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
 
 /** Loosely typed on purpose: the real PI event/context types are not available outside PI. */
 export type Handler = (event: any, ctx: any) => any;

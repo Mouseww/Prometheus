@@ -1,4 +1,4 @@
-import type { PluginTool, PluginToolContext, PluginToolResult } from "@prometheus/plugin-sdk";
+import type { PluginTool, PluginToolContext, PluginToolResult } from "@bambao/plugin-sdk";
 import { type BrowserAgent, BROWSER_OPS } from "./agent.ts";
 import { type BrowserCore, UserFacingError } from "./browser.ts";
 

@@ -1,10 +1,10 @@
-import type { NetworkStatus, ShareGrantView } from "@prometheus/protocol";
+import type { NetworkStatus, ShareGrantView } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { encodeCredential, expiryFrom, grantState, shareAddresses, shareBlocker, sortGrants } from "../src/lib/share.ts";
 
 /** Same string the core test decodes: the two sides must agree on the format. */
 const REFERENCE_CREDENTIAL =
-	"prometheus-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
+	"bambao-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
 
 const status = (over: Partial<NetworkStatus> = {}): NetworkStatus => ({
 	managed: false,

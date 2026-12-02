@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { UIRequest } from "@prometheus/protocol";
+import type { UIRequest } from "@bambao/protocol";
 import { applyPermissionPrompt } from "../src/permission-gate.ts";
 import { autoResponse } from "../src/ui-bridge.ts";
 

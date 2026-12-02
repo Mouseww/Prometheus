@@ -3,8 +3,8 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { GatewayConfig, SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { GatewayConfig, SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ToolBus } from "../src/agent/bus/tool-bus.ts";
 import { CodexRuntime } from "../src/agent/codex/codex-runtime.ts";
@@ -49,7 +49,7 @@ async function settle(timeoutMs = 90_000): Promise<void> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-codex-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-codex-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	await llm.start();
@@ -99,7 +99,7 @@ beforeEach(async (ctx) => {
 		};
 		session = await runtime.create({
 			cwd,
-			gateway: { mode: "prometheus", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
+			gateway: { mode: "bambao", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
 			permission: gate,
 			ui: new UIBridge({ request: () => {}, resolved: () => {} }),
 			hooks: { event: (e) => void events.push(e) },

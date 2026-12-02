@@ -1,5 +1,5 @@
-import type { GatewayConfig, GatewayFormat, GatewayModel, ModelPricing } from "@prometheus/protocol";
-import { AppError, GATEWAY_FORMATS } from "@prometheus/protocol";
+import type { GatewayConfig, GatewayFormat, GatewayModel, ModelPricing } from "@bambao/protocol";
+import { AppError, GATEWAY_FORMATS } from "@bambao/protocol";
 
 export const DEFAULT_CATALOG_URL = "https://models.opencode.ai/api.json";
 

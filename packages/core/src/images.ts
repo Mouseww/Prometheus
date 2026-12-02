@@ -1,5 +1,5 @@
-import { ATTACHMENT_HEADER, goalTitle } from "@prometheus/protocol";
-import { AppError, encodeError, type ImageContent } from "@prometheus/protocol";
+import { ATTACHMENT_HEADER, goalTitle } from "@bambao/protocol";
+import { AppError, encodeError, type ImageContent } from "@bambao/protocol";
 
 export const MAX_IMAGES = 10;
 /** Base64 characters per image (about 25 MB of bytes). */

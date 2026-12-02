@@ -322,7 +322,7 @@ TUI：工具一样可用；授权确认使用 `ctx.ui.confirm`；面板功能用
 | 项目 | 设计稿 | M0 实际 | 原因 / 后续 |
 |------|--------|---------|-------------|
 | Windows Driver | Rust crate | C#（`drivers/windows/driver.cs`），首次使用时由 Windows PowerShell 的 `Add-Type` 调用 .NET Framework 自带的编译器编译，按源码哈希缓存 DLL | 不需要构建工具链，也不需要安装 .NET；任何 Windows 10/11 都能直接运行。协议不变，以后可以换成 Rust |
-| 打包 | sidecar 二进制 | 驱动源码由 `pnpm --filter @prometheus/plugin-computer-use embed` 内联进 `src/driver/embedded.generated.ts`，运行时释放到 `plugin-data/computer-use/drivers/` | 与 modes 插件的资源内联方式一致，esbuild 打包后也能工作 |
+| 打包 | sidecar 二进制 | 驱动源码由 `pnpm --filter @bambao/plugin-computer-use embed` 内联进 `src/driver/embedded.generated.ts`，运行时释放到 `plugin-data/computer-use/drivers/` | 与 modes 插件的资源内联方式一致，esbuild 打包后也能工作 |
 | 稳定判定 | UIA 事件订阅 | 重复读取快照，直到连续两次的签名相同（`settleMs` 250，最长 `settleTimeoutMs` 3000） | 实现简单、跨平台通用；文件对话框这类大窗口会慢（实测 Ctrl+S 约 5.8s），M1 改为事件驱动 |
 | 工具 | 7 个，含 screenshot | `computer_apps / observe / find / wait / act / keys / launch`；截图兜底推迟到 M4 | `launch` 单独拆成一个工具，这样 `computer_apps` 可以保持只读（plan 模式可用） |
 | 权限 | 插件内按应用授权 | 沿用主机的权限门禁：只读工具（apps / observe / find / wait）带 `readOnlyHint`，plan 模式可用；act / keys / launch 在 default 模式下逐次询问。插件额外提供 `allowApps` / `denyApps`、内置拒绝名单、不可逆操作和密码框确认 | 不再另建一套重复的授权弹窗 |
@@ -333,12 +333,12 @@ TUI：工具一样可用；授权确认使用 `ctx.ui.confirm`；面板功能用
 
 ## 12. 多平台实现记录
 
-四个平台都走同一套 JSON-RPC 协议和同一个快照引擎。热加载的内容（驱动源码）由 `pnpm --filter @prometheus/plugin-computer-use embed` 内联。
+四个平台都走同一套 JSON-RPC 协议和同一个快照引擎。热加载的内容（驱动源码）由 `pnpm --filter @bambao/plugin-computer-use embed` 内联。
 
 | 平台 | 驱动 | 验证方式 | 结果 |
 |------|------|----------|------|
 | Windows | C# + UI Automation，由 PowerShell `Add-Type` 编译 | 本机记事本：写入、另存为、校验文件 | PASS |
-| macOS | Swift + AXUIElement / AXObserver，首次使用由 `swiftc` 编译并缓存（也支持 `PROMETHEUS_CU_DRIVER` 指向预编译二进制） | GitHub Actions `macos-latest`（macOS 26）上的 TextEdit：设置值、在光标处插入、读回中文 | PASS |
+| macOS | Swift + AXUIElement / AXObserver，首次使用由 `swiftc` 编译并缓存（也支持 `BAMBAO_CU_DRIVER` 指向预编译二进制） | GitHub Actions `macos-latest`（macOS 26）上的 TextEdit：设置值、在光标处插入、读回中文 | PASS |
 | Linux | Python + AT-SPI2（`python3-gi`） | GitHub Actions `ubuntu-24.04` + Xvfb，gedit | PASS |
 | Android | `adb` + `uiautomator dump` / `input`（`src/driver/adb.ts`） | GitHub Actions Android 14 模拟器，设置应用：启动、读取、点击「网络和互联网」、返回 | PASS |
 

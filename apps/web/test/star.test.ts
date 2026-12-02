@@ -12,7 +12,7 @@ function fakeStorage() {
 	};
 }
 
-const KEY = "prometheus.star";
+const KEY = "bambao.star";
 
 /** Fresh module per test: the store and the "already requested" flag are module state. */
 async function load() {

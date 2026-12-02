@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ModelRef } from "@prometheus/protocol";
+import type { ModelRef } from "@bambao/protocol";
 import { onPluginChange, pluginCall } from "../../lib/store.ts";
 
 /** Mirrors plugins/groups/src/types.ts; the plugin is the source of truth. */

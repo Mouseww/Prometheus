@@ -11,8 +11,8 @@ export interface Platform {
 	password?: string;
 }
 
-const KEY = "prometheus.platforms";
-export const CONNECT_EVENT = "prometheus:connect";
+const KEY = "bambao.platforms";
+export const CONNECT_EVENT = "bambao:connect";
 
 export function loadPlatforms(): Platform[] {
 	try {
@@ -30,7 +30,7 @@ export function savePlatforms(list: Platform[]): void {
 }
 
 /** Fired after the saved list changes, so names shown elsewhere (the sidebar foot) follow an edit. */
-export const PLATFORMS_CHANGED = "prometheus:platforms";
+export const PLATFORMS_CHANGED = "bambao:platforms";
 
 /** The name the user gave the platform at this address, or the fallback when it is not saved. */
 export function platformName(url: string, fallback: string): string {

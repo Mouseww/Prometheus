@@ -48,7 +48,7 @@ describe("checkImages", () => {
 	});
 });
 
-import { formatAttachmentNote } from "@prometheus/protocol";
+import { formatAttachmentNote } from "@bambao/protocol";
 import { titleWithoutNote } from "../src/images.ts";
 
 describe("titleWithoutNote", () => {

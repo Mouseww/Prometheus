@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { createJsonStore, type JsonStore } from "@prometheus/plugin-sdk";
-import { AppError, type GitDiff, type SessionWorktree, type WorktreeFile, type WorktreeRemote, type WorktreeResolve, type WorktreeStatus, type WorktreeStrategy } from "@prometheus/protocol";
+import { createJsonStore, type JsonStore } from "@bambao/plugin-sdk";
+import { AppError, type GitDiff, type SessionWorktree, type WorktreeFile, type WorktreeRemote, type WorktreeResolve, type WorktreeStatus, type WorktreeStrategy } from "@bambao/protocol";
 import { normalizeDir, workspaceId } from "./workspaces.ts";
 
 // Per-chat git worktrees (docs/worktree-mode.md): the agent works in its own checkout and the real project folder is
@@ -121,7 +121,10 @@ interface ProjectConfig {
 
 function readProjectConfig(root: string): ProjectConfig {
 	try {
-		const raw = JSON.parse(readFileSync(join(root, ".prometheus", "worktree.json"), "utf8")) as ProjectConfig;
+		// `.bambao/` in the project; projects set up before the rename keep theirs in `.prometheus/`.
+		const file = [".bambao", ".prometheus"].map((dir) => join(root, dir, "worktree.json")).find((p) => existsSync(p));
+		if (!file) return {};
+		const raw = JSON.parse(readFileSync(file, "utf8")) as ProjectConfig;
 		const names = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x !== "" && !x.includes("..")) : undefined);
 		return { link: names(raw.link), copy: names(raw.copy) };
 	} catch {
@@ -642,7 +645,7 @@ export class WorktreeManager {
 	/** `overwrite`: moves the project folder's uncommitted copies of `paths` into a git stash, so the merge can replace them and they can be restored. */
 	private async setAsideInMain(wt: SessionWorktree, paths: string[]): Promise<SessionWorktree["backup"]> {
 		const before = (await git(wt.repo, ["rev-parse", "-q", "--verify", "refs/stash"])).stdout.trim();
-		const r = await git(wt.repo, [...(await identity(wt.repo)), "stash", "push", "--include-untracked", "-m", `prometheus: before merging ${wt.branch}`, "--", ...paths.map(literal)]);
+		const r = await git(wt.repo, [...(await identity(wt.repo)), "stash", "push", "--include-untracked", "-m", `bambao: before merging ${wt.branch}`, "--", ...paths.map(literal)]);
 		if (r.code !== 0) throw new AppError("worktreeFailed", { error: (r.stderr || r.stdout).trim().slice(0, 400) });
 		const after = (await git(wt.repo, ["rev-parse", "-q", "--verify", "refs/stash"])).stdout.trim();
 		return after && after !== before ? { commit: after, files: paths } : undefined;

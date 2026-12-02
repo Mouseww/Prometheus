@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Check, Copy, Layers, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ModeSummary } from "@prometheus/protocol";
+import type { ModeSummary } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginCall, toast } from "../lib/store.ts";
 import { Badge, Button, Empty, Field, Input, PageHeader, Textarea } from "./ui.tsx";

@@ -26,7 +26,7 @@ import {
 	Zap,
 } from "lucide-react";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type Flow, type FlowEdge, type FlowInput, type FlowIssue, type FlowNode, type FlowNodeKind, type FlowNodeRun, type FlowRun, flowIssues, flowLoopBackIds, type RunAccess } from "@prometheus/protocol";
+import { type Flow, type FlowEdge, type FlowInput, type FlowIssue, type FlowNode, type FlowNodeKind, type FlowNodeRun, type FlowRun, flowIssues, flowLoopBackIds, type RunAccess } from "@bambao/protocol";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { layoutFlow, NODE_H, NODE_W, runProgress } from "../lib/flowLayout.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";

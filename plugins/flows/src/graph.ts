@@ -1,5 +1,5 @@
-import { type FlowRefContext, flowHasCycle, flowIssues, flowLoopBackIds, MAX_FLOW_NODES as MAX_NODES, MAX_FLOW_RETRIES, MAX_FLOW_TIMEOUT_MIN } from "@prometheus/protocol";
-import type { FlowEdge, FlowInput, FlowNode } from "@prometheus/protocol";
+import { type FlowRefContext, flowHasCycle, flowIssues, flowLoopBackIds, MAX_FLOW_NODES as MAX_NODES, MAX_FLOW_RETRIES, MAX_FLOW_TIMEOUT_MIN } from "@bambao/protocol";
+import type { FlowEdge, FlowInput, FlowNode } from "@bambao/protocol";
 
 export { MAX_NODES };
 const ACCESS = ["readonly", "edits", "full"];

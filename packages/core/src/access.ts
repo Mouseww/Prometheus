@@ -1,4 +1,4 @@
-import type { PermissionMode, RunAccess } from "@prometheus/protocol";
+import type { PermissionMode, RunAccess } from "@bambao/protocol";
 
 const RANK: Record<RunAccess, number> = { readonly: 0, edits: 1, full: 2 };
 

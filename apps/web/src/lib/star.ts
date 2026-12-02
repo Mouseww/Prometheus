@@ -13,7 +13,7 @@ export const REPO = "Mouseww/Bambao";
 export const REPO_URL = `https://github.com/${REPO}`;
 const STARS_API = `https://api.github.com/repos/${REPO}`;
 
-const KEY = "prometheus.star";
+const KEY = "bambao.star";
 
 /** `asked`: the card was shown and answered. `done`: the user says they starred — silence forever, and no re-ask. */
 type StarState = { asked: boolean; done: boolean; days: string[] };

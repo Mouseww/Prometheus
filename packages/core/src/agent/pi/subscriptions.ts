@@ -6,7 +6,7 @@
 // type a device code, paste the code or address the page ends on, pick an option) is kept on the flow as state,
 // and answers come back through `answer`.
 import { randomUUID } from "node:crypto";
-import { AppError, type SubscriptionInfo, type SubscriptionLoginState, type SubscriptionPrompt } from "@prometheus/protocol";
+import { AppError, type SubscriptionInfo, type SubscriptionLoginState, type SubscriptionPrompt } from "@bambao/protocol";
 
 /** The parts of PI's AuthPrompt / AuthEvent a sign-in flow uses. Kept structural so tests need no PI. */
 export type AuthPromptLike = { signal?: AbortSignal } & (

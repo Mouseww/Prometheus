@@ -1,7 +1,7 @@
 // Translates Codex app-server notifications into Bambao wire events and ChatMessages.
 // Codex reports whole items (message, reasoning, command, file change, MCP call, ...); each becomes one assistant
 // message so tool calls and results line up the way the existing renderers expect (docs §3, §4.3, §4.4).
-import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@prometheus/protocol";
+import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@bambao/protocol";
 import type { BusToolEvent } from "../bus/tool-bus.ts";
 
 const zeroUsage = (): Usage => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
@@ -183,7 +183,7 @@ export class CodexMapper {
 				return this.toolItem(item, name, args);
 			}
 			case "mcpToolCall": {
-				const ours = item.server === "prometheus";
+				const ours = (item.server === "bambao" || item.server === "prometheus");
 				const name = ours ? String(item.tool) : `${item.server}__${item.tool}`;
 				this.toolItem(item, name, item.arguments ?? {});
 				if (ours) this.bindMcp(item.id, String(item.tool), stable(item.arguments ?? {}));
@@ -398,7 +398,8 @@ export function replayThread(turns: any[], provider: string, model: string): Cha
 	return [...mapper.messages];
 }
 
-const CONTEXT_RE = /<prometheus-context>[\s\S]*?<\/prometheus-context>\s*/g;
+/** Chats recorded before the rename carry `prometheus-context`. */
+const CONTEXT_RE = /<(bambao|prometheus)-context>[\s\S]*?<\/\1-context>\s*/g;
 function stripContext(text: string): string {
 	return text.replace(CONTEXT_RE, "");
 }

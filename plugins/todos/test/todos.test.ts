@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseTodos } from "@prometheus/protocol";
+import { parseTodos } from "@bambao/protocol";
 import plugin, { problem, summarize } from "../src/index.ts";
 
 describe("parseTodos", () => {

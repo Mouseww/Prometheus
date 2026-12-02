@@ -1,6 +1,6 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import { basename, extname, isAbsolute, relative, resolve } from "node:path";
-import type { WorkbenchFile } from "@prometheus/protocol";
+import type { WorkbenchFile } from "@bambao/protocol";
 
 export const MAX_TEXT = 1024 * 1024;
 export const MAX_IMAGE = 8 * 1024 * 1024;

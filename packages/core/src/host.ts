@@ -3,8 +3,8 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { dirname, join } from "node:path";
-import { DEFAULT_CATALOG_URL, listModels, matchModelDefaults, mergeGatewayUpdate, type ModelCatalog, parseModelCatalog, redactGateway } from "@prometheus/gateway";
-import type { AgentRunOptions, AgentRunResult, OpenSessionOptions, PrometheusPlugin, StreamPublishOptions } from "@prometheus/plugin-sdk";
+import { DEFAULT_CATALOG_URL, listModels, matchModelDefaults, mergeGatewayUpdate, type ModelCatalog, parseModelCatalog, redactGateway } from "@bambao/gateway";
+import type { AgentRunOptions, AgentRunResult, OpenSessionOptions, BambaoPlugin, StreamPublishOptions } from "@bambao/plugin-sdk";
 import {
 	type AgentProfile,
 	type AgentUpdateInfo,
@@ -30,6 +30,7 @@ import {
 	type ThinkingLevel,
 	type Caller,
 	type PromptDisposition,
+	type ReplySuggestion,
 	type RpcMethod,
 	type RpcParams,
 	type GatewayChoice,
@@ -50,7 +51,7 @@ import {
 	type RunAccess,
 	GOAL_DEFAULT_TURNS,
 	GOAL_MAX_TURNS,
-} from "@prometheus/protocol";
+} from "@bambao/protocol";
 import { ToolBus } from "./agent/bus/tool-bus.ts";
 import { isShareIdentity, ShareGuard } from "./share/guard.ts";
 import { modeWithin } from "./share/policy.ts";
@@ -85,6 +86,7 @@ import { AskStore } from "./ask/store.ts";
 import { listExternalApps, openInExternalApp, openUrlNative, pickFolderNative } from "./native-dialog.ts";
 import { checkImages, imageOnlyTitle, titleWithoutNote } from "./images.ts";
 import { cleanTitle, TITLE_TIMEOUT_MS, titleRequest } from "./session-title.ts";
+import { parseSuggestions, SUGGEST_TIMEOUT_MS, SUGGESTIONS_PLUGIN, suggestRequest } from "./reply-suggestions.ts";
 import { extraRoots, issuePanelTicket, issueTicket, panelTicketValid, readChunk, resolveDownload, takeTicket } from "./downloads.ts";
 import { UPLOAD_ROOT, pruneUploads, removeSessionUploads, saveAttachments } from "./uploads.ts";
 import { fullResultContent, slimMessage, slimMessages } from "./slim.ts";
@@ -92,7 +94,7 @@ import { PermissionGate } from "./permission-gate.ts";
 import { PermissionStore } from "./permission-store.ts";
 import { AGENT_PACKAGES, agentEntry, agentStatuses, cliVersion, compareVersions, installAgentCli, isManaged, latestVersion, npmAvailable, npmPrefixOf, uninstallAgentCli, withAgentBin } from "./agent/install.ts";
 import { bootstrap, type Runtime } from "./runtime.ts";
-import { AgentStore, Capacity, DEFAULT_LIMITS, type SubagentLimits, LimitsStore, runClaude, runCodex, SubagentRuntime } from "@prometheus/subagents";
+import { AgentStore, Capacity, DEFAULT_LIMITS, type SubagentLimits, LimitsStore, runClaude, runCodex, SubagentRuntime } from "@bambao/subagents";
 import { UIBridge } from "./ui-bridge.ts";
 import { ceilingFor, clampAccess } from "./access.ts";
 import { normalizeDir, WorkspaceStore, workspaceId } from "./workspaces.ts";
@@ -101,7 +103,7 @@ import { DEFAULT_COMPACT_PERCENT } from "./agent/pi/compaction.ts";
 import tauriConf from "../../../apps/desktop/src-tauri/tauri.conf.json" with { type: "json" };
 
 // Single source of truth shared with the desktop release (the tag must match it).
-export const PROMETHEUS_VERSION: string = tauriConf.version;
+export const BAMBAO_VERSION: string = tauriConf.version;
 
 /** Fire-and-forget: the file manager's own exit code is meaningless (explorer.exe exits 1 on success). */
 function openInFileManager(dir: string): void {
@@ -123,11 +125,11 @@ export interface HostListener {
 	pluginEvent?(plugin: string, topic: string, data: unknown, options?: StreamPublishOptions): void;
 }
 
-export interface PrometheusHostOptions {
+export interface BambaoHostOptions {
 	dataDir?: string;
 	/** Default working directory for new sessions. */
 	cwd?: string;
-	builtinPlugins?: PrometheusPlugin[];
+	builtinPlugins?: BambaoPlugin[];
 	listener: HostListener;
 }
 
@@ -203,7 +205,7 @@ interface LiveSession {
 type Handlers = { [M in Exclude<RpcMethod, ServerRpcMethod>]: (params: RpcParams<M>, caller?: Caller) => Promise<RpcResult<M>> | RpcResult<M> };
 
 /** Embeddable Bambao host: one agent runtime, many sessions, all exposed through the RPC surface. */
-export class PrometheusHost {
+export class BambaoHost {
 	readonly runtime: Runtime;
 	/** Null when the PI agent is not installed: the other runtimes keep working and PI is offered for install. */
 	private readonly pi: PiRuntime | null;
@@ -259,7 +261,7 @@ export class PrometheusHost {
 		return this.subagentLimits;
 	}
 
-	private constructor(runtime: Runtime, pi: PiRuntime | null, options: PrometheusHostOptions) {
+	private constructor(runtime: Runtime, pi: PiRuntime | null, options: BambaoHostOptions) {
 		this.runtime = runtime;
 		this.pi = pi;
 		this.cwd = options.cwd ?? process.cwd();
@@ -310,7 +312,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		return this.needPi.subscriptionLogins(() => this.listener.gatewaysChanged());
 	}
 
-	static async create(options: PrometheusHostOptions): Promise<PrometheusHost> {
+	static async create(options: BambaoHostOptions): Promise<BambaoHost> {
 		const runtime = await bootstrap({ host: "server", dataDir: options.dataDir, cwd: options.cwd, builtinPlugins: options.builtinPlugins });
 		let pi: PiRuntime | null = null;
 		try {
@@ -321,7 +323,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (!isPiMissing(err)) throw err;
 			console.warn("[prometheus] PI agent is not installed; only the other agent runtimes are available");
 		}
-		const host = new PrometheusHost(runtime, pi, options);
+		const host = new BambaoHost(runtime, pi, options);
 		await host.index.load();
 		await host.worktrees.load();
 		await host.permissions.load();
@@ -471,7 +473,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		const running = agentEntry(dataDir, pkgAgent, { ...process.env, ...(agent.env ?? {}) });
 		if (running) {
 			// Whatever is found first on PATH runs. Only a copy in Bambao's own folder can be replaced from here.
-			source = isManaged(dataDir, running) ? "prometheus" : "path";
+			source = isManaged(dataDir, running) ? "bambao" : "path";
 			canUpdate = npmPrefixOf(pkgAgent, running) !== undefined;
 			current = await cliVersion(running);
 		} else if (agent.kind === "claude-code") {
@@ -502,7 +504,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	private gatewayFromModel(model: ModelRef | undefined, fallback?: GatewayChoice): GatewayChoice {
 		if (model) {
 			const g = this.runtime.config.gateways().find((x) => x.id === model.provider);
-			if (g) return { mode: "prometheus", gatewayId: g.id, model };
+			if (g) return { mode: "bambao", gatewayId: g.id, model };
 			return { mode: "native" };
 		}
 		return fallback ?? { mode: "native" };
@@ -580,6 +582,28 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			console.warn(`[prometheus] session title not generated: ${err instanceof Error ? err.message : String(err)}`);
 		} finally {
 			this.titling.delete(sessionId);
+		}
+	}
+
+	/**
+	 * Suggested next messages for the chat. A separate tool-less call on a trimmed copy of the latest messages: nothing is
+	 * written to the session, so its history, context and prompt cache stay as they were. Any failure means "no
+	 * suggestions"; the composer simply shows nothing.
+	 */
+	private async suggestReplies(sessionId: string): Promise<{ replies: ReplySuggestion[] }> {
+		const none = { replies: [] };
+		if (this.runtime.config.get().disabledPlugins.includes(SUGGESTIONS_PLUGIN) || !this.pi) return none;
+		const live = await this.open(sessionId);
+		const request = suggestRequest(live.session.snapshotState().messages);
+		const model = request && this.directModel(live)?.model;
+		if (!request || !model) return none;
+		try {
+			const reply = await this.pi.completeSimple(model, request, { signal: AbortSignal.timeout(SUGGEST_TIMEOUT_MS) });
+			if (reply.stopReason === "error") throw new Error(reply.errorMessage ?? "suggestion request failed");
+			return { replies: parseSuggestions(reply.content.map((c) => (c.type === "text" ? c.text : "")).join("")) };
+		} catch (err) {
+			console.warn(`[prometheus] reply suggestions not generated: ${err instanceof Error ? err.message : String(err)}`);
+			return none;
 		}
 	}
 
@@ -742,8 +766,9 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	 * Context usage of an open chat. Some runtimes (Codex, ACP, OpenCode) only learn it from a turn that runs, so a chat
 	 * opened from history would read zero: fall back to an estimate from its transcript, marked as one.
 	 */
-	private sessionStats(sessionId: string): SessionStats {
+	private async sessionStats(sessionId: string): Promise<SessionStats> {
 		const session = this.require(sessionId).session;
+		await session.refreshUsage?.();
 		const usage = session.usage();
 		if (usage.contextTokens > 0) return usage;
 		const tokens = estimateTranscript(session.messages());
@@ -1263,7 +1288,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 	private readonly handlers: Handlers = {
 		"host.info": () => ({
-			version: PROMETHEUS_VERSION,
+			version: BAMBAO_VERSION,
 			piVersion: this.pi?.version ?? "",
 			protocol: PROTOCOL_VERSION,
 			cwd: this.cwd,
@@ -1366,6 +1391,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			const end = Math.max(0, Math.min(before, messages.length));
 			return tailPage(messages, end, turnsWanted(turns, PAGE_TURNS));
 		},
+		"session.suggestReplies": ({ sessionId }) => this.suggestReplies(sessionId),
 		"session.rename": async ({ sessionId, name }) => {
 			(await this.open(sessionId)).session.setName(name.trim());
 			this.listener.sessionsChanged();
@@ -1572,6 +1598,10 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (action === "resume") return this.goals.resume(sessionId);
 			return this.goals.clear(sessionId);
 		},
+		"goal.setTurns": async ({ sessionId, maxTurns }) => {
+			this.require(sessionId);
+			return this.goals.setTurns(sessionId, maxTurns);
+		},
 		"ask.get": async ({ sessionId }) => this.ask.state(sessionId),
 		"ask.send": async ({ sessionId, question }) => this.ask.send(sessionId, question),
 		"ask.abort": async ({ sessionId }) => {
@@ -1701,8 +1731,8 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (id === "claude-agent-sdk") for (const key of [...this.externalRuntimes.keys()]) this.retireRuntime(key);
 			return optionalPackageStatus(this.runtime.dataDir, id);
 		},
-		// The desktop shell sets PROMETHEUS_PI_DIR only for the copy it installed (and can reinstall) itself.
-		"pi.updateInfo": ({ refresh }) => piUpdateInfo({ current: this.pi?.version, managed: !!process.env.PROMETHEUS_PI_DIR?.trim(), refresh: refresh === true }),
+		// The desktop shell sets BAMBAO_PI_DIR only for the copy it installed (and can reinstall) itself.
+		"pi.updateInfo": ({ refresh }) => piUpdateInfo({ current: this.pi?.version, managed: !!process.env.BAMBAO_PI_DIR?.trim(), refresh: refresh === true }),
 		"agent.checkUpdates": async ({ id, refresh }) => {
 			const agents = this.agentList().filter((a) => (id ? a.id === id : a.enabled !== false));
 			return Promise.all(agents.map((a) => this.updateInfo(a, refresh === true)));

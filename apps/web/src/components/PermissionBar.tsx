@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import type { PermissionPrompt } from "@prometheus/protocol";
+import type { PermissionPrompt } from "@bambao/protocol";
 
 type ToolPrompt = Extract<PermissionPrompt, { kind: "tool" }>;
 import { defineMessages, useT } from "../lib/i18n.ts";

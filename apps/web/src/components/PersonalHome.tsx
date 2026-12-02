@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { ArrowUp, BarChart3, Star, ChevronRight, CircleHelp, Clock, FileSpreadsheet, FileText, Flame, LoaderCircle, Mail, MessageCircle, PenLine, Plus, Presentation, Share2, Sparkles, Video, Wrench, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AutomationTask, ImageContent } from "@prometheus/protocol";
+import type { AutomationTask, ImageContent } from "@bambao/protocol";
 import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { type Attachment, AttachmentError, fileToAttachment, formatSize, isPicture, MAX_FILE_MB, MAX_FILES } from "../lib/attachments.ts";

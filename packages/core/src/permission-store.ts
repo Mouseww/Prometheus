@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { PermissionMode } from "@prometheus/protocol";
+import type { PermissionMode } from "@bambao/protocol";
 
 export class PermissionStore {
 	private modes = new Map<string, PermissionMode>();

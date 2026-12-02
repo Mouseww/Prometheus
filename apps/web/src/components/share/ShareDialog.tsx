@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { Check, Copy, FolderOpen, Globe, LoaderCircle, Share2, ShieldAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { NetworkStatus, ShareLevel, ShareMaxMode, ShareScope, SnapshotExported } from "@prometheus/protocol";
+import type { NetworkStatus, ShareLevel, ShareMaxMode, ShareScope, SnapshotExported } from "@bambao/protocol";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { defineMessages, useT } from "../../lib/i18n.ts";
 import { EXPIRY_CHOICES, type ExpiryChoice, encodeCredential, expiryFrom, shareAddresses, shareBlocker } from "../../lib/share.ts";

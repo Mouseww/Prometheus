@@ -71,11 +71,11 @@ async function prompt(id, params) {
 		const ok = answer.outcome?.optionId === "yes";
 		update(sid, { sessionUpdate: "tool_call_update", toolCallId: "t-write", status: ok ? "completed" : "failed" });
 	} else if (text.includes("use tool")) {
-		update(sid, { sessionUpdate: "tool_call", toolCallId: "t-mcp", title: "echo_tool (prometheus MCP Server)", kind: "other", status: "pending" });
+		update(sid, { sessionUpdate: "tool_call", toolCallId: "t-mcp", title: "echo_tool (bambao MCP Server)", kind: "other", status: "pending" });
 		const answer = await request("session/request_permission", { sessionId: sid, toolCall: { toolCallId: "t-mcp" }, options: [{ optionId: "yes", name: "Allow", kind: "allow_once" }, { optionId: "no", name: "Reject", kind: "reject_once" }] });
 		if (answer.outcome?.optionId !== "yes") throw new Error("our own tool was not allowed");
 		update(sid, { sessionUpdate: "tool_call_update", toolCallId: "t-mcp", status: "in_progress" });
-		const server = s.mcpServers.find((m) => m.name === "prometheus");
+		const server = s.mcpServers.find((m) => m.name === "bambao");
 		const result = await callTool(server, "echo_tool", { text: "ping" });
 		update(sid, { sessionUpdate: "tool_call_update", toolCallId: "t-mcp", status: "completed", content: [{ type: "content", content: { type: "text", text: result.content[0].text } }] });
 		update(sid, { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "tool done" } });
@@ -117,7 +117,7 @@ function handle(msg) {
 		}
 		case "session/load": {
 			sessions.set(params.sessionId, { mcpServers: params.mcpServers, mode: "auto", model: "m1" });
-			update(params.sessionId, { sessionUpdate: "user_message_chunk", content: { type: "text", text: "<prometheus-context>\nhidden\n</prometheus-context>\n\n" } });
+			update(params.sessionId, { sessionUpdate: "user_message_chunk", content: { type: "text", text: "<bambao-context>\nhidden\n</bambao-context>\n\n" } });
 			update(params.sessionId, { sessionUpdate: "user_message_chunk", content: { type: "text", text: "earlier question" } });
 			update(params.sessionId, { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "earlier answer" } });
 			return send({ id, result: {} });

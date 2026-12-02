@@ -1,6 +1,6 @@
-import type { SessionSummary, SyncBundle, SyncReport, SyncScope } from "@prometheus/protocol";
+import type { SessionSummary, SyncBundle, SyncReport, SyncScope } from "@bambao/protocol";
 import { passwordLogin, targetFromUrl } from "./backend.ts";
-import { PrometheusClient } from "./client.ts";
+import { BambaoClient } from "./client.ts";
 import type { Platform } from "./platforms.ts";
 
 export type SyncDirection = "pull" | "push";
@@ -19,13 +19,13 @@ export interface SyncOptions {
 export const AUTO_MAX_SESSIONS = 20;
 
 /** A short-lived connection to another platform, signed in with its saved credentials. */
-export async function openPeer(p: Platform): Promise<PrometheusClient> {
+export async function openPeer(p: Platform): Promise<BambaoClient> {
 	let token = p.token;
 	if (p.password) {
 		const r = await passwordLogin(targetFromUrl(p.url), p.password).catch(() => null);
 		if (r?.ok) token = r.token;
 	}
-	const client = new PrometheusClient(targetFromUrl(p.url, token));
+	const client = new BambaoClient(targetFromUrl(p.url, token));
 	await new Promise<void>((resolve, reject) => {
 		const timer = setTimeout(() => done(new Error("timeout")), 15_000);
 		const off = client.onState((s) => {
@@ -57,13 +57,13 @@ export function mergeReports(a: SyncReport, b: SyncReport): SyncReport {
 }
 
 /** Chats the source side could send: not archived, newest first. */
-export async function listSourceSessions(source: PrometheusClient): Promise<SessionSummary[]> {
+export async function listSourceSessions(source: BambaoClient): Promise<SessionSummary[]> {
 	const r = await source.rpc("sync.export", { scopes: ["sessions"] });
 	return (r.sessionList ?? []).filter((s) => !s.archived).sort((a, b) => b.modified.localeCompare(a.modified));
 }
 
 /** Copies the chosen parts from one platform to the other. `local` is the connection the app is using. */
-export async function runSync(local: PrometheusClient, o: SyncOptions, signal?: { cancelled: boolean }): Promise<SyncReport> {
+export async function runSync(local: BambaoClient, o: SyncOptions, signal?: { cancelled: boolean }): Promise<SyncReport> {
 	const peer = await openPeer(o.peer);
 	try {
 		const [from, to] = o.direction === "pull" ? [peer, local] : [local, peer];

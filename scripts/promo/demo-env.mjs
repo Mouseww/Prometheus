@@ -1,30 +1,42 @@
 // Isolated demo environment for product screenshots.
 // Starts a scripted OpenAI-compatible model on :7440 and a throwaway Bambao server on :7430
-// whose data lives in a temp dir, so nothing from the real ~/.prometheus or ~/.pi leaks into shots.
+// whose data lives in a temp dir, so nothing from the real ~/.bambao or ~/.pi leaks into shots.
 //   node scripts/promo/demo-env.mjs          (PROMO_LANG=en for English content)
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { scenario } from "./v2/scenario.mjs";
 
 const repo = resolve(fileURLToPath(new URL("../..", import.meta.url)));
+// PROMO_APP=<checkout>: run the server and web app from another checkout (a clean worktree of a release),
+// so half-finished edits in this one cannot break or leak into the shots.
+const app = process.env.PROMO_APP ? resolve(process.env.PROMO_APP) : repo;
 const require = createRequire(join(repo, "apps/server/package.json"));
 const { WebSocket } = require("ws");
 
 const EN = process.env.PROMO_LANG === "en";
 const LLM_PORT = 7440;
 const PORT = Number(process.env.PROMO_PORT ?? 7430);
-const root = process.env.PROMO_ROOT ?? join(tmpdir(), "bambao-promo");
+// Long path form: an 8.3 short name in the folder (WEBBER~1) breaks the working folder of worktree chats.
+const rootArg = process.env.PROMO_ROOT ?? join(tmpdir(), "bambao-promo");
+mkdirSync(dirname(rootArg), { recursive: true });
+const root = join(realpathSync.native(dirname(rootArg)), basename(rootArg));
 rmSync(root, { recursive: true, force: true });
 const home = join(root, "home");
 const piDir = join(root, "pi-agent");
-const demo = join(root, "demo");
+// A second instance (the teammate in the sharing shots) gets its own folder name: PROMO_DEMO_NAME=website.
+const demoName = process.env.PROMO_DEMO_NAME ?? "demo";
+const demo = join(root, demoName);
 for (const d of [home, piDir, demo]) mkdirSync(d, { recursive: true });
-writeFileSync(join(demo, "README.md"), EN ? "# demo\n\nPrometheus demo project.\n" : "# demo\n\nPrometheus 演示项目。\n");
+writeFileSync(join(demo, "README.md"), EN ? `# ${demoName}\n\nBambao demo project.\n` : `# ${demoName}\n\nBambao 演示项目。\n`);
 spawnSync("git", ["init", "-q", "-b", "main"], { cwd: demo });
+// One commit, so new chats can get their own worktree (the review/merge shots need it).
+spawnSync("git", ["-c", "user.name=Bambao Demo", "-c", "user.email=demo@example.com", "add", "-A"], { cwd: demo });
+spawnSync("git", ["-c", "user.name=Bambao Demo", "-c", "user.email=demo@example.com", "commit", "-q", "-m", "init"], { cwd: demo });
 
 // ---------- scripted model ----------
 const FIZZ = `def fizzbuzz(n: int) -> str:
@@ -69,6 +81,8 @@ const T = EN
 	: { task: "写一个 FizzBuzz 脚本并运行验证", first: "好的，我先写一个 FizzBuzz 脚本。", second: "已创建 `fizzbuzz.py`，现在运行验证一下。", final: FINAL_ZH };
 
 function script(body) {
+	const v2 = scenario(body); // README v2 scenes (groups, assistant, IM, flows, /btw)
+	if (v2) return v2;
 	const msgs = body.messages ?? [];
 	if (!body.tools?.length) return { text: T.task }; // title / summary requests
 	const lastUser = msgs.map((m, i) => [m, i]).filter(([m]) => m.role === "user").pop()?.[1] ?? 0;
@@ -92,6 +106,7 @@ const llm = createServer(async (req, res) => {
 	const send = (delta, finish = null, extra = {}) => res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta, finish_reason: finish }], ...extra })}\n\n`);
 	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 	send({ role: "assistant", content: "" });
+	if (step.delayMs) await sleep(step.delayMs);
 	for (const chunk of step.text.match(/[\s\S]{1,6}/g) ?? []) {
 		send({ content: chunk });
 		await sleep(15);
@@ -101,21 +116,28 @@ const llm = createServer(async (req, res) => {
 	res.write(`data: ${JSON.stringify({ ...base, choices: [], usage: { prompt_tokens: 3120, completion_tokens: 410, total_tokens: 3530 } })}\n\n`);
 	res.end("data: [DONE]\n\n");
 });
-await new Promise((r) => llm.listen(LLM_PORT, "127.0.0.1", r));
-console.log(`[promo] model on :${LLM_PORT}`);
+// A second instance reuses the scripted model the first one already serves.
+const llmShared = await new Promise((ok, bad) => {
+	llm.once("error", (e) => (e.code === "EADDRINUSE" ? ok(true) : bad(e)));
+	llm.listen(LLM_PORT, "127.0.0.1", () => ok(false));
+});
+console.log(llmShared ? `[promo] reusing model on :${LLM_PORT}` : `[promo] model on :${LLM_PORT}`);
 
 // ---------- isolated server ----------
-const server = spawn(process.execPath, [join(repo, "apps/server/src/main.ts")], {
+const tgDir = join(root, "telegram");
+mkdirSync(tgDir, { recursive: true });
+const server = spawn(process.execPath, ["--import", pathToFileURL(join(repo, "scripts/promo/v2/fake-telegram.mjs")).href, join(app, "apps/server/src/main.ts")], {
 	cwd: demo,
 	env: {
-		...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("PROMETHEUS_") && !k.startsWith("PI_"))),
-		PROMETHEUS_HOME: home,
+		...Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("BAMBAO_") && !k.startsWith("PI_"))),
+		BAMBAO_HOME: home,
 		PI_CODING_AGENT_DIR: piDir,
-		PROMETHEUS_PORT: String(PORT),
-		PROMETHEUS_HOST: "127.0.0.1",
-		PROMETHEUS_CWD: demo,
-		PROMETHEUS_WEB_ROOT: join(repo, "apps/web/dist"),
-		PROMETHEUS_TOKEN: "",
+		BAMBAO_PORT: String(PORT),
+		BAMBAO_HOST: "127.0.0.1",
+		BAMBAO_CWD: demo,
+		BAMBAO_WEB_ROOT: join(app, "apps/web/dist"),
+		BAMBAO_TOKEN: "",
+		PROMO_TG_DIR: tgDir,
 	},
 	stdio: ["ignore", "inherit", "inherit"],
 });

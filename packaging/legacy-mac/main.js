@@ -37,9 +37,9 @@ async function startServer() {
 			...process.env,
 			ELECTRON_RUN_AS_NODE: "1",
 			PATH: pathEnv,
-			PROMETHEUS_HOST: "127.0.0.1",
-			PROMETHEUS_PORT: String(port),
-			PROMETHEUS_PARENT_WATCH: "1",
+			BAMBAO_HOST: "127.0.0.1",
+			BAMBAO_PORT: String(port),
+			BAMBAO_PARENT_WATCH: "1",
 		},
 		stdio: ["pipe", "pipe", "pipe"],
 	});
@@ -50,7 +50,7 @@ async function startServer() {
 		const timer = setTimeout(() => reject(new Error(`server did not start in 90s\n${tail}`)), 90000);
 		server.stdout.on("data", (b) => {
 			keep(b);
-			const m = /PROMETHEUS_READY (\d+)/.exec(b.toString());
+			const m = /BAMBAO_READY (\d+)/.exec(b.toString());
 			if (m) { clearTimeout(timer); resolve(Number(m[1])); }
 		});
 		server.once("exit", (code) => { clearTimeout(timer); reject(new Error(`server exited (${code})\n${tail}`)); });

@@ -15,7 +15,7 @@ import {
 	type SessionStats,
 	type ThinkingLevel,
 	type ToolInfo,
-} from "@prometheus/protocol";
+} from "@bambao/protocol";
 import { toModelRef } from "../../events.ts";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { EXIT_PLAN_MODE } from "../../permissions.ts";

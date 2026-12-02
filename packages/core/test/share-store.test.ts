@@ -12,7 +12,7 @@ describe("share tokens and credentials", () => {
 		const token = formatToken("0123456789abcdef", "A".repeat(43));
 		const text = encodeCredential({ url: "https://x.trycloudflare.com", token });
 		expect(decodeCredential(`  ${text}\n`)).toEqual({ url: "https://x.trycloudflare.com", token });
-		expect(decodeCredential("prometheus-share:!!!")).toBeUndefined();
+		expect(decodeCredential("bambao-share:!!!")).toBeUndefined();
 		expect(decodeCredential(encodeCredential({ url: "file:///etc/passwd", token }))).toBeUndefined();
 		expect(decodeCredential(encodeCredential({ url: "https://x", token: "pshare.short.x" }))).toBeUndefined();
 		expect(decodeCredential("something else")).toBeUndefined();
@@ -20,7 +20,7 @@ describe("share tokens and credentials", () => {
 
 	it("decodes what the web client writes (apps/web/test/share.test.ts holds the same string)", () => {
 		const fromWeb =
-			"prometheus-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
+			"bambao-share:eyJ2IjoxLCJ1cmwiOiJodHRwczovL-a1i-ivlS5leGFtcGxlLmNvbSIsInQiOiJwc2hhcmUuMDEyMzQ1Njc4OWFiY2RlZi5BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBIn0";
 		expect(decodeCredential(fromWeb)).toEqual({ url: "https://测试.example.com", token: `pshare.0123456789abcdef.${"A".repeat(43)}` });
 	});
 

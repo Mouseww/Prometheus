@@ -1,7 +1,7 @@
 // Documents attached to a message (Word, Excel, PowerPoint, PDF, text, HTML, archives, ...). Pictures keep their own path
 // (they are shown to a vision model); everything else is sent as bytes, stored on the server in a temporary folder, and
 // the model is told the path. The limits mirror the server's.
-import type { AttachedFile } from "@prometheus/protocol";
+import type { AttachedFile } from "@bambao/protocol";
 
 export const MAX_FILES = 10;
 export const MAX_FILE_MB = 20;

@@ -11,7 +11,7 @@
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "dev.prometheus.desktop.legacy",
+    "appId": "dev.bambao.desktop.legacy",
     "productName": "Bambao",
     "directories": { "output": "dist" },
     "files": ["main.js", "package.json"],

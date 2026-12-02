@@ -5,9 +5,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const SCRIPT = `// Bambao tool bus bridge: stdio MCP <-> Streamable HTTP. Generated; do not edit.
-const url = process.env.PROMETHEUS_MCP_URL;
-const token = process.env.PROMETHEUS_MCP_TOKEN;
-if (!url || !token) { process.stderr.write("PROMETHEUS_MCP_URL and PROMETHEUS_MCP_TOKEN are required\\n"); process.exit(2); }
+const url = process.env.BAMBAO_MCP_URL;
+const token = process.env.BAMBAO_MCP_TOKEN;
+if (!url || !token) { process.stderr.write("BAMBAO_MCP_URL and BAMBAO_MCP_TOKEN are required\\n"); process.exit(2); }
 let session;
 let buffer = "";
 const out = (msg) => process.stdout.write(JSON.stringify(msg) + "\\n");

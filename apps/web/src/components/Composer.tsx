@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { sessionSpace } from "../lib/spaces.ts";
 import { ArrowUp, Brain, Check, ChevronDown, CornerDownRight, File as FileIcon, FileText, Folder as FolderIcon, ListEnd, Maximize2, Pencil, Plus, Search, Square, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type CommandInfo, type ImageContent, parseAskCommand, type ThinkingLevel } from "@prometheus/protocol";
+import { type CommandInfo, type ImageContent, parseAskCommand, type ThinkingLevel } from "@bambao/protocol";
 import { isTouchPrimary } from "../lib/backend.ts";
 import { haptic } from "../lib/haptics.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
@@ -646,8 +646,22 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 	useEffect(() => {
 		const el = ref.current;
 		if (!el) return;
-		el.style.height = "auto";
-		el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
+		const fit = () => {
+			el.style.height = "auto";
+			el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
+		};
+		fit();
+		// The first fit can run while the page is still laying out (a narrow box wraps the placeholder into several lines, and that
+		// height then stuck until the first keystroke). Fit again whenever the box changes width and once the fonts are in.
+		let width = el.clientWidth;
+		const observer = new ResizeObserver(() => {
+			if (el.clientWidth === width) return;
+			width = el.clientWidth;
+			fit();
+		});
+		observer.observe(el);
+		void document.fonts?.ready.then(fit);
+		return () => observer.disconnect();
 	}, [text]);
 
 	const slashQuery = /^\/(\S*)$/.exec(text)?.[1];

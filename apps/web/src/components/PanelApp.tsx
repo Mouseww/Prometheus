@@ -1,8 +1,8 @@
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { SessionSummary } from "@prometheus/protocol";
+import type { SessionSummary } from "@bambao/protocol";
 import { discoverBackend } from "../lib/backend.ts";
-import { PrometheusClient } from "../lib/client.ts";
+import { BambaoClient } from "../lib/client.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
@@ -42,7 +42,7 @@ export function PanelApp() {
 	const [failed, setFailed] = useState(false);
 
 	useEffect(() => {
-		let client: PrometheusClient | undefined;
+		let client: BambaoClient | undefined;
 		let dead = false;
 		const refresh = () => {
 			void client
@@ -59,7 +59,7 @@ export function PanelApp() {
 					if (dead) return;
 					setFailed(!target);
 					if (!target) return;
-					client = new PrometheusClient(target);
+					client = new BambaoClient(target);
 					client.onFrame((f) => f.type === "sessions.changed" && refresh());
 					client.onState((s) => s === "open" && refresh());
 					client.connect();

@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ASK_UNDO_MS, type AskThread, type AskTurn } from "@prometheus/protocol";
+import { ASK_UNDO_MS, type AskThread, type AskTurn } from "@bambao/protocol";
 
 const FILE_VERSION = 1;
 

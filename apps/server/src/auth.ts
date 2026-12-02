@@ -1,5 +1,5 @@
-import { isShareIdentity } from "@prometheus/core";
-import type { Identity } from "@prometheus/protocol";
+import { isShareIdentity } from "@bambao/core";
+import type { Identity } from "@bambao/protocol";
 
 export interface CredentialResult {
 	ok: boolean;

@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { Copy, Globe, LoaderCircle, Pause, Play, Share2, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { NetworkStatus, ShareGrantView, ShareLevel, ShareMaxMode, ShareUpdateInput } from "@prometheus/protocol";
+import type { NetworkStatus, ShareGrantView, ShareLevel, ShareMaxMode, ShareUpdateInput } from "@bambao/protocol";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { confirmDialog } from "../../lib/dialogs.ts";
 import { defineMessages, relativeTime, useT } from "../../lib/i18n.ts";

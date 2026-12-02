@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { Type } from "typebox";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { AutomationInput, AutomationRun, AutomationTask } from "@prometheus/protocol";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { AutomationInput, AutomationRun, AutomationTask } from "@bambao/protocol";
 import { AutomationEngine, type AutomationState } from "./engine.ts";
 import { describeSchedule } from "./schedule.ts";
 

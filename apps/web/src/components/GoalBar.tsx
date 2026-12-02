@@ -1,8 +1,10 @@
 import clsx from "clsx";
 import { ChevronDown, CircleCheck, CirclePause, CircleStop, OctagonAlert, Play, Target, X } from "lucide-react";
 import { useState } from "react";
-import type { GoalStatus } from "@prometheus/protocol";
+import { GOAL_DEFAULT_TURNS, type GoalStatus } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
+import { usePrefs } from "../lib/prefs.ts";
+import { GoalTurns } from "./GoalTurns.tsx";
 import { controlGoal, useStore } from "../lib/store.ts";
 
 const M = defineMessages({
@@ -60,7 +62,10 @@ function StatusIcon({ status, className }: { status: GoalStatus; className?: str
 export function GoalBar() {
 	const t = useT(M);
 	const goal = useStore((s) => s.session?.goal ?? null);
-	const [open, setOpen] = useState(false);
+	const [openState, setOpen] = useState(false);
+	// With the session panel open the goal's turns and progress are already under "Progress": keep one line with the controls.
+	const panelOpen = usePrefs((p) => p.sessionPanel);
+	const open = openState && !panelOpen;
 	if (!goal) return null;
 	const done = goal.status === "complete";
 	const btn = "flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors";
@@ -81,7 +86,7 @@ export function GoalBar() {
 				)}
 				{!done && goal.status !== "active" && (
 					<button type="button" onClick={() => void controlGoal("resume")} className={clsx(btn, "text-ember-300 hover:bg-ember-500/10")}>
-						<Play className="size-3.5" /> {goal.status === "limit" ? t("resumeMore", { n: Math.min(goal.maxTurns, useStore.getState().hostSettings?.goalTurns ?? 30) }) : t("resume")}
+						<Play className="size-3.5" /> {goal.status === "limit" && goal.turns >= goal.maxTurns ? t("resumeMore", { n: Math.min(goal.maxTurns, GOAL_DEFAULT_TURNS) }) : t("resume")}
 					</button>
 				)}
 				<button type="button" onClick={() => void controlGoal("clear")} title={done ? t("dismiss") : t("clear")} aria-label={done ? t("dismiss") : t("clear")} className={clsx(btn, "px-1.5 text-ink-500 hover:bg-ink-800 hover:text-rose-400")}>

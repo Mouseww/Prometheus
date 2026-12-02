@@ -1,7 +1,7 @@
 import { ArrowUp, ChevronRight, Clock, CornerLeftUp, Folder, FolderPlus, HardDrive, Home, LoaderCircle, MonitorUp, TriangleAlert, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { DirListing } from "@prometheus/protocol";
+import type { DirListing } from "@bambao/protocol";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { isLoopbackHost } from "../lib/backend.ts";

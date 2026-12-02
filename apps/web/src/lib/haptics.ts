@@ -11,15 +11,15 @@ const PATTERN: Record<HapticKind, number | number[]> = {
 };
 
 /**
- * A short tactile click for touch interactions. The Android shell plays a system haptic through `PrometheusHost`
+ * A short tactile click for touch interactions. The Android shell plays a system haptic through `BambaoHost`
  * (no VIBRATE permission needed); elsewhere only touch-primary devices vibrate, so mouse-driven desktops stay silent.
  * Off with the motion preference, and it never throws: haptics are decoration, not behaviour.
  */
 export function haptic(kind: HapticKind = "tap"): void {
 	if (typeof window === "undefined" || !usePrefs.getState().motion) return;
-	if (window.PrometheusHost?.haptic) {
+	if (window.BambaoHost?.haptic) {
 		try {
-			window.PrometheusHost.haptic(kind);
+			window.BambaoHost.haptic(kind);
 			return;
 		} catch {
 			// A broken bridge falls through to the web API.

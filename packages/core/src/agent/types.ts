@@ -20,9 +20,9 @@ import type {
 	ThinkingLevel,
 	ToolInfo,
 	UsageStats,
-} from "@prometheus/protocol";
-import type { GatewayConfig } from "@prometheus/protocol";
-import type { SubagentRuntime } from "@prometheus/subagents";
+} from "@bambao/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
+import type { SubagentRuntime } from "@bambao/subagents";
 import type { PermissionGate } from "../permission-gate.ts";
 import type { UIBridge } from "../ui-bridge.ts";
 
@@ -61,7 +61,7 @@ export interface RuntimeServices {
 	/** Plugin tools and context providers, seen through the neutral model (PiFacade for legacy plugins). */
 	plugins: import("../plugin-host.ts").PluginHost;
 	/** A configured gateway by id (read per request by the relay, so edits apply to running sessions). */
-	gateway(id: string): import("@prometheus/protocol").GatewayConfig | undefined;
+	gateway(id: string): import("@bambao/protocol").GatewayConfig | undefined;
 	/** Bambao data directory. */
 	dataDir: string;
 	log: { info(m: string): void; warn(m: string): void };
@@ -175,6 +175,8 @@ export interface RuntimeSession {
 	/** Tools available to the model, with whether each is currently active. */
 	tools(): ToolInfo[];
 	usage(): SessionStats;
+	/** Ask the runtime for the context figures it only reports on request (Claude Code's itemised /context), so the next `usage()` has them. Never rejects. */
+	refreshUsage?(): Promise<void>;
 
 	compact?(instructions?: string): Promise<void>;
 	/** Branch back to the user message at or before `ref`; returns its content for resubmission. `text` replaces the message text (edit). */

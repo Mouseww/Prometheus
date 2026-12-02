@@ -1,5 +1,5 @@
 {
-  "name": "@prometheus/plugin-voice",
+  "name": "@bambao/plugin-voice",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@prometheus/gateway": "workspace:*",
-    "@prometheus/plugin-sdk": "workspace:*",
-    "@prometheus/protocol": "workspace:*"
+    "@bambao/gateway": "workspace:*",
+    "@bambao/plugin-sdk": "workspace:*",
+    "@bambao/protocol": "workspace:*"
   }
 }

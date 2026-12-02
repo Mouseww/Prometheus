@@ -2,14 +2,16 @@
 // opencode reports an assistant message as a list of parts (text, reasoning, tool, step-finish, ...) that are
 // created and then updated; each text, reasoning and tool part becomes one assistant message here, so tool calls and
 // results line up the way the existing renderers expect (§3, §4.3, §4.4).
-import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@prometheus/protocol";
+import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@bambao/protocol";
 import type { BusToolEvent } from "../bus/tool-bus.ts";
 
 const zeroUsage = (): Usage => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
 
 /** opencode shows tools of an MCP server as `<server>_<tool>`. */
-export const PROMETHEUS_MCP_SERVER = "prometheus";
-const MCP_PREFIX = `${PROMETHEUS_MCP_SERVER}_`;
+export const BAMBAO_MCP_SERVER = "bambao";
+const MCP_PREFIX = `${BAMBAO_MCP_SERVER}_`;
+/** Sessions recorded before the rename name the server `prometheus`. */
+const LEGACY_MCP_PREFIX = "prometheus_";
 
 /** Tool-name prefix opencode gives the tools of an MCP server (it replaces characters other than [A-Za-z0-9_-]). */
 export function mcpPrefix(server: string): string {
@@ -44,47 +46,48 @@ export interface CanonicalCall {
 	name: string;
 	args: Record<string, unknown>;
 	/** One of our own tools, served by the tool bus. */
-	prometheus: boolean;
+	bambao: boolean;
 }
 
 /** opencode's tool names and argument shapes -> the ones Bambao already renders. */
 export function canonicalTool(native: string, rawInput: unknown, prefix = MCP_PREFIX): CanonicalCall {
 	const input = obj(rawInput);
-	if (native.startsWith(prefix)) return { name: native.slice(prefix.length), args: input, prometheus: true };
+	if (native.startsWith(prefix)) return { name: native.slice(prefix.length), args: input, bambao: true };
+	if (prefix === MCP_PREFIX && native.startsWith(LEGACY_MCP_PREFIX)) return { name: native.slice(LEGACY_MCP_PREFIX.length), args: input, bambao: true };
 	switch (native) {
 		case "bash":
-			return { name: "bash", args: drop({ command: str(input.command), timeout: input.timeout, description: str(input.description) }), prometheus: false };
+			return { name: "bash", args: drop({ command: str(input.command), timeout: input.timeout, description: str(input.description) }), bambao: false };
 		case "read":
-			return { name: "read", args: drop({ path: str(input.filePath) ?? str(input.path), offset: input.offset, limit: input.limit }), prometheus: false };
+			return { name: "read", args: drop({ path: str(input.filePath) ?? str(input.path), offset: input.offset, limit: input.limit }), bambao: false };
 		case "edit":
 			return {
 				name: "edit",
 				args: { path: str(input.filePath) ?? "", edits: [{ oldText: str(input.oldString) ?? "", newText: str(input.newString) ?? "" }], ...(input.replaceAll ? { replaceAll: true } : {}) },
-				prometheus: false,
+				bambao: false,
 			};
 		case "write":
-			return { name: "write", args: { path: str(input.filePath) ?? "", content: str(input.content) ?? "" }, prometheus: false };
+			return { name: "write", args: { path: str(input.filePath) ?? "", content: str(input.content) ?? "" }, bambao: false };
 		case "grep":
-			return { name: "grep", args: drop({ pattern: str(input.pattern), path: str(input.path), glob: str(input.include) }), prometheus: false };
+			return { name: "grep", args: drop({ pattern: str(input.pattern), path: str(input.path), glob: str(input.include) }), bambao: false };
 		case "glob":
-			return { name: "find", args: drop({ pattern: str(input.pattern), path: str(input.path) }), prometheus: false };
+			return { name: "find", args: drop({ pattern: str(input.pattern), path: str(input.path) }), bambao: false };
 		case "list":
-			return { name: "ls", args: drop({ path: str(input.path) }), prometheus: false };
+			return { name: "ls", args: drop({ path: str(input.path) }), bambao: false };
 		case "webfetch":
-			return { name: "web_fetch", args: input, prometheus: false };
+			return { name: "web_fetch", args: input, bambao: false };
 		case "websearch":
-			return { name: "web_search", args: input, prometheus: false };
+			return { name: "web_search", args: input, bambao: false };
 		case "todowrite": {
 			const todos = (Array.isArray(input.todos) ? input.todos : []).map(obj).map((t) => {
 				const content = str(t.content) ?? "";
 				return { content, status: t.status === "in_progress" ? "in_progress" : t.status === "completed" ? "completed" : "pending", activeForm: content };
 			});
-			return { name: "todo_write", args: { todos }, prometheus: false };
+			return { name: "todo_write", args: { todos }, bambao: false };
 		}
 		case "task":
-			return { name: "subagent", args: input, prometheus: false };
+			return { name: "subagent", args: input, bambao: false };
 		default:
-			return { name: native, args: input, prometheus: false };
+			return { name: native, args: input, bambao: false };
 	}
 }
 
@@ -320,7 +323,7 @@ export class OpenCodeMapper {
 		this.messages.push(live.message);
 		this.emit({ type: "message_end", message: live.message });
 		this.emit({ type: "tool_execution_start", toolCallId: id, toolName: call.name, args: call.args });
-		if (call.prometheus) this.bindMcp(id, call.name, stable(call.args));
+		if (call.bambao) this.bindMcp(id, call.name, stable(call.args));
 		return live;
 	}
 
@@ -473,7 +476,8 @@ export function errorMessage(e: any): string {
 	return message ? (body && !message.includes(body.slice(0, 40)) ? `${message}: ${body.slice(0, 300)}` : message) : name;
 }
 
-const CONTEXT_RE = /<prometheus-context>[\s\S]*?<\/prometheus-context>\s*/g;
+/** Chats recorded before the rename carry `prometheus-context`. */
+const CONTEXT_RE = /<(bambao|prometheus)-context>[\s\S]*?<\/\1-context>\s*/g;
 
 /** Rebuilds the transcript of a stored session (`GET /session/:id/message`) as ChatMessages, using the live mapper with a silent sink. */
 export function replaySession(list: any[], provider: string, model: string, mcpServer?: string): ChatMessage[] {

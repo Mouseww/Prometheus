@@ -20,8 +20,8 @@ export interface Guest {
 }
 
 export function guestInfo(env: NodeJS.ProcessEnv = process.env): Guest | undefined {
-	const rootfs = env.PROMETHEUS_ROOTFS;
-	const bin = env.PROMETHEUS_TOOLS_BIN;
+	const rootfs = env.BAMBAO_ROOTFS;
+	const bin = env.BAMBAO_TOOLS_BIN;
 	if (!rootfs || !bin) return undefined;
 	const rel = `opt/${GUEST_RUNTIME}/${SHELL_DIR}/chrome-headless-shell`;
 	const hostExe = join(rootfs, rel);

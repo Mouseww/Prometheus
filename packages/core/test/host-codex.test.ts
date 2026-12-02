@@ -2,16 +2,16 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 import { FakeResponsesLlm } from "./support/fake-llm.ts";
 
 const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 const llm = new FakeResponsesLlm();
 let root: string;
 let cwd: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previous: string | undefined;
 let events: { sessionId: string; event: SessionEvent }[] = [];
 let available = false;
@@ -27,12 +27,12 @@ async function settled(id: string, timeoutMs = 90_000): Promise<void> {
 
 beforeAll(async () => {
 	await llm.start();
-	root = await mkdtemp(join(tmpdir(), "prometheus-hostcodex-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-hostcodex-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	previous = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		listener: {
@@ -62,7 +62,7 @@ afterAll(async () => {
 describe("Codex through the host", { timeout: 180_000 }, () => {
 	it("creates, chats, closes, resumes and deletes", async (ctx) => {
 		if (!available) ctx.skip();
-		const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+		const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 		const snap = await host.call("session.create", { cwd, name: "codex one", runtime: "codex", gateway });
 		expect(snap.runtime).toBe("codex");
 		await host.call("permission.set", { sessionId: snap.id, mode: "bypassPermissions" });

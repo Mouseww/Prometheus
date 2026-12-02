@@ -1,5 +1,5 @@
 // Claude Code SDK messages -> chat messages and wire events (CcMapper), with synthetic streams.
-import type { ChatMessage, SessionEvent } from "@prometheus/protocol";
+import type { ChatMessage, SessionEvent } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { CcMapper } from "../src/agent/claude-code/event-map.ts";
 

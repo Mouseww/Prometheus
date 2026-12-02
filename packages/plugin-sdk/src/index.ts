@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import type { BlockedCall, GatewayConfig, ModelRef, PermissionMode, RunAccess } from "@prometheus/protocol";
+import type { BlockedCall, GatewayConfig, ModelRef, PermissionMode, RunAccess } from "@bambao/protocol";
 
 export type { ExtensionAPI, ExtensionFactory, ToolDefinition } from "@earendil-works/pi-coding-agent";
 export { createJsonStore, type JsonStore } from "./json-store.ts";
@@ -165,7 +165,7 @@ export interface PluginTool {
 	/**
 	 * Unique across all active plugins. Must match /^[a-zA-Z0-9_-]{1,64}$/ (surrounding whitespace is
 	 * trimmed) and must not be a built-in tool name (bash, powershell, read, edit, write, grep, find, ls,
-	 * codemode, tool_search, exit_plan_mode, prometheus_plugin_install). `register` throws otherwise.
+	 * codemode, tool_search, exit_plan_mode, bambao_plugin_install). `register` throws otherwise.
 	 */
 	name: string;
 	/** Human-readable name for UIs; defaults to `name`. */
@@ -330,7 +330,7 @@ export interface PluginContext {
 	onDispose(fn: () => void | Promise<void>): void;
 }
 
-export interface PrometheusPlugin {
+export interface BambaoPlugin {
 	name: string;
 	version?: string;
 	/** Built-in plugins only: the user may switch it off in Settings. Without this a built-in cannot be disabled, because the app UI relies on it. */
@@ -338,6 +338,6 @@ export interface PrometheusPlugin {
 	setup(ctx: PluginContext): void | Promise<void>;
 }
 
-export function definePlugin(plugin: PrometheusPlugin): PrometheusPlugin {
+export function definePlugin(plugin: BambaoPlugin): BambaoPlugin {
 	return plugin;
 }

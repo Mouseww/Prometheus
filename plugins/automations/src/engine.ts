@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@prometheus/plugin-sdk";
-import type { AutomationInput, AutomationRun, AutomationTask } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult, WorkspaceRef } from "@bambao/plugin-sdk";
+import type { AutomationInput, AutomationRun, AutomationTask } from "@bambao/protocol";
 import { catchUpDue, nextRun, validateSchedule } from "./schedule.ts";
 
 export interface AutomationState {

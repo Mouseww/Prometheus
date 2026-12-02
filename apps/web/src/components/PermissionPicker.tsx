@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Bot, Check, ChevronDown, ClipboardList, FilePen, Hand, ShieldAlert } from "lucide-react";
-import { PERMISSION_MODES, type PermissionMode } from "@prometheus/protocol";
+import { PERMISSION_MODES, type PermissionMode } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { useSharedGrant } from "../lib/remotes.ts";
 import { modesFor } from "../lib/share.ts";

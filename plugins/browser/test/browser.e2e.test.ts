@@ -10,7 +10,7 @@ import { DEFAULT_SETTINGS } from "../src/settings.ts";
 import type { ViewMessage } from "../src/types.ts";
 import { startSite } from "./fixtures.ts";
 
-const haveBrowser = systemBrowsers().length > 0 && process.env.PROMETHEUS_SKIP_BROWSER !== "1";
+const haveBrowser = systemBrowsers().length > 0 && process.env.BAMBAO_SKIP_BROWSER !== "1";
 
 /** Ref of the first snapshot line with this role whose name starts with `name`. */
 function refOf(snapshot: string, role: string, name: string): string {

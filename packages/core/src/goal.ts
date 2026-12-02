@@ -3,7 +3,7 @@
 // it only needs to prompt a session and look at its state, so PI, Claude Code, Codex and OpenCode behave the same.
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { GOAL_DEFAULT_TURNS, GOAL_MAX_TURNS, type GoalState, goalDirective, readGoalStatus } from "@prometheus/protocol";
+import { GOAL_DEFAULT_TURNS, GOAL_MAX_TURNS, type GoalState, goalDirective, readGoalStatus } from "@bambao/protocol";
 
 /** What the tracker needs to know about a session once a run settled. */
 export interface GoalView {
@@ -134,6 +134,14 @@ export class GoalTracker {
 		// The last reply is what stopped the goal; reading it again would stop it right away.
 		if (view && !view.isStreaming) await this.step(sessionId, true);
 		return this.cur(sessionId) ?? next;
+	}
+
+	/** The turn budget of the open goal, changed by the user; never below the turns already used. A goal stopped at its limit stays stopped until resumed. */
+	setTurns(sessionId: string, maxTurns: number): GoalState | null {
+		const goal = this.cur(sessionId);
+		if (!goal || !Number.isFinite(maxTurns)) return goal ?? null;
+		const limit = Math.min(GOAL_MAX_TURNS, Math.max(1, goal.turns, Math.floor(maxTurns)));
+		return limit === goal.maxTurns ? goal : this.update(sessionId, { maxTurns: limit });
 	}
 
 	clear(sessionId: string): null {

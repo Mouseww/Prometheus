@@ -5,8 +5,8 @@
 import { userMcpServers } from "../user-mcp.ts";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
-import { AppError, type ChatMessage, type CommandInfo, type GatewayFormat, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, THINKING_LEVELS, type ToolInfo, gatewayAs, pickGatewayFormat } from "@prometheus/protocol";
+import type { PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
+import { AppError, type ChatMessage, type CommandInfo, type GatewayFormat, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, THINKING_LEVELS, type ToolInfo, gatewayAs, pickGatewayFormat } from "@bambao/protocol";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
 import type { BusSession } from "../bus/tool-bus.ts";
@@ -42,7 +42,7 @@ export const ACP_DEFAULT_MODEL = "default";
 /** Model provider of an ACP agent's own models (anything else is a gateway id). */
 export const ACP_PROVIDER = "acp";
 const PROTOCOL_VERSION = 1;
-const MCP_NAME = "prometheus";
+const MCP_NAME = "bambao";
 
 /** What to run for one ACP agent, resolved from its profile or preset. */
 export interface AcpAgentSpec {
@@ -220,7 +220,7 @@ export class AcpSession implements RuntimeSession {
 
 	/** The gateway route of this session: which gateway, which protocol, and how the agent is pointed at it. */
 	private route(choice: GatewayChoice | undefined): { gatewayId: string; format: GatewayFormat; model: string; adapter: NonNullable<ReturnType<typeof acpGatewayAdapter>> } | undefined {
-		if (choice?.mode !== "prometheus") return undefined;
+		if (choice?.mode !== "bambao") return undefined;
 		const adapter = acpGatewayAdapter(this.spec.command);
 		if (!adapter) throw new Error(`${this.spec.name} cannot use a Bambao gateway; pick one of its own models`);
 		const gateway = this.services.gateway(choice.gatewayId);
@@ -283,7 +283,7 @@ export class AcpSession implements RuntimeSession {
 		this.staticSent = false;
 		try {
 			conn.start();
-			const init = await conn.request("initialize", { protocolVersion: PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "prometheus", title: "Bambao", version: "1" } }, 90_000);
+			const init = await conn.request("initialize", { protocolVersion: PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }, clientInfo: { name: "bambao", title: "Bambao", version: "1" } }, 90_000);
 			this.agentCaps = asObject(init?.agentCapabilities);
 			await this.openSession(await this.mcpServers());
 		} catch (err) {
@@ -306,7 +306,7 @@ export class AcpSession implements RuntimeSession {
 			return [{ type: "http", name: MCP_NAME, url: bus.url, headers: [{ name: "Authorization", value: `Bearer ${bus.token}` }] }, ...own];
 		}
 		const script = await mcpBridgeScript(this.services.dataDir);
-		return [{ name: MCP_NAME, command: process.execPath, args: [script], env: [{ name: "PROMETHEUS_MCP_URL", value: bus.url }, { name: "PROMETHEUS_MCP_TOKEN", value: bus.token }] }, ...own];
+		return [{ name: MCP_NAME, command: process.execPath, args: [script], env: [{ name: "BAMBAO_MCP_URL", value: bus.url }, { name: "BAMBAO_MCP_TOKEN", value: bus.token }] }, ...own];
 	}
 
 	private async openSession(mcpServers: unknown[]): Promise<void> {
@@ -587,9 +587,9 @@ export class AcpSession implements RuntimeSession {
 	}
 
 	async setModel(model: ModelRef): Promise<void> {
-		const next: GatewayChoice = model.provider === ACP_PROVIDER ? { mode: "native" } : { mode: "prometheus", gatewayId: model.provider, model };
+		const next: GatewayChoice = model.provider === ACP_PROVIDER ? { mode: "native" } : { mode: "bambao", gatewayId: model.provider, model };
 		const current = this.gatewayChoice;
-		const changed = (current?.mode ?? "native") !== next.mode || next.mode === "prometheus";
+		const changed = (current?.mode ?? "native") !== next.mode || next.mode === "bambao";
 		if (changed && this.mapper.running) throw new AppError("waitForReply");
 		const before = { model: this.model, choice: this.gatewayChoice };
 		this.model = model;

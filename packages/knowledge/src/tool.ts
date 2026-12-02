@@ -1,5 +1,5 @@
 import { Type } from "typebox";
-import type { PluginContext } from "@prometheus/plugin-sdk";
+import type { PluginContext } from "@bambao/plugin-sdk";
 import type { KnowledgeService } from "./service.ts";
 
 /** Exposes knowledge bases to the agent as a `knowledge_search` tool, and lists the populated ones in the system prompt. */

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ChevronDown, ChevronRight, FolderOpen, Link2, LoaderCircle, MoreHorizontal, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { SessionSummary, WorkspaceInfo } from "@prometheus/protocol";
+import type { SessionSummary, WorkspaceInfo } from "@bambao/protocol";
 import { confirmDialog, promptDialog } from "../../lib/dialogs.ts";
 import { localizeError } from "../../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../../lib/i18n.ts";
@@ -21,7 +21,7 @@ const M = defineMessages({
 		title: "共享给我的",
 		add: "添加共享",
 		addTitle: "添加别人分享给你的内容",
-		addHint: "远程协作：粘贴对方发来的凭据（以 prometheus-share: 开头），它会保存在这台设备上。快照：点左下角导入对方发来的 .psnap 文件。",
+		addHint: "远程协作：粘贴对方发来的凭据（以 bambao-share: 开头），它会保存在这台设备上。快照：点左下角导入对方发来的 .psnap 文件。",
 		credential: "凭据",
 		name: "显示名称（可选）",
 		namePlaceholder: "例如：老李的电脑",
@@ -49,7 +49,7 @@ const M = defineMessages({
 		title: "Shared with me",
 		add: "Add a share",
 		addTitle: "Add something shared with you",
-		addHint: "Remote collaboration: paste the credential they sent you (it starts with prometheus-share:); it is saved on this device. Snapshot: import the .psnap file they sent, bottom left.",
+		addHint: "Remote collaboration: paste the credential they sent you (it starts with bambao-share:); it is saved on this device. Snapshot: import the .psnap file they sent, bottom left.",
 		credential: "Credential",
 		name: "Display name (optional)",
 		namePlaceholder: "e.g. Lee's laptop",
@@ -285,7 +285,7 @@ function AddShareDialog({ onClose }: { onClose: () => void }) {
 						}}
 						rows={4}
 						className="font-mono text-xs"
-						placeholder="prometheus-share:…"
+						placeholder="bambao-share:…"
 						autoFocus
 					/>
 				</Field>

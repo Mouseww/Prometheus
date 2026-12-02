@@ -2,13 +2,13 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Bambao",
   "mainBinaryName": "Bambao",
-  "version": "0.38.3",
-  "identifier": "dev.prometheus.desktop",
+  "version": "0.39.0-1",
+  "identifier": "dev.bambao.desktop",
   "build": {
     "devUrl": "http://localhost:5173",
     "frontendDist": "../../web/dist",
-    "beforeDevCommand": "pnpm --filter @prometheus/web dev",
-    "beforeBuildCommand": "pnpm --filter @prometheus/web build"
+    "beforeDevCommand": "pnpm --filter @bambao/web dev",
+    "beforeBuildCommand": "pnpm --filter @bambao/web build"
   },
   "app": {
     "windows": [

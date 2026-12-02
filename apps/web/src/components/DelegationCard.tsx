@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { ChevronRight, CircleAlert, CircleHelp, CircleCheck, CircleSlash, ShieldAlert } from "lucide-react";
-import type { ToolResultMessage } from "@prometheus/protocol";
+import type { ToolResultMessage } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { openSession } from "../lib/store.ts";
 

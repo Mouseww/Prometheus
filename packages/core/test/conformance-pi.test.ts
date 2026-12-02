@@ -3,10 +3,10 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { GatewayRelay, type RelayExchange } from "../src/agent/relay/gateway-relay.ts";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 import memory from "../../../plugins/memory/src/index.ts";
 import todos from "../../../plugins/todos/src/index.ts";
 import { FakeLlm } from "./support/fake-llm.ts";
@@ -15,7 +15,7 @@ const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 const REAL_KEY = "sk-REAL-UPSTREAM-KEY";
 
 let root: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previousAgentDir: string | undefined;
 const llm = new FakeLlm();
 let relay: GatewayRelay;
@@ -38,7 +38,7 @@ beforeAll(async () => {
 	relay = new GatewayRelay({ onExchange: (e) => exchanges.push(e) });
 	await relay.start();
 
-	root = await mkdtemp(join(tmpdir(), "prometheus-conf-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-conf-"));
 	const cwd = join(root, "work");
 	await mkdir(cwd);
 	previousAgentDir = process.env[AGENT_DIR_ENV];
@@ -56,7 +56,7 @@ beforeAll(async () => {
 	const grant = relay.grant("conf", "up", () => upstreamGateway);
 	token = grant.token;
 
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		builtinPlugins: [memory, todos],

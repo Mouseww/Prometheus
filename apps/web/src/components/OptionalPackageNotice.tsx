@@ -1,4 +1,4 @@
-import type { OptionalPackageInfo } from "@prometheus/protocol";
+import type { OptionalPackageInfo } from "@bambao/protocol";
 import { Download, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";

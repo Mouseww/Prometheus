@@ -14,11 +14,11 @@
 | 1 | PI Agent as the runtime core | Embed the PI SDK in-process (`createAgentSession`); no fork, no rewritten agent loop |
 | 2 | Windows / macOS / Linux / Android | Desktop: Tauri 2 + Node sidecar; Android: Tauri 2 Mobile thin client connecting to a server |
 | 3 | TUI + GUI | The TUI reuses PI's native `main()` and injects Bambao plugins; the GUI = Tauri shell + the same web UI |
-| 4 | Knowledge base | `@prometheus/knowledge` defines Store/Embedder abstractions; LanceDB plugin by default, replaceable with Qdrant/pgvector |
-| 5 | Custom AI gateways | `@prometheus/gateway`: four protocols × several auth modes, compiled into PI `ProviderConfig` |
+| 4 | Knowledge base | `@bambao/knowledge` defines Store/Embedder abstractions; LanceDB plugin by default, replaceable with Qdrant/pgvector |
+| 5 | Custom AI gateways | `@bambao/gateway`: four protocols × several auth modes, compiled into PI `ProviderConfig` |
 | 6 | Server deployment + web access | `apps/server`: HTTP + WebSocket, also serving the web UI static assets |
 | 7 | Everything is a plugin | Gateways, knowledge bases, tools, commands, HTTP routes and UI panels are all contributed via `definePlugin` |
-| 8 | Full PI capability in the UI | The unified wire protocol `@prometheus/protocol` maps all PI session events and commands (see the capability matrix in §7) |
+| 8 | Full PI capability in the UI | The unified wire protocol `@bambao/protocol` maps all PI session events and commands (see the capability matrix in §7) |
 
 **Non-goal**: we do not implement our own LLM abstraction layer (we reuse `pi-ai`).
 
@@ -37,10 +37,10 @@ flowchart TB
 
   subgraph Server["Bambao Host (Node process)"]
     WS["apps/server<br/>HTTP + WebSocket"]
-    Core["@prometheus/core<br/>PrometheusHost / SessionHub / UIBridge"]
+    Core["@bambao/core<br/>BambaoHost / SessionHub / UIBridge"]
     PH["PluginHost"]
-    GW["@prometheus/gateway"]
-    KB["@prometheus/knowledge"]
+    GW["@bambao/gateway"]
+    KB["@bambao/knowledge"]
   end
 
   subgraph PI["PI Runtime (in-process)"]
@@ -80,7 +80,7 @@ prometheus/
 │  ├─ plugin-sdk/      definePlugin / PluginContext contract
 │  ├─ gateway/         AI gateways: config schema, auth, → PI ProviderConfig
 │  ├─ knowledge/       knowledge abstractions: Chunker / Embedder / KnowledgeStore / retrieval tool
-│  └─ core/            PrometheusHost: config, plugin host, SessionHub, extension UI bridge
+│  └─ core/            BambaoHost: config, plugin host, SessionHub, extension UI bridge
 ├─ plugins/
 │  └─ knowledge-lancedb/   default vector store
 ├─ apps/
@@ -248,7 +248,7 @@ flowchart LR
 
 ## 8. Wire protocol (WebSocket)
 
-Single connection, JSON text frames. All types are defined in `@prometheus/protocol`.
+Single connection, JSON text frames. All types are defined in `@bambao/protocol`.
 
 ```ts
 // Client → Server
@@ -276,7 +276,7 @@ Single connection, JSON text frames. All types are defined in `@prometheus/proto
 
 ### Server deployment security baseline
 
-- Listens on `127.0.0.1` only by default; listening on a non-loopback address **requires** `PROMETHEUS_TOKEN`, otherwise startup is refused.
+- Listens on `127.0.0.1` only by default; listening on a non-loopback address **requires** `BAMBAO_TOKEN`, otherwise startup is refused.
 - PI ships `bash`/`write` and similar tools: **an authenticated visitor is equivalent to shell access on the server**. Public deployments should run inside a container or sandbox (see PI's containerization docs) and sit behind a TLS reverse proxy.
 - API keys are stored with 0600 permissions and are never returned in plaintext by any endpoint.
 - Static file serving normalizes paths to prevent directory traversal.
@@ -297,7 +297,7 @@ Single connection, JSON text frames. All types are defined in `@prometheus/proto
 
 1. **Plugins only**: register tools/commands/panels with `definePlugin` and drop them into `<dataDir>/plugins/`.
 2. **Rebranding**: fork the theme variables in `apps/web` (`src/styles.css`) and `apps/desktop/tauri.conf.json`.
-3. **Embedding**: `new PrometheusHost(options)` directly in your own Node service to reuse sessions, gateways and the knowledge base.
+3. **Embedding**: `new BambaoHost(options)` directly in your own Node service to reuse sessions, gateways and the knowledge base.
 
 ---
 

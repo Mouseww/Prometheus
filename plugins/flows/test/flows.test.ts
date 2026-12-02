@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
-import type { Flow, FlowEdge, FlowNode } from "@prometheus/protocol";
-import { flowIssues } from "@prometheus/protocol";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
+import type { Flow, FlowEdge, FlowNode } from "@bambao/protocol";
+import { flowIssues } from "@bambao/protocol";
 import { FLOW_TEMPLATES } from "../../../apps/web/src/lib/flowTemplates.ts";
 import { FlowEngine, type FlowState } from "../src/engine.ts";
 import { autoLayout, ensureStart, extractJson, hasCycle, normalizeFlow, validateFlow } from "../src/graph.ts";

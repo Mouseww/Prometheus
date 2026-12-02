@@ -1,10 +1,10 @@
 // A real ACP agent: Qwen Code (`qwen --acp`) -> gateway relay -> scripted fake Chat Completions LLM.
-// Needs the qwen CLI on PATH (or PROMETHEUS_TEST_QWEN); the suite skips itself when it is missing.
+// Needs the qwen CLI on PATH (or BAMBAO_TEST_QWEN); the suite skips itself when it is missing.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { GatewayConfig, SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { GatewayConfig, SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AcpRuntime } from "../src/agent/acp/acp-runtime.ts";
 import { ToolBus } from "../src/agent/bus/tool-bus.ts";
@@ -72,7 +72,7 @@ async function settle(count = 1, timeoutMs = 90_000): Promise<void> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-qwen-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-qwen-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	await llm.start();
@@ -96,7 +96,7 @@ beforeAll(async () => {
 	const home = join(root, "home");
 	await mkdir(home);
 	const env = { ...process.env, HOME: home, USERPROFILE: home };
-	runtime = new AcpRuntime(async () => services, () => ({ id: "qwen", name: "Qwen Code", command: process.env.PROMETHEUS_TEST_QWEN || "qwen", args: ["--acp"], env }));
+	runtime = new AcpRuntime(async () => services, () => ({ id: "qwen", name: "Qwen Code", command: process.env.BAMBAO_TEST_QWEN || "qwen", args: ["--acp"], env }));
 	available = (await runtime.probe()).available;
 }, 120_000);
 
@@ -124,7 +124,7 @@ beforeEach(async (ctx) => {
 		};
 		session = await runtime.create({
 			cwd,
-			gateway: { mode: "prometheus", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
+			gateway: { mode: "bambao", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
 			permission: gate,
 			ui: new UIBridge({ request: () => {}, resolved: () => {} }),
 			hooks: { event: (e) => void events.push(e) },

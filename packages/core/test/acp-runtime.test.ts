@@ -4,8 +4,8 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AcpRuntime } from "../src/agent/acp/acp-runtime.ts";
 import { acpMirrorPath } from "../src/agent/acp/acp-session.ts";
@@ -69,7 +69,7 @@ async function settle(h: Harness, count = 1, timeoutMs = 20_000): Promise<void> 
 const of = <T extends SessionEvent["type"]>(h: Harness, type: T) => h.events.filter((e): e is Extract<SessionEvent, { type: T }> => e.type === type);
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-acp-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-acp-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	bus = new ToolBus();
@@ -106,7 +106,7 @@ describe("ACP mapping helpers", () => {
 	});
 
 	it("drops the context Bambao sent beside a prompt", () => {
-		expect(stripHidden("<prometheus-context>\nsecret\n</prometheus-context>\n\nhello")).toBe("hello");
+		expect(stripHidden("<bambao-context>\nsecret\n</bambao-context>\n\nhello")).toBe("hello");
 		expect(stripHidden("<previous_conversation>\nold\n</previous_conversation>\nhi")).toBe("hi");
 	});
 });

@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog, promptDialog } from "../lib/dialogs.ts";
 import { ArrowDown, ArrowUp, GitBranch, GitCommitHorizontal, GitCompareArrows, LoaderCircle, Minus, Plus, RefreshCw, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { GitBranch as Branch, GitChangedFile, GitCommit, GitDiff, GitFileChange, GitRange, GitStatus } from "@prometheus/protocol";
+import type { GitBranch as Branch, GitChangedFile, GitCommit, GitDiff, GitFileChange, GitRange, GitStatus } from "@bambao/protocol";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { onPluginChange, pluginCall, toast, useStore } from "../lib/store.ts";

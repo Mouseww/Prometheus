@@ -277,13 +277,13 @@ describe("built-in OAuth apps", () => {
 	});
 
 	it("takes an operator-registered app from the environment, secret included", () => {
-		const env = { PROMETHEUS_OAUTH_ATLASSIAN_CLIENT_ID: " cid ", PROMETHEUS_OAUTH_ATLASSIAN_CLIENT_SECRET: "sec" };
+		const env = { BAMBAO_OAUTH_ATLASSIAN_CLIENT_ID: " cid ", BAMBAO_OAUTH_ATLASSIAN_CLIENT_SECRET: "sec" };
 		expect(builtinApp(byId("atlassian"), "oauth-code", env)).toEqual({ clientId: "cid", clientSecret: "sec" });
 		expect(builtinKinds(byId("atlassian"), env)).toEqual(["oauth-code"]);
 	});
 
 	it("applies an env app to every OAuth kind the provider has, never to token auth", () => {
-		const env = { PROMETHEUS_OAUTH_MICROSOFT_CLIENT_ID: "ms" };
+		const env = { BAMBAO_OAUTH_MICROSOFT_CLIENT_ID: "ms" };
 		expect(builtinKinds(byId("microsoft"), env)).toEqual(["oauth-code", "oauth-device"]);
 		expect(builtinApp(byId("microsoft"), "token", env)).toBeUndefined();
 	});

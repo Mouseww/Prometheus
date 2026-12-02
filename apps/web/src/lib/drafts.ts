@@ -2,7 +2,7 @@
 // carries a draft along nor loses it. The composer is torn down and rebuilt on many switches (the loading placeholder
 // has none), so its own state cannot be the place a draft lives. Text also goes to localStorage to survive a reload;
 // pictures and attached files only live for this page (they can be large).
-import type { ImageContent } from "@prometheus/protocol";
+import type { ImageContent } from "@bambao/protocol";
 import type { Attachment } from "./attachments.ts";
 
 export interface Draft {
@@ -25,7 +25,7 @@ export function newChatDraft(scope?: string | null): string {
 	return scope ? `${NEW_CHAT_DRAFT}:${scope}` : NEW_CHAT_DRAFT;
 }
 
-const STORAGE_KEY = "prometheus.drafts";
+const STORAGE_KEY = "bambao.drafts";
 const MAX_SAVED = 200;
 
 const memory = new Map<string, Draft>();

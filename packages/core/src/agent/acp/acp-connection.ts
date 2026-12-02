@@ -4,7 +4,7 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { basename, dirname, extname } from "node:path";
-import { resolveExecutable } from "@prometheus/subagents";
+import { resolveExecutable } from "@bambao/subagents";
 
 export interface AcpLaunch {
 	command: string;

@@ -4,7 +4,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
 import plugin, { checkMime, decodeAudio, MAX_AUDIO_BYTES, pickGateway } from "../src/index.ts";
 
 const b64 = (n: number) => Buffer.alloc(n, 1).toString("base64");

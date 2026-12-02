@@ -1,6 +1,6 @@
 // macOS end-to-end check: TextEdit via the AX driver, no screenshots.
 //   node --experimental-strip-types plugins/computer-use/scripts/e2e-textedit.ts
-// Set PROMETHEUS_CU_DRIVER to a prebuilt driver binary to skip compiling.
+// Set BAMBAO_CU_DRIVER to a prebuilt driver binary to skip compiling.
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

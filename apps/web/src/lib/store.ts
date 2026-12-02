@@ -3,7 +3,7 @@ import { initRemotes } from "./remotes.ts";
 import { type Attachment, toWire } from "./attachments.ts";
 import { uuid } from "./uuid.ts";
 import { notifyTurnDone } from "./notify.ts";
-import { OPEN_FILE_TOOL } from "@prometheus/protocol";
+import { OPEN_FILE_TOOL } from "@bambao/protocol";
 import type {
 	AssistantMessage,
 	ChatMessage,
@@ -39,9 +39,9 @@ import type {
 	ThinkingLevel,
 	UIRequest,
 	WorkspaceInfo,
-} from "@prometheus/protocol";
+} from "@bambao/protocol";
 import { create } from "zustand";
-import { OfflineError, type ConnState, type PrometheusClient } from "./client.ts";
+import { OfflineError, type ConnState, type BambaoClient } from "./client.ts";
 import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
 import { noteToolResult } from "./runtimes.ts";
@@ -155,7 +155,9 @@ export type WorkbenchTab =
 	| { id: string; kind: "file"; path: string; cwd: string; line?: number }
 	| { id: string; kind: "browser" }
 	/** 问一下: questions about this conversation, answered beside it (lib/ask.ts). */
-	| { id: string; kind: "ask" };
+	| { id: string; kind: "ask" }
+	/** The files this chat changed and their diffs, beside the conversation. `path` is the file to show first; `pick` re-applies it. */
+	| { id: string; kind: "changes"; path?: string; pick?: number };
 export interface WorkbenchUi {
 	tabs: WorkbenchTab[];
 	active: string | null;
@@ -176,12 +178,12 @@ export interface SubagentUi {
 	known: string[];
 }
 
-const SPACE_KEY = "prometheus.space";
+const SPACE_KEY = "bambao.space";
 function savedSpace(): Space {
 	return localStorage.getItem(SPACE_KEY) === "personal" ? "personal" : "work";
 }
 
-const SORT_KEY = "prometheus.subagentSort";
+const SORT_KEY = "bambao.subagentSort";
 function savedSort(): SubagentSort {
 	const v = localStorage.getItem(SORT_KEY);
 	return v === "started" || v === "ended" ? v : "status";
@@ -200,7 +202,7 @@ export interface PendingQuestion {
 export type View = "chat" | "home" | "groups" | "knowledge" | "memory" | "automations" | "flows" | "git" | "settings" | { panel: string };
 
 interface State {
-	client: PrometheusClient | null;
+	client: BambaoClient | null;
 	conn: ConnState;
 	view: View;
 	settingsTab: SettingsTab;
@@ -317,7 +319,7 @@ function errorText(err: unknown): string {
 }
 
 /** Run an RPC and surface failures as a toast; returns undefined on error. */
-export async function call<T>(fn: (c: PrometheusClient) => Promise<T>): Promise<T | undefined> {
+export async function call<T>(fn: (c: BambaoClient) => Promise<T>): Promise<T | undefined> {
 	const client = get().client;
 	if (!client) return undefined;
 	try {
@@ -340,7 +342,7 @@ export function isMissingMethod(err: unknown, method: string): boolean {
 }
 
 /** Like `call`, for methods newer servers add: a server without them yields `undefined` quietly instead of an error toast. */
-export async function callNewer<T>(method: string, fn: (c: PrometheusClient) => Promise<T>): Promise<T | undefined> {
+export async function callNewer<T>(method: string, fn: (c: BambaoClient) => Promise<T>): Promise<T | undefined> {
 	const client = get().client;
 	if (!client) return undefined;
 	try {
@@ -660,7 +662,7 @@ function activate(snapshot: SessionSnapshot): void {
 	const runtime = snapshot.runtime ?? "pi";
 	const fromElsewhere = previous && ((previous.runtime ?? "pi") !== "pi" || isSharedChat(previous.id));
 	if (runtime !== "pi" || isSharedChat(snapshot.id) || fromElsewhere) void refreshSessionModels(runtime, snapshot.agent, snapshot.id);
-	localStorage.setItem("prometheus.lastSession", snapshot.id);
+	localStorage.setItem("bambao.lastSession", snapshot.id);
 	void refreshCommands();
 	void refreshStats();
 }
@@ -846,6 +848,8 @@ export async function refreshHostInfo(): Promise<void> {
 export async function updateHostSettings(patch: Partial<HostSettings>): Promise<void> {
 	const hostSettings = await call((c) => c.rpc("settings.set", patch));
 	if (hostSettings) applyHostSettings(hostSettings);
+	// A switch flipped earlier on the new-chat page would keep overriding the setting just changed: start from the setting again.
+	if (hostSettings && (patch.worktreeMode !== undefined || patch.worktreeDefault !== undefined) && get().draftWorktree !== null) set({ draftWorktree: null });
 	if (hostSettings && patch.recycleDays !== undefined) void refreshSessions();
 }
 
@@ -1440,6 +1444,15 @@ export async function controlGoal(action: "pause" | "resume" | "clear"): Promise
 	if (goal !== undefined && current?.id === session.id) set({ session: { ...current, goal } });
 }
 
+/** Change the open conversation's goal turn budget. */
+export async function setGoalTurns(maxTurns: number): Promise<void> {
+	const session = get().session;
+	if (!session) return;
+	const goal = await callNewer("goal.setTurns", (c) => c.rpc("goal.setTurns", { sessionId: session.id, maxTurns }));
+	const current = get().session;
+	if (goal !== undefined && current?.id === session.id) set({ session: { ...current, goal } });
+}
+
 export async function abortRun(): Promise<void> {
 	const session = get().session;
 	if (session) await call((c) => c.rpc("chat.abort", { sessionId: session.id }));
@@ -1494,6 +1507,16 @@ export function openBrowserTab(): void {
 /** Open the 问一下 panel beside the conversation, or focus it. */
 export function openAskTab(): void {
 	set((s) => ({ workbench: { ...s.workbench, tabs: s.workbench.tabs.some((t) => t.kind === "ask") ? s.workbench.tabs : [...s.workbench.tabs, { id: "ask", kind: "ask" }], active: "ask", collapsed: false } }));
+}
+
+/** Open the chat's changes beside it (or focus them), optionally on one file. */
+export function openChangesTab(path?: string): void {
+	set((s) => {
+		const tab: WorkbenchTab = { id: "changes", kind: "changes", path, pick: Date.now() };
+		const has = s.workbench.tabs.some((t) => t.kind === "changes");
+		const tabs = has ? s.workbench.tabs.map((t) => (t.kind === "changes" ? tab : t)) : [...s.workbench.tabs, tab];
+		return { workbench: { ...s.workbench, tabs, active: "changes", collapsed: false } };
+	});
 }
 
 export function setWorkbenchWide(wide: boolean): void {
@@ -1713,7 +1736,7 @@ export async function dismissPackageJob(id: string): Promise<void> {
 }
 
 
-export function bindClient(client: PrometheusClient): () => void {
+export function bindClient(client: BambaoClient): () => void {
 	set({ client, conn: client.state });
 	// Workspaces shared with us by other machines: their chats are routed through this client.
 	initRemotes(client);
@@ -1739,7 +1762,7 @@ async function onConnected(): Promise<void> {
 	await Promise.all([refreshSessions(), refreshModels(), refreshWorkspaces(), refreshPlugins(), refreshHostSettings(), refreshHostInfo(), refreshPackageJobs(), refreshGateways()]);
 	await Promise.all([refreshAssistant(), refreshGroupsInfo()]);
 	const current = get().session;
-	const target = current?.id ?? (get().booted ? null : localStorage.getItem("prometheus.lastSession"));
+	const target = current?.id ?? (get().booted ? null : localStorage.getItem("bambao.lastSession"));
 	const exists = target && get().sessions.some((s) => s.id === target && !s.archived);
 	if (exists) await openSession(target);
 	else if (!get().booted && !get().session) {

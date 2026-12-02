@@ -1,4 +1,4 @@
-import type { McpExposure, McpServerSpec } from "@prometheus/protocol";
+import type { McpExposure, McpServerSpec } from "@bambao/protocol";
 
 export const NAME_PATTERN = /^[a-zA-Z0-9][\w-]{0,47}$/;
 const EXPOSURES: readonly McpExposure[] = ["codemode", "deferred", "direct", "hidden"];

@@ -69,7 +69,7 @@ export async function downloadFile(path: string, suggestedName?: string): Promis
 		// A shared conversation's file is served by the machine that shared it.
 		const url = `${client.clientFor(session.id).target.httpBase}/api/download/${encodeURIComponent(link.id)}`;
 		if (isAndroid()) {
-			const host = window.PrometheusHost;
+			const host = window.BambaoHost;
 			if (typeof host?.download === "function") {
 				try {
 					host.download(url, name);

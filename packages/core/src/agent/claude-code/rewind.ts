@@ -4,7 +4,7 @@
 // chat continued from another agent starts with messages that have no entry. So the chat's messages are paired with the
 // transcript's prompts by their text, from the end, skipping what has no partner on either side; a message without a
 // partner is refused instead of cutting at the wrong place.
-import { AppError } from "@prometheus/protocol";
+import { AppError } from "@bambao/protocol";
 
 /** One main-chain entry of a transcript (SDK `getSessionMessages`). */
 export interface RawEntry {

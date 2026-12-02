@@ -49,7 +49,7 @@
 ```
               Web UI / TUI  (协议不变：SessionEvent + ChatMessage + UIRequest)
                                    │
-                          PrometheusHost（会话索引、RPC）
+                          BambaoHost（会话索引、RPC）
                                    │  AgentRuntime 接口
           ┌────────────────────────┼─────────────────────────┐
      PiRuntime               ClaudeCodeRuntime              CodexRuntime
@@ -119,7 +119,7 @@ export interface RuntimeSession {
 
 export interface SessionInit {
   cwd: string;
-  gateway: GatewayChoice;         // { mode: "native" } | { mode: "prometheus", gatewayId, model }
+  gateway: GatewayChoice;         // { mode: "native" } | { mode: "bambao", gatewayId, model }
   permission: PermissionGate;     // 共享的同一套
   ui: UIBridge;
   tools: ToolBusSession;          // 本会话的总线端点
@@ -152,7 +152,7 @@ Bambao 在本机开一个 **MCP Streamable HTTP** 服务（`127.0.0.1:随机端�
 接入方式：
 
 - **Claude Code**：`mcpServers: { prometheus: { type: "http", url, headers: { Authorization } } }`，并设置 `strictMcpConfig`，避免和用户自己的同名配置冲突。
-- **Codex**：thread 启动时传 `-c mcp_servers.prometheus.url=…`，并配 `bearer_token_env_var=PROMETHEUS_MCP_TOKEN`。
+- **Codex**：thread 启动时传 `-c mcp_servers.prometheus.url=…`，并配 `bearer_token_env_var=BAMBAO_MCP_TOKEN`。
 
 ### 4.2 语义映射
 
@@ -315,7 +315,7 @@ modes 的 replace/strict 会返回完整的 `systemPrompt`。
 接入方式：
 
 - CC：`env: { ANTHROPIC_BASE_URL: 中继, ANTHROPIC_AUTH_TOKEN: 会话token, ANTHROPIC_MODEL, ANTHROPIC_SMALL_FAST_MODEL }`。同时要防止用户 `~/.claude/settings.json` 里的 `env` 覆盖这些值（spike：SDK 的 `settingSources` 和 env 的优先级）。
-- Codex：`-c model_provider=prometheus -c model_providers.prometheus.base_url=中继/v1 -c model_providers.prometheus.env_key=PROMETHEUS_GW_TOKEN -c model_providers.prometheus.wire_api="responses"`。
+- Codex：`-c model_provider=prometheus -c model_providers.prometheus.base_url=中继/v1 -c model_providers.prometheus.env_key=BAMBAO_GW_TOKEN -c model_providers.prometheus.wire_api="responses"`。
 
 格式兼容：
 
@@ -493,7 +493,7 @@ modes 的 replace/strict 会返回完整的 `systemPrompt`。
 第四个运行时，位于 `packages/core/src/agent/opencode`。不引入新依赖：直接用 HTTP 加 SSE 调它的服务进程。
 
 - **传输：** 每个会话一个 `opencode serve --hostname=127.0.0.1 --port=0` 子进程，从输出里的 `opencode server listening on <url>` 取地址。用随机的 `OPENCODE_SERVER_PASSWORD` 做 HTTP Basic 认证，本机其他进程不能驱动它。事件走 `GET /event`（SSE），断开后自动重连，并用 `GET /session/status` 补一次状态。
-- **配置：** 通过环境变量 `OPENCODE_CONFIG_CONTENT` 叠加在用户自己的配置之上，不写文件：`mcp.prometheus` 指向工具总线（`type: "remote"`，令牌用 `{env:PROMETHEUS_MCP_TOKEN}` 引用），`permission` 里把 `edit / bash / webfetch / external_directory / doom_loop` 设为 `ask`，让所有会改东西的操作都到权限门，由 Bambao 的权限模式决定。
+- **配置：** 通过环境变量 `OPENCODE_CONFIG_CONTENT` 叠加在用户自己的配置之上，不写文件：`mcp.prometheus` 指向工具总线（`type: "remote"`，令牌用 `{env:BAMBAO_MCP_TOKEN}` 引用），`permission` 里把 `edit / bash / webfetch / external_directory / doom_loop` 设为 `ask`，让所有会改东西的操作都到权限门，由 Bambao 的权限模式决定。
 - **网关：** Bambao 网关作为自定义 provider `prometheus` 注册（`@ai-sdk/openai-compatible`、`@ai-sdk/openai` 或 `@ai-sdk/anthropic`，按网关支持的协议依次选），`baseURL` 是中继的 `/v1`，`apiKey` 是会话令牌；同时设置 `enabled_providers: ["prometheus"]`，这个会话不会走用户自己的 provider。模型决定路由：换到别的网关或回到自带登录时，换一个进程，按同一个 opencode 会话继续。
 - **自带登录：** 不覆盖用户的配置和数据目录，`opencode auth login` 的结果直接可用，会话也存在用户自己的 opencode 里。模型列表来自 `opencode models`，另有一项“配置的默认模型”（不传 model，由 opencode 自己选）。
 - **消息：** `POST /session/:id/prompt_async`。静态上下文放在 `system` 字段；本回合的上下文和切换运行时的交接内容作为 `synthetic` 文本片段发送，模型能看到，聊天记录里不显示。计划模式用 opencode 的 `plan` 智能体，其余用 `build`。
@@ -522,7 +522,7 @@ opencode 本来就是“起一个服务、多个客户端连上来用”的形�
 - **握手：** `initialize` 声明 `fs`、`terminal` 都不提供，Agent 用自己的工具读写和执行；probe 也是一次握手（拿 `agentInfo.version`），结果缓存 5 分钟，`runtime.list` 并行探测。
 - **工具总线：** `session/new|load` 的 `mcpServers` 里放 `prometheus`：Agent 声明 `mcpCapabilities.http` 时用 HTTP（`Authorization` 头带令牌），否则用 stdio 桥（`mcp-bridge.ts` 写到 `<data>/runtimes/acp/mcp-bridge.cjs`，由本机 Node 运行，地址和令牌走环境变量）。ACP 不给 MCP 调用 id，按工具名关联：标题第一个词（`echo_tool (prometheus MCP Server)`）、`mcp__x__name` 形式、代理工具输入里的 `name`（Qwen Code 把 MCP 工具藏在 `tool_search`/`tool_call` 后面）或 `_meta.toolName`。
 - **权限：** Agent 被切到它自己的 `default` 模式（凡改动都发 `session/request_permission`），由权限门按 Bambao 的模式决定，回复 `allow_once` / `reject_once`；我们自己的工具直接放行（总线会再判定，不问两次）；中止时未决的请求回 `cancelled`。计划模式与其它运行时一样：导出 `exit_plan_mode`，写操作由权限门拒绝。
-- **上下文：** ACP 没有 system prompt 字段：静态上下文随进程的第一条消息、每轮上下文和交接内容每条消息，都放在一个 `<prometheus-context>` 文本块里，聊天记录里不显示（回放时也会剥掉）。
+- **上下文：** ACP 没有 system prompt 字段：静态上下文随进程的第一条消息、每轮上下文和交接内容每条消息，都放在一个 `<bambao-context>` 文本块里，聊天记录里不显示（回放时也会剥掉）。
 - **事件映射（`acp-mapper.ts`）：** `agent_message_chunk` / `agent_thought_chunk` 流式成文字和思考；`tool_call` / `tool_call_update` 按 `kind` 规范化（execute→bash，read，edit 的 diff→edit 或 write，search→grep，fetch→web_fetch/web_search……），参数到齐（`rawInput` 非空、或有 diff/路径、或已开始执行）才画卡片；`plan` 喂 todo 面板；`available_commands_update` 进 `/` 菜单；`usage_update` 进上下文用量。
 - **回合与队列：** 一次 `session/prompt` 就是一回合，返回的 `stopReason` 结束它（`cancelled` 为中止，`refusal` / `max_tokens` / `max_turn_requests` 报错）。ACP 不能往进行中的回合插话，所以回复中发送的消息排队，回合结束后自动发出（`followUpQueue`，可撤回）；中止会清空队列。
 - **模型：** “Agent 配置的默认模型”加上 Agent 在 `session/new` 里报告的 `models.availableModels`；切换用 `session/set_model`，不支持时退到 `session/set_config_option`。
@@ -588,5 +588,5 @@ P0 到 P5 已完成。P6 已完成：新建会话时选运行时（`RuntimePicke
 - **用哪个：** 不看是谁装的，只做一次 PATH 查找：Agent 里指定的可执行文件优先，否则取 PATH 上第一个，Bambao 一键安装的目录（`<data>/agents`）排在 PATH **最后**，所以用户自己装的永远优先，没有时才用一键安装的那份。Claude Code 和 Codex 在这里解析（否则 Claude Code 会用 SDK 自带的 CLI，Codex 只看服务进程自己的 PATH），OpenCode 和 ACP Agent 按该 Agent 的 PATH 查找；Claude Code 都找不到时才退回 SDK 自带的（开发环境）。
 - **检查更新：** `agent.checkUpdates`（设置 → Agent 打开时自动查，“检查更新”按钮强制刷新）。当前版本：对正在用的那个 CLI 执行 `--version`（按文件修改时间缓存），Claude Code 找不到 CLI 时取 SDK 的 `claudeCodeVersion`（来源 `bundled`）。最新版本用 `npm view <包> version`，所以 `.npmrc` 里的镜像生效，缓存 1 小时。指定了可执行文件（`custom`）、连接外部 OpenCode 服务（`server`）、不在 npm 上的 Agent（`noPackage`）不提供更新，界面上说明原因。
 - **更新：** 就是 `agent.install`（安装 `@latest`）。只有跑的那份在 Bambao 目录里（`source: prometheus`）才显示“更新”按钮；跑的是 PATH 上别处的（`path`），只提示有新版本，请用原来的方式更新，因为 Bambao 装一份也排在它后面，不会生效。Claude Code 只有 SDK 自带版本（`bundled`）时，更新是装一份到 Bambao 目录并从此使用。Windows 上正在运行的可执行文件被锁定时 npm 会失败，错误里提示先关闭使用它的会话。
-- 测试：`agent-install.test.ts`（版本解析与比较、已装版本与入口），`agent-update.e2e.test.ts`（`PROMETHEUS_TEST_UPDATES=1`：真实 npm，旧版 OpenCode → 检查 → 更新 → 运行的是新版）。
+- 测试：`agent-install.test.ts`（版本解析与比较、已装版本与入口），`agent-update.e2e.test.ts`（`BAMBAO_TEST_UPDATES=1`：真实 npm，旧版 OpenCode → 检查 → 更新 → 运行的是新版）。
 - **安装包不带 Claude Code：** 桌面端打包（`bundle-server.ts`）会删掉 Agent SDK 的各平台二进制（`@anthropic-ai/claude-agent-sdk-<平台>`，约 280 MB），以及 LanceDB 可选依赖带来的 `@huggingface/transformers`、`onnxruntime-*`、`sharp`（约 100 MB，向量由网关计算，用不到）。没有二进制又没指定可执行文件时，Claude Code 的 `probe` 返回不可用，设置页显示“安装”，装好后走上面“装的就是跑的”的路径。开发环境（pnpm 安装）仍带二进制，行为不变。

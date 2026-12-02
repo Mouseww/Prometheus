@@ -1,4 +1,4 @@
-import type { AutomationSchedule } from "@prometheus/protocol";
+import type { AutomationSchedule } from "@bambao/protocol";
 
 const MIN_INTERVAL = 5;
 const MAX_INTERVAL = 7 * 24 * 60;

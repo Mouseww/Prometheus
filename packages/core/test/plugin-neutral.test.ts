@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { InlineExtension } from "@earendil-works/pi-coding-agent";
-import type { ContextProvider, PluginTool } from "@prometheus/plugin-sdk";
+import type { ContextProvider, PluginTool } from "@bambao/plugin-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PluginHost } from "../src/plugin-host.ts";
 
@@ -85,7 +85,7 @@ describe("neutral tools and context", () => {
 		expect(await errorOf("dot", tool("a.b"))).toMatch(/pluginToolNameInvalid/);
 		expect(await errorOf("long", tool("x".repeat(65)))).toMatch(/pluginToolNameInvalid/);
 		expect(await errorOf("nonstr", { ...tool("ok"), name: 5 })).toMatch(/pluginToolNameEmpty/);
-		for (const reserved of ["bash", "powershell", "read", "edit", "write", "grep", "find", "ls", "codemode", "tool_search", "exit_plan_mode", "prometheus_plugin_install"]) {
+		for (const reserved of ["bash", "powershell", "read", "edit", "write", "grep", "find", "ls", "codemode", "tool_search", "exit_plan_mode", "bambao_plugin_install"]) {
 			expect(await errorOf(`r-${reserved.replace(/_/g, "-")}`, tool(` ${reserved} `))).toMatch(/pluginToolNameReserved/);
 		}
 		expect(await errorOf("noexec", { ...tool("noexec_tool"), execute: undefined })).toMatch(/pluginToolShape/);
@@ -535,7 +535,7 @@ describe("PI bridge", () => {
 
 		const tuiHost = await build();
 		const exts = tuiHost.extensions;
-		expect(exts.map((e) => (typeof e === "function" ? "" : e.name))[0]).toBe("prometheus:context");
+		expect(exts.map((e) => (typeof e === "function" ? "" : e.name))[0]).toBe("bambao:context");
 		const tui = fakePi();
 		for (const ext of exts) await run(ext, tui.pi);
 		const fromTui = await emitStart(tui.handlers);

@@ -2,9 +2,9 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { PrometheusHost } from "../src/host.ts";
+import { BambaoHost } from "../src/host.ts";
 import memory from "../../../plugins/memory/src/index.ts";
 import veil from "../../../plugins/veil/src/index.ts";
 import todos from "../../../plugins/todos/src/index.ts";
@@ -14,7 +14,7 @@ const AGENT_DIR_ENV = "PI_CODING_AGENT_DIR";
 const llm = new FakeLlm();
 let root: string;
 let cwd: string;
-let host: PrometheusHost;
+let host: BambaoHost;
 let previous: string | undefined;
 let events: { sessionId: string; event: SessionEvent }[] = [];
 const uiRequests: { sessionId: string; request: any }[] = [];
@@ -30,12 +30,12 @@ async function settled(id: string, timeoutMs = 60_000): Promise<void> {
 
 beforeAll(async () => {
 	await llm.start();
-	root = await mkdtemp(join(tmpdir(), "prometheus-hostcc-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-hostcc-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	previous = process.env[AGENT_DIR_ENV];
 	process.env[AGENT_DIR_ENV] = join(root, "agent");
-	host = await PrometheusHost.create({
+	host = await BambaoHost.create({
 		dataDir: join(root, "data"),
 		cwd,
 		builtinPlugins: [memory, todos, veil],
@@ -78,7 +78,7 @@ describe("Claude Code through the host", { timeout: 120_000 }, () => {
 	});
 
 	it("creates, chats, lists, closes, resumes and deletes", async () => {
-		const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+		const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 		const snap = await host.call("session.create", { cwd, name: "cc one", runtime: "claude-code", gateway });
 		expect(snap.runtime).toBe("claude-code");
 		expect(snap.capabilities.steering).toBe(true);
@@ -117,7 +117,7 @@ describe("Claude Code through the host", { timeout: 120_000 }, () => {
 	});
 
 	it("default mode asks the user before a command runs, and offers Claude Code's commands", async () => {
-		const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+		const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 		const snap = await host.call("session.create", { cwd, runtime: "claude-code", gateway });
 		const commands = await host.call("commands.list", { sessionId: snap.id });
 		expect(commands.some((c) => c.name === "compact")).toBe(true);
@@ -136,13 +136,13 @@ describe("Claude Code through the host", { timeout: 120_000 }, () => {
 	});
 
 	it("real plugins: a saved memory reaches the next turn, and todo_write feeds the todo panel", async () => {
-		const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+		const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 		const snap = await host.call("session.create", { cwd, runtime: "claude-code", gateway });
 		await host.call("permission.set", { sessionId: snap.id, mode: "bypassPermissions" });
 		events = [];
 		llm.enqueue(
-			{ blocks: [{ type: "tool_use", name: "mcp__prometheus__memory_save", input: { content: "the user prefers tabs over spaces" } }] },
-			{ blocks: [{ type: "tool_use", name: "mcp__prometheus__todo_write", input: { todos: [{ content: "write it", status: "in_progress", activeForm: "Writing it" }] } }] },
+			{ blocks: [{ type: "tool_use", name: "mcp__bambao__memory_save", input: { content: "the user prefers tabs over spaces" } }] },
+			{ blocks: [{ type: "tool_use", name: "mcp__bambao__todo_write", input: { todos: [{ content: "write it", status: "in_progress", activeForm: "Writing it" }] } }] },
 			{ blocks: [{ type: "text", text: "saved" }] },
 			{ blocks: [{ type: "text", text: "noted" }] },
 		);
@@ -161,7 +161,7 @@ describe("Claude Code through the host", { timeout: 120_000 }, () => {
 	});
 
 	it("veil: secrets are replaced before they reach the model and restored in the reply", async () => {
-		const gateway = { mode: "prometheus" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
+		const gateway = { mode: "bambao" as const, gatewayId: "fake", model: { provider: "fake", id: "fake-model" } };
 		const snap = await host.call("session.create", { cwd, runtime: "claude-code", gateway });
 		events = [];
 		const secret = ["138", "0013", "8000"].join(""); // built at runtime so the literal is not itself a phone number

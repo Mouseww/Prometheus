@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Minimize2 } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { ContextBreakdown } from "@prometheus/protocol";
+import type { ContextBreakdown } from "@bambao/protocol";
 import { cacheRate, fmtPercent, fmtTokens } from "../lib/format.ts";
 import { speedTracker } from "../lib/speed.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";

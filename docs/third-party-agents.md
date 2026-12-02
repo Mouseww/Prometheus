@@ -2,7 +2,7 @@
 
 > 问题：内置的**连接器、MCP 服务器、技能、SSH、记忆、知识库**能不能给 Claude Code 这类第三方 agent 用？
 > 结论：**能，但方向反过来更简单** —— 不是把 Bambao 的资源塞进外部 agent，而是让 Bambao 对外开一个 MCP 端点。
-> 落地实现：`~/.prometheus/plugins/agent-bridge`（普通文件夹插件，可在「Bambao 插件」页启停）。
+> 落地实现：`~/.bambao/plugins/agent-bridge`（普通文件夹插件，可在「Bambao 插件」页启停）。
 
 ## 1. 现状盘点
 
@@ -30,7 +30,7 @@
 ## 3. 已落地：agent-bridge
 
 ```
-~/.prometheus/plugins/agent-bridge/
+~/.bambao/plugins/agent-bridge/
 ├─ package.json
 ├─ index.js        # 单文件插件，只用 node 内置模块
 └─ README.md

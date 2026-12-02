@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, extname, join, resolve } from "node:path";
-import type { SubagentStep } from "@prometheus/protocol";
+import type { SubagentStep } from "@bambao/protocol";
 import type { RunHooks, RunJob } from "./types.ts";
 
 type Rec = Record<string, unknown>;

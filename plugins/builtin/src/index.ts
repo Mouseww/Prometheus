@@ -1,27 +1,28 @@
-import lancedb from "@prometheus/knowledge-lancedb";
-import assistant from "@prometheus/plugin-assistant";
-import automations from "@prometheus/plugin-automations";
-import browser from "@prometheus/plugin-browser";
-import computerUse from "@prometheus/plugin-computer-use";
-import connectors from "@prometheus/plugin-connectors";
-import flows from "@prometheus/plugin-flows";
-import folder from "@prometheus/plugin-folder";
-import git from "@prometheus/plugin-git";
-import groups from "@prometheus/plugin-groups";
-import logs from "@prometheus/plugin-logs";
-import mcp from "@prometheus/plugin-mcp";
-import memory from "@prometheus/plugin-memory";
-import packages from "@prometheus/plugin-packages";
-import modes from "@prometheus/plugin-modes";
-import type { PrometheusPlugin } from "@prometheus/plugin-sdk";
-import skills from "@prometheus/plugin-skills";
-import ssh from "@prometheus/plugin-ssh";
-import subagents from "@prometheus/plugin-subagents";
-import terminal from "@prometheus/plugin-terminal";
-import todos from "@prometheus/plugin-todos";
-import veil from "@prometheus/plugin-veil";
-import voice from "@prometheus/plugin-voice";
-import workbench from "@prometheus/plugin-workbench";
+import lancedb from "@bambao/knowledge-lancedb";
+import assistant from "@bambao/plugin-assistant";
+import automations from "@bambao/plugin-automations";
+import browser from "@bambao/plugin-browser";
+import computerUse from "@bambao/plugin-computer-use";
+import connectors from "@bambao/plugin-connectors";
+import flows from "@bambao/plugin-flows";
+import folder from "@bambao/plugin-folder";
+import git from "@bambao/plugin-git";
+import groups from "@bambao/plugin-groups";
+import logs from "@bambao/plugin-logs";
+import mcp from "@bambao/plugin-mcp";
+import memory from "@bambao/plugin-memory";
+import packages from "@bambao/plugin-packages";
+import modes from "@bambao/plugin-modes";
+import type { BambaoPlugin } from "@bambao/plugin-sdk";
+import skills from "@bambao/plugin-skills";
+import ssh from "@bambao/plugin-ssh";
+import subagents from "@bambao/plugin-subagents";
+import suggestions from "@bambao/plugin-suggestions";
+import terminal from "@bambao/plugin-terminal";
+import todos from "@bambao/plugin-todos";
+import veil from "@bambao/plugin-veil";
+import voice from "@bambao/plugin-voice";
+import workbench from "@bambao/plugin-workbench";
 
 /**
  * Plugins every Bambao host ships with; each is an ordinary plugin and can serve as a template.
@@ -31,7 +32,7 @@ import workbench from "@prometheus/plugin-workbench";
  * `modes` stays last on purpose: it rewrites the whole system prompt from `before_agent_start`, so
  * every extension that adds a prompt section (memory, connectors, workbench) has to run before it.
  */
-export const builtinPlugins: PrometheusPlugin[] = [
+export const builtinPlugins: BambaoPlugin[] = [
 	// Knowledge and capabilities
 	lancedb,
 	memory,
@@ -44,6 +45,7 @@ export const builtinPlugins: PrometheusPlugin[] = [
 	packages,
 	// Chat behaviour
 	todos,
+	suggestions,
 	subagents,
 	voice,
 	veil,

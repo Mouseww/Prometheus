@@ -2,14 +2,14 @@
 // Model traffic goes through the gateway relay (as a custom provider), Bambao tools through the tool bus (as a
 // remote MCP server), permission requests through the single PermissionGate (docs/agent-runtime.md §4, §6, §7, §12.3).
 import { withLoopbackNoProxy } from "../loopback-env.ts";
-import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
-import { AppError, type ChatMessage, type CommandInfo, type GatewayConfig, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, THINKING_LEVELS, type ToolInfo, gatewayAs, pickGatewayFormat } from "@prometheus/protocol";
+import type { PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
+import { AppError, type ChatMessage, type CommandInfo, type GatewayConfig, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, THINKING_LEVELS, type ToolInfo, gatewayAs, pickGatewayFormat } from "@bambao/protocol";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
 import type { BusSession } from "../bus/tool-bus.ts";
 import type { RelayGrant } from "../relay/gateway-relay.ts";
 import type { GatewayChoice, PromptDelivery, RuntimeCapabilities, RuntimeServices, RuntimeSession, RuntimeSnapshot, SessionHooks, SessionInit, SessionRef, UserInput } from "../types.ts";
-import { mcpPrefix, OpenCodeMapper, PROMETHEUS_MCP_SERVER, replaySession } from "./opencode-mapper.ts";
+import { mcpPrefix, OpenCodeMapper, BAMBAO_MCP_SERVER, replaySession } from "./opencode-mapper.ts";
 import { type OpenCodeEndpoint, OpenCodeServer } from "./opencode-server.ts";
 
 export const OPENCODE_CAPABILITIES: RuntimeCapabilities = {
@@ -32,11 +32,11 @@ export const OPENCODE_CAPABILITIES: RuntimeCapabilities = {
 /** opencode picks the model from its own configuration when none is named. */
 export const DEFAULT_MODEL = "default";
 /** Provider id Bambao's gateway is registered under inside opencode. */
-const GATEWAY_PROVIDER = "prometheus";
+const GATEWAY_PROVIDER = "bambao";
 /** The protocols opencode's bundled AI SDK providers speak, best first. */
 export const OPENCODE_FORMATS = ["openai-completions", "openai-responses", "anthropic-messages"] as const;
 const SDK_PACKAGE = { "openai-completions": "@ai-sdk/openai-compatible", "openai-responses": "@ai-sdk/openai", "anthropic-messages": "@ai-sdk/anthropic" } as const;
-const CONTEXT_TAG = "prometheus-context";
+const CONTEXT_TAG = "bambao-context";
 
 export interface OpenCodeSessionOptions {
 	id: string;
@@ -114,7 +114,7 @@ export class OpenCodeSession implements RuntimeSession {
 		this.model = opts.model;
 		this.name = opts.name;
 		this.sessionId = opts.sessionId ?? "";
-		this.mcpName = opts.endpoint ? `${PROMETHEUS_MCP_SERVER}-${opts.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12)}` : PROMETHEUS_MCP_SERVER;
+		this.mcpName = opts.endpoint ? `${BAMBAO_MCP_SERVER}-${opts.id.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12)}` : BAMBAO_MCP_SERVER;
 		this.mapper = new OpenCodeMapper({ provider: opts.model.provider, model: () => this.model.id, emit: (e) => this.emit(e), mcpServer: this.mcpName });
 		this.mapper.setMessages(opts.history ?? []);
 	}
@@ -171,7 +171,7 @@ export class OpenCodeSession implements RuntimeSession {
 
 	/** The gateway behind the current route and the protocol opencode talks to it. */
 	private gatewayFor(choice: GatewayChoice | undefined): { gateway: GatewayConfig; format: (typeof OPENCODE_FORMATS)[number] } | undefined {
-		if (choice?.mode !== "prometheus") return undefined;
+		if (choice?.mode !== "bambao") return undefined;
 		// A shared server's providers are its own configuration; a gateway cannot be added to it per chat.
 		if (this.opts.endpoint) throw new Error("This OpenCode agent uses a server: pick one of the server's own models");
 		const gateway = this.services.gateway(choice.gatewayId);
@@ -188,7 +188,7 @@ export class OpenCodeSession implements RuntimeSession {
 			share: "disabled",
 			// Every action that changes something reaches the gate, which decides by Bambao's permission mode.
 			permission: { edit: "ask", bash: "ask", webfetch: "ask", external_directory: "ask", doom_loop: "ask" },
-			mcp: { [PROMETHEUS_MCP_SERVER]: { type: "remote", url: this.busSession!.url, headers: { Authorization: "Bearer {env:PROMETHEUS_MCP_TOKEN}" }, enabled: true } },
+			mcp: { [BAMBAO_MCP_SERVER]: { type: "remote", url: this.busSession!.url, headers: { Authorization: "Bearer {env:BAMBAO_MCP_TOKEN}" }, enabled: true } },
 		};
 		const route = this.gatewayFor(this.gatewayChoice);
 		if (route) {
@@ -206,7 +206,7 @@ export class OpenCodeSession implements RuntimeSession {
 				]),
 			);
 			config.provider = {
-				[GATEWAY_PROVIDER]: { npm: SDK_PACKAGE[route.format], name: "Bambao", options: { baseURL: `${this.grant!.baseUrl}/v1`, apiKey: "{env:PROMETHEUS_GW_TOKEN}" }, models },
+				[GATEWAY_PROVIDER]: { npm: SDK_PACKAGE[route.format], name: "Bambao", options: { baseURL: `${this.grant!.baseUrl}/v1`, apiKey: "{env:BAMBAO_GW_TOKEN}" }, models },
 			};
 			// Only the relay is reachable: the user's own providers must not be used for this chat.
 			config.enabled_providers = [GATEWAY_PROVIDER];
@@ -238,7 +238,7 @@ export class OpenCodeSession implements RuntimeSession {
 		});
 		this.grant?.revoke();
 		this.grant = undefined;
-		if (route && choice?.mode === "prometheus") {
+		if (route && choice?.mode === "bambao") {
 			this.grant = services.relay.grant(this.id, choice.gatewayId, () => {
 				const g = services.gateway(choice.gatewayId);
 				return g && gatewayAs(g, route.format);
@@ -256,8 +256,8 @@ export class OpenCodeSession implements RuntimeSession {
 				...(this.opts.env ?? {}),
 				OPENCODE_CONFIG_CONTENT: JSON.stringify(this.buildConfig()),
 				OPENCODE_DISABLE_AUTOUPDATE: "1",
-				PROMETHEUS_MCP_TOKEN: this.busSession.token,
-				...(this.grant ? { PROMETHEUS_GW_TOKEN: this.grant.token } : {}),
+				BAMBAO_MCP_TOKEN: this.busSession.token,
+				...(this.grant ? { BAMBAO_GW_TOKEN: this.grant.token } : {}),
 			}),
 			cwd: this.cwd,
 			executable: this.opts.executable,
@@ -484,7 +484,7 @@ export class OpenCodeSession implements RuntimeSession {
 
 	/** `providerID/modelID` of the model to name in a request; undefined lets opencode use its configured default. */
 	private modelArg(): { providerID: string; modelID: string } | undefined {
-		if (this.gatewayChoice?.mode === "prometheus") return { providerID: GATEWAY_PROVIDER, modelID: this.model.id };
+		if (this.gatewayChoice?.mode === "bambao") return { providerID: GATEWAY_PROVIDER, modelID: this.model.id };
 		if (this.model.id === DEFAULT_MODEL) return undefined;
 		const i = this.model.id.indexOf("/");
 		return i > 0 ? { providerID: this.model.id.slice(0, i), modelID: this.model.id.slice(i + 1) } : undefined;
@@ -539,7 +539,7 @@ export class OpenCodeSession implements RuntimeSession {
 		const names = [...new Set([...this.busTools.map((t) => t.name), "exit_plan_mode"])];
 		const ids: string[] = [];
 		for (const other of Object.keys(status ?? {})) {
-			if (other === this.mcpName || !other.startsWith(`${PROMETHEUS_MCP_SERVER}-`)) continue;
+			if (other === this.mcpName || !other.startsWith(`${BAMBAO_MCP_SERVER}-`)) continue;
 			const prefix = mcpPrefix(other);
 			for (const name of names) ids.push(`${prefix}${name.replace(/[^a-zA-Z0-9_-]/g, "_")}`);
 		}
@@ -570,9 +570,9 @@ export class OpenCodeSession implements RuntimeSession {
 	}
 
 	async setModel(model: ModelRef): Promise<void> {
-		const next: GatewayChoice = model.provider === "opencode" ? { mode: "native" } : { mode: "prometheus", gatewayId: model.provider, model };
+		const next: GatewayChoice = model.provider === "opencode" ? { mode: "native" } : { mode: "bambao", gatewayId: model.provider, model };
 		const current = this.gatewayChoice;
-		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "prometheus" && next.mode === "prometheus" && current.gatewayId !== next.gatewayId);
+		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "bambao" && next.mode === "bambao" && current.gatewayId !== next.gatewayId);
 		if (changed && this.mapper.running) throw new AppError("waitForReply");
 		this.model = model;
 		this.gatewayChoice = next;
@@ -590,7 +590,7 @@ export class OpenCodeSession implements RuntimeSession {
 			} finally {
 				this.rerouting = false;
 			}
-		} else if (next.mode === "prometheus") {
+		} else if (next.mode === "bambao") {
 			this.contextWindow = this.services.gateway(next.gatewayId)?.models.find((m) => m.id === model.id)?.contextWindow ?? this.contextWindow;
 		}
 		await this.loadVariants();

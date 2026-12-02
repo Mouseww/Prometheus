@@ -1,5 +1,5 @@
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { SubagentStep } from "@prometheus/protocol";
+import type { SubagentStep } from "@bambao/protocol";
 import type { RunHooks, RunJob } from "./types.ts";
 
 const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh"] as const;

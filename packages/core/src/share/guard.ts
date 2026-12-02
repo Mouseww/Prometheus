@@ -1,6 +1,6 @@
 // The host's view of point-to-point sharing: turns a token into an identity, checks each call a guest makes against its
 // grant as it is right now, and filters what lists show. The server asks it which events and requests a guest may see.
-import { AppError, type Identity } from "@prometheus/protocol";
+import { AppError, type Identity } from "@bambao/protocol";
 import { assertShareMayCall, levelAtLeast, sessionInScope, type ShareFacts } from "./policy.ts";
 import { type ShareGrant, type ShareStore, usable } from "./store.ts";
 

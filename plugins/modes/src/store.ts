@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createJsonStore } from "@prometheus/plugin-sdk";
+import { createJsonStore } from "@bambao/plugin-sdk";
 import { BUNDLED } from "./bundled.ts";
 
 /**

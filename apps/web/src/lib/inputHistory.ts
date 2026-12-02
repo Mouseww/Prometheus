@@ -2,7 +2,7 @@
  * What was sent from the chat box, newest first, so ArrowUp can bring it back (like a shell).
  * Kept in localStorage so it survives restarts; shared by every chat.
  */
-const KEY = "prometheus.inputHistory";
+const KEY = "bambao.inputHistory";
 const MAX = 50;
 
 function load(): string[] {

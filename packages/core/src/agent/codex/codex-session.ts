@@ -7,8 +7,8 @@ import { homedir } from "node:os";
 import { withLoopbackNoProxy } from "../loopback-env.ts";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { PluginTool, PluginToolContext } from "@prometheus/plugin-sdk";
-import { AppError, gatewayAs, type ChatMessage, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, type ToolInfo } from "@prometheus/protocol";
+import type { PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
+import { AppError, gatewayAs, type ChatMessage, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type SessionStats, type ThinkingLevel, type ToolInfo } from "@bambao/protocol";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
 import type { BusSession } from "../bus/tool-bus.ts";
@@ -35,7 +35,7 @@ export const CODEX_CAPABILITIES: RuntimeCapabilities = {
 	nativeTools: ["exec", "edit", "write", "fetch", "todo"],
 };
 
-const CONTEXT_TAG = "prometheus-context";
+const CONTEXT_TAG = "bambao-context";
 
 export interface CodexSessionOptions {
 	id: string;
@@ -156,7 +156,7 @@ export class CodexSession implements RuntimeSession {
 	async start(): Promise<void> {
 		const { services } = this;
 		const choice = this.gatewayChoice;
-		if (choice?.mode === "prometheus") {
+		if (choice?.mode === "bambao") {
 			const gateway = services.gateway(choice.gatewayId);
 			if (!gateway) throw new AppError("gatewayNotFound", { id: choice.gatewayId } as never);
 			if (!gatewayAs(gateway, "openai-responses")) throw new AppError("generic");
@@ -175,7 +175,7 @@ export class CodexSession implements RuntimeSession {
 			},
 			onEvent: (e) => this.mapper.bus(e),
 		});
-		if (choice?.mode === "prometheus") {
+		if (choice?.mode === "bambao") {
 			this.grant = services.relay.grant(this.id, choice.gatewayId, () => {
 				const g = services.gateway(choice.gatewayId);
 				return g && gatewayAs(g, "openai-responses");
@@ -186,26 +186,26 @@ export class CodexSession implements RuntimeSession {
 		const home = join(services.dataDir, "runtimes", "codex", this.id);
 		await mkdir(home, { recursive: true });
 		// With its own login Codex keeps the account's auth and config; they are copied into the per-session home.
-		const native = choice?.mode !== "prometheus";
+		const native = choice?.mode !== "bambao";
 		const userHome = process.env.CODEX_HOME || join(homedir(), ".codex");
 		const userConfig = native ? await readFile(join(userHome, "config.toml"), "utf8").catch(() => "") : "";
 		if (native) await copyFile(join(userHome, "auth.json"), join(home, "auth.json")).catch(() => undefined);
 		const toml = [
 			...(native ? [userConfig.trimEnd()] : [
 				`model = ${tomlString(this.model.id)}`,
-				`model_provider = "prometheus"`,
+				`model_provider = "bambao"`,
 				`check_for_update_on_startup = false`,
 				``,
-				`[model_providers.prometheus]`,
+				`[model_providers.bambao]`,
 				`name = "Bambao"`,
 				`base_url = ${tomlString(`${this.grant?.baseUrl}/v1`)}`,
-				`env_key = "PROMETHEUS_GW_TOKEN"`,
+				`env_key = "BAMBAO_GW_TOKEN"`,
 				`wire_api = "responses"`,
 			]),
 			``,
-			`[mcp_servers.prometheus]`,
+			`[mcp_servers.bambao]`,
 			`url = ${tomlString(this.busSession.url)}`,
-			`bearer_token_env_var = "PROMETHEUS_MCP_TOKEN"`,
+			`bearer_token_env_var = "BAMBAO_MCP_TOKEN"`,
 			`default_tools_approval_mode = "approve"`,
 			``,
 			...(await userMcpServers(services.plugins)).flatMap((s) => [
@@ -219,7 +219,7 @@ export class CodexSession implements RuntimeSession {
 		await writeFile(join(home, "config.toml"), toml, "utf8");
 
 		this.server = new AppServer({
-			env: withLoopbackNoProxy({ ...process.env, ...(this.opts.env ?? {}), CODEX_HOME: home, ...(this.grant ? { PROMETHEUS_GW_TOKEN: this.grant.token } : {}), PROMETHEUS_MCP_TOKEN: this.busSession.token }),
+			env: withLoopbackNoProxy({ ...process.env, ...(this.opts.env ?? {}), CODEX_HOME: home, ...(this.grant ? { BAMBAO_GW_TOKEN: this.grant.token } : {}), BAMBAO_MCP_TOKEN: this.busSession.token }),
 			cwd: this.cwd,
 			executable: this.opts.executable,
 			onNotification: (method, params) => this.onNotification(method, params),
@@ -396,9 +396,9 @@ export class CodexSession implements RuntimeSession {
 	}
 
 	async setModel(model: ModelRef): Promise<void> {
-		const next: GatewayChoice = model.provider === "codex" ? { mode: "native" } : { mode: "prometheus", gatewayId: model.provider, model };
+		const next: GatewayChoice = model.provider === "codex" ? { mode: "native" } : { mode: "bambao", gatewayId: model.provider, model };
 		const current = this.gatewayChoice;
-		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "prometheus" && next.mode === "prometheus" && current.gatewayId !== next.gatewayId);
+		const changed = (current?.mode ?? "native") !== next.mode || (current?.mode === "bambao" && next.mode === "bambao" && current.gatewayId !== next.gatewayId);
 		if (changed && this.mapper.running) throw new AppError("waitForReply");
 		this.model = model;
 		if (changed) {

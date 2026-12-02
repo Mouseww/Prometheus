@@ -1,5 +1,5 @@
-import { definePlugin } from "@prometheus/plugin-sdk";
-import { AgentStore, cliAvailable, DEFAULT_LIMITS, LIMIT_FIELDS, limitRange, LimitsStore, normalizeLimits, PI_CHILD_TOOLS } from "@prometheus/subagents";
+import { definePlugin } from "@bambao/plugin-sdk";
+import { AgentStore, cliAvailable, DEFAULT_LIMITS, LIMIT_FIELDS, limitRange, LimitsStore, normalizeLimits, PI_CHILD_TOOLS } from "@bambao/subagents";
 
 type Params = Record<string, unknown>;
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -7,7 +7,7 @@ const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 /**
  * Subagents: configure the agents the `subagent` tool can delegate to.
  *
- * The runtime lives in @prometheus/subagents and is started by the host with every chat; this plugin
+ * The runtime lives in @bambao/subagents and is started by the host with every chat; this plugin
  * is the editor for the agent definitions: description, prompt, prompt mode, model, tools, context
  * and which runner executes the agent (PI itself, Claude Code or Codex).
  */

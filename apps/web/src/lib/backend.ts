@@ -21,9 +21,9 @@ const M = defineMessages({
 	},
 });
 
-const REMOTE_KEY = "prometheus.remote";
-const TOKEN_KEY = "prometheus.token";
-const MODE_KEY = "prometheus.mode";
+const REMOTE_KEY = "bambao.remote";
+const TOKEN_KEY = "bambao.token";
+const MODE_KEY = "bambao.mode";
 
 export interface RemoteConfig {
 	url: string;
@@ -56,7 +56,7 @@ export function isDesktopShell(): boolean {
 }
 
 /** Fired with the new local `BackendTarget` after `restartLocalBackend`; the app reconnects to it. */
-export const BACKEND_RESTARTED_EVENT = "prometheus:backend-restarted";
+export const BACKEND_RESTARTED_EVENT = "bambao:backend-restarted";
 
 /**
  * Stops and starts the desktop app's own server, e.g. after the PI agent was installed or updated: the server loads the PI
@@ -84,7 +84,7 @@ export function loadRemote(): RemoteConfig | null {
 	}
 }
 
-const HISTORY_KEY = "prometheus.serverHistory";
+const HISTORY_KEY = "bambao.serverHistory";
 
 /** Servers connected to before, most recent first; tokens/sessions are kept so switching back needs no re-login. */
 export function loadServerHistory(): RemoteConfig[] {

@@ -119,14 +119,14 @@
     <script>
       (function () {
         var el = document.getElementById("splash");
-        if (window.__PROMETHEUS_PANEL__) return el.remove();
+        if (window.__BAMBAO_PANEL__) return el.remove();
         // Desktop: the window starts hidden (WebView2 paints white while it boots); show it now that there is something to see.
         function reveal() {
           var t = window.__TAURI_INTERNALS__;
           if (t && t.invoke) try { t.invoke("reveal_main_window").catch(function () {}); } catch (e) {}
         }
         var p = {};
-        try { p = JSON.parse(localStorage.getItem("prometheus.prefs") || "{}") || {}; } catch (e) {}
+        try { p = JSON.parse(localStorage.getItem("bambao.prefs") || localStorage.getItem("prometheus.prefs") || "{}") || {}; } catch (e) {}
         var zh = (p.lang || navigator.language || "").toLowerCase().indexOf("zh") === 0;
         el.querySelector(".sp-hint").textContent = zh ? "正在启动本地服务，首次启动可能稍慢…" : "Starting the local server, the first launch can take a moment…";
         window.__splashT0 = performance.now();
@@ -138,7 +138,7 @@
         var light = p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
         if (light) { el.classList.add("sp-light"); st.setProperty("--sp-bg", "#ffffff"); st.setProperty("--sp-fg", "#0d0d0f"); document.documentElement.style.background = "#ffffff"; }
         // Android: the status bar follows the app theme, not the phone's system theme (the two can differ).
-        try { if (window.PrometheusHost && window.PrometheusHost.theme) window.PrometheusHost.theme(!light); } catch (e) {}
+        try { if (window.BambaoHost && window.BambaoHost.theme) window.BambaoHost.theme(!light); } catch (e) {}
         reveal();
         // Only the in-app switches stop it: Windows with "animation effects" off reports reduced motion on many machines.
         if (p.motion === false || p.splash === false) el.classList.add("sp-still");

@@ -1,11 +1,12 @@
+import "./legacy-env.ts";
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { delimiter, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { builtinPlugins } from "@prometheus/builtin-plugins";
-import { DEFAULT_LAN_PORT, isShareIdentity, isShareToken, PrometheusHost } from "@prometheus/core";
-import { AppError, type ClientFrame, encodeBinaryFrame, encodeError, type Identity, type NetworkPatch, type NetworkStatus, PROTOCOL_VERSION, type RuntimeEnv, type ServerFrame, type ShareGrantView } from "@prometheus/protocol";
+import { builtinPlugins } from "@bambao/builtin-plugins";
+import { DEFAULT_LAN_PORT, isShareIdentity, isShareToken, BambaoHost } from "@bambao/core";
+import { AppError, type ClientFrame, encodeBinaryFrame, encodeError, type Identity, type NetworkPatch, type NetworkStatus, PROTOCOL_VERSION, type RuntimeEnv, type ServerFrame, type ShareGrantView } from "@bambao/protocol";
 import { WebSocket, WebSocketServer } from "ws";
 import {
 	type Access,
@@ -29,11 +30,11 @@ import { isLoopbackAddress, originAllowed, parseCookies, tokensEqual } from "./s
 import { defaultWebRoot, serveStatic } from "./static.ts";
 import { QuickTunnel } from "./tunnel.ts";
 
-const HOST = process.env.PROMETHEUS_HOST ?? "127.0.0.1";
-const PORT = Number(process.env.PROMETHEUS_PORT ?? 7420);
-const TOKEN = process.env.PROMETHEUS_TOKEN ?? "";
-const WEB_ROOT = process.env.PROMETHEUS_WEB_ROOT ?? defaultWebRoot(dirname(fileURLToPath(import.meta.url)));
-const EXTRA_ORIGINS = new Set((process.env.PROMETHEUS_ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+const HOST = process.env.BAMBAO_HOST ?? "127.0.0.1";
+const PORT = Number(process.env.BAMBAO_PORT ?? 7420);
+const TOKEN = process.env.BAMBAO_TOKEN ?? "";
+const WEB_ROOT = process.env.BAMBAO_WEB_ROOT ?? defaultWebRoot(dirname(fileURLToPath(import.meta.url)));
+const EXTRA_ORIGINS = new Set((process.env.BAMBAO_ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
 const AUTH_TIMEOUT_MS = 15_000;
 /** Protocol-level ping interval; a client that never answers the next one is dropped so it can reconnect cleanly. */
 const HEARTBEAT_MS = 25_000;
@@ -43,11 +44,11 @@ const COOKIE = "prometheus_token";
 const MANAGED = !isLoopbackAddress(HOST);
 
 if (!isLoopbackAddress(HOST) && !TOKEN) {
-	console.error(`[prometheus] 监听非回环地址 ${HOST} 时必须设置 PROMETHEUS_TOKEN，已拒绝启动`);
+	console.error(`[prometheus] 监听非回环地址 ${HOST} 时必须设置 BAMBAO_TOKEN，已拒绝启动`);
 	process.exit(1);
 }
 if (TOKEN && TOKEN.length < 16) {
-	console.error("[prometheus] PROMETHEUS_TOKEN 至少需要 16 个字符");
+	console.error("[prometheus] BAMBAO_TOKEN 至少需要 16 个字符");
 	process.exit(1);
 }
 
@@ -120,9 +121,9 @@ function broadcast(frame: ServerFrame, sessionId?: string): void {
 	}
 }
 
-const host = await PrometheusHost.create({
-	dataDir: process.env.PROMETHEUS_HOME,
-	cwd: process.env.PROMETHEUS_CWD,
+const host = await BambaoHost.create({
+	dataDir: process.env.BAMBAO_HOME,
+	cwd: process.env.BAMBAO_CWD,
 	builtinPlugins,
 	listener: {
 		event: (sessionId, event) => broadcast({ type: "event", sessionId, event }, sessionId),
@@ -639,7 +640,7 @@ main.listen(PORT, HOST, () => {
 	const url = `http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${mainPort}`;
 	console.log(`[prometheus] 已启动 ${url}  (鉴权: ${TOKEN ? "令牌" : "仅本机"})`);
 	// Machine-readable line for the desktop shell to detect readiness.
-	console.log(`PROMETHEUS_READY ${mainPort}`);
+	console.log(`BAMBAO_READY ${mainPort}`);
 	void applyNetwork();
 });
 
@@ -654,7 +655,7 @@ async function shutdown(): Promise<void> {
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 // Desktop shell holds our stdin; when it exits (even if killed) the pipe closes and we follow.
-if (process.env.PROMETHEUS_PARENT_WATCH === "1") {
+if (process.env.BAMBAO_PARENT_WATCH === "1") {
 	process.stdin.on("end", shutdown);
 	process.stdin.on("error", shutdown);
 	process.stdin.resume();

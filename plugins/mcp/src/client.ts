@@ -177,7 +177,7 @@ export class McpClient {
 	}
 
 	async connect(signal: AbortSignal): Promise<McpInit> {
-		const result = await this.transport.request("initialize", { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "prometheus", version: "0.1.0" } }, signal).catch((e) => {
+		const result = await this.transport.request("initialize", { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "bambao", version: "0.1.0" } }, signal).catch((e) => {
 			throw fail(e);
 		});
 		await this.transport.notify("notifications/initialized");

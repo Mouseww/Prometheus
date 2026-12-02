@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { ServerResponse } from "node:http";
 import { Type } from "typebox";
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import { builtinApp, builtinKinds } from "./builtin-apps.ts";
 import { CALLBACK_PATH, callbackPort, createCallbackServer, isLoopbackUrl, loopbackCallbackUrl } from "./callback-server.ts";
 import { buildAuthorizeUrl, exchangeCode, pkcePair, pollDevice, startDevice, type TokenResult } from "./oauth.ts";

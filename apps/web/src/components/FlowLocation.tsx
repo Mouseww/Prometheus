@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Flow } from "@prometheus/protocol";
+import type { Flow } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { useSpace, useStore } from "../lib/store.ts";
 import { Field, Select } from "./ui.tsx";

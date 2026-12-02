@@ -2,7 +2,7 @@
 // the mouse cursor, native <select> popups and the context menu (headless Chromium draws neither), and copied text
 // (so the user's own clipboard gets it). Messages go out through a CDP binding that only this world has.
 
-export const WORLD = "prometheus";
+export const WORLD = "bambao";
 export const BINDING = "__prometheusBridge";
 
 export const PAGE_SCRIPT = `(() => {

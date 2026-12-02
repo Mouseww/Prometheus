@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { createJsonStore, type JsonStore } from "@prometheus/plugin-sdk";
-import { AppError, type WorkspaceInfo, type WorktreeOverride } from "@prometheus/protocol";
+import { createJsonStore, type JsonStore } from "@bambao/plugin-sdk";
+import { AppError, type WorkspaceInfo, type WorktreeOverride } from "@bambao/protocol";
 
 interface WorkspaceFile {
 	workspaces: WorkspaceInfo[];

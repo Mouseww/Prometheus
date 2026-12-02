@@ -1,7 +1,7 @@
 // How fast the model answers: tokens per second while it writes, time to the first token, and the average over a conversation.
 // Measured in the client from the same event stream every agent runtime produces, so it works for PI, Claude Code, Codex,
 // OpenCode and ACP alike. Only replies that streamed are timed (a reply that arrives in one piece says nothing about speed).
-import type { SessionEvent } from "@prometheus/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 
 export interface ReplySpeed {
 	/** Output tokens per second, from the first token to the end of the reply. */

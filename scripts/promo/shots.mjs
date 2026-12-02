@@ -35,7 +35,7 @@ const L = {
 
 const browser = await chromium.launch({ channel: "chrome" });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: L.locale, colorScheme: "light" });
-await ctx.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
+await ctx.addInitScript(() => { if (!localStorage.getItem("bambao.prefs")) localStorage.setItem("bambao.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 const page = await ctx.newPage();
 const shot = async (name, target = page) => { await page.waitForTimeout(400); await target.screenshot({ path: join(out, `${name}.png`) }); console.log("shot", name); };
 const dump = async (label) => console.log(`--- ${label}\n${(await page.locator("body").innerText()).slice(0, 1200)}`);
@@ -162,7 +162,7 @@ try {
 	// Mobile: same session on a phone-sized viewport
 	if (want("mobile")) {
 		const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: L.locale, colorScheme: "light" });
-		await m.addInitScript(() => { if (!localStorage.getItem("prometheus.prefs")) localStorage.setItem("prometheus.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
+		await m.addInitScript(() => { if (!localStorage.getItem("bambao.prefs")) localStorage.setItem("bambao.prefs", JSON.stringify({ theme: "light" })); }); // the app defaults to dark
 		const mp = await m.newPage();
 		await mp.goto(URL_);
 		await mp.waitForTimeout(2000);

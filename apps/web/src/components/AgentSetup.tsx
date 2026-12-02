@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { type AgentProfile, agentPreset, type RuntimeInfo } from "@prometheus/protocol";
+import { type AgentProfile, agentPreset, type RuntimeInfo } from "@bambao/protocol";
 import { Check, Download, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";

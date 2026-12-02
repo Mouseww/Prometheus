@@ -5,7 +5,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { decodeBinaryFrame } from "@prometheus/protocol";
+import { decodeBinaryFrame } from "@bambao/protocol";
 import { startSite } from "./fixtures.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -14,13 +14,13 @@ const PORT = 17900 + Math.floor(Math.random() * 90);
 const site = await startSite();
 const t0 = Date.now();
 const server = spawn(process.execPath, [join(root, "apps/server/src/main.ts")], {
-	env: { ...process.env, PROMETHEUS_PORT: String(PORT), PROMETHEUS_HOME: home, PROMETHEUS_HOST: "127.0.0.1", PROMETHEUS_TOKEN: "", PROMETHEUS_PARENT_WATCH: "" },
+	env: { ...process.env, BAMBAO_PORT: String(PORT), BAMBAO_HOME: home, BAMBAO_HOST: "127.0.0.1", BAMBAO_TOKEN: "", BAMBAO_PARENT_WATCH: "" },
 	stdio: ["ignore", "pipe", "pipe"],
 });
 let log = "";
 server.stdout.on("data", (d) => (log += d));
 server.stderr.on("data", (d) => (log += d));
-for (let i = 0; i < 160 && !log.includes("PROMETHEUS_READY"); i++) await new Promise((r) => setTimeout(r, 250));
+for (let i = 0; i < 160 && !log.includes("BAMBAO_READY"); i++) await new Promise((r) => setTimeout(r, 250));
 console.log(`server ready in ${Date.now() - t0} ms`);
 
 const ws = new WebSocket(`ws://127.0.0.1:${PORT}/ws`);

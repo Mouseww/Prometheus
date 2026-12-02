@@ -1,10 +1,11 @@
 import { join } from "node:path";
 import type { ExtensionFactory, InlineExtension } from "@earendil-works/pi-coding-agent";
 import { piAgentDir } from "./pi-paths.ts";
-import { toProviderConfig } from "@prometheus/gateway";
-import { KnowledgeService, registerKnowledge } from "@prometheus/knowledge";
-import type { HostKind, PrometheusPlugin } from "@prometheus/plugin-sdk";
-import { ConfigStore, defaultDataDir } from "./config.ts";
+import { toProviderConfig } from "@bambao/gateway";
+import { KnowledgeService, registerKnowledge } from "@bambao/knowledge";
+import type { HostKind, BambaoPlugin } from "@bambao/plugin-sdk";
+import { ConfigStore } from "./config.ts";
+import { migrateLegacyData, resolveDataDir } from "./legacy-migration.ts";
 import { PluginHost } from "./plugin-host.ts";
 
 export interface BootstrapOptions {
@@ -12,7 +13,7 @@ export interface BootstrapOptions {
 	dataDir?: string;
 	cwd?: string;
 	/** Plugins bundled by the app (e.g. knowledge-lancedb), loaded before user plugins. */
-	builtinPlugins?: PrometheusPlugin[];
+	builtinPlugins?: BambaoPlugin[];
 }
 
 export interface Runtime {
@@ -29,7 +30,9 @@ export interface Runtime {
 
 /** Shared by the server and the TUI so both hosts see the same plugins, gateways and knowledge bases. */
 export async function bootstrap(options: BootstrapOptions): Promise<Runtime> {
-	const dataDir = options.dataDir ?? defaultDataDir();
+	// An update from the Prometheus era brings its old data directory across (and rewrites the stored names) before anything reads it.
+	const migration = await migrateLegacyData({ ...(options.dataDir ? { dataDir: options.dataDir } : resolveDataDir()), log: (m) => console.warn(`[bambao] ${m}`) });
+	const dataDir = migration.dataDir;
 	const config = new ConfigStore(dataDir);
 	await config.load();
 

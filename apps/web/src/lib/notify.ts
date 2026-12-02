@@ -49,7 +49,7 @@ export async function sendNotification(title: string, body: string): Promise<voi
 	}
 }
 
-export const TURN_DONE_EVENT = "prometheus:turn-done";
+export const TURN_DONE_EVENT = "bambao:turn-done";
 
 const TEXT = {
 	zh: (name: string) => `「${name}」已完成本轮任务`,

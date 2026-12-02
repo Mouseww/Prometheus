@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Brain, Pencil, Pin, PinOff, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { MemoryEntry, MemoryScope } from "@prometheus/protocol";
+import type { MemoryEntry, MemoryScope } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginCall, toast } from "../lib/store.ts";
 import { Badge, Button, Dialog, Empty, Input, PageHeader, Select, Textarea } from "./ui.tsx";

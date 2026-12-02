@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { AppError, gatewayAs, type GatewayConfig, type ModelInfo, type UsageStats } from "@prometheus/protocol";
+import { AppError, gatewayAs, type GatewayConfig, type ModelInfo, type UsageStats } from "@bambao/protocol";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeServices, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { resolveCodexCommand } from "./app-server.ts";
 import { CodexSession, DEFAULT_MODEL } from "./codex-session.ts";
@@ -45,7 +45,7 @@ export class CodexRuntime implements AgentRuntime {
 	}
 
 	async listModels(gateway: GatewayChoice): Promise<ModelInfo[]> {
-		if (gateway.mode !== "prometheus") return NATIVE_MODELS;
+		if (gateway.mode !== "bambao") return NATIVE_MODELS;
 		const g = (await this.getServices()).gateway(gateway.gatewayId);
 		if (!g || !gatewayAs(g, "openai-responses")) return [];
 		return g.models.map((m) => ({
@@ -60,7 +60,7 @@ export class CodexRuntime implements AgentRuntime {
 	}
 
 	private modelFor(init: { gateway?: GatewayChoice }): { provider: string; id: string } {
-		if (init.gateway?.mode !== "prometheus") return { provider: "codex", id: DEFAULT_MODEL };
+		if (init.gateway?.mode !== "bambao") return { provider: "codex", id: DEFAULT_MODEL };
 		return init.gateway.model;
 	}
 

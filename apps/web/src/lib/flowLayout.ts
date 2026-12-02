@@ -1,4 +1,4 @@
-import { flowLoopBackIds, type FlowEdge, type FlowNode } from "@prometheus/protocol";
+import { flowLoopBackIds, type FlowEdge, type FlowNode } from "@bambao/protocol";
 
 export const NODE_W = 200;
 export const NODE_H = 76;

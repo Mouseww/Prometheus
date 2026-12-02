@@ -3,7 +3,7 @@
 // a device code to type, or a code / address to paste back.
 import { Copy, ExternalLink, KeyRound, LoaderCircle, LogOut, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SubscriptionInfo, SubscriptionLoginState } from "@prometheus/protocol";
+import type { SubscriptionInfo, SubscriptionLoginState } from "@bambao/protocol";
 import { copyToClipboard } from "../lib/clipboard.ts";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";

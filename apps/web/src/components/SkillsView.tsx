@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Plus, Power, Save, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { SkillDocument, SkillInfo } from "@prometheus/protocol";
+import type { SkillDocument, SkillInfo } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { pluginCall, toast } from "../lib/store.ts";
 import { Badge, Button, Empty, Field, Input, PageHeader, Textarea } from "./ui.tsx";
@@ -99,7 +99,7 @@ const M = defineMessages({
 const NAME_RE = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,63}$/;
 const SCOPES: { scope: SkillInfo["scope"]; title: keyof typeof M.zh }[] = [
 	{ scope: "builtin", title: "scopeBuiltin" },
-	{ scope: "prometheus", title: "scopePrometheus" },
+	{ scope: "bambao", title: "scopePrometheus" },
 	{ scope: "user", title: "scopeUser" },
 	{ scope: "project", title: "scopeProject" },
 ];
@@ -174,11 +174,11 @@ export function SkillsView() {
 							onDone={async (name) => {
 								setCreating(false);
 								await load();
-								if (name) setSelected(`prometheus:${name}`);
+								if (name) setSelected(`bambao:${name}`);
 							}}
 						/>
 					) : current ? (
-						current.editable && current.scope === "prometheus" ? (
+						current.editable && current.scope === "bambao" ? (
 							<SkillEditor key={keyOf(current)} skill={current} onChanged={load} />
 						) : (
 							<ReadOnlySkill skill={current} onChanged={load} />

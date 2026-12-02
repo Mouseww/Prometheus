@@ -1,4 +1,4 @@
-import type { PermissionMode, ShareLevel } from "@prometheus/protocol";
+import type { PermissionMode, ShareLevel } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { assertShareMayCall, levelFor, SHARE_CREATE_METHOD, SHARE_GLOBAL_READS, SHARE_SESSION_METHODS, type ShareFacts } from "../src/share/policy.ts";
 import type { ShareGrant } from "../src/share/store.ts";

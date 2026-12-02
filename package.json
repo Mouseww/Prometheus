@@ -1,5 +1,5 @@
 {
-  "name": "prometheus",
+  "name": "bambao",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.24.0",
@@ -7,10 +7,10 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev:server": "pnpm --filter @prometheus/server dev",
-    "dev:web": "pnpm --filter @prometheus/web dev",
-    "dev:desktop": "pnpm --filter @prometheus/desktop tauri dev",
-    "tui": "pnpm --filter @prometheus/cli start",
+    "dev:server": "pnpm --filter @bambao/server dev",
+    "dev:web": "pnpm --filter @bambao/web dev",
+    "dev:desktop": "pnpm --filter @bambao/desktop tauri dev",
+    "tui": "pnpm --filter @bambao/cli start",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run"

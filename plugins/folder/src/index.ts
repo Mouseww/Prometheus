@@ -1,7 +1,7 @@
 import { readdir, realpath, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { definePlugin } from "@prometheus/plugin-sdk";
-import type { FolderEntry, FolderListing } from "@prometheus/protocol";
+import { definePlugin } from "@bambao/plugin-sdk";
+import type { FolderEntry, FolderListing } from "@bambao/protocol";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const MAX_ENTRIES = 2000;

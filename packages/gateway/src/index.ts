@@ -1,4 +1,4 @@
-import { AppError, encodeError, GATEWAY_FORMATS, type GatewayConfig, type GatewayFormat, type GatewayModel } from "@prometheus/protocol";
+import { AppError, encodeError, GATEWAY_FORMATS, type GatewayConfig, type GatewayFormat, type GatewayModel } from "@bambao/protocol";
 
 /** Structural mirror of PI's ProviderConfig (only the fields Bambao emits). */
 export interface PiProviderConfig {
@@ -28,7 +28,7 @@ export interface PiChatModelConfig {
 const ID_PATTERN = /^[a-z0-9][a-z0-9-_]{0,47}$/;
 const HEADER_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 // PI needs a non-empty key to treat a provider as authenticated; "none" auth sends nothing meaningful.
-const PLACEHOLDER_KEY = "prometheus-no-auth";
+const PLACEHOLDER_KEY = "bambao-no-auth";
 
 export function validateGateway(g: GatewayConfig): string[] {
 	const errors: string[] = [];

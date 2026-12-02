@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { transcribe } from "@prometheus/gateway";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { GatewayConfig, VoiceSettings, VoiceState } from "@prometheus/protocol";
+import { transcribe } from "@bambao/gateway";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { GatewayConfig, VoiceSettings, VoiceState } from "@bambao/protocol";
 
 /** Longest recording accepted: about two minutes of compressed speech, well under the WebSocket frame cap. */
 export const MAX_AUDIO_BYTES = 8 * 1024 * 1024;

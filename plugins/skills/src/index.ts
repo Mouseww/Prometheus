@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
-import type { SkillDocument, SkillInfo } from "@prometheus/protocol";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
+import type { SkillDocument, SkillInfo } from "@bambao/protocol";
 import { loadSkillsFromDir, type Skill } from "./loader.ts";
 import { checkSkillDocument, renderSkill, requireSkillName } from "./skill-file.ts";
 import { BUILTIN_SKILLS, installBuiltinSkills } from "./builtin-skills.ts";
@@ -70,13 +70,13 @@ export default definePlugin({
 				title: builtinMeta.get(s.name)?.title,
 				path: s.filePath,
 				scope,
-				enabled: scope !== "prometheus" && scope !== "builtin" ? true : !disabled.has(s.name),
-				editable: scope === "prometheus",
+				enabled: scope !== "bambao" && scope !== "builtin" ? true : !disabled.has(s.name),
+				editable: scope === "bambao",
 				modelInvocation: !s.disableModelInvocation,
 			});
 			return [
 				...shippedSkills().map((s) => toInfo(s, "builtin")),
-				...ownSkills().map((s) => toInfo(s, "prometheus")),
+				...ownSkills().map((s) => toInfo(s, "bambao")),
 				...loadSkillsFromDir({ dir: join(ctx.agentDir, "skills") }).skills.map((s) => toInfo(s, "user")),
 				...loadSkillsFromDir({ dir: resolve(ctx.cwd, ".pi", "skills") }).skills.map((s) => toInfo(s, "project")),
 			];

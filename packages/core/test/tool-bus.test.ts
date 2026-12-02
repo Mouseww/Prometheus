@@ -1,4 +1,4 @@
-import type { PluginTool } from "@prometheus/plugin-sdk";
+import type { PluginTool } from "@bambao/plugin-sdk";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type BusSession, type BusToolEvent, ToolBus } from "../src/agent/bus/tool-bus.ts";
 

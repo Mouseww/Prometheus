@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32, deflateRawSync } from "node:zlib";
-import { decodeBinaryFrame, encodeBinaryFrame } from "@prometheus/protocol";
+import { decodeBinaryFrame, encodeBinaryFrame } from "@bambao/protocol";
 import { describe, expect, it } from "vitest";
 import { checkUrl, toUrl } from "../src/browser.ts";
 import { launchArgs } from "../src/chrome.ts";
@@ -217,7 +217,7 @@ describe("phone support", () => {
 	it("finds the browser the app installs in its rootfs", async () => {
 		const { guestInfo } = await import("../src/guest.ts");
 		expect(guestInfo({})).toBeUndefined();
-		const g = guestInfo({ PROMETHEUS_ROOTFS: "/data/rootfs", PROMETHEUS_TOOLS_BIN: "/data/bin" } as NodeJS.ProcessEnv)!;
+		const g = guestInfo({ BAMBAO_ROOTFS: "/data/rootfs", BAMBAO_TOOLS_BIN: "/data/bin" } as NodeJS.ProcessEnv)!;
 		expect(g.exe).toBe("/opt/chromium/chrome-headless-shell-linux-arm64/chrome-headless-shell");
 		expect(g.runner.split("\\").join("/")).toBe("/data/bin/guestrun");
 		expect(g.installed).toBe(false);

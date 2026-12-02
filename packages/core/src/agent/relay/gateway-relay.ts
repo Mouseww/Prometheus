@@ -7,7 +7,7 @@ import { request as httpsRequest } from "node:https";
 import type { AddressInfo } from "node:net";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { Agent } from "node:http";
-import type { GatewayConfig } from "@prometheus/protocol";
+import type { GatewayConfig } from "@bambao/protocol";
 
 const BODY_LIMIT = 64 * 1024 * 1024;
 const HOP_BY_HOP = new Set(["host", "connection", "proxy-connection", "keep-alive", "transfer-encoding", "te", "trailer", "upgrade", "content-length"]);

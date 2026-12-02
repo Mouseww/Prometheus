@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, open, rm, stat } from "node:fs/promises";
 import { basename, join, resolve, sep } from "node:path";
-import { createJsonStore, definePlugin } from "@prometheus/plugin-sdk";
+import { createJsonStore, definePlugin } from "@bambao/plugin-sdk";
 import { BrowserAgent } from "./agent.ts";
 import { BrowserCore, UserFacingError } from "./browser.ts";
 import { DEFAULT_SETTINGS, type BrowserSettings, sanitizeSettings } from "./settings.ts";

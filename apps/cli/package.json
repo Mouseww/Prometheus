@@ -1,10 +1,11 @@
 {
-  "name": "@prometheus/cli",
+  "name": "@bambao/cli",
   "version": "0.1.0",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "bin": {
+    "bambao": "./src/main.ts",
     "prometheus": "./src/main.ts"
   },
   "scripts": {
@@ -13,7 +14,7 @@
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "^1.7.0",
-    "@prometheus/builtin-plugins": "workspace:*",
-    "@prometheus/core": "workspace:*"
+    "@bambao/builtin-plugins": "workspace:*",
+    "@bambao/core": "workspace:*"
   }
 }

@@ -1,4 +1,4 @@
-import type { AgentRunOptions, AgentRunResult } from "@prometheus/plugin-sdk";
+import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 import type { Bot, Group, GroupMessage, RunningState } from "./types.ts";
 import { cleanReply, extendQueue, handoffs, isPass, memberMentions, planRound, turnPrompt } from "./turns.ts";
 

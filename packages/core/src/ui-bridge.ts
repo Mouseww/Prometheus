@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { ExtensionUIContext, ExtensionUIDialogOptions } from "@earendil-works/pi-coding-agent";
-import { AppError, encodeError, type PermissionPrompt, type UIRequest, type UIResponse } from "@prometheus/protocol";
+import { AppError, encodeError, type PermissionPrompt, type UIRequest, type UIResponse } from "@bambao/protocol";
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 type RequestBody = DistributiveOmit<UIRequest, "id">;

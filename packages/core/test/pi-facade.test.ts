@@ -2,7 +2,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ExtensionFactory } from "@earendil-works/pi-coding-agent";
-import type { PluginTool, PluginToolContext, PrometheusPlugin } from "@prometheus/plugin-sdk";
+import type { PluginTool, PluginToolContext, BambaoPlugin } from "@bambao/plugin-sdk";
 import { describe, expect, it, vi } from "vitest";
 import { captureExtension } from "../src/agent/facade/pi-facade.ts";
 import { PluginHost } from "../src/plugin-host.ts";
@@ -282,7 +282,7 @@ describe("PluginHost external view", () => {
 
 	function plugins() {
 		const replay = vi.fn();
-		const legacy: PrometheusPlugin = {
+		const legacy: BambaoPlugin = {
 			name: "legacy",
 			optional: true,
 			setup(ctx) {
@@ -298,7 +298,7 @@ describe("PluginHost external view", () => {
 				});
 			},
 		};
-		const neutral: PrometheusPlugin = {
+		const neutral: BambaoPlugin = {
 			name: "neutral",
 			setup(ctx) {
 				ctx.tools.register(neutralTool("new_tool"));
@@ -402,9 +402,9 @@ describe("PluginHost external view", () => {
 
 describe("real plugins through the external view", () => {
 	it("memory: the real plugin recalls per prompt and saves via its neutral tool", async () => {
-		let memory: PrometheusPlugin;
+		let memory: BambaoPlugin;
 		try {
-			memory = ((await import("../../../plugins/memory/src/index.ts")) as { default: PrometheusPlugin }).default;
+			memory = ((await import("../../../plugins/memory/src/index.ts")) as { default: BambaoPlugin }).default;
 		} catch (err) {
 			// Skip when the plugin's dependencies are not installed in this checkout.
 			console.warn(`memory plugin not importable, skipping smoke test: ${err}`);

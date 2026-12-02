@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { AlarmClock, CircleAlert, CircleCheck, Clock, LoaderCircle, MessageSquare, Pencil, Play, Plus, Square, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { AutomationInput, AutomationRun, AutomationSchedule, AutomationTask, Flow, RunAccess } from "@prometheus/protocol";
+import type { AutomationInput, AutomationRun, AutomationSchedule, AutomationTask, Flow, RunAccess } from "@bambao/protocol";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
 import { onPluginChange, openSession, pluginActive, pluginCall, toast, useStore } from "../lib/store.ts";

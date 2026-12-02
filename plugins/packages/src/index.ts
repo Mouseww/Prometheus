@@ -1,7 +1,7 @@
 // Optional: PI packages are managed by the PI agent, which may not be installed.
 const pi = await import("@earendil-works/pi-coding-agent").catch(() => undefined);
-import { definePlugin } from "@prometheus/plugin-sdk";
-import type { PackageInfo, PackageJob, PackageSearchPage, PackageUpdateInfo } from "@prometheus/protocol";
+import { definePlugin } from "@bambao/plugin-sdk";
+import type { PackageInfo, PackageJob, PackageSearchPage, PackageUpdateInfo } from "@bambao/protocol";
 import { captureCommandOutput } from "./capture.ts";
 import { explainFailure } from "./explain.ts";
 import { JobTracker } from "./jobs.ts";

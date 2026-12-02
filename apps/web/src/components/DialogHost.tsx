@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { PermissionPrompt, UIRequest } from "@prometheus/protocol";
+import type { PermissionPrompt, UIRequest } from "@bambao/protocol";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { respondUI, useStore } from "../lib/store.ts";

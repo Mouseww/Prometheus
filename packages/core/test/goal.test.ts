@@ -1,4 +1,4 @@
-import { type GoalState, goalDirective, goalTitle, parseGoalCommand, parseGoalDirective, readGoalStatus, stripGoalStatus } from "@prometheus/protocol";
+import { type GoalState, goalDirective, goalTitle, parseGoalCommand, parseGoalDirective, readGoalStatus, stripGoalStatus } from "@bambao/protocol";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GoalTracker, type GoalView } from "../src/goal.ts";
 
@@ -79,6 +79,16 @@ describe("GoalTracker", () => {
 
 		await h.tracker.resume("s");
 		expect(h.tracker.get("s")).toMatchObject({ status: "active", turns: 3, maxTurns: 4 });
+	});
+
+	it("lets the user change the turn budget, never below the turns already used", async () => {
+		const h = harness();
+		await h.tracker.set("s", "refactor", 2);
+		await h.settle("Partly done.");
+		expect(h.tracker.setTurns("s", 1)).toMatchObject({ turns: 2, maxTurns: 2 });
+		expect(h.tracker.setTurns("s", 5)).toMatchObject({ maxTurns: 5, status: "active" });
+		expect(h.tracker.setTurns("s", 5000)).toMatchObject({ maxTurns: 1000 });
+		expect(h.tracker.setTurns("none", 5)).toBeNull();
 	});
 
 	it("waits for a run already in progress, and for messages the user queued", async () => {

@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { PanelInfo, SessionSummary, WorkspaceInfo } from "@prometheus/protocol";
+import type { PanelInfo, SessionSummary, WorkspaceInfo } from "@bambao/protocol";
 import type { BackendTarget } from "../lib/client.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
@@ -337,20 +337,23 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 			onFocus={() => !active && prefetchSession(s.id)}
 			onDoubleClick={startRename}
 			className={clsx(
-				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-3 transition-colors max-md:min-h-11",
+				"group relative flex cursor-pointer items-center gap-2 rounded-lg py-1.5 pr-1.5 pl-4 transition-colors max-md:min-h-11",
 				active ? "bg-[rgb(var(--hair)/0.08)]" : "hover:bg-[rgb(var(--hair)/0.05)]",
 				s.archived && "opacity-60",
 			)}
 		>
 			{/* One line: status, title, and the age on the right; the age gives way to the menu button on hover. */}
 			<div className="flex min-w-0 flex-1 items-center gap-1.5 text-sm text-ink-200">
-				{loading ? (
-					<LoaderCircle className="size-3 shrink-0 animate-spin text-ember-400" />
-				) : s.running ? (
-					<span className="size-1.5 shrink-0 animate-breathe rounded-full bg-ember-500" />
-				) : mark ? (
-					<span className={clsx("size-1.5 shrink-0 rounded-full", mark === "error" ? "bg-rose-400" : "bg-moss-400")} />
-				) : null}
+				{/* The status sits in the row's left gutter, out of the flow: when it came and went inline (the spinner while a chat opens) the title was pushed right and back. */}
+				<span className="pointer-events-none absolute top-1/2 left-1 grid size-3 -translate-y-1/2 place-items-center">
+					{loading ? (
+						<LoaderCircle className="size-3 animate-spin text-ember-400" />
+					) : s.running ? (
+						<span className="size-1.5 animate-breathe rounded-full bg-ember-500" />
+					) : mark ? (
+						<span className={clsx("size-1.5 rounded-full", mark === "error" ? "bg-rose-400" : "bg-moss-400")} />
+					) : null}
+				</span>
 				{s.worktree?.state === "active" && (
 					<span className="flex shrink-0" title={`${t("worktreeHint")}
 ${s.worktree.branch}`}>
@@ -383,7 +386,7 @@ ${s.worktree.branch}`}>
  * Only the workspace you are in starts open: everything else would push the rest of the list off
  * screen as soon as it has history.
  */
-const EXPANDED_KEY = "prometheus.expandedWorkspaces";
+const EXPANDED_KEY = "bambao.expandedWorkspaces";
 
 function readExpanded(): Set<string> {
 	try {
@@ -556,7 +559,7 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 				{sharing && <ShareDialog scope={{ kind: "workspace", workspaceId: w.id }} name={w.name} onClose={() => setSharing(false)} />}
 			</div>
 			<Collapse open={open.isOpen}>
-				<div className="mt-0.5 ml-3 space-y-0.5 border-l hairline pl-1.5">
+				<div className="mt-0.5 ml-3 space-y-0.5">
 					{live.length === 0 && <div className="px-3 py-1.5 text-xs text-ink-600">{t("empty")}</div>}
 					{shown.map((s) => (
 						<SessionRow key={s.id} s={s} active={s.id === activeId} />
@@ -601,7 +604,7 @@ function PersonalList({ sessions, mainId, activeId }: { sessions: SessionSummary
 	const archived = sessions.filter((s) => s.archived);
 	const groups = useMemo(() => groupByAge(live), [live]);
 	return (
-		<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+		<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 [scrollbar-gutter:stable]">
 			<div title={t("mainThreadHint")} className="mb-1 flex w-full items-center gap-2 px-2.5 py-1.5 text-sm text-ink-300">
 				<BrandMark className="size-4 shrink-0" />
 				<span className="min-w-0 flex-1 truncate">{t("mainThread")}</span>
@@ -781,7 +784,7 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 					</button>
 				</div>
 			</div>
-			<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+			<div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3 [scrollbar-gutter:stable]">
 				{workspaces.length === 0 && (
 					<button
 						type="button"

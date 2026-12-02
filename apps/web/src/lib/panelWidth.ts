@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 
-const PREFIX = "prometheus.panelWidth.";
+const PREFIX = "bambao.panelWidth.";
 /** Room the chat column keeps, so a panel dragged wide can never squeeze it out. */
 const CHAT_MIN = 360;
 

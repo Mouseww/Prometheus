@@ -1,5 +1,5 @@
 // Wording shared by the share dialog and the Sharing settings page, so a level reads the same everywhere.
-import type { ShareLevel } from "@prometheus/protocol";
+import type { ShareLevel } from "@bambao/protocol";
 import { defineMessages } from "../../lib/i18n.ts";
 
 export const LEVELS: readonly ShareLevel[] = ["view", "chat", "operate"];

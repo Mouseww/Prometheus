@@ -1,6 +1,6 @@
 import { AlarmClock, Bug, CircleAlert, CircleCheck, Copy, FileText, GitPullRequest, LayoutTemplate, LoaderCircle, MessageSquare, Newspaper, Pencil, Play, Plus, Rocket, RotateCcw, SkipForward, Sparkles, Trash2, Workflow } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Flow, FlowInput, FlowRun, RunAccess } from "@prometheus/protocol";
+import type { Flow, FlowInput, FlowRun, RunAccess } from "@bambao/protocol";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { defineMessages, relativeTime, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";

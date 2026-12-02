@@ -1,6 +1,6 @@
 import { BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { UsageStats, UsageTotals } from "@prometheus/protocol";
+import type { UsageStats, UsageTotals } from "@bambao/protocol";
 import { cacheRate, fmtPercent, fmtTokens } from "../lib/format.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call } from "../lib/store.ts";

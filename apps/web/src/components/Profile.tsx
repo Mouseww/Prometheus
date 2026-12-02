@@ -33,7 +33,7 @@ const M = defineMessages({
 	},
 });
 
-const OPEN_PROFILE = "prometheus:profile";
+const OPEN_PROFILE = "bambao:profile";
 
 /** Opens the profile editor from anywhere (the account menu). */
 export function openProfile(): void {

@@ -1,6 +1,6 @@
 // What a share guest may call. Deny by default: a method added later stays closed to guests until it is listed here,
 // and a test walks every RPC method against these lists. Each call is checked against the grant as it is right now.
-import { AppError, type PermissionMode, type ShareLevel, type ShareMaxMode } from "@prometheus/protocol";
+import { AppError, type PermissionMode, type ShareLevel, type ShareMaxMode } from "@bambao/protocol";
 import { accessOfMode, clampAccess } from "../access.ts";
 import type { ShareGrant } from "./store.ts";
 

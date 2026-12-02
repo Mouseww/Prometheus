@@ -1,13 +1,13 @@
 // Workspaces and chats other people shared with us. Each share is its own connection to the owner's machine; the main
 // client routes anything about those chats there (SessionRouter), and their events come back through the main client,
 // so the chat screens work unchanged. The list of shares (address + token) is kept in localStorage on this device.
-import type { ServerFrame, SessionSnapshot, SessionSummary, ShareGrantView, WorkspaceInfo } from "@prometheus/protocol";
+import type { ServerFrame, SessionSnapshot, SessionSummary, ShareGrantView, WorkspaceInfo } from "@bambao/protocol";
 import { create } from "zustand";
-import { type ConnState, PrometheusClient } from "./client.ts";
+import { type ConnState, BambaoClient } from "./client.ts";
 import { decodeCredential, normalizeAddress } from "./share.ts";
 import { targetFromUrl } from "./backend.ts";
 
-const STORAGE_KEY = "prometheus.sharedWithMe";
+const STORAGE_KEY = "bambao.sharedWithMe";
 /** sessions.changed can come in bursts (every reply updates the list); refresh at most this often. */
 const REFRESH_DEBOUNCE_MS = 400;
 
@@ -34,13 +34,13 @@ export interface RemoteShare {
 
 export const useRemotes = create<{ remotes: RemoteShare[] }>(() => ({ remotes: [] }));
 
-const clients = new Map<string, PrometheusClient>();
+const clients = new Map<string, BambaoClient>();
 /** Which share serves a session; filled from the lists and from chats we start there. */
 const owners = new Map<string, string>();
 /** Chats we started on a share: listed only once they have a message, so a refresh must not forget where they live. */
 const started = new Set<string>();
 const refreshTimers = new Map<string, ReturnType<typeof setTimeout>>();
-let home: PrometheusClient | undefined;
+let home: BambaoClient | undefined;
 
 // ---------- saved list ----------
 
@@ -136,7 +136,7 @@ function onFrame(id: string, frame: ServerFrame): void {
 
 function connect(entry: SavedShare): void {
 	clients.get(entry.id)?.close();
-	const client = new PrometheusClient(targetFromUrl(entry.url, entry.token));
+	const client = new BambaoClient(targetFromUrl(entry.url, entry.token));
 	clients.set(entry.id, client);
 	client.onFrame((frame) => onFrame(entry.id, frame));
 	client.onState((conn) => {
@@ -152,7 +152,7 @@ function blank(entry: SavedShare): RemoteShare {
 }
 
 /** Called once with the main client: routes shared chats through it and connects every saved share. */
-export function initRemotes(main: PrometheusClient): void {
+export function initRemotes(main: BambaoClient): void {
 	home = main;
 	main.router = { clientFor: (sessionId) => clients.get(owners.get(sessionId) ?? "") };
 	if (useRemotes.getState().remotes.length) return;

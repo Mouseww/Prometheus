@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PackageJob } from "@prometheus/protocol";
+import type { PackageJob } from "@bambao/protocol";
 
 const MAX_LOG_LINES = 200;
 const MAX_LINE = 400;

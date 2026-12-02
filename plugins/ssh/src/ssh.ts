@@ -36,7 +36,7 @@ export function validateHost(h: Pick<SshHost, "host" | "user" | "port">): void {
 }
 
 /** Android: tools run inside the PRoot Ubuntu rootfs (set by the app), so ssh may need installing there first. */
-const guestRoot = () => process.env.PROMETHEUS_ROOTFS;
+const guestRoot = () => process.env.BAMBAO_ROOTFS;
 
 function baseArgs(h: SshHost, portFlag: "-p" | "-P"): string[] {
 	const args = ["-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", portFlag, String(h.port)];
@@ -56,7 +56,7 @@ let installing: Promise<void> | undefined;
 
 /** Runs a command inside the rootfs through the app's `guestrun` shim and fails with its tail output. */
 function guestSh(args: string[], timeoutMs: number): Promise<void> {
-	const tools = process.env.PROMETHEUS_TOOLS_BIN ?? "";
+	const tools = process.env.BAMBAO_TOOLS_BIN ?? "";
 	return new Promise((resolve, reject) => {
 		const child = spawn(join(tools, "guestrun"), args, { stdio: ["ignore", "pipe", "pipe"] });
 		let tail = "";
@@ -79,7 +79,7 @@ function guestSh(args: string[], timeoutMs: number): Promise<void> {
 function installGuestSsh(): Promise<void> {
 	installing ??= (async () => {
 		const root = guestRoot();
-		const tools = process.env.PROMETHEUS_TOOLS_BIN;
+		const tools = process.env.BAMBAO_TOOLS_BIN;
 		if (!root || !tools) throw new Error("找不到 PRoot 环境");
 		if (!existsSync(join(root, "usr/bin/env"))) {
 			throw new Error("Android 上还没有 Linux 基础系统，无法自动安装 OpenSSH 客户端。请在 设置 > 运行环境 的“工具商店”里安装 openssh-client（会自动准备基础系统），然后重试。");
@@ -124,12 +124,12 @@ async function runOnce(bin: "ssh" | "scp", h: SshHost, args: string[], timeoutMs
 		dir = await mkdtemp(join(tmpdir(), "prom-ssh-"));
 		const win = process.platform === "win32";
 		const script = join(dir, win ? "askpass.cmd" : "askpass.sh");
-		await writeFile(script, win ? "@echo off\r\necho %PROMETHEUS_SSH_SECRET%\r\n" : '#!/bin/sh\nprintf "%s\\n" "$PROMETHEUS_SSH_SECRET"\n');
+		await writeFile(script, win ? "@echo off\r\necho %BAMBAO_SSH_SECRET%\r\n" : '#!/bin/sh\nprintf "%s\\n" "$BAMBAO_SSH_SECRET"\n');
 		if (!win) await chmod(script, 0o700);
 		env.SSH_ASKPASS = script;
 		env.SSH_ASKPASS_REQUIRE = "force";
-		env.DISPLAY ??= "prometheus:0";
-		env.PROMETHEUS_SSH_SECRET = h.secret;
+		env.DISPLAY ??= "bambao:0";
+		env.BAMBAO_SSH_SECRET = h.secret;
 	}
 	try {
 		return await new Promise<SshResult>((resolve, reject) => {

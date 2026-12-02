@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { AppError, type ShareCreateInput, type ShareGrantView, type ShareLevel, type ShareMaxMode, type ShareScope, type ShareUpdateInput } from "@prometheus/protocol";
+import { AppError, type ShareCreateInput, type ShareGrantView, type ShareLevel, type ShareMaxMode, type ShareScope, type ShareUpdateInput } from "@bambao/protocol";
 import { formatToken, hashSecret, newGrantId, newSecret, parseToken, secretMatches } from "./token.ts";
 
 export interface ShareGrant extends ShareGrantView {

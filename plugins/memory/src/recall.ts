@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import type { MemoryEntry } from "@prometheus/protocol";
+import type { MemoryEntry } from "@bambao/protocol";
 
 export const MAX_CONTENT = 2000;
 const MAX_INJECTED = 8;

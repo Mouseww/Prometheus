@@ -1,7 +1,7 @@
 // 问一下: answers a question about a conversation from a snapshot of its messages, with one model call that has
 // no tools. The conversation itself is only read; nothing here prompts it, queues on it or writes its files.
 import { randomUUID } from "node:crypto";
-import { AppError, type AskState, type AskThread, type AskTurn, type ChatMessage, type ModelRef, type SessionEvent } from "@prometheus/protocol";
+import { AppError, type AskState, type AskThread, type AskTurn, type ChatMessage, type ModelRef, type SessionEvent } from "@bambao/protocol";
 import { renderTranscript } from "../agent/handoff.ts";
 import type { AskStore } from "./store.ts";
 

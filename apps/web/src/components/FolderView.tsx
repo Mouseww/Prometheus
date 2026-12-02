@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { ChevronRight, File, Folder, FolderOpen, LoaderCircle, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import type { FolderListing } from "@prometheus/protocol";
+import type { FolderListing } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { openFile, pluginCall, useStore } from "../lib/store.ts";
 

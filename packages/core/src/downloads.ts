@@ -5,7 +5,7 @@
 import { randomUUID } from "node:crypto";
 import { open, realpath, stat } from "node:fs/promises";
 import { basename, isAbsolute, relative, resolve, sep } from "node:path";
-import { AppError } from "@prometheus/protocol";
+import { AppError } from "@bambao/protocol";
 
 /** Bytes returned per read call. The client asks for the next piece until the file ends. */
 export const MAX_CHUNK = 4 * 1024 * 1024;

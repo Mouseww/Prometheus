@@ -1,4 +1,4 @@
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 import * as g from "./git.ts";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");

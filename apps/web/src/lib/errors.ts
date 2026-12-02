@@ -1,6 +1,6 @@
-// 后端错误码的本地化文案。与 @prometheus/protocol 的 ERROR_PARAMS 一一对应：
+// 后端错误码的本地化文案。与 @bambao/protocol 的 ERROR_PARAMS 一一对应：
 // 后端新增错误码时，这里必须补齐 zh / en，否则回退到后端原文。
-import { decodeError, ERROR_PREFIX, type ErrorCode } from "@prometheus/protocol";
+import { decodeError, ERROR_PREFIX, type ErrorCode } from "@bambao/protocol";
 import { defineMessages, translate } from "./i18n.ts";
 import { usePrefs } from "./prefs.ts";
 

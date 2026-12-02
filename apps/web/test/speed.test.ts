@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SessionEvent } from "@prometheus/protocol";
+import type { SessionEvent } from "@bambao/protocol";
 import { estimateTokens, SpeedTracker } from "../src/lib/speed.ts";
 
 const start = { type: "message_start", message: { role: "assistant", content: [] } } as unknown as SessionEvent;

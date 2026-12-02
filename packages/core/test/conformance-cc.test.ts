@@ -3,8 +3,8 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PluginTool } from "@prometheus/plugin-sdk";
-import type { GatewayConfig, SessionEvent } from "@prometheus/protocol";
+import type { PluginTool } from "@bambao/plugin-sdk";
+import type { GatewayConfig, SessionEvent } from "@bambao/protocol";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { ToolBus } from "../src/agent/bus/tool-bus.ts";
 import { ClaudeCodeRuntime } from "../src/agent/claude-code/cc-runtime.ts";
@@ -48,7 +48,7 @@ async function settle(timeoutMs = 60_000): Promise<void> {
 }
 
 beforeAll(async () => {
-	root = await mkdtemp(join(tmpdir(), "prometheus-cc-"));
+	root = await mkdtemp(join(tmpdir(), "bambao-cc-"));
 	cwd = join(root, "work");
 	await mkdir(cwd);
 	await writeFile(join(cwd, "hello.txt"), "hello file\n");
@@ -105,7 +105,7 @@ beforeEach(async () => {
 		};
 		session = await runtime.create({
 			cwd,
-			gateway: { mode: "prometheus", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
+			gateway: { mode: "bambao", gatewayId: "up", model: { provider: "up", id: "fake-model" } },
 			permission: gate,
 			ui,
 			hooks: { event: (e) => void events.push(e) },
@@ -147,13 +147,13 @@ describe("conformance harness on Claude Code", { timeout: 90_000 }, () => {
 		expect(JSON.stringify(req.body.messages)).toContain("TURN-MARKER for: say hi");
 		// Bambao tools are offered under their MCP names
 		const names = (req.body.tools ?? []).map((t: any) => t.name);
-		expect(names).toContain("mcp__prometheus__echo_tool");
+		expect(names).toContain("mcp__bambao__echo_tool");
 		expect(names).not.toContain("Task");
 		expect(exchanges.every((e) => e.sessionId === session.id)).toBe(true);
 	});
 
 	it("a Bambao tool round-trips through the bus with canonical name and details", async () => {
-		llm.enqueue({ blocks: [{ type: "tool_use", name: "mcp__prometheus__echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
+		llm.enqueue({ blocks: [{ type: "tool_use", name: "mcp__bambao__echo_tool", input: { text: "ping" } }] }, { blocks: [{ type: "text", text: "done" }] });
 		await session.prompt({ text: "use the tool" }, "send");
 		await settle();
 		const start = find("tool_execution_start");

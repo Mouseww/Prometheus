@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Blocks, CircleAlert, FolderSearch, Info, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { PluginInfo } from "@prometheus/protocol";
+import type { PluginInfo } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { call, callNewer, newChatIn, refreshPlugins, toast, useStore } from "../lib/store.ts";
 import { Badge, Button, Dialog, Empty, PageHeader, Textarea } from "./ui.tsx";
@@ -40,7 +40,7 @@ const M = defineMessages({
 		builderSafety: "每次安装前都会显示全部代码并要求你确认。插件拥有和应用相同的权限，请只安装你看得懂、信得过的代码。",
 		restartNote: "需要手动操作",
 		howTitle: "手动编写插件",
-		howBody: "把插件放进 ~/.prometheus/plugins/<名称>/（含 package.json 与 index.js），点上方「扫描新插件」即可加载，无需重启；修改代码后点「重新加载」。",
+		howBody: "把插件放进 ~/.bambao/plugins/<名称>/（含 package.json 与 index.js），点上方「扫描新插件」即可加载，无需重启；修改代码后点「重新加载」。",
 		trust: "插件以宿主进程权限运行，请只安装可信来源的插件。",
 		stateBuiltin: "应用自带，不可停用",
 	},
@@ -76,7 +76,7 @@ const M = defineMessages({
 		builderSafety: "Every install shows you all of the code and asks for confirmation first. A plugin has the same permissions as the app: only install code you understand and trust.",
 		restartNote: "Manual step needed",
 		howTitle: "Writing one by hand",
-		howBody: "Put the plugin in ~/.prometheus/plugins/<name>/ (with package.json and index.js), then press \"Scan for new plugins\" above. No restart needed; after editing the code press Reload.",
+		howBody: "Put the plugin in ~/.bambao/plugins/<name>/ (with package.json and index.js), then press \"Scan for new plugins\" above. No restart needed; after editing the code press Reload.",
 		trust: "Plugins run with host process permissions. Only install plugins from trusted sources.",
 		stateBuiltin: "Part of the app, can't be switched off",
 	},
@@ -97,7 +97,7 @@ function GenerateDialog({ onClose }: { onClose: () => void }) {
 		// The composer picks this up from the shared editor channel, so the user can adjust it before sending.
 		useStore.setState({
 			editorText: {
-				text: `Use the prometheus_plugin_install tool to build a Bambao plugin for me, and install it so it works without a restart. What I want:\n\n${idea.trim()}`,
+				text: `Use the bambao_plugin_install tool to build a Bambao plugin for me, and install it so it works without a restart. What I want:\n\n${idea.trim()}`,
 				nonce: Date.now(),
 			},
 		});

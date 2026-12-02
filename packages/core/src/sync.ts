@@ -1,5 +1,5 @@
-import { createJsonStore, type JsonStore } from "@prometheus/plugin-sdk";
-import type { HostSettings, SyncReport, SyncSettings } from "@prometheus/protocol";
+import { createJsonStore, type JsonStore } from "@bambao/plugin-sdk";
+import type { HostSettings, SyncReport, SyncSettings } from "@bambao/protocol";
 
 /** The part of the host settings that means the same thing on any machine. */
 export function pickSyncSettings(s: HostSettings): SyncSettings {

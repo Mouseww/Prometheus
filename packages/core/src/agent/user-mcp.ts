@@ -11,7 +11,7 @@ const record = (v: unknown): Record<string, string> =>
 	v && typeof v === "object" ? Object.fromEntries(Object.entries(v as Record<string, unknown>).filter(([, x]) => typeof x === "string").map(([k, x]) => [k, expand(x as string)])) : {};
 
 /** Enabled servers, minus names the tool bus already uses. */
-export async function userMcpServers(plugins: PluginHost, reserved: readonly string[] = ["prometheus"]): Promise<UserMcpServer[]> {
+export async function userMcpServers(plugins: PluginHost, reserved: readonly string[] = ["bambao"]): Promise<UserMcpServer[]> {
 	const out: UserMcpServer[] = [];
 	for (const { name, config } of (await plugins.externalView()).mcpServers ?? []) {
 		const c = config as unknown as Record<string, unknown>;

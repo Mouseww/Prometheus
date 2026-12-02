@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
-import type { RuntimeInfo, RuntimeKind } from "@prometheus/protocol";
+import type { RuntimeInfo, RuntimeKind } from "@bambao/protocol";
 import { isAndroid } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { openSettings, setDraftAgent, switchRuntime, useStore } from "../lib/store.ts";

@@ -11,8 +11,8 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 const isOAuth = (kind: AuthMethod["kind"]): boolean => kind === "oauth-code" || kind === "oauth-device";
 
-/** e.g. PROMETHEUS_OAUTH_ATLASSIAN_CLIENT_ID */
-export const envKey = (providerId: string, part: "CLIENT_ID" | "CLIENT_SECRET"): string => `PROMETHEUS_OAUTH_${providerId.toUpperCase()}_${part}`;
+/** e.g. BAMBAO_OAUTH_ATLASSIAN_CLIENT_ID */
+export const envKey = (providerId: string, part: "CLIENT_ID" | "CLIENT_SECRET"): string => `BAMBAO_OAUTH_${providerId.toUpperCase()}_${part}`;
 
 /**
  * The app used when the user leaves Client ID empty. An app registered by the

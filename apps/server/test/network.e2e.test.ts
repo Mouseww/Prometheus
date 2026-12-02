@@ -103,7 +103,7 @@ async function waitReady(): Promise<void> {
 
 beforeAll(async () => {
 	home = mkdtempSync(join(tmpdir(), "prom-net-"));
-	child = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, PROMETHEUS_PORT: String(MAIN), PROMETHEUS_HOME: home, PROMETHEUS_HOST: "127.0.0.1", PROMETHEUS_TOKEN: "" }, stdio: "ignore" });
+	child = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, BAMBAO_PORT: String(MAIN), BAMBAO_HOME: home, BAMBAO_HOST: "127.0.0.1", BAMBAO_TOKEN: "" }, stdio: "ignore" });
 	await waitReady();
 }, 90_000);
 
@@ -279,7 +279,7 @@ describe("network access (end to end)", () => {
 		first.ws.close();
 		child.kill();
 		await new Promise((r) => setTimeout(r, 1500));
-		child = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, PROMETHEUS_PORT: String(MAIN), PROMETHEUS_HOME: home, PROMETHEUS_HOST: "127.0.0.1", PROMETHEUS_TOKEN: "" }, stdio: "ignore" });
+		child = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, BAMBAO_PORT: String(MAIN), BAMBAO_HOME: home, BAMBAO_HOST: "127.0.0.1", BAMBAO_TOKEN: "" }, stdio: "ignore" });
 		await waitReady();
 		for (let i = 0; i < 20; i++) {
 			try {
@@ -317,7 +317,7 @@ describe("network access in the desktop setup (loopback + access token)", () => 
 
 	beforeAll(async () => {
 		dir = mkdtempSync(join(tmpdir(), "prom-net-desktop-"));
-		proc = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, PROMETHEUS_PORT: String(PORT), PROMETHEUS_HOME: dir, PROMETHEUS_HOST: "127.0.0.1", PROMETHEUS_TOKEN: TOKEN }, stdio: "ignore" });
+		proc = spawn(process.execPath, [entry], { env: { ...process.env, ...NO_PROXY_ENV, BAMBAO_PORT: String(PORT), BAMBAO_HOME: dir, BAMBAO_HOST: "127.0.0.1", BAMBAO_TOKEN: TOKEN }, stdio: "ignore" });
 		for (let i = 0; i < 120; i++) {
 			try {
 				if ((await http(PORT, "/api/health")).status === 200) return;

@@ -1,7 +1,7 @@
 import { FolderPlus, Folder, Star, X } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import type { WorkspaceInfo } from "@prometheus/protocol";
+import type { WorkspaceInfo } from "@bambao/protocol";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { addWorkspace, setWorkspaceFolders } from "../lib/store.ts";
 import { FolderPicker } from "./FolderPicker.tsx";

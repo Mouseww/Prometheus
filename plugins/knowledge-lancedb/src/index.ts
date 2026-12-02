@@ -1,5 +1,5 @@
 import type { Connection, Table } from "@lancedb/lancedb";
-import { definePlugin, type KnowledgeChunk, type KnowledgeSearchResult, type KnowledgeStore, type KnowledgeStoreOptions } from "@prometheus/plugin-sdk";
+import { definePlugin, type KnowledgeChunk, type KnowledgeSearchResult, type KnowledgeStore, type KnowledgeStoreOptions } from "@bambao/plugin-sdk";
 
 const TABLE = "chunks";
 

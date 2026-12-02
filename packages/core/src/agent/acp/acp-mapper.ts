@@ -2,12 +2,14 @@
 // Text and thought chunks stream into one assistant message each (a new one whenever the kind changes or a tool call
 // comes in between); every tool call becomes its own assistant message followed by a tool result, which is the shape
 // the existing renderers expect (docs/agent-runtime.md §3, §4.3, §4.4).
-import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@prometheus/protocol";
+import type { AssistantMessage, ChatMessage, SessionEvent, ToolResultMessage, Usage } from "@bambao/protocol";
 import type { BusToolEvent } from "../bus/tool-bus.ts";
 import { HANDOFF_TAG } from "../handoff.ts";
 
-export const CONTEXT_TAG = "prometheus-context";
-const HIDDEN_RE = new RegExp(`<(${CONTEXT_TAG}|${HANDOFF_TAG})>[\\s\\S]*?</\\1>\\s*`, "g");
+export const CONTEXT_TAG = "bambao-context";
+/** Chats recorded before the rename carry the old tag name. */
+const LEGACY_CONTEXT_TAG = "prometheus-context";
+const HIDDEN_RE = new RegExp(`<(${CONTEXT_TAG}|${LEGACY_CONTEXT_TAG}|${HANDOFF_TAG})>[\\s\\S]*?</\\1>\\s*`, "g");
 
 const zeroUsage = (): Usage => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
 const str = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);
@@ -304,20 +306,20 @@ export class AcpMapper {
 		return item;
 	}
 
-	/** The Bambao tool a call is, judging by its title (`memory_search (prometheus MCP Server)`, `mcp__prometheus__memory_search`, ...). */
+	/** The Bambao tool a call is, judging by its title (`memory_search (bambao MCP Server)`, `mcp__bambao__memory_search`, ...). */
 	private matchBus(call: AcpToolCall): string | null {
 		if (call.kind && NATIVE_KINDS.has(call.kind)) return null;
 		const words = (call.title ?? "").split(/[^A-Za-z0-9_.-]+/).filter(Boolean);
-		// The tool's own name leads the title (`echo_tool (prometheus MCP Server)`); later words may just mention a
+		// The tool's own name leads the title (`echo_tool (bambao MCP Server)`); later words may just mention a
 		// tool (`ToolSearch: echo_tool`). A proxy that runs another tool by name (Qwen Code's `tool_call` for deferred
 		// tools) names it in its input; some agents put the real name in `_meta`.
 		const named = [str(obj(call.rawInput).name), str(obj(call.rawInput).tool_name), str(obj(call.rawInput).toolName), call.metaName].filter((v): v is string => Boolean(v));
 		const exact = [...(words[0] ? [words[0]] : []), ...named];
-		const qualified = words.filter((t) => t.includes("__") || /^prometheus[_.-]/i.test(t));
+		const qualified = words.filter((t) => t.includes("__") || /^(bambao|prometheus)[_.-]/i.test(t));
 		if (!exact.length && !qualified.length) return null;
 		let best: string | null = null;
 		for (const name of this.opts.busTools()) {
-			const hit = exact.includes(name) || [...exact, ...qualified].some((t) => t.endsWith(`__${name}`) || (/^prometheus/i.test(t) && (t.endsWith(`_${name}`) || t.endsWith(`-${name}`) || t.endsWith(`.${name}`))));
+			const hit = exact.includes(name) || [...exact, ...qualified].some((t) => t.endsWith(`__${name}`) || (/^(bambao|prometheus)/i.test(t) && (t.endsWith(`_${name}`) || t.endsWith(`-${name}`) || t.endsWith(`.${name}`))));
 			if (hit && (!best || name.length > best.length)) best = name;
 		}
 		return best;

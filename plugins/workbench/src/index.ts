@@ -1,8 +1,8 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { definePlugin } from "@prometheus/plugin-sdk";
-import { OPEN_FILE_TOOL } from "@prometheus/protocol";
+import { definePlugin } from "@bambao/plugin-sdk";
+import { OPEN_FILE_TOOL } from "@bambao/protocol";
 import { readForViewer, resolveAllowed } from "./files.ts";
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -19,7 +19,7 @@ export default definePlugin({
 	setup(ctx) {
 		const roots = async (extra?: string): Promise<string[]> => {
 			const list = (await ctx.workspaces()).map((w) => w.path);
-			list.push(ctx.cwd, join(tmpdir(), "prometheus-uploads"));
+			list.push(ctx.cwd, join(tmpdir(), "bambao-uploads"));
 			if (extra) list.push(extra);
 			return list;
 		};

@@ -100,11 +100,11 @@ describe("decide", () => {
 	});
 
 	it("always asks before installing a plugin, even in bypass mode, and never remembers it", () => {
-		const install = call("prometheus_plugin_install", { name: "x", files: [] });
+		const install = call("bambao_plugin_install", { name: "x", files: [] });
 		for (const mode of ["default", "acceptEdits", "bypassPermissions", "auto"] as const) expect(decide(mode, install, env).type, mode).toBe("ask");
 		expect(decide("plan", install, env).type).toBe("block");
-		expect(decide("default", install, { cwd, allowed: new Set(["tool:prometheus_plugin_install"]) }).type).toBe("ask");
-		expect(ruleKey("prometheus_plugin_install", {})).toBeUndefined();
+		expect(decide("default", install, { cwd, allowed: new Set(["tool:bambao_plugin_install"]) }).type).toBe("ask");
+		expect(ruleKey("bambao_plugin_install", {})).toBeUndefined();
 	});
 
 	it("treats the task list tool as safe in every mode", () => {

@@ -1,6 +1,6 @@
 import { Type } from "typebox";
-import { definePlugin } from "@prometheus/plugin-sdk";
-import { parseTodos, TODO_TOOL, type TodoItem } from "@prometheus/protocol";
+import { definePlugin } from "@bambao/plugin-sdk";
+import { parseTodos, TODO_TOOL, type TodoItem } from "@bambao/protocol";
 
 export function summarize(todos: TodoItem[]): string {
 	const done = todos.filter((t) => t.status === "completed").length;

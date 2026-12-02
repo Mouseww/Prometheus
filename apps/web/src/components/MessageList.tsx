@@ -4,7 +4,7 @@ import { Collapse } from "./ui.tsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Brain, Check, Eye, ChevronDown, ChevronRight, CircleAlert, Copy, GitBranch, LoaderCircle, Pencil, RotateCcw, Target, Trash2 } from "lucide-react";
 import { type ReactNode, cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDirective, type SavedAttachment, splitAttachmentNote, stripGoalStatus, type ToolCallContent, type ToolResultMessage, type UserMessage, withAttachmentNote } from "@prometheus/protocol";
+import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDirective, type SavedAttachment, splitAttachmentNote, stripGoalStatus, type ToolCallContent, type ToolResultMessage, type UserMessage, withAttachmentNote } from "@bambao/protocol";
 import { FileText } from "lucide-react";
 import { DownloadButton } from "./FileDownloadButton.tsx";
 import { formatSize } from "../lib/attachments.ts";
@@ -451,10 +451,10 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 		// A row of the tool list: status and a readable description; the raw call opens underneath on demand.
 		<div className={clsx("min-w-0", status === "running" && "tool-running overflow-hidden")}>
 			<button type="button" onClick={() => setOpen(!open)} title={`${call.name || run?.toolName}  ${argSummary(call.name, call.arguments)}`} className="group/step flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2 text-left transition-colors hover:bg-ink-900/60">
-				<span className={clsx("grid size-4 shrink-0 place-items-center", status === "running" ? "text-ink-300" : status === "error" ? "text-rose-400" : "text-ink-500")}>
+				<span className={clsx("grid size-4 shrink-0 place-items-center", status === "running" ? "text-ember-400" : status === "error" ? "text-rose-400" : "text-ink-500")}>
 					{status === "running" ? <LoaderCircle className="size-3.5 animate-spin" /> : status === "error" ? <CircleAlert className="icon-pop size-3.5" /> : <Check className="icon-pop size-3.5" />}
 				</span>
-				<span className={clsx("min-w-0 flex-1 truncate text-sm", status === "error" ? "text-rose-400" : "text-ink-400")}>{describeTool(t, call.name || run?.toolName || "", call.arguments)}</span>
+				<span className={clsx("min-w-0 flex-1 truncate text-sm", status === "error" ? "text-rose-400" : status === "running" ? "thinking-shimmer" : "text-ink-400")}>{describeTool(t, call.name || run?.toolName || "", call.arguments)}</span>
 				{filePath && status === "done" && <DownloadButton path={filePath} />}
 				{viewer && filePath && (
 					<span
@@ -504,29 +504,80 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 }
 
 /** A run of tool calls as one bordered list under a one-line summary, like a checklist of what the agent did. */
-function ToolGroup({ rows, calls, tools, results, headless = false, followed = false }: { rows: React.ReactNode[]; calls: ToolCallContent[]; tools: Record<string, ToolRun>; results: Map<string, ToolResultMessage>; headless?: boolean; followed?: boolean }) {
+function ToolGroup({ rows, calls, tools, results, live = false, followed = false, history = false, headless = false }: { rows: React.ReactNode[]; calls: ToolCallContent[]; tools: Record<string, ToolRun>; results: Map<string, ToolResultMessage>; live?: boolean; followed?: boolean; history?: boolean; headless?: boolean }) {
 	const t = useT(M);
-	// Open while the agent is still working; once it moves on to say something, the list folds away.
-	const [open, setOpen] = useState(!followed);
+	const detailed = usePrefs((p) => p.showThinking);
+	// The detailed view keeps the list open while the agent is still working and folds it once it moves on; the calm view keeps it folded throughout.
+	// A finished turn's steps (`history`) follow the view alone: open in the detailed one, folded in the calm one.
+	const [open, setOpen] = useState(detailed && (history || !followed));
 	useEffect(() => {
-		if (followed) setOpen(false);
-	}, [followed]);
+		if (history) setOpen(detailed);
+		else if (followed || !detailed) setOpen(false);
+	}, [followed, detailed, history]);
 	const states = calls.map((c) => tools[c.id]?.status ?? (results.get(c.id) ? (results.get(c.id)?.isError ? "error" : "done") : "running"));
 	const running = states.includes("running");
 	const failed = states.filter((x) => x === "error").length;
+	// What the agent is doing right now: the latest call still running, shown even while the list is folded.
+	const runningAt = states.lastIndexOf("running");
+	const current = runningAt >= 0 ? calls[runningAt] : undefined;
+	// The group is the live tail of the turn until something follows it or the turn ends. While no command runs in that stretch the model is working out its next move.
+	const active = live && !followed;
+	const waiting = active && !running;
+	// Seconds from the step starting to it finishing, waits between commands included. Watched live: from first sight to the moment something follows. History: from the first command's start to the last result.
+	const mountedAt = useRef(Date.now());
+	const endedAt = useRef<number | null>(null);
+	const wasActive = useRef(false);
+	const [now, setNow] = useState(() => Date.now());
+	useEffect(() => {
+		if (active) {
+			wasActive.current = true;
+			endedAt.current = null;
+			const timer = setInterval(() => setNow(Date.now()), 200);
+			return () => clearInterval(timer);
+		}
+		if (wasActive.current && endedAt.current === null) {
+			endedAt.current = Date.now();
+			setNow(endedAt.current);
+		}
+	}, [active]);
+	const stamps = calls.flatMap((c) => {
+		const r = results.get(c.id);
+		return r ? [r.timestamp - (tools[c.id]?.durationMs ?? 0), r.timestamp] : [];
+	});
+	const histStart = stamps.length > 0 ? Math.min(...stamps) : null;
+	const histEnd = stamps.length > 0 ? Math.max(...stamps) : null;
+	const watched = wasActive.current || active;
+	const from = watched ? (histStart !== null ? Math.min(histStart, mountedAt.current) : mountedAt.current) : histStart;
+	const to = watched ? (active ? now : (endedAt.current ?? histEnd)) : histEnd;
+	const seconds = from !== null && to !== null && to >= from ? to - from : null;
 	const list = <div className="divide-y divide-ink-800/80 overflow-hidden rounded-xl border hairline">{rows}</div>;
-	// Inside the folded "steps completed" row a second summary line would only repeat it.
+	// A folded step that is only one list of commands: the "steps completed" row above already says it, so the list stands alone.
 	if (headless) return list;
 	return (
 		<div className="min-w-0">
-			<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mb-1.5 flex items-center gap-1.5 py-0.5 text-left text-sm text-ink-400 transition-colors hover:text-ink-100">
-				{running && <LoaderCircle className="size-3.5 animate-spin" />}
-				<span>{running ? t("toolsRunning", { n: calls.length }) : t("toolsRan", { n: calls.length })}{failed > 0 && t("toolsFailed", { n: failed })}</span>
-				<ChevronDown className={clsx("size-3.5 transition-transform", !open && "-rotate-90")} />
+			<button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mb-1.5 flex max-w-full items-center gap-1.5 py-0.5 text-left text-sm text-ink-400 transition-colors hover:text-ink-100">
+				{(running || waiting) && <LoaderCircle className="size-3.5 shrink-0 animate-spin text-ember-400" />}
+				<span className={clsx("min-w-0 truncate", (running || waiting) && "thinking-shimmer")}>{waiting ? t("thinkingLive") : running ? (current && !open ? describeTool(t, current.name || tools[current.id]?.toolName || "", current.arguments) : t("toolsRunning", { n: calls.length })) : t("toolsRan", { n: calls.length })}{failed > 0 && t("toolsFailed", { n: failed })}{seconds !== null && <span className="ml-1.5 font-mono text-xs text-ink-600">{(seconds / 1000).toFixed(1)}s</span>}</span>
+				<ChevronDown className={clsx("size-3.5 shrink-0 transition-transform", !open && "-rotate-90")} />
 			</button>
 			<Collapse open={open}>{list}</Collapse>
 		</div>
 	);
+}
+
+/** The trailing tool calls are all finished and nothing has been written below them: the model is working out its next move. */
+function waitingForModel(content: AssistantMessage["content"], live: boolean, tools: Record<string, ToolRun>, results: Map<string, ToolResultMessage>): boolean {
+	if (!live) return false;
+	const last = [...content].reverse().find(Boolean);
+	if (last?.type !== "toolCall") return false;
+	for (let i = content.length - 1; i >= 0; i--) {
+		const b = content[i];
+		if (!b) continue;
+		if (b.type !== "toolCall") break;
+		const status = tools[b.id]?.status ?? (results.get(b.id) ? "done" : "running");
+		if (status === "running") return false;
+	}
+	return true;
 }
 
 type BlockMode = "all" | "steps" | "final";
@@ -564,7 +615,7 @@ function AssistantBlock({
 			if (run.length === 0) return;
 			const rows = run;
 			run = [];
-			out.push(<ToolGroup key={`g${rows[0]?.key}`} rows={rows.map((r) => <ToolCard key={r.key} call={r.call} run={tools[r.call.id]} result={results.get(r.call.id)} />)} calls={rows.map((r) => r.call)} tools={tools} results={results} headless={mode === "steps"} />);
+			out.push(<ToolGroup key={`g${rows[0]?.key}`} rows={rows.map((r) => <ToolCard key={r.key} call={r.call} run={tools[r.call.id]} result={results.get(r.call.id)} />)} calls={rows.map((r) => r.call)} tools={tools} results={results} live={live} history={mode === "steps"} />);
 		};
 		message.content.forEach((block, i) => {
 			if (!block) return;
@@ -602,14 +653,19 @@ function AssistantBlock({
 			);
 		});
 		flush();
+		if (mode === "steps" && out.length === 1 && isValidElement(out[0]) && out[0].type === ToolGroup) return [cloneElement(out[0] as React.ReactElement<{ headless?: boolean }>, { headless: true })];
 		// A list of tool calls folds as soon as anything follows it (the agent has moved on to say or do something else).
 		return out.map((node, i) => (isValidElement(node) && node.type === ToolGroup && i < out.length - 1 ? cloneElement(node as React.ReactElement<{ followed?: boolean }>, { followed: true }) : node));
 	};
+	const nodes = renderBlocks();
+	// A live list of commands at the tail already says "thinking" on its own summary row; a second line under it would repeat it.
+	const tail = nodes[nodes.length - 1];
+	const groupSaysThinking = live && isValidElement(tail) && tail.type === ToolGroup;
 	return (
 		<div className="space-y-3">
-			{renderBlocks()}
+			{nodes}
 			{/* Also while the model thinks out of sight (the calm view hides thinking), so the reply never sits there unchanged. */}
-			{showsPondering(message.content, live, detailed) && <Pondering />}
+			{showsPondering(message.content, live, detailed) && !groupSaysThinking && <Pondering />}
 			{mode !== "steps" && message.stopReason === "error" && message.errorMessage && (
 				<div className="rounded-lg border border-rose-400/25 bg-rose-400/8 px-3 py-2 min-w-0 text-sm break-words whitespace-pre-wrap text-rose-400 [overflow-wrap:anywhere]">{message.errorMessage}</div>
 			)}
@@ -799,7 +855,7 @@ function TurnBody({
 		return (
 			<div className="flex flex-col gap-3">
 				<AssistantBlock message={flow} live={live} tools={tools} results={results} />
-				<PonderingGate show={live && awaitingNext} live={live} covered={showsThinkingStatus(flow.content, live)} />
+				<PonderingGate show={live && awaitingNext} live={live} covered={showsThinkingStatus(flow.content, live) || waitingForModel(flow.content, live, tools, results)} />
 			</div>
 		);
 	}

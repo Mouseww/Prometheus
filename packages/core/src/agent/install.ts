@@ -8,8 +8,8 @@ import { realpathSync, statSync } from "node:fs";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { delimiter, dirname, join, sep as pathSep } from "node:path";
-import { ACP_PRESETS, BUILTIN_AGENTS } from "@prometheus/protocol";
-import { resolveExecutable } from "@prometheus/subagents";
+import { ACP_PRESETS, BUILTIN_AGENTS } from "@bambao/protocol";
+import { resolveExecutable } from "@bambao/subagents";
 
 /** The npm package that provides each agent's CLI, by agent id (built-ins and ACP presets that come from npm). */
 export const AGENT_PACKAGES: Readonly<Record<string, { pkg: string; bin: string }>> = Object.fromEntries(

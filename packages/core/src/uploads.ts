@@ -5,9 +5,9 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve, sep } from "node:path";
-import { AppError, type AttachedFile, type SavedAttachment } from "@prometheus/protocol";
+import { AppError, type AttachedFile, type SavedAttachment } from "@bambao/protocol";
 
-export const UPLOAD_ROOT = join(tmpdir(), "prometheus-uploads");
+export const UPLOAD_ROOT = join(tmpdir(), "bambao-uploads");
 export const MAX_FILES = 10;
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 /** One request carries all the files base64-encoded in a single frame, which the server caps at 32 MB. */
