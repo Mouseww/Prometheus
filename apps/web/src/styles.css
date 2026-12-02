@@ -137,6 +137,10 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 /* Light theme: invert the ink ramp; utilities read the variables so every view follows. */
 :root[data-theme="light"] {
 	--hair: 0 0 0;
+	/* The default amber is a pale yellow meant for dark surfaces; on white it needs to be darker to read. */
+	--color-amber-300: #b45309;
+	--color-amber-400: #b45309;
+	--color-amber-500: #92400e;
 	--color-ink-950: #ffffff;
 	--color-ink-900: #f7f7f8;
 	--color-ink-850: #f4f4f5;
