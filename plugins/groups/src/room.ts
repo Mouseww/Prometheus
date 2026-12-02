@@ -1,6 +1,6 @@
 import type { AgentRunOptions, AgentRunResult } from "@bambao/plugin-sdk";
 import type { Bot, Group, GroupMessage, RunningState } from "./types.ts";
-import { cleanReply, extendQueue, groupSection, handoffs, isPass, memberMentions, planRound, turnPrompt } from "./turns.ts";
+import { cleanReply, extendQueue, extractSummary, groupSection, handoffs, isPass, memberMentions, planRound, turnPrompt } from "./turns.ts";
 
 /** Draft updates reach clients at most this often. */
 const DRAFT_THROTTLE_MS = 150;
@@ -63,7 +63,7 @@ export function createRooms(deps: RoomDeps): Rooms {
 		const fresh = alive ? all.filter((m) => m.seq > (group.cursor[bot.id] ?? 0)) : all;
 		const lastSeq = all[all.length - 1]?.seq ?? 0;
 		const bots = await deps.bots();
-		const base0 = turnPrompt({ group, bot, fresh, bots, calledBy });
+		const base0 = turnPrompt({ group, bot, fresh, bots, calledBy, rebuilt: !alive, total: all.length });
 		const runtime = bot.runtime ?? "pi";
 		// PI sessions get the persona through the context provider; other agents get it in the first prompt.
 		const prompt = runtime !== "pi" && !alive ? `${groupSection({ group, bot, bots, roomDir: deps.roomDir(groupId) })}
@@ -135,8 +135,9 @@ ${base0}` : base0;
 		}
 		if (isPass(text)) return null;
 		const mentions = handoffs(text, bot.id, group, bots);
-		await deps.append(groupId, { ...base, text, ...(mentions.length ? { mentions } : {}) });
-		return text;
+		const split = extractSummary(text);
+		await deps.append(groupId, { ...base, text: split.text, ...(split.summary ? { summary: split.summary } : {}), ...(mentions.length ? { mentions } : {}) });
+		return split.text;
 	};
 
 	const round = async (groupId: string, message: GroupMessage, gen: number): Promise<void> => {

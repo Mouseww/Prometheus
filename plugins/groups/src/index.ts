@@ -3,6 +3,7 @@ import { TEMPLATES } from "./presets.ts";
 import { createRooms } from "./room.ts";
 import { access, createGroupsStore, hops, InputError, memberIdsFrom, mode, validId } from "./store.ts";
 import { groupSection } from "./turns.ts";
+import { readHistory } from "./history.ts";
 import { exportJson, exportMarkdown, forwardText, parseImport } from "./transfer.ts";
 import type { Group, GroupMessage } from "./types.ts";
 import { MAX_TEXT } from "./types.ts";
@@ -225,6 +226,31 @@ export default definePlugin({
 				return { ok: true };
 			}),
 		);
+
+		ctx.tools.register({
+			name: "group_history",
+			label: "Group history",
+			description: "Read earlier messages of the group chat you are in, in full. Filter by #seq range, speaker or keyword. Only works inside a group chat.",
+			promptSnippet: "group_history: read full earlier messages of this group chat (by #seq, speaker, keyword)",
+			annotations: { readOnlyHint: true },
+			parameters: {
+				type: "object",
+				properties: {
+					from: { type: "integer", description: "first #seq" },
+					to: { type: "integer", description: "last #seq" },
+					speaker: { type: "string", description: "member name, or 用户" },
+					query: { type: "string", description: "keyword" },
+					limit: { type: "integer", description: "messages to return (default 10, max 30)" },
+				},
+			},
+			async execute(_id, p, _signal, _update, tc) {
+				const at = tc.sessionId ? registry.get(tc.sessionId) : undefined;
+				const reply = (text: string, isError = false) => ({ content: [{ type: "text" as const, text }], ...(isError ? { isError } : {}) });
+				if (!at) return reply("这里不是群聊。", true);
+				const [bots, all] = await Promise.all([store.bots(), store.messages(at.groupId)]);
+				return reply(readHistory(all, bots, p ?? {}));
+			},
+		});
 
 		ctx.context.provide(async (req) => {
 			const at = req.sessionId ? registry.get(req.sessionId) : undefined;

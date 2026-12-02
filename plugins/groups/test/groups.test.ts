@@ -90,7 +90,7 @@ describe("prompts", () => {
 		expect(t).toContain("评审: 抄的");
 	});
 	it("leaves the bot's own lines out of its turn prompt and says who called", () => {
-		const p = turnPrompt({ group: { name: "诗社" }, bot: writer, fresh: messages, bots, calledBy: "评审" });
+		const p = turnPrompt({ group: { name: "诗社", mode: "host", members: ["h", "w"] }, bot: writer, fresh: messages, bots, calledBy: "评审" });
 		expect(p).not.toContain("春眠不觉晓");
 		expect(p).toContain("评审 点名让你回答");
 		expect(p).toContain("[PASS]");

@@ -54,6 +54,8 @@ export interface GroupMessage {
 	at: number;
 	from: Speaker;
 	text: string;
+	/** One line other members see instead of the full text; never shown to the user. */
+	summary?: string;
 	/** Bot ids this message addressed. */
 	mentions?: string[];
 	/** The bot's session for this turn, so the UI can open it and show the tool calls. */
