@@ -87,7 +87,7 @@ prometheus/
 │  └─ knowledge-lancedb/   默认向量存储
 ├─ apps/
 │  ├─ server/          Node HTTP/WS 服务（亦作为桌面 sidecar）
-│  ├─ cli/             `prometheus` TUI（PI 原生）
+│  ├─ cli/             `bambao` TUI（PI 原生）
 │  ├─ web/             React 19 + Vite + Tailwind v4 UI
 │  └─ desktop/         Tauri 2 壳（桌面 + Android）
 └─ docs/
@@ -288,7 +288,7 @@ flowchart LR
 | Windows / macOS / Linux | Tauri 2 壳 + `prometheus-server` sidecar（Node SEA 单文件） | Rust 选取空闲端口并生成随机令牌，通过 `backend_info` 命令传给 WebView |
 | Android | Tauri 2 Mobile；APK 内置 Node（取自 Termux）与服务端 tarball，首次启动解压到应用私有目录，Rust 以子进程方式拉起，与桌面同一套握手 | 连接页可选「本机模式」或「连接服务器」；向量库（LanceDB）无 Android 原生绑定，本机模式下不可用 |
 | 服务器 | `node apps/server/dist/main.js` 或 Docker | 同源访问 |
-| 终端 | `prometheus` CLI（PI 原生 TUI） | 进程内 |
+| 终端 | `bambao` CLI（PI 原生 TUI） | 进程内 |
 
 ### 服务器部署安全基线
 

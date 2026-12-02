@@ -640,7 +640,8 @@ main.listen(PORT, HOST, () => {
 	const url = `http://${HOST.includes(":") ? `[${HOST}]` : HOST}:${mainPort}`;
 	console.log(`[prometheus] 已启动 ${url}  (鉴权: ${TOKEN ? "令牌" : "仅本机"})`);
 	// Machine-readable line for the desktop shell to detect readiness.
-	console.log(`BAMBAO_READY ${mainPort}`);
+	console.log(`[bambao] 启动耗时 ${Math.round(process.uptime() * 1000)}ms (进程启动到监听端口)`);
+		console.log(`BAMBAO_READY ${mainPort}`);
 	void applyNetwork();
 });
 

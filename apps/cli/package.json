@@ -5,8 +5,7 @@
   "private": true,
   "type": "module",
   "bin": {
-    "bambao": "./src/main.ts",
-    "prometheus": "./src/main.ts"
+    "bambao": "./src/main.ts"
   },
   "scripts": {
     "start": "node src/main.ts",
