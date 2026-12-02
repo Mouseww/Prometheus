@@ -17,7 +17,7 @@ export interface Bot {
 
 export type BotRuntime = "pi" | "claude-code" | "codex";
 export type GroupMode = "host" | "all";
-export type GroupAccess = "readonly" | "edits";
+export type GroupAccess = "readonly" | "edits" | "full";
 export type Speaker = { kind: "user" } | { kind: "bot"; botId: string } | { kind: "system" };
 
 export interface Group {
@@ -27,6 +27,8 @@ export interface Group {
 	members: string[];
 	mode: GroupMode;
 	access: GroupAccess;
+	network?: boolean;
+	mcp?: boolean;
 	maxHops: number;
 	archived?: boolean;
 	sessions: Record<string, string>;
@@ -84,7 +86,7 @@ export const groupsApi = {
 	list: () => pluginCall<GroupsList>(PLUGIN, "list"),
 	get: (id: string) => pluginCall<GroupDetail>(PLUGIN, "get", { id }),
 	create: (input: { name?: string; topic?: string; members?: string[]; mode?: GroupMode; template?: string }) => pluginCall<{ group: Group }>(PLUGIN, "create", { ...input }),
-	update: (id: string, patch: Partial<Pick<Group, "name" | "topic" | "members" | "mode" | "access" | "maxHops" | "archived">>) => pluginCall<{ group: Group }>(PLUGIN, "update", { id, ...patch }),
+	update: (id: string, patch: Partial<Pick<Group, "name" | "topic" | "members" | "mode" | "access" | "network" | "mcp" | "maxHops" | "archived">>) => pluginCall<{ group: Group }>(PLUGIN, "update", { id, ...patch }),
 	remove: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "remove", { id }),
 	send: (id: string, text: string) => pluginCall<{ message: GroupMessage }>(PLUGIN, "send", { id, text }),
 	stop: (id: string) => pluginCall<{ ok: boolean }>(PLUGIN, "stop", { id }),

@@ -5,6 +5,14 @@ import { cleanReply, extendQueue, extractSummary, groupSection, handoffs, isPass
 /** Draft updates reach clients at most this often. */
 const DRAFT_THROTTLE_MS = 150;
 
+/** Tool names the "network" switch opens up under a read-only group (canonical names, as the permission gate sees them). */
+export const NETWORK_TOOLS = ["web_search", "web_fetch", "browser_navigate", "browser_snapshot", "browser_screenshot", "browser_wait", "browser_tabs"];
+
+/** Tools a group lets its bots use beyond its access level. */
+export function allowedTools(group: Pick<Group, "network" | "mcp">): string[] {
+	return [...(group.network === false ? [] : NETWORK_TOOLS), ...(group.mcp ? ["mcp__*"] : [])];
+}
+
 /** One bot turn may take this long before it is stopped. */
 export const TURN_TIMEOUT_MS = 10 * 60_000;
 
@@ -91,6 +99,7 @@ ${base0}` : base0;
 				prompt,
 				name: `${group.name} · ${bot.name}`,
 				access: group.access,
+				allowTools: allowedTools(group),
 				...(alive && saved ? { sessionId: saved } : {}),
 				...(bot.model && runtime === "pi" ? { model: bot.model } : {}),
 				...(!alive && runtime !== "pi" ? { runtime } : {}),
@@ -150,8 +159,20 @@ ${base0}` : base0;
 			const bots = await deps.bots();
 			let queue = planRound(group, message.text, bots);
 			const calledBy = new Map<string, string>((message.mentions ?? []).map((id) => [id, "用户"]));
+			const userPicked = (message.mentions ?? []).length > 0;
 			let hops = 0;
-			while (queue.length && !ctrl.signal.aborted) {
+			/** Members who spoke since the queue last ran dry; they are who a round-table goes back to. */
+			let spoke: string[] = [];
+			while (!ctrl.signal.aborted) {
+				if (!queue.length) {
+					// Several rounds: the round table goes round again with those who still had something to say, and the host
+					// gets the floor back after a member's answer. A pass (nobody speaks) ends it.
+					const cur = (await deps.group(groupId)) ?? group;
+					const next = cur.mode === "all" && spoke.length > 1 ? spoke : [];
+					spoke = [];
+					if (!next.length) break;
+					queue = next;
+				}
 				const current = (await deps.group(groupId)) ?? group;
 				if (hops >= current.maxHops) {
 					await deps.append(groupId, { from: { kind: "system" }, text: `这一轮已经发言 ${hops} 次，先停在这里。想继续就再发一条消息。` });
@@ -165,9 +186,16 @@ ${base0}` : base0;
 				const reply = await turn(groupId, bot, calledBy.get(bot.id), ctrl.signal);
 				hops++;
 				if (reply && !ctrl.signal.aborted) {
+					spoke.push(bot.id);
 					const next = handoffs(reply, bot.id, current, await deps.bots());
 					for (const id of next) if (!queue.includes(id)) calledBy.set(id, bot.name);
 					queue = extendQueue(queue, next);
+					// Host mode: a member who answered without calling on anyone hands the floor back to the host (who may pass).
+					const host = current.members[0];
+					if (current.mode === "host" && !userPicked && host && host !== bot.id && !next.length && !queue.includes(host)) {
+						calledBy.set(host, bot.name);
+						queue = extendQueue(queue, [host]);
+					}
 				}
 			}
 		} catch (err) {

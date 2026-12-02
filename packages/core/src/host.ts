@@ -1079,8 +1079,9 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}
 		const { session, bridge, gate } = live;
 		const id = session.id;
-		const before = { unattended: gate.unattended, headless: bridge.headless };
+		const before = { unattended: gate.unattended, unattendedAllow: gate.unattendedAllow, headless: bridge.headless };
 		gate.unattended = access;
+		gate.unattendedAllow = options.allowTools?.length ? options.allowTools : undefined;
 		bridge.headless = true;
 		gate.takeBlocked(); // refusals are reported per run
 		if (!resumed && options.name?.trim()) session.setName(options.name.trim());
@@ -1131,6 +1132,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			if (resumed) {
 				// The chat carries on as it was: the user may be looking at it.
 				gate.unattended = before.unattended;
+				gate.unattendedAllow = before.unattendedAllow;
 				bridge.headless = before.headless;
 			} else {
 				// Nobody is subscribed to this session; release it once saved. It stays in the sidebar from disk.

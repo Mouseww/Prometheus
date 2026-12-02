@@ -23,7 +23,8 @@ export type BotRuntime = "pi" | "claude-code" | "codex";
 /** host: the first member answers and hands on by @; all: every member answers in turn. */
 export type GroupMode = "host" | "all";
 
-export type GroupAccess = Extract<RunAccess, "readonly" | "edits">;
+/** readonly: look only; edits: write files in the shared folder; full: also run commands (no limits). */
+export type GroupAccess = RunAccess;
 
 export interface Group {
 	id: string;
@@ -33,6 +34,10 @@ export interface Group {
 	members: string[];
 	mode: GroupMode;
 	access: GroupAccess;
+	/** Web search, page fetching and the built-in browser (default on). */
+	network?: boolean;
+	/** Tools from connected MCP servers (default off). */
+	mcp?: boolean;
 	/** Most bot turns one user message may set off. */
 	maxHops: number;
 	/** Hidden from the main list; messages and folder are kept. */
@@ -82,7 +87,7 @@ export interface GroupTemplate {
 	mode: GroupMode;
 }
 
-export const DEFAULT_MAX_HOPS = 8;
+export const DEFAULT_MAX_HOPS = 12;
 export const MAX_HOPS_LIMIT = 20;
 export const MAX_MESSAGES = 2000;
 export const MAX_TEXT = 8000;

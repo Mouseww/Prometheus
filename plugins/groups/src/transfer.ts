@@ -9,6 +9,8 @@ export interface ImportData {
 	mode: unknown;
 	access: unknown;
 	maxHops: unknown;
+	network?: boolean;
+	mcp?: boolean;
 	bots: Record<string, unknown>[];
 }
 
@@ -17,7 +19,7 @@ const botOf = (b: Bot) => ({ name: b.name, avatar: b.avatar, intro: b.intro, per
 /** Group setup without messages or sessions: members, personas, mode, access. */
 export function exportJson(group: Group, bots: readonly Bot[]): string {
 	const members = group.members.map((id) => bots.find((b) => b.id === id)).filter((b): b is Bot => Boolean(b));
-	return JSON.stringify({ format: FORMAT, version: 1, name: group.name, topic: group.topic, mode: group.mode, access: group.access, maxHops: group.maxHops, bots: members.map(botOf) }, null, 2);
+	return JSON.stringify({ format: FORMAT, version: 1, name: group.name, topic: group.topic, mode: group.mode, access: group.access, maxHops: group.maxHops, ...(group.network !== undefined ? { network: group.network } : {}), ...(group.mcp !== undefined ? { mcp: group.mcp } : {}), bots: members.map(botOf) }, null, 2);
 }
 
 export function parseImport(raw: unknown): ImportData {
@@ -32,7 +34,7 @@ export function parseImport(raw: unknown): ImportData {
 	const o = d as Record<string, unknown> | null;
 	if (!o || typeof o !== "object" || o.format !== FORMAT || !Array.isArray(o.bots)) throw new InputError("not a group file");
 	const bots = o.bots.filter((b): b is Record<string, unknown> => !!b && typeof b === "object").slice(0, 20);
-	return { name: String(o.name ?? ""), topic: String(o.topic ?? ""), mode: o.mode, access: o.access, maxHops: o.maxHops, bots };
+	return { name: String(o.name ?? ""), topic: String(o.topic ?? ""), mode: o.mode, access: o.access, maxHops: o.maxHops, ...(typeof o.network === "boolean" ? { network: o.network } : {}), ...(typeof o.mcp === "boolean" ? { mcp: o.mcp } : {}), bots };
 }
 
 const who = (m: GroupMessage, bots: readonly Pick<Bot, "id" | "name">[]): string =>

@@ -113,6 +113,8 @@ export default definePlugin({
 					...(p.mode !== undefined ? { mode: mode(p.mode) } : {}),
 					...(p.access !== undefined ? { access: access(p.access) } : {}),
 					...(p.maxHops !== undefined ? { maxHops: hops(p.maxHops) } : {}),
+					...(typeof p.network === "boolean" ? { network: p.network } : {}),
+					...(typeof p.mcp === "boolean" ? { mcp: p.mcp } : {}),
 					...(typeof p.archived === "boolean" ? { archived: p.archived } : {}),
 				}));
 				if (p.archived === true) rooms.stop(cur.id);
@@ -187,7 +189,7 @@ export default definePlugin({
 					ids.push(bot.id);
 				}
 				const group = await store.createGroup({ name: data.name, topic: data.topic, members: ids, mode: data.mode });
-				const patched = await store.updateGroup(group.id, (g) => ({ ...g, access: access(data.access), maxHops: hops(data.maxHops) }));
+				const patched = await store.updateGroup(group.id, (g) => ({ ...g, access: access(data.access), maxHops: hops(data.maxHops), ...(typeof data.network === "boolean" ? { network: data.network } : {}), ...(typeof data.mcp === "boolean" ? { mcp: data.mcp } : {}) }));
 				ctx.notifyChanged();
 				return { group: patched ?? group };
 			}),

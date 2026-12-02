@@ -97,6 +97,8 @@ export class PermissionGate {
 	mode: PermissionMode = "default";
 	/** Set for runs without a user: nothing is ever asked, whatever `access` does not cover is refused. */
 	unattended: RunAccess | undefined;
+	/** Tools an unattended run may use beyond its access level: exact names, or a prefix ending in "*". */
+	unattendedAllow: readonly string[] | undefined;
 	/** Refusals of an unattended run, in order; the owner sees them as a permission problem of that run. */
 	blocked: BlockedCall[] = [];
 	/** Rules the user answered "always allow" for during this session. */
@@ -140,6 +142,7 @@ export class PermissionGate {
 			return { block: true, reason: `Blocked: this chat works in its own git worktree (${this.guard.keep}). Do not write the project folder directly; use a path inside the worktree.` };
 		}
 		if (this.unattended) {
+			if (toolName !== INSTALL_PLUGIN_TOOL && this.unattendedAllow?.some((p) => (p.endsWith("*") ? toolName.startsWith(p.slice(0, -1)) : toolName === p))) return;
 			const v = decide(ACCESS_MODE[this.unattended], { toolName, input, readOnly }, { cwd: call.cwd, allowed: this.allowed });
 			if (v.type === "allow" && toolName !== INSTALL_PLUGIN_TOOL) return;
 			const reason = `Blocked by permissions: ${this.refusal(toolName, input, call.cwd)}. Skip it and mention it in your report.`;

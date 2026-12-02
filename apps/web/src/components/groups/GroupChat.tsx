@@ -1,8 +1,9 @@
 import clsx from "clsx";
-import { ArrowLeft, ArrowUp, ChevronRight, Forward, LoaderCircle, Settings2, Square } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronRight, FolderOpen, Forward, LoaderCircle, Settings2, Square } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../lib/i18n.ts";
-import { openSession, toast } from "../../lib/store.ts";
+import { call, openSession, toast } from "../../lib/store.ts";
+import { FolderView } from "../FolderView.tsx";
 import { Markdown } from "../Markdown.tsx";
 import { Badge, Button, Dialog } from "../ui.tsx";
 import { type Bot, botById, type GroupDetail, type GroupMessage, groupsApi, type GroupSummary } from "./api.ts";
@@ -25,6 +26,7 @@ export function GroupChat({ detail, bots, groups, onBack, onRemoved }: GroupChat
 	const { group, messages, running } = detail;
 	const members = useMemo(() => group.members.map((id) => botById(bots, id)).filter((b): b is Bot => Boolean(b)), [group.members, bots]);
 	const [settings, setSettings] = useState(false);
+	const [files, setFiles] = useState(false);
 	const [forwarding, setForwarding] = useState<GroupMessage | null>(null);
 	const scroller = useRef<HTMLDivElement>(null);
 
@@ -54,6 +56,9 @@ export function GroupChat({ detail, bots, groups, onBack, onRemoved }: GroupChat
 						</span>
 					))}
 				</div>
+				<button type="button" onClick={() => setFiles(true)} aria-label={t("files")} title={t("files")} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
+					<FolderOpen className="size-4" />
+				</button>
 				<button type="button" onClick={() => setSettings(true)} aria-label={t("settings")} title={t("settings")} className="rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
 					<Settings2 className="size-4" />
 				</button>
@@ -84,6 +89,7 @@ export function GroupChat({ detail, bots, groups, onBack, onRemoved }: GroupChat
 			<GroupComposer groupId={group.id} members={members} running={Boolean(running)} />
 
 			{forwarding && <ForwardDialog from={group.id} message={forwarding} groups={groups.filter((g) => g.id !== group.id && !g.archived)} onClose={() => setForwarding(null)} />}
+			{files && <FilesDialog dir={detail.dir} onClose={() => setFiles(false)} />}
 			{settings && <GroupSettings group={group} bots={bots} dir={detail.dir} onClose={() => setSettings(false)} onRemoved={onRemoved} />}
 		</div>
 	);
@@ -148,6 +154,27 @@ function Mentioned({ text, bots }: { text: string; bots: Bot[] }) {
 				),
 			)}
 		</>
+	);
+}
+
+/** The group's shared folder: browse it here, click a file to open it beside the chat. */
+function FilesDialog({ dir, onClose }: { dir: string; onClose: () => void }) {
+	const t = useT(M);
+	return (
+		<Dialog title={t("files")} onClose={onClose}>
+			<code className="block truncate rounded-lg bg-ink-950 px-3 py-2 font-mono text-xs text-ink-400" title={dir}>
+				{dir}
+			</code>
+			<div className="max-h-[50vh] overflow-y-auto">
+				<FolderView cwd={dir} onOpenFile={onClose} />
+			</div>
+			<div className="flex justify-end gap-2">
+				<Button variant="ghost" onClick={() => void call((c) => c.rpc("system.openIn", { app: "files", path: dir }))}>
+					{t("openFolder")}
+				</Button>
+				<Button onClick={onClose}>{t("cancel")}</Button>
+			</div>
+		</Dialog>
 	);
 }
 

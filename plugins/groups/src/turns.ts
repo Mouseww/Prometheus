@@ -195,10 +195,17 @@ export function turnPrompt(input: TurnPromptInput): string {
 }
 
 export interface GroupSectionInput {
-	group: Pick<Group, "name" | "topic" | "members">;
+	group: Pick<Group, "name" | "topic" | "members"> & Partial<Pick<Group, "mode">>;
 	bot: Bot;
 	bots: readonly Bot[];
 	roomDir: string;
+}
+
+/** How several rounds of talk work for this bot, depending on the group's mode and its seat. */
+function turnRule(group: GroupSectionInput["group"], bot: Bot): string {
+	if (group.mode === "all") return `- 这是圆桌讨论，会进行多轮：看到其他成员的发言后，可以回应、追问、反驳或补充，不要只重复自己说过的。想不出新的内容就回复 ${PASS}；大家都 PASS 时讨论结束。`;
+	if (group.members[0] === bot.id) return `- 你是主持人。成员回答后发言权会回到你：任务还没完成就继续 @ 下一位成员安排下一步，完成了就给用户汇总结论；没有要补充的就回复 ${PASS} 结束这一轮。`;
+	return `- 你回答后发言权会回到主持人，由他决定是继续讨论还是汇总。需要其他成员配合时可以直接 @ 他。`;
 }
 
 /** System prompt section for a bot's session in a group: who it is, who else is here, the rules of the room. */
@@ -222,6 +229,7 @@ ${others || "（没有其他成员）"}
 - 只以「${bot.name}」的身份说话，不要替其他成员发言，不要模拟对话。
 - 需要别的成员接手时，用 @名字 点名（例如 @${bots.find((b) => b.id !== bot.id && group.members.includes(b.id))?.name ?? "成员"}），并说清楚要他做什么。@ 会立刻让对方发言，所以只在需要对方现在接手时才用；只是提到某人（比如"以后可以再找写手"）就直接写名字，不加 @。
 - 没有新的、有用的内容可补充时，只回复 ${PASS}。
+${turnRule(group, bot)}
 - 你会收到「需要你回应的消息」原文，和其他消息的一行摘要（#编号）。要看某条全文或更早的讨论，调用 group_history 工具，不要凭摘要猜。
 - 回复超过 ${SUMMARY_MIN} 字时，在末尾另起一行写 "[摘要] 一句话"（不超过 ${SUMMARY_MAX} 字，写结论和要别人做的事），其他成员会看到它而不是全文。短回复不用写。
 - 回复要简洁，除非用户要的是长篇成稿。

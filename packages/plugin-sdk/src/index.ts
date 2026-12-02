@@ -109,6 +109,11 @@ export interface AgentRunOptions {
 	onStart?: (sessionId: string) => void;
 	/** Called with progress while the run goes (reply text as it is written, tool calls). A throwing listener is ignored. */
 	onEvent?: (event: AgentRunEvent) => void;
+	/**
+	 * Tools the run may use even though `access` would refuse them (exact names, or a prefix ending in "*", e.g. "mcp__*").
+	 * Only what the caller names is opened up; `access` still decides everything else.
+	 */
+	allowTools?: string[];
 	/** Agent runtime for a new session (default "pi"); ignored when `sessionId` continues an existing one. */
 	runtime?: AgentRunRuntime;
 }

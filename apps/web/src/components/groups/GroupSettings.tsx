@@ -26,6 +26,8 @@ export function GroupSettings({ group, bots, dir, onClose, onRemoved }: GroupSet
 	const [mode, setMode] = useState<GroupMode>(group.mode);
 	const [access, setAccess] = useState<GroupAccess>(group.access);
 	const [maxHops, setMaxHops] = useState(group.maxHops);
+	const [network, setNetwork] = useState(group.network !== false);
+	const [mcp, setMcp] = useState(group.mcp === true);
 	const [editing, setEditing] = useState<Bot | "new" | null>(null);
 	const [busy, setBusy] = useState(false);
 
@@ -34,7 +36,7 @@ export function GroupSettings({ group, bots, dir, onClose, onRemoved }: GroupSet
 
 	const save = async () => {
 		setBusy(true);
-		const r = await groupsApi.update(group.id, { name, topic, members, mode, access, maxHops });
+		const r = await groupsApi.update(group.id, { name, topic, members, mode, access, network, mcp, maxHops });
 		setBusy(false);
 		if (!r) return toast(t("failedAction"), "error");
 		onClose();
@@ -114,7 +116,20 @@ export function GroupSettings({ group, bots, dir, onClose, onRemoved }: GroupSet
 			</div>
 
 			<Choice label={t("mode")} value={mode} onChange={setMode} options={[{ value: "host", title: t("modeHost"), hint: t("modeHostHint") }, { value: "all", title: t("modeAll"), hint: t("modeAllHint") }]} />
-			<Choice label={t("access")} value={access} onChange={setAccess} options={[{ value: "readonly", title: t("accessReadonly"), hint: t("accessReadonlyHint") }, { value: "edits", title: t("accessEdits"), hint: t("accessEditsHint") }]} />
+			<Choice
+				label={t("access")}
+				value={access}
+				onChange={setAccess}
+				options={[
+					{ value: "readonly", title: t("accessReadonly"), hint: t("accessReadonlyHint") },
+					{ value: "edits", title: t("accessEdits"), hint: t("accessEditsHint") },
+					{ value: "full", title: t("accessFull"), hint: t("accessFullHint") },
+				]}
+			/>
+			<div className="space-y-1.5">
+				<Toggle label={t("network")} hint={t("networkHint")} value={network} onChange={setNetwork} />
+				<Toggle label={t("mcp")} hint={t("mcpHint")} value={mcp} onChange={setMcp} />
+			</div>
 			<Field label={t("maxHops")} hint={t("maxHopsHint")}>
 				<Input type="number" min={1} max={20} value={maxHops} onChange={(e) => setMaxHops(Number(e.target.value) || 1)} className="w-24" />
 			</Field>
@@ -162,7 +177,7 @@ function Choice<T extends string>({ label, value, onChange, options }: ChoicePro
 	return (
 		<div className="space-y-1.5">
 			<span className="text-xs font-semibold text-ink-300">{label}</span>
-			<div className="grid grid-cols-2 gap-2">
+			<div className="grid grid-cols-3 gap-2">
 				{options.map((o) => (
 					<button
 						key={o.value}
@@ -176,5 +191,17 @@ function Choice<T extends string>({ label, value, onChange, options }: ChoicePro
 				))}
 			</div>
 		</div>
+	);
+}
+
+function Toggle({ label, hint, value, onChange }: { label: string; hint: string; value: boolean; onChange: (v: boolean) => void }) {
+	return (
+		<label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-ink-700 px-3 py-2 hover:border-ink-500">
+			<input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="mt-1" />
+			<span>
+				<span className="block text-sm text-ink-100">{label}</span>
+				<span className="block text-xs text-ink-500">{hint}</span>
+			</span>
+		</label>
 	);
 }

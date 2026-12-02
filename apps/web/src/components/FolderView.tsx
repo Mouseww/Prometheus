@@ -14,7 +14,7 @@ const M = defineMessages({
 type Listings = Record<string, FolderListing | "error">;
 
 /** Lazy file tree rooted at the session's folder. Clicking a file opens it in the viewer. */
-export function FolderView({ cwd }: { cwd: string }) {
+export function FolderView({ cwd, onOpenFile }: { cwd: string; onOpenFile?: () => void }) {
 	const t = useT(M);
 	const [listings, setListings] = useState<Listings>({});
 	const [open, setOpen] = useState<Set<string>>(new Set());
@@ -80,7 +80,10 @@ export function FolderView({ cwd }: { cwd: string }) {
 						</div>
 					) : (
 						<div key={e.path} className="group flex w-full items-center rounded text-ink-300 hover:bg-ink-800 hover:text-ink-100">
-							<button type="button" onClick={() => openFile(e.path, cwd)} className="flex min-w-0 flex-1 items-center gap-1.5 py-[3px] pr-1 text-left text-sm max-md:py-2" style={{ paddingLeft: 8 + depth * 14 + 16 }} title={e.path}>
+							<button type="button" onClick={() => {
+								openFile(e.path, cwd);
+								onOpenFile?.();
+							}} className="flex min-w-0 flex-1 items-center gap-1.5 py-[3px] pr-1 text-left text-sm max-md:py-2" style={{ paddingLeft: 8 + depth * 14 + 16 }} title={e.path}>
 								<File className="size-3.5 shrink-0 text-ink-500" />
 								<span className="truncate">{e.name}</span>
 							</button>

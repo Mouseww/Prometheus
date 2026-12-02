@@ -1,10 +1,10 @@
 import clsx from "clsx";
-import { Archive, Bot as BotIcon, Plus, Upload, Users } from "lucide-react";
+import { Archive, ArrowLeft, Bot as BotIcon, Plus, Upload, Users } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { relativeTime, useT } from "../../lib/i18n.ts";
 import { usePrefs } from "../../lib/prefs.ts";
 import { useIsMobile } from "../../lib/viewport.ts";
-import { toast } from "../../lib/store.ts";
+import { setView, toast } from "../../lib/store.ts";
 import { Button, Dialog, Empty } from "../ui.tsx";
 import { BotEditor } from "./BotEditor.tsx";
 import { type Bot, botById, groupsApi, type GroupSummary, useGroupsData } from "./api.ts";
@@ -48,7 +48,12 @@ export function GroupsView() {
 	const listPane = (
 		<aside className={clsx("flex min-h-0 flex-col border-r hairline", isMobile ? "w-full" : "w-72 shrink-0")}>
 			<div className="flex h-12 shrink-0 items-center justify-between px-4">
-				<span className="text-sm font-semibold text-ink-100">{t("title")}</span>
+				<span className="flex min-w-0 items-center gap-1">
+					<button type="button" onClick={() => setView("chat")} title={t("backToChat")} aria-label={t("backToChat")} className="-ml-1.5 rounded-md p-1.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100">
+						<ArrowLeft className="size-4" />
+					</button>
+					<span className="text-sm font-semibold text-ink-100">{t("title")}</span>
+				</span>
 				<span className="flex items-center gap-0.5">
 					<input
 						ref={fileInput}

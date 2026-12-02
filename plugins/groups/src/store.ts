@@ -46,7 +46,7 @@ function model(value: unknown): ModelRef | undefined {
 }
 
 export const mode = (value: unknown): GroupMode => (value === "all" ? "all" : "host");
-export const access = (value: unknown): GroupAccess => (value === "edits" ? "edits" : "readonly");
+export const access = (value: unknown): GroupAccess => (value === "edits" || value === "full" ? value : "readonly");
 export const hops = (value: unknown): number => {
 	const n = Math.round(Number(value));
 	return Number.isFinite(n) ? Math.min(MAX_HOPS_LIMIT, Math.max(1, n)) : DEFAULT_MAX_HOPS;

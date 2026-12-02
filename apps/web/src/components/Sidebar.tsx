@@ -289,8 +289,11 @@ function SessionMenu({ s, onRename }: { s: SessionSummary; onRename: () => void 
 	);
 }
 
-function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
+function SessionRow({ s, active: isCurrent }: { s: SessionSummary; active: boolean }) {
 	const t = useT(M);
+	// On the groups page (or another page) the open chat is not what is on screen: its row must still be clickable and not look selected.
+	const onChat = useStore((st) => st.view === "chat");
+	const active = isCurrent && onChat;
 	const lang = usePrefs((p) => p.lang);
 	const [editing, setEditing] = useState(false);
 	const [name, setName] = useState("");
@@ -331,8 +334,15 @@ function SessionRow({ s, active }: { s: SessionSummary; active: boolean }) {
 		<div
 			role="button"
 			tabIndex={0}
-			onClick={() => !active && void openSession(s.id)}
-			onKeyDown={(e) => e.key === "Enter" && void openSession(s.id)}
+			onClick={() => {
+				if (!onChat) setView("chat");
+				if (!isCurrent) void openSession(s.id);
+			}}
+			onKeyDown={(e) => {
+				if (e.key !== "Enter") return;
+				if (!onChat) setView("chat");
+				if (!isCurrent) void openSession(s.id);
+			}}
 			onPointerEnter={() => !active && prefetchSession(s.id)}
 			onFocus={() => !active && prefetchSession(s.id)}
 			onDoubleClick={startRename}

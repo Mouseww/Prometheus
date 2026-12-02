@@ -143,7 +143,7 @@ describe("store", () => {
 		expect(cleanBot({ name: "小 明@", avatar: "" }, undefined, 0)).toMatchObject({ name: "小明", avatar: "🤖" });
 		expect(() => validId("../x")).toThrow(InputError);
 		expect(hops(99)).toBe(20);
-		expect(hops("x")).toBe(8);
+		expect(hops("x")).toBe(12);
 	});
 });
 
@@ -179,7 +179,8 @@ function harness(replies: Record<string, (o: AgentRunOptions, n: number) => Part
 
 describe("rooms", () => {
 	it("runs the host, then whoever it hands on to, and records sessions", async () => {
-		const h = harness({ 主持人: () => ({ text: "@写手 写个标题" }), 写手: () => ({ text: "写手：春天来了" }) });
+		let hostTurns = 0;
+		const h = harness({ 主持人: () => (++hostTurns === 1 ? { text: "@写手 写个标题" } : { text: "[PASS]" }), 写手: () => ({ text: "写手：春天来了" }) });
 		const g = await h.store.createGroup({ template: "writing" });
 		await h.rooms.send(g.id, "帮我写个标题");
 		await h.rooms.idle(g.id);
@@ -188,7 +189,7 @@ describe("rooms", () => {
 		expect(h.runs[1]?.prompt).toContain("主持人 点名让你回答");
 		const after = await h.store.group(g.id);
 		expect(Object.keys(after?.sessions ?? {}).length).toBe(2);
-		expect(h.registered.length).toBe(2);
+		expect(h.registered.length).toBe(3);
 		expect(h.rooms.running(g.id)).toBeNull();
 	});
 
@@ -204,6 +205,36 @@ describe("rooms", () => {
 		expect(h.runs[1]?.prompt).not.toContain("第一句");
 	});
 
+	it("host mode: the host gets the floor back after a member answers, and a PASS ends it", async () => {
+		const hostCalls: number[] = [];
+		const h = harness({
+			主持人: (_o, n) => {
+				hostCalls.push(n);
+				return hostCalls.length === 1 ? { text: "@写手 写一段" } : { text: "[PASS]" };
+			},
+			写手: () => ({ text: "写好了" }),
+		});
+		const g = await h.store.createGroup({ template: "writing" });
+		await h.rooms.send(g.id, "来个故事");
+		await h.rooms.idle(g.id);
+		expect(h.runs.map((r) => r.name?.split(" · ")[1])).toEqual(["主持人", "写手", "主持人"]);
+	});
+	it("round table goes round again until fewer than two have something to say", async () => {
+		let n = 0;
+		const h = harness({ 主持人: () => (++n <= 2 ? { text: `观点${n}` } : { text: "[PASS]" }), 写手: () => (n <= 2 ? { text: "回应" } : { text: "[PASS]" }), 评审: () => ({ text: "[PASS]" }) });
+		const g = await h.store.createGroup({ template: "writing", mode: "all" });
+		await h.rooms.send(g.id, "讨论一下");
+		await h.rooms.idle(g.id);
+		expect(h.runs.length).toBeGreaterThan((await h.store.groups())[0]!.members.length);
+	});
+	it("opens network tools for a read-only group and MCP only when asked", async () => {
+		const h = harness({ 主持人: () => ({ text: "好" }) });
+		const g = await h.store.createGroup({ template: "writing" });
+		await h.rooms.send(g.id, "查一下");
+		await h.rooms.idle(g.id);
+		expect(h.runs[0]?.allowTools).toContain("web_search");
+		expect(h.runs[0]?.allowTools).not.toContain("mcp__*");
+	});
 	it("stops bots that keep handing work to each other", async () => {
 		const h = harness({ 主持人: () => ({ text: "@写手 你来" }), 写手: () => ({ text: "@主持人 你来" }) });
 		const g = await h.store.createGroup({ template: "writing" });
