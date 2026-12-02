@@ -7,6 +7,7 @@ import { loadEarlier, useStore } from "../lib/store.ts";
 import { ChatWidthControls } from "./ChatWidthControls.tsx";
 import { Composer } from "./Composer.tsx";
 import { PermissionBar } from "./PermissionBar.tsx";
+import { QueuedPrompts } from "./QueuedPrompts.tsx";
 import { MessageList } from "./MessageList.tsx";
 import { TaskPanel } from "./TaskPanel.tsx";
 import { HeroMark } from "./ui.tsx";
@@ -233,6 +234,7 @@ function ChatBody() {
 					<ArrowDown className="size-4" />
 				</button>
 			</div>
+			<QueuedPrompts />
 			<Widgets placement="aboveEditor" />
 			<TaskPanel />
 			<PermissionBar />

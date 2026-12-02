@@ -91,7 +91,7 @@ function mergeSaved(fallback: Prefs, saved: Partial<Prefs>): Prefs {
 
 function load(): Prefs {
 	const fallback: Prefs = {
-		theme: "dark",
+		theme: "light",
 		skin: "bamboo",
 		contrast: "normal",
 		lang: navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en",

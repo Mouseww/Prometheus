@@ -19,8 +19,8 @@ describe("resolveOrder", () => {
 
 describe("moveSection", () => {
 	it("moves before and after a target", () => {
-		expect(moveSection(DEFAULT_ORDER, "context", "progress", false)).toEqual(["context", "progress", "outputs", "environment", "connectors"]);
-		expect(moveSection(DEFAULT_ORDER, "progress", "connectors", true)).toEqual(["outputs", "context", "environment", "connectors", "progress"]);
+		expect(moveSection(DEFAULT_ORDER, "context", "progress", false)).toEqual(["environment", "context", "progress", "outputs", "connectors"]);
+		expect(moveSection(DEFAULT_ORDER, "progress", "connectors", true)).toEqual(["environment", "outputs", "context", "connectors", "progress"]);
 	});
 	it("leaves the order alone when dropped on itself", () => {
 		expect(moveSection(DEFAULT_ORDER, "outputs", "outputs", true)).toEqual([...DEFAULT_ORDER]);

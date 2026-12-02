@@ -12,7 +12,7 @@ import { fileToImage, ImageError, imageSrc, MAX_IMAGES } from "../lib/images.ts"
 import { inputAt, rememberInput } from "../lib/inputHistory.ts";
 import { loadDraft, NEW_CHAT_DRAFT, newChatDraft, saveDraft, switchDraft } from "../lib/drafts.ts";
 import { aliasKey, type SendMode, setPrefs, usePrefs } from "../lib/prefs.ts";
-import { abortRun, openAskTab, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, unqueue, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
+import { abortRun, openAskTab, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
 import { sendAsk } from "../lib/ask.ts";
 import { BACK_LAYER, useBackLayer } from "../lib/back.ts";
 import { useIsMobile, useVisualViewport } from "../lib/viewport.ts";
@@ -45,10 +45,6 @@ const M = defineMessages({
 		sendMode: "回复中发送时",
 		sendModeTitle: "回复中发送：{mode}（点击更改）",
 		sendAs: "发送（{mode}）",
-		queued: "排队中 · {q}",
-		steered: "插队中 · {q}",
-		editQueued: "编辑（取回输入框）",
-		withdraw: "撤回",
 		abort: "中断",
 		send: "发送",
 		needWorkspace: "请先选择工作区",
@@ -104,10 +100,6 @@ const M = defineMessages({
 		sendMode: "When sending during a reply",
 		sendModeTitle: "Sending during a reply: {mode} (click to change)",
 		sendAs: "Send ({mode})",
-		queued: "Queued · {q}",
-		steered: "Steering · {q}",
-		editQueued: "Edit (move back to the composer)",
-		withdraw: "Withdraw",
 		abort: "Stop",
 		send: "Send",
 		needWorkspace: "Choose a workspace first",
@@ -923,11 +915,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 		}
 	};
 
-	const queued = [
-		...(session?.queue.steering ?? []).map((q, index) => ({ q, steer: true, index })),
-		...(session?.queue.followUp ?? []).map((q, index) => ({ q, steer: false, index })),
-	];
-
 	// Dictation lands where the cursor was, spaced from what is already typed.
 	// While speaking, drafts replace one another between `before` and `after`, captured when the take began.
 	const dictation = useRef<{ before: string; after: string } | null>(null);
@@ -976,23 +963,6 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 			{showCommands && (
 				<div className="absolute right-3 bottom-full left-3 z-30 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-5 md:left-5">
 					<SlashCommands items={matches} cursor={cursor} onPick={pickSlash} />
-				</div>
-			)}
-
-			{queued.length > 0 && (
-				<div className="mb-2 flex flex-col gap-1 px-1">
-					{queued.map(({ q, steer, index }, i) => (
-						<div key={i} className="group/q flex min-w-0 items-center gap-1.5 text-xs text-ink-400" title={q}>
-							{steer ? <CornerDownRight className="size-3 shrink-0 text-ember-300" /> : <ListEnd className="size-3 shrink-0 text-ink-500" />}
-							<span className="min-w-0 flex-1 truncate">{t(steer ? "steered" : "queued", { q })}</span>
-							<button type="button" title={t("editQueued")} onClick={() => void unqueue(steer ? "steer" : "followUp", index, q, true)} className="shrink-0 rounded p-1 text-ink-500 hover:bg-ink-800 hover:text-ink-100">
-								<Pencil className="size-3" />
-							</button>
-							<button type="button" title={t("withdraw")} onClick={() => void unqueue(steer ? "steer" : "followUp", index, q, false)} className="shrink-0 rounded p-1 text-ink-500 hover:bg-ink-800 hover:text-rose-400">
-								<X className="size-3" />
-							</button>
-						</div>
-					))}
 				</div>
 			)}
 

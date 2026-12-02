@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#141416" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Bambao</title>
     <script>
@@ -135,7 +135,7 @@
           violet: ["#7444e0", "#8b5cf6", "#b89afa", "#d4c2fc", "139 92 246"], rose: ["#d92a58", "#f43f6e", "#f88aa7", "#fbb6c8", "244 63 110"] };
         var s = skins[p.skin || "bamboo"], st = el.style;
         if (s) st.setProperty("--sp-glow", s[4]);
-        var light = p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+        var light = !p.theme || p.theme === "light" || (p.theme === "system" && matchMedia("(prefers-color-scheme: light)").matches);
         if (light) { el.classList.add("sp-light"); st.setProperty("--sp-bg", "#ffffff"); st.setProperty("--sp-fg", "#0d0d0f"); document.documentElement.style.background = "#ffffff"; }
         // Android: the status bar follows the app theme, not the phone's system theme (the two can differ).
         try { if (window.BambaoHost && window.BambaoHost.theme) window.BambaoHost.theme(!light); } catch (e) {}

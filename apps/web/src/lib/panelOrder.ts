@@ -3,10 +3,10 @@
 export const SECTION_IDS = ["progress", "outputs", "context", "environment", "connectors"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 
-/** Ordered from what is moving now to what stays in the background; the user may drag them into any other order. */
-export const DEFAULT_ORDER: readonly SectionId[] = SECTION_IDS;
+/** Environment first, since that is where the branch is managed; then from what is moving now to what stays in the background. The user may drag them into any other order. */
+export const DEFAULT_ORDER: readonly SectionId[] = ["environment", "progress", "outputs", "context", "connectors"];
 /** Sections folded until the user opens them: the ones that rarely change during a chat. */
-export const FOLDED_BY_DEFAULT: ReadonlySet<SectionId> = new Set(["environment", "connectors"]);
+export const FOLDED_BY_DEFAULT: ReadonlySet<SectionId> = new Set(["connectors"]);
 
 const isSectionId = (v: string): v is SectionId => (SECTION_IDS as readonly string[]).includes(v);
 
