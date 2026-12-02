@@ -141,6 +141,13 @@ html[data-chat-resizing] { cursor: col-resize; user-select: none; }
 	--color-amber-300: #b45309;
 	--color-amber-400: #b45309;
 	--color-amber-500: #92400e;
+	/* Same for the other status hues: the 300/400 steps are pastel and wash out on white. */
+	--color-rose-300: #be123c;
+	--color-sky-300: #0369a1;
+	--color-emerald-300: #047857;
+	--color-emerald-400: #047857;
+	--color-green-300: #15803d;
+	--color-violet-300: #6d28d9;
 	--color-ink-950: #ffffff;
 	--color-ink-900: #f7f7f8;
 	--color-ink-850: #f4f4f5;
