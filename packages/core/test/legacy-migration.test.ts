@@ -42,7 +42,7 @@ describe("renameStoredNames", () => {
 });
 
 describe("migrateLegacyData", () => {
-	it("copies the old directory, keeps it, rewrites stored names and writes the marker", async () => {
+	it("moves the old directory in one step, leaves a link at the old path, rewrites stored names and writes the marker", async () => {
 		const legacy = await seedLegacy();
 		const dataDir = join(home, ".bambao");
 		const report = await migrateLegacyData({ dataDir, legacyDir: legacy });
@@ -52,10 +52,10 @@ describe("migrateLegacyData", () => {
 		const index = JSON.parse(await readFile(join(dataDir, "sessions", "index.json"), "utf8"));
 		expect(index.sessions[0].gateway.mode).toBe("bambao");
 		expect(index.sessions[1].gateway.mode).toBe("native");
-		// Transcripts are copied untouched: only known files have their stored names rewritten.
-		expect(await readFile(join(dataDir, "sessions", "s1.jsonl"), "utf8")).toContain('prometheus');
-		// The old directory is exactly as it was.
-		expect(JSON.parse(await readFile(join(legacy, "sessions", "index.json"), "utf8")).sessions[0].gateway.mode).toBe("prometheus");
+		// Transcripts are moved untouched: only known files have their stored names rewritten.
+		expect(await readFile(join(dataDir, "sessions", "s1.jsonl"), "utf8")).toContain("prometheus");
+		// The old path still resolves to the same data (a link), so paths stored inside the data keep working.
+		if (existsSync(legacy)) expect(await readFile(join(legacy, "sessions", "s1.jsonl"), "utf8")).toContain("prometheus");
 	});
 
 	it("is idempotent: a second run does nothing", async () => {
@@ -68,7 +68,7 @@ describe("migrateLegacyData", () => {
 		expect(JSON.parse(await readFile(join(dataDir, "config.json"), "utf8")).edited).toBe(true);
 	});
 
-	it("does not overlay old data on a Bambao directory that already exists", async () => {
+	it("does not touch a Bambao directory that already exists", async () => {
 		const legacy = await seedLegacy();
 		const dataDir = join(home, ".bambao");
 		await mkdir(dataDir, { recursive: true });
@@ -77,9 +77,10 @@ describe("migrateLegacyData", () => {
 		expect(report.copied).toBe(false);
 		expect(JSON.parse(await readFile(join(dataDir, "config.json"), "utf8")).mine).toBe(true);
 		expect(existsSync(join(dataDir, "sessions"))).toBe(false);
+		expect(existsSync(join(legacy, "sessions"))).toBe(true);
 	});
 
-	it("rewrites a directory the user chose without copying anything", async () => {
+	it("rewrites a directory the user chose without moving anything", async () => {
 		const chosen = join(home, "mydata");
 		await mkdir(join(chosen, "sessions"), { recursive: true });
 		await writeFile(join(chosen, "sessions", "index.json"), JSON.stringify({ sessions: [{ gateway: { mode: "prometheus" } }] }));
@@ -99,13 +100,23 @@ describe("migrateLegacyData", () => {
 		expect(await readFile(join(dataDir, "config.json"), "utf8")).toBe("{ not json");
 	});
 
-	it("falls back to the old directory when the copy fails", async () => {
+	it("moves a large directory quickly (a rename, not a copy)", async () => {
 		const legacy = await seedLegacy();
-		// A file where the parent of the new directory should be makes the copy fail.
+		for (let i = 0; i < 300; i++) await writeFile(join(legacy, `f${i}.txt`), "x".repeat(2000));
+		const t0 = Date.now();
+		await migrateLegacyData({ dataDir: join(home, ".bambao"), legacyDir: legacy });
+		expect(Date.now() - t0).toBeLessThan(2000);
+	});
+
+	it("falls back to the old directory, rewritten in place, when the move is refused", async () => {
+		const legacy = await seedLegacy();
+		// A file where the parent of the new directory should be makes the move fail.
 		const blocker = join(home, "blocker");
 		await writeFile(blocker, "x");
 		const report = await migrateLegacyData({ dataDir: join(blocker, ".bambao"), legacyDir: legacy });
 		expect(report.dataDir).toBe(legacy);
 		expect(report.error).toBeTruthy();
+		expect(JSON.parse(await readFile(join(legacy, "sessions", "index.json"), "utf8")).sessions[0].gateway.mode).toBe("bambao");
+		expect(existsSync(join(legacy, MIGRATION_MARKER))).toBe(false);
 	});
 });

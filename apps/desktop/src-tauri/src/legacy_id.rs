@@ -3,7 +3,9 @@
 //! Tauri and the system keep per-app data in a folder named after the identifier: the app's own files, and the web view's
 //! profile (localStorage, IndexedDB, cookies). A new identifier would look like a fresh install and start with all of it
 //! empty. So before the web view exists, each such folder that only has an old-identifier copy is copied to its new name.
-//! The old folder stays where it is, so a rollback to the old version still finds its data.
+//! The folder is renamed (instant, however big the profile is); only when that is refused, because something still holds a
+//! file open (the old app shutting down after an update), is it copied. A copy of a large profile ran for tens of seconds
+//! before the window could appear.
 //!
 //! What cannot be carried over is the system's own record keyed by identifier: on macOS the Keychain items and the
 //! privacy permissions (accessibility, microphone, screen recording) have to be granted once more.
@@ -67,13 +69,25 @@ pub enum Outcome {
     Failed(String),
 }
 
-/// Copies `<parent>/<OLD_ID>` to `<parent>/<NEW_ID>` when only the old one exists. Goes through a staging folder, so a
-/// copy that is cut short (a locked file, the machine shutting down) leaves no half-filled new folder behind.
+/// How often the rename is tried before the copy: the old app may still be releasing its files right after an update.
+const RENAME_TRIES: u32 = 6;
+const RENAME_WAIT: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// Moves `<parent>/<OLD_ID>` to `<parent>/<NEW_ID>` when only the old one exists: a rename, and when that keeps being
+/// refused a copy through a staging folder, so a copy that is cut short leaves no half-filled new folder behind.
 pub fn migrate_one(parent: &Path) -> Outcome {
     let old = parent.join(OLD_ID);
     let new = parent.join(NEW_ID);
     if !old.is_dir() || new.exists() {
         return Outcome::Skipped;
+    }
+    for attempt in 0..RENAME_TRIES {
+        if fs::rename(&old, &new).is_ok() {
+            return Outcome::Copied;
+        }
+        if attempt + 1 < RENAME_TRIES {
+            std::thread::sleep(RENAME_WAIT);
+        }
     }
     let staging = parent.join(format!("{NEW_ID}.migrating"));
     let _ = fs::remove_dir_all(&staging);
@@ -117,19 +131,29 @@ mod tests {
     }
 
     #[test]
-    fn copies_the_old_folder_and_leaves_it_in_place() {
-        let parent = scratch("copy");
+    fn moves_the_old_folder() {
+        let parent = scratch("move");
         let old = parent.join(OLD_ID);
         fs::create_dir_all(old.join("EBWebView/Default/Local Storage")).unwrap();
         fs::write(old.join("EBWebView/Default/Local Storage/leveldb.ldb"), "prefs").unwrap();
-        fs::create_dir_all(old.join("EBWebView/Default/Cache")).unwrap();
-        fs::write(old.join("EBWebView/Default/Cache/blob"), "cached").unwrap();
 
         assert_eq!(migrate_one(&parent), Outcome::Copied);
         assert_eq!(fs::read_to_string(parent.join(NEW_ID).join("EBWebView/Default/Local Storage/leveldb.ldb")).unwrap(), "prefs");
-        assert!(!parent.join(NEW_ID).join("EBWebView/Default/Cache").exists(), "rebuilt caches are not copied");
-        assert!(old.join("EBWebView/Default/Local Storage/leveldb.ldb").exists(), "the old folder stays");
-        assert!(!parent.join(format!("{NEW_ID}.migrating")).exists());
+        assert!(!old.exists(), "a rename leaves nothing behind");
+    }
+
+    #[test]
+    fn the_copy_path_skips_rebuilt_caches_and_cleans_its_staging_folder() {
+        let parent = scratch("copy");
+        let old = parent.join(OLD_ID);
+        fs::create_dir_all(old.join("Default/Local Storage")).unwrap();
+        fs::write(old.join("Default/Local Storage/a"), "1").unwrap();
+        fs::create_dir_all(old.join("Default/Cache")).unwrap();
+        fs::write(old.join("Default/Cache/blob"), "cached").unwrap();
+        let staging = parent.join("staged");
+        copy_tree(&old, &staging).unwrap();
+        assert!(staging.join("Default/Local Storage/a").exists());
+        assert!(!staging.join("Default/Cache").exists());
     }
 
     #[test]

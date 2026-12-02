@@ -2,10 +2,11 @@
 //
 // The product used to be called Prometheus: data lived in `~/.prometheus` and a few stored values carried the old name
 // (`"mode": "prometheus"` on a session's gateway choice). The new default is `~/.bambao`. On the first start after the
-// update the old directory is copied across (never moved: an update that goes wrong, or a rollback to the old version,
-// still finds everything where it was), the stored names are rewritten, and a marker file says it is done. The step is
-// idempotent, so a start that was cut short simply runs it again.
-import { cp, mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+// update the old directory is renamed (one instant step, however large it is: a copy of a few hundred MB of small files
+// took tens of seconds on Windows and held the app start up) and a link is left at the old path, so absolute paths stored
+// inside the data (git worktrees point back into it) and an older version both keep working. The stored names are then
+// rewritten and a marker file says it is done. The step is idempotent, so a start that was cut short runs it again.
+import { mkdir, readFile, rename, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -20,13 +21,13 @@ const REWRITTEN_FILES = ["config.json", join("sessions", "index.json")];
 export interface MigrationReport {
 	/** Where the process should read and write from. */
 	dataDir: string;
-	/** The old directory was copied to `dataDir` by this run. */
+	/** The old directory was moved to `dataDir` by this run (the field keeps its old name). */
 	copied: boolean;
 	/** Files whose stored names this run rewrote. */
 	rewritten: string[];
 	/** Already migrated by an earlier run (or nothing to migrate). */
 	skipped: boolean;
-	/** Copying failed; `dataDir` is then the old directory, and the next start tries again. */
+	/** The move was refused; `dataDir` is then the old directory, and the next start tries again. */
 	error?: string;
 }
 
@@ -86,37 +87,50 @@ async function rewriteFile(path: string): Promise<boolean> {
 	return true;
 }
 
-/** Brings the data directory up to date. Never throws: a failed copy falls back to the old directory. */
+/** Leaves `legacyDir` pointing at the new place. A junction on Windows needs no privileges; failing is harmless. */
+async function linkOldPath(legacyDir: string, dataDir: string): Promise<void> {
+	await symlink(dataDir, legacyDir, "junction").catch(() => undefined);
+}
+
+/** Brings the data directory up to date. Never throws: when the rename is refused the old directory is used for now. */
 export async function migrateLegacyData(options: MigrationOptions): Promise<MigrationReport> {
 	const { dataDir, legacyDir, log = () => undefined } = options;
 	const marker = join(dataDir, MIGRATION_MARKER);
 	if (await exists(marker)) return { dataDir, copied: false, rewritten: [], skipped: true };
 
-	let copied = false;
+	let moved = false;
+	let workDir = dataDir;
 	if (legacyDir && (await exists(legacyDir)) && !(await exists(dataDir))) {
-		const staging = `${dataDir}.migrating`;
+		// Version 0.39.0 copied instead of moving; a start cut short by the timeout left its half-filled staging folder behind.
+		void rm(`${dataDir}.migrating`, { recursive: true, force: true }).catch(() => undefined);
 		try {
-			await rm(staging, { recursive: true, force: true });
 			await mkdir(dirname(dataDir), { recursive: true });
-			await cp(legacyDir, staging, { recursive: true, errorOnExist: false, force: true, preserveTimestamps: true });
-			await rename(staging, dataDir);
-			copied = true;
-			log(`Copied ${legacyDir} to ${dataDir}; the old directory is left in place.`);
+			await rename(legacyDir, dataDir);
+			moved = true;
+			await linkOldPath(legacyDir, dataDir);
+			log(`Moved ${legacyDir} to ${dataDir}; the old path now points there.`);
 		} catch (err) {
-			await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+			// A file in it is held open (the old app still shutting down, a scanner): carry on from the old place and try again next start.
 			const error = err instanceof Error ? err.message : String(err);
-			log(`Could not copy ${legacyDir} to ${dataDir}: ${error}. Using the old directory for now.`);
-			return { dataDir: legacyDir, copied: false, rewritten: [], skipped: false, error };
+			log(`Could not move ${legacyDir} to ${dataDir}: ${error}. Using the old directory for now.`);
+			workDir = legacyDir;
+			const rewritten = await rewriteStoredNames(workDir);
+			return { dataDir: workDir, copied: false, rewritten, skipped: false, error };
 		}
 	}
 
 	// Nothing to migrate and nothing there yet: a first run. The next start must not treat the new directory as old data.
-	if (!(await exists(dataDir))) return { dataDir, copied, rewritten: [], skipped: true };
+	if (!(await exists(workDir))) return { dataDir, copied: moved, rewritten: [], skipped: true };
 
+	const rewritten = await rewriteStoredNames(workDir);
+	await writeFile(marker, JSON.stringify({ version: MIGRATION_VERSION, at: new Date().toISOString(), from: moved ? legacyDir : undefined, rewritten }, null, 2));
+	return { dataDir, copied: moved, rewritten, skipped: false };
+}
+
+async function rewriteStoredNames(dir: string): Promise<string[]> {
 	const rewritten: string[] = [];
 	for (const file of REWRITTEN_FILES) {
-		if (await rewriteFile(join(dataDir, file))) rewritten.push(file);
+		if (await rewriteFile(join(dir, file))) rewritten.push(file);
 	}
-	await writeFile(marker, JSON.stringify({ version: MIGRATION_VERSION, at: new Date().toISOString(), from: copied ? legacyDir : undefined, rewritten }, null, 2));
-	return { dataDir, copied, rewritten, skipped: false };
+	return rewritten;
 }
