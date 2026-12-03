@@ -12,6 +12,8 @@ interface AndroidHost {
 	safeTop?: () => number;
 	/** Plays a short system haptic click without needing VIBRATE permission. */
 	haptic?: (kind: string) => void;
+	/** Opens a folder in the phone's Files app; false when no Files app could show it. */
+	openFolder?: (path: string) => boolean;
 }
 
 declare global {
@@ -22,6 +24,18 @@ declare global {
 		 * `false` means the shell backgrounds the app).
 		 */
 		BambaoBack?: () => boolean;
+	}
+}
+
+/**
+ * Shows a folder in the phone's own Files app. Resolves false where there is no such bridge (every other platform) or
+ * the phone could not show it, so the caller can use its usual way or fall back to the in-app folder view.
+ */
+export function openFolderInFiles(path: string): boolean {
+	try {
+		return window.BambaoHost?.openFolder?.(path) === true;
+	} catch {
+		return false;
 	}
 }
 

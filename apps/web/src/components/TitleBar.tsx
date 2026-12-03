@@ -7,7 +7,8 @@ import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { requestReview } from "../lib/sessionChanges.ts";
-import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useSessionPick, useStore } from "../lib/store.ts";
+import { openFolderInFiles } from "../lib/native.ts";
+import { call, NO_SUBAGENTS, openFolderTab, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useSessionPick, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
 import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
 import { BrandMark } from "./ui.tsx";
@@ -267,7 +268,10 @@ function OpenInMenu() {
 							type="button"
 							onClick={async () => {
 								setOpen(false);
-								await call((c) => c.rpc("system.openIn", { app: a.id, path }));
+								// On the phone the host cannot start a file manager; the shell does, and the host call stays for editors.
+									if (a.id === "files" && openFolderInFiles(path)) return;
+									if (a.id === "files" && window.BambaoHost) return void openFolderTab(path);
+									await call((c) => c.rpc("system.openIn", { app: a.id, path }));
 							}}
 							className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-ink-200 hover:bg-ink-800"
 						>

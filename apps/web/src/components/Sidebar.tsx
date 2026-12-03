@@ -67,6 +67,7 @@ import { WorkspaceFolders } from "./WorkspaceFolders.tsx";
 import { ShareDialog } from "./share/ShareDialog.tsx";
 import { SharedWithMe } from "./share/SharedWithMe.tsx";
 import { usePopover } from "./TitleBar.tsx";
+import { openFolderInFiles } from "../lib/native.ts";
 import { useIsMobile } from "../lib/viewport.ts";
 
 const M = defineMessages({
@@ -118,7 +119,6 @@ const M = defineMessages({
 		confirmRemove: "从列表移除工作区「{name}」？会话文件不会被删除。",
 		renameWorkspace: "重命名工作区",
 		revealWorkspace: "在文件管理器中打开",
-		browseWorkspace: "浏览文件夹",
 		manageFolders: "管理文件夹",
 		empty: "暂无对话",
 		disconnect: "断开连接",
@@ -174,7 +174,6 @@ const M = defineMessages({
 		confirmRemove: "Remove workspace \"{name}\" from the list? Session files are kept.",
 		renameWorkspace: "Rename workspace",
 		revealWorkspace: "Open in file manager",
-		browseWorkspace: "Browse folder",
 		manageFolders: "Manage folders",
 		empty: "No chats yet",
 		disconnect: "Disconnect",
@@ -525,12 +524,13 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 								className={clsx(menuItem, "text-ink-200 hover:bg-ink-800")}
 								onClick={() => {
 									menu.setOpen(false);
-									// A phone has no file manager that can reach the app's own storage: browse the folder in the side panel instead.
-									if (isMobile) openFolderTab(w.path);
-									else void call((c) => c.rpc("workspace.open", { id: w.id }));
+									// On the phone the Files app is started from the shell; if it cannot show the folder, browse it in the side panel.
+									if (isMobile) {
+										if (!openFolderInFiles(w.path)) openFolderTab(w.path);
+									} else void call((c) => c.rpc("workspace.open", { id: w.id }));
 								}}
 							>
-								<FolderSearch className="size-3.5" /> {isMobile ? t("browseWorkspace") : t("revealWorkspace")}
+								<FolderSearch className="size-3.5" /> {t("revealWorkspace")}
 							</button>
 							<button
 								type="button"

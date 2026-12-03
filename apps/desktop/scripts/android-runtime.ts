@@ -360,7 +360,17 @@ try {
     `;
 		manifest = manifest.replace("</application>", `${service}</application>`);
 	}
-	if (!manifest.includes("RECORD_AUDIO") || !manifest.includes("KeepAliveService")) throw new Error("could not patch AndroidManifest.xml (template changed?)");
+	// Lets the system Files app browse the app's own storage (workspaces that are not in shared storage); MANAGE_DOCUMENTS keeps every other app out.
+	if (!manifest.includes("BambaoDocumentsProvider")) {
+		const provider = `    <provider android:name=".BambaoDocumentsProvider" android:authorities="\${applicationId}.documents" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+    `;
+		manifest = manifest.replace("</application>", () => `${provider}</application>`);
+	}
+	if (!manifest.includes("RECORD_AUDIO") || !manifest.includes("KeepAliveService") || !manifest.includes("BambaoDocumentsProvider")) throw new Error("could not patch AndroidManifest.xml (template changed?)");
 	writeFileSync(manifestPath, manifest);
 	console.log("patched AndroidManifest.xml");
 
@@ -370,6 +380,7 @@ try {
 	const srcDir = join(androidApp, "src/main/java", ...pkg.split("."));
 	mkdirSync(srcDir, { recursive: true });
 	writeFileSync(join(srcDir, "KeepAliveService.kt"), keepAliveService(pkg));
+	writeFileSync(join(srcDir, "BambaoDocumentsProvider.kt"), documentsProvider(pkg));
 	const activityPath = join(srcDir, "MainActivity.kt");
 	if (!existsSync(activityPath)) throw new Error(`MainActivity.kt not found at ${activityPath}`);
 	let activity = readFileSync(activityPath, "utf8");
@@ -410,10 +421,104 @@ try {
 		activity = activity.replace(/(super\.onWebViewCreate\(webView\)\n)/, () => `$1    installInsets(webView)\n`);
 		if (!activity.includes("fun safeTop") || !activity.includes("installInsets(webView)")) throw new Error("could not patch MainActivity.kt (template changed?)");
 	}
+	// "Open in Files" is a later addition to the bridge: projects that already carry it skip this.
+	if (!activity.includes("fun openFolder")) {
+		activity = activity.replace(/inner class SystemBarBridge \{\n/, () => `inner class SystemBarBridge {\n${openFolderSource()}`);
+		if (!activity.includes("fun openFolder")) throw new Error("could not patch MainActivity.kt (template changed?)");
+	}
 	writeFileSync(activityPath, activity);
 	console.log("patched MainActivity.kt");
 } finally {
 	rmSync(work, { recursive: true, force: true });
+}
+
+/** Read-only view of the app's data directory for the system Files app. Document ids are "root" plus the path below it. */
+function documentsProvider(pkg: string): string {
+	return `package ${pkg}
+
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract.Document
+import android.provider.DocumentsContract.Root
+import android.provider.DocumentsProvider
+import java.io.File
+import java.io.FileNotFoundException
+
+class BambaoDocumentsProvider : DocumentsProvider() {
+  private val rootProjection = arrayOf(Root.COLUMN_ROOT_ID, Root.COLUMN_FLAGS, Root.COLUMN_ICON, Root.COLUMN_TITLE, Root.COLUMN_DOCUMENT_ID)
+  private val docProjection = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_LAST_MODIFIED, Document.COLUMN_FLAGS, Document.COLUMN_SIZE)
+
+  private fun base(): File = context!!.dataDir.canonicalFile
+
+  private fun fileFor(id: String): File {
+    if (id != "root" && !id.startsWith("root/")) throw FileNotFoundException(id)
+    val f = File(base(), id.removePrefix("root").trimStart('/')).canonicalFile
+    if (f != base() && !f.path.startsWith(base().path + "/")) throw FileNotFoundException(id)
+    if (!f.exists()) throw FileNotFoundException(id)
+    return f
+  }
+
+  private fun idFor(f: File): String = if (f == base()) "root" else "root/" + f.path.substring(base().path.length + 1)
+
+  private fun mimeOf(f: File): String {
+    if (f.isDirectory) return Document.MIME_TYPE_DIR
+    val ext = f.extension.lowercase()
+    return android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: "application/octet-stream"
+  }
+
+  private fun addRow(c: MatrixCursor, f: File) {
+    c.newRow()
+      .add(Document.COLUMN_DOCUMENT_ID, idFor(f))
+      .add(Document.COLUMN_MIME_TYPE, mimeOf(f))
+      .add(Document.COLUMN_DISPLAY_NAME, if (f == base()) "Bambao" else f.name)
+      .add(Document.COLUMN_LAST_MODIFIED, f.lastModified())
+      .add(Document.COLUMN_FLAGS, 0)
+      .add(Document.COLUMN_SIZE, if (f.isFile) f.length() else null)
+  }
+
+  override fun onCreate(): Boolean = true
+
+  override fun queryRoots(projection: Array<out String>?): Cursor {
+    val c = MatrixCursor(projection ?: rootProjection)
+    c.newRow()
+      .add(Root.COLUMN_ROOT_ID, "bambao")
+      .add(Root.COLUMN_FLAGS, Root.FLAG_LOCAL_ONLY or Root.FLAG_SUPPORTS_IS_CHILD)
+      .add(Root.COLUMN_ICON, context!!.applicationInfo.icon)
+      .add(Root.COLUMN_TITLE, "Bambao")
+      .add(Root.COLUMN_DOCUMENT_ID, "root")
+    return c
+  }
+
+  override fun queryDocument(documentId: String, projection: Array<out String>?): Cursor {
+    val c = MatrixCursor(projection ?: docProjection)
+    addRow(c, fileFor(documentId))
+    return c
+  }
+
+  override fun queryChildDocuments(parentDocumentId: String, projection: Array<out String>?, sortOrder: String?): Cursor {
+    val c = MatrixCursor(projection ?: docProjection)
+    val kids = fileFor(parentDocumentId).listFiles() ?: emptyArray()
+    for (k in kids.sortedBy { it.name.lowercase() }) addRow(c, k.canonicalFile)
+    return c
+  }
+
+  override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean =
+    try {
+      fileFor(documentId).path.startsWith(fileFor(parentDocumentId).path + "/")
+    } catch (_: FileNotFoundException) {
+      false
+    }
+
+  override fun openDocument(documentId: String, mode: String, signal: CancellationSignal?): ParcelFileDescriptor {
+    val f = fileFor(documentId)
+    if (f.isDirectory) throw FileNotFoundException(documentId)
+    // Read-only on purpose: the files belong to the running server.
+    return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
+  }
+}
+`;
 }
 
 function keepAliveService(pkg: string): string {
@@ -666,9 +771,53 @@ ${bridgeExtraSource()}
 ${insetsSource()}`;
 }
 
-/** Methods of the BambaoHost bridge beyond theme(): file download, status bar height and haptics. */
-function bridgeExtraSource(): string {
+/** Opens a folder in the system Files app, through the stock provider for shared storage and ours for the app's own files. */
+function openFolderSource(): string {
 	return `
+    /** True when a Files app was started on the folder; false when nothing could show it, so the page can fall back. */
+    @android.webkit.JavascriptInterface
+    fun openFolder(path: String): Boolean {
+      try {
+        val uri = folderUri(java.io.File(path).canonicalFile) ?: return false
+        val view = android.content.Intent(android.content.Intent.ACTION_VIEW)
+          .setDataAndType(uri, android.provider.DocumentsContract.Document.MIME_TYPE_DIR)
+          .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+          startActivity(view)
+          return true
+        } catch (_: Throwable) {
+        }
+        // Some phones register no handler for the folder type; the stock Documents UI still takes it by name.
+        for (pkg in listOf("com.google.android.documentsui", "com.android.documentsui")) {
+          try {
+            startActivity(android.content.Intent(view).setPackage(pkg))
+            return true
+          } catch (_: Throwable) {
+          }
+        }
+      } catch (_: Throwable) {
+      }
+      return false
+    }
+
+    private fun folderUri(dir: java.io.File): android.net.Uri? {
+      val own = dataDir.canonicalFile.path
+      val shared = "/storage/emulated/0"
+      val p = dir.path
+      return when {
+        p == own || p.startsWith(own + "/") ->
+          android.provider.DocumentsContract.buildDocumentUri(packageName + ".documents", "root" + p.substring(own.length))
+        p == shared || p.startsWith(shared + "/") ->
+          android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:" + p.substring(shared.length).trimStart('/'))
+        else -> null
+      }
+    }
+`;
+}
+
+/** Methods of the BambaoHost bridge beyond theme(): file download, status bar height, haptics and open-in-Files. */
+function bridgeExtraSource(): string {
+	return openFolderSource() + `
     /** Saves a one-time download link into the public Downloads folder with the system DownloadManager (the opener plugin refuses loopback URLs). */
     @android.webkit.JavascriptInterface
     fun download(url: String, name: String) {
