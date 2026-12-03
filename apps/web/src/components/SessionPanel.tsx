@@ -1,4 +1,4 @@
-import { Folder, GitBranch, Laptop, Server, Sparkles } from "lucide-react";
+import { Folder, GitBranch, Laptop, Server, Sparkles, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { usePanelWidth } from "../lib/panelWidth.ts";
@@ -16,6 +16,7 @@ import { Progress } from "./session-panel/Progress.tsx";
 const M = defineMessages({
 	zh: {
 		title: "会话侧栏",
+		close: "关闭",
 		drag: "拖动调整顺序",
 		env: "环境",
 		local: "本电脑",
@@ -30,6 +31,7 @@ const M = defineMessages({
 	},
 	en: {
 		title: "Session panel",
+		close: "Close",
 		drag: "Drag to reorder",
 		env: "Environment",
 		local: "This computer",
@@ -202,6 +204,15 @@ export function SessionPanel() {
 			aria-label={t("title")}
 		>
 			{!isMobile && <ResizeHandle panel={pw} />}
+			{/* On a phone the panel covers the chat and its toggle is tucked in the "more" menu, so it carries its own way out. */}
+			{isMobile && (
+				<div className="flex shrink-0 items-center justify-between border-b hairline px-4 py-1.5">
+					<span className="text-sm font-medium text-ink-200">{t("title")}</span>
+					<button type="button" onClick={() => setPrefs({ sessionPanel: false })} className="rounded-lg p-2.5 text-ink-400 hover:bg-ink-800 hover:text-ink-100" title={t("close")} aria-label={t("close")}>
+						<X className="size-4" />
+					</button>
+				</div>
+			)}
 			<div className="min-h-0 flex-1 overflow-y-auto">
 				<SectionDragProvider order={order}>
 					{order.map((id) => {
