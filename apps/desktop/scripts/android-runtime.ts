@@ -320,6 +320,10 @@ try {
 		kts = kts.replace("    buildFeatures {", "    packaging {\n        jniLibs {\n            useLegacyPackaging = true\n        }\n    }\n    buildFeatures {");
 	}
 	kts = kts.replace('manifestPlaceholders["usesCleartextTraffic"] = "false"', 'manifestPlaceholders["usesCleartextTraffic"] = "true"');
+	// The APK keeps its old package name so it upgrades the installed app. Only applicationId changes: the namespace (Java
+	// package) stays the identifier the Rust library's JNI symbols are built from, or onCreate fails with UnsatisfiedLinkError.
+	kts = kts.replace(/applicationId = "[^"]+"/, 'applicationId = "dev.prometheus.desktop"');
+	if (!kts.includes('applicationId = "dev.prometheus.desktop"')) throw new Error("could not set applicationId in build.gradle.kts");
 	if (!kts.includes("useLegacyPackaging = true")) throw new Error("could not patch build.gradle.kts (template changed?)");
 	writeFileSync(gradle, kts);
 	console.log("patched build.gradle.kts");

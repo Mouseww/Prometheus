@@ -101,9 +101,8 @@ jobs:
     runs-on: ubuntu-22.04
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
-      # The desktop app moved to dev.bambao.desktop, but the APK keeps its old package name: Android treats another name as another app,
-      # so an update would install beside the old one with none of its data. Every tauri command here reads TAURI_CONFIG.
-      TAURI_CONFIG: '{"identifier":"dev.prometheus.desktop"}'
+      # The APK keeps its old applicationId (dev.prometheus.desktop) so it upgrades the installed app; android-runtime patches it into
+      # build.gradle.kts. Do not override the tauri identifier here: the Java package and the Rust JNI symbols must both be dev.bambao.desktop.
     steps:
       - uses: actions/checkout@v4
 
