@@ -8,13 +8,13 @@
 
 Open source and self-hostable. One assistant that stays with you and answers on Telegram or Feishu too, a group of specialist bots that split the work, and live sharing when a teammate needs to step in. For code, switch between Claude Code, Codex and OpenCode at any time. It asks before writing files and masks secrets before anything reaches the model.
 
-<sub>Bambao = bamboo + 宝 ("treasure"). A panda never lets go of its bamboo, and Bambao never lets go of a task until it is done. Built on <a href="https://github.com/earendil-works/pi">PI</a>; formerly <b>Prometheus</b>.</sub>
+<sub>Pandas eat bamboo half the day. This one eats tokens. Built on <a href="https://github.com/earendil-works/pi">PI</a>; formerly <b>Prometheus</b>.</sub>
 
 [![Release](https://img.shields.io/github/v/release/Mouseww/Bambao?style=flat-square&color=ffc061)](https://github.com/Mouseww/Bambao/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=flat-square&logo=node.js&logoColor=white)](#quick-start)
 
-[Download](https://github.com/Mouseww/Bambao/releases) · [Quick start](#quick-start) · [Features](#personal-assistant) · [Work with your team](#work-with-your-team) · [Plugins](#plugins) · [Docs](#docs) · [中文](README.md)
+[Download](https://github.com/Mouseww/Bambao/releases) · [Quick start](#quick-start) · [Features](#personal-assistant) · [Phone](#connect-your-phone-to-the-computer-at-home) · [Work with your team](#work-with-your-team) · [Plugins](#plugins) · [Docs](#docs) · [中文](README.md)
 
 <img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/v2/en/hero.gif" alt="Hand off a task in one sentence, follow it on your phone, get the report back" width="760" />
 
@@ -56,6 +56,21 @@ See [Personal assistant](docs/personal-assistant.md).
 - **No public address needed for some.** Telegram and QQ are reached by Bambao calling out, so a computer at home works. Feishu and WeCom need a callback URL. Anything else (a WeChat bridge, a phone shortcut) can post to `POST /plugins/assistant/inbound`.
 
 Set it up under **Settings → IM channels**.
+
+## Connect your phone to the computer at home
+
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/v2/en/phone-connect.png" alt="Turning on LAN access shows a QR code; the phone scans it and hands off a task" width="820" />
+
+- **Scan and you're in.** On the computer, open **Settings → Network access**, set a login password and turn on LAN access, and a QR code appears. On the phone, tap **Scan** on the connect page and enter the password.
+- **The agent stays on your computer.** The phone is just another screen. Code, files and model keys stay on the computer; from the phone you hand off tasks, follow progress and tap **Allow** for file writes and commands. Back at your desk, the chat is where you left it.
+- **Away from home too.** Not on the same Wi-Fi? Turn on a public address on the same page (a Cloudflare quick tunnel): no domain, reverse proxy or DDNS, and it has a QR code too.
+- **Android app, or any phone's browser.** Android users get the APK from [Releases](https://github.com/Mouseww/Bambao/releases); on an iPhone, scan with the camera and the web app opens in the browser.
+- **It tells you when it's done.** A system notification at the end of each turn, optionally only when the app is in the background.
+- **Password at the door.** LAN and public access both need the login password, with rate limiting on wrong guesses; changing it or **Sign out all devices** cuts off signed-in phones at once.
+
+<img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/v2/en/demo-phone.gif" alt="Turn on LAN access, scan with the phone, sign in, hand off a task and approve it" width="720" />
+
+More in [Deployment](docs/deployment.md).
 
 ## Group chats: bots working together <sup>new</sup>
 
@@ -126,7 +141,7 @@ See [Flows](docs/flows.md).
 ## Everywhere
 
 - **Four clients, one session.** Desktop (Windows, macOS, Linux), web, Android and TUI share one server; a session continues on any device.
-- **LAN and public access.** Scan a QR code to connect your phone to the computer at home; LAN access has a login password and rate limiting, or open a public address in one click.
+- **Phone to computer.** Scan a QR code to reach the computer at home, over LAN or a public address; see [Connect your phone](#connect-your-phone-to-the-computer-at-home).
 - **Voice input.** A live draft while you speak; it stops after two seconds of silence.
 
 ## Connect everything

@@ -8,13 +8,13 @@
 
 开源、可自托管。一个长期陪着你的助理，在 Telegram、飞书里也能找到它；一群各有专长的 bot 分工干活；需要同事搭把手时，把会话直接共享过去。写代码时随时换 Claude Code、Codex 或 OpenCode，写文件前先问你，发给模型前先脱敏。
 
-<sub>Bambao = bamboo + 宝。熊猫抱住竹子就不撒手，Bambao 接下你交代的事，也会一直干到做完。基于 <a href="https://github.com/earendil-works/pi">PI</a> 构建，原名 <b>Prometheus</b>。</sub>
+<sub>熊猫一天吃十几个小时竹子，这只只吃 token。基于 <a href="https://github.com/earendil-works/pi">PI</a> 构建，原名 <b>Prometheus</b>。</sub>
 
 [![Release](https://img.shields.io/github/v/release/Mouseww/Bambao?style=flat-square&color=ffc061)](https://github.com/Mouseww/Bambao/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=flat-square&logo=node.js&logoColor=white)](#快速开始)
 
-[下载](https://github.com/Mouseww/Bambao/releases) · [快速开始](#快速开始) · [功能](#个人助理) · [和同事一起用](#和同事一起用) · [插件](#插件) · [文档](#文档) · [English](README.en.md)
+[下载](https://github.com/Mouseww/Bambao/releases) · [快速开始](#快速开始) · [功能](#个人助理) · [手机连电脑](#用手机连上家里的电脑) · [和同事一起用](#和同事一起用) · [插件](#插件) · [文档](#文档) · [English](README.en.md)
 
 <img src="docs/images/v2/zh/hero.gif" alt="一句话派活，换到手机上接着管，做完拿回报告" width="760" />
 
@@ -56,6 +56,21 @@
 - **不一定要公网**：Telegram 和 QQ 由 Bambao 主动连平台，家里的电脑也能用；飞书、企业微信填回调地址即可。个人微信没有官方接口，可以用第三方桥接工具转到 `POST /plugins/assistant/inbound`，手机快捷指令也能直接调这个接口。
 
 在 **设置 → IM 通道** 里配置。
+
+## 用手机连上家里的电脑
+
+<img src="docs/images/v2/zh/phone-connect.png" alt="电脑上打开局域网访问出现二维码，手机扫码连上后派活" width="820" />
+
+- **扫一下就连上**：电脑上打开 **设置 → 网络访问**，设好登录密码、打开局域网访问，页面上会出现二维码；手机在连接页点「扫码」，输入密码就进来了。
+- **Agent 还在电脑上跑**：手机只是多了一块屏幕。代码、文件和模型密钥都留在电脑上；在手机上派活、看进度、点「允许」确认写文件和执行命令，回到电脑前会话还在原处。
+- **出门也能连**：不在同一个 Wi-Fi 时，在同一页一键开启公网地址（Cloudflare 临时隧道），不用域名、反向代理和 DDNS，同样扫码就行。
+- **安卓用 APK，其他手机用浏览器**：安卓到 [Releases](https://github.com/Mouseww/Bambao/releases) 下载 APK；iPhone 用相机扫码，在浏览器里打开的就是网页版。
+- **做完会提醒**：每轮对话结束发系统通知，可以设成只在后台时提醒。
+- **有密码把门**：局域网和公网访问都要登录密码，连续输错会限速；改密码或点「登出所有设备」，已登录的手机立即失效。
+
+<img src="docs/images/v2/zh/demo-phone.gif" alt="电脑上打开局域网访问，手机扫码、输入密码，派活并确认" width="720" />
+
+详见 [部署：局域网与公网访问](docs/deployment.md#局域网与域名访问桌面--本机模式)。
 
 ## 群聊：一群 bot 一起干 <sup>新</sup>
 
@@ -128,7 +143,7 @@
 ## 到处都能用
 
 - **四个客户端，一套会话**：桌面（Windows / macOS / Linux）、Web、安卓、TUI 共用同一个服务端，同一个会话在任意设备上续接。
-- **局域网和公网**：手机扫码连上家里的电脑；局域网访问带登录密码和限速，也可以一键开启公网地址。
+- **手机连电脑**：扫码连上家里的电脑，局域网和公网都行，见 [用手机连上家里的电脑](#用手机连上家里的电脑)。
 - **语音输入**：边说边出草稿，停顿 2 秒自动结束。
 
 ## 接入你的一切
