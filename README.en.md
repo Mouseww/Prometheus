@@ -70,7 +70,16 @@ Set it up under **Settings → IM channels**.
 
 <img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/v2/en/demo-phone.gif" alt="Turn on LAN access, scan with the phone, sign in, hand off a task and approve it" width="720" />
 
-More in [Deployment](docs/deployment.md).
+More in [Deployment](docs/en/deployment.md).
+
+## No computer needed: the agent runs on the phone itself <sup>a first for the PI ecosystem</sup>
+
+- **One Android phone is enough.** Pick **Local mode** when the APK starts: Node, the Bambao server and the PI agent ship inside the APK and unpack into the app's private folder on first launch. Chats, files and keys stay on the phone.
+- **Real command-line tools.** `node`, `npm`, `npx`, `git`, `bash` and `rg` are built in, so the agent reads code, edits files, runs commands and commits with git right on the phone.
+- **Bring the browser along.** One tap in the browser panel installs Chromium into the app's own Linux environment (about 125 MB), and the agent can open pages, tap and fill in forms on the phone.
+- **Same features as the desktop.** Model gateways, the personal assistant, group chats, flows and IM bots all work; only vector search in knowledge bases is unavailable on Android for now.
+
+More in [Deployment](docs/en/deployment.md#android).
 
 ## Group chats: bots working together <sup>new</sup>
 
