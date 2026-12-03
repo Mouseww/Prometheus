@@ -1523,7 +1523,7 @@ export interface RpcMethods {
 	/** For a share guest: its own grant (level, ceiling, scope), so the guest's screens can hide what it may not do. */
 	"share.whoami": { params: Record<string, never>; result: ShareGrantView };
 
-	"session.list": { params: Record<string, never>; result: SessionSummary[] };
+	"session.list": { params: { /** Only these workspaces (and chats that are open); absent lists every chat. */ workspaceIds?: string[] }; result: SessionSummary[] };
 	"session.create": { params: { cwd?: string; name?: string; runtime?: RuntimeKind; agent?: string; /** Chosen model; its provider decides where traffic goes. */ model?: ModelRef; gateway?: GatewayChoice; /** Isolate the chat in its own worktree; absent follows the settings. */ worktree?: boolean }; result: SessionSnapshot };
 	"runtime.list": { params: Record<string, never>; result: RuntimeInfo[] };
 	/** Continue a conversation in another runtime: a new session in the same folder that receives the transcript as context on its first turn. The original session is kept. */

@@ -29,8 +29,14 @@ export interface Runtime {
 }
 
 /** Shared by the server and the TUI so both hosts see the same plugins, gateways and knowledge bases. */
+/** One line the desktop shell turns into the launch screen's status text (ignored when nobody reads stdout). */
+export function progress(stage: string): void {
+	console.log(`BAMBAO_PROGRESS ${stage}`);
+}
+
 export async function bootstrap(options: BootstrapOptions): Promise<Runtime> {
 	// An update from the Prometheus era brings its old data directory across (and rewrites the stored names) before anything reads it.
+	progress("data");
 	const migration = await migrateLegacyData({ ...(options.dataDir ? { dataDir: options.dataDir } : resolveDataDir()), log: (m) => console.warn(`[bambao] ${m}`) });
 	const dataDir = migration.dataDir;
 	const config = new ConfigStore(dataDir);
@@ -52,7 +58,9 @@ export async function bootstrap(options: BootstrapOptions): Promise<Runtime> {
 		stores: () => plugins.stores,
 		gateways: () => config.gateways(),
 	});
+	progress("knowledge");
 	await knowledge.load();
+	progress("plugins");
 
 	await plugins.load(
 		{ name: "knowledge", version: "0.1.0", setup: (ctx) => registerKnowledge(ctx, knowledge) },

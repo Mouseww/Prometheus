@@ -93,7 +93,7 @@ import { fullResultContent, slimMessage, slimMessages } from "./slim.ts";
 import { PermissionGate } from "./permission-gate.ts";
 import { PermissionStore } from "./permission-store.ts";
 import { AGENT_PACKAGES, agentEntry, agentStatuses, cliVersion, compareVersions, installAgentCli, isManaged, latestVersion, npmAvailable, npmPrefixOf, uninstallAgentCli, withAgentBin } from "./agent/install.ts";
-import { bootstrap, type Runtime } from "./runtime.ts";
+import { bootstrap, progress, type Runtime } from "./runtime.ts";
 import { AgentStore, Capacity, DEFAULT_LIMITS, type SubagentLimits, LimitsStore, runClaude, runCodex, SubagentRuntime } from "@bambao/subagents";
 import { UIBridge } from "./ui-bridge.ts";
 import { ceilingFor, clampAccess } from "./access.ts";
@@ -317,6 +317,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		let pi: PiRuntime | null = null;
 		try {
 			// Loaded on demand: the desktop installer does not carry the PI packages, and without them every other runtime still works.
+			progress("agent");
 			const { PiRuntime } = await import("./agent/pi/pi-runtime.ts");
 			pi = await PiRuntime.start({ runtime, cwd: options.cwd ?? process.cwd() });
 		} catch (err) {
@@ -325,6 +326,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		}
 		const host = new BambaoHost(runtime, pi, options);
 		// Four separate files with no ordering between them: read them side by side.
+		progress("sessions");
 		await Promise.all([host.index.load(), host.worktrees.load(), host.permissions.load(), host.shares.store.load()]);
 		pi?.syncGateways();
 		void pruneUploads().catch(() => {});
@@ -717,6 +719,11 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 	private async resolvePath(sessionId: string): Promise<string> {
 		let path = this.paths.get(sessionId);
+		// The file name carries the id, so a chat opens without listing (and parsing) any other.
+		if (!path) {
+			path = await this.pi?.findPath(sessionId);
+			if (path) this.paths.set(sessionId, path);
+		}
 		if (!path) {
 			await this.listSessions();
 			path = this.paths.get(sessionId);
@@ -935,8 +942,18 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		return infos.filter((i) => this.live.has(i.ref.id) || !(Date.parse(i.modified) < cutoff));
 	}
 
-	private async listSessions(): Promise<SessionSummary[]> {
-		const all = (await this.pi?.listNative()) ?? [];
+	/** `workspaceIds` limits the answer to those workspaces (plus chats that are open); absent lists everything. */
+	private async listSessions(workspaceIds?: string[]): Promise<SessionSummary[]> {
+		const only = workspaceIds ? new Set(workspaceIds) : undefined;
+		const inScope = (cwd: string) => !only || only.has(workspaceId(this.worktrees.rootOf(cwd)));
+		// Chats past the recycle window are dropped below anyway, so the scan skips their files instead of parsing them first.
+		const days = this.runtime.config.get().recycleDays;
+		const keep = new Set<string>();
+		for (const id of this.live.keys()) {
+			const path = this.paths.get(id);
+			if (path) keep.add(path);
+		}
+		const all = (await this.pi?.listNative({ ...(days >= 1 ? { since: Date.now() - days * 86_400_000 } : {}), ...(only ? { match: inScope } : {}), keep })) ?? [];
 		const infos = this.recycle(all);
 		for (const info of infos) if (info.ref.path) this.paths.set(info.ref.id, info.ref.path);
 		await this.workspaces.ensure(infos.map((i) => ({ path: this.worktrees.rootOf(i.cwd), modified: i.modified })));
@@ -968,6 +985,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		for (const e of this.index.list()) {
 			if (e.runtime === "pi") continue;
 			const live = this.live.get(e.id);
+			if (!live && !inScope(e.cwd)) continue;
 			if (!live && this.recycle([{ ref: { id: e.id }, modified: e.modified }]).length === 0) continue;
 			external.push({
 				id: e.id,
@@ -1316,7 +1334,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			platform: process.platform,
 		}),
 
-		"session.list": () => this.listSessions(),
+		"session.list": ({ workspaceIds }) => this.listSessions(workspaceIds),
 		"session.create": async ({ cwd, name, runtime: kind, agent, model, gateway, worktree }, caller) => {
 			const dir = cwd?.trim() || this.cwd;
 			if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new AppError("workdirNotFound", { dir });

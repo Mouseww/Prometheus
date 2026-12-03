@@ -25,6 +25,7 @@ import type { Runtime } from "../../runtime.ts";
 import { collectUsage } from "../../usage.ts";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { PendingForks } from "./forks.ts";
+import { SessionScanner } from "./session-scan.ts";
 import { applyCompactPercent, DEFAULT_COMPACT_PERCENT } from "./compaction.ts";
 import { raiseRetryBudget } from "./retry.ts";
 import { PiRuntimeSession } from "./pi-session.ts";
@@ -317,24 +318,28 @@ export class PiRuntime implements AgentRuntime {
 	private listing: Promise<NativeSessionInfo[]> | undefined;
 
 	/** Concurrent callers share one directory scan: every run start/settle asks for the list, and each scan parses every session file. */
-	listNative(): Promise<NativeSessionInfo[]> {
-		this.listing ??= this.scanNative().finally(() => {
+	listNative(opts?: { since?: number; match?: (cwd: string) => boolean; keep?: ReadonlySet<string> }): Promise<NativeSessionInfo[]> {
+		// Narrowed scans are cheap (cached) and differ per caller, so only the full listing is shared.
+		if (opts && (opts.since !== undefined || opts.match)) return this.scanNative(opts);
+		this.listing ??= this.scanNative(opts).finally(() => {
 			this.listing = undefined;
 		});
 		return this.listing;
 	}
 
-	private async scanNative(): Promise<NativeSessionInfo[]> {
-		const infos = await SessionManager.listAll();
-		return infos.map((info) => ({
-			ref: { runtime: "pi", id: info.id, nativeId: info.id, path: info.path },
-			name: info.name,
-			cwd: info.cwd,
-			created: info.created.toISOString(),
-			modified: info.modified.toISOString(),
-			messageCount: info.messageCount,
-			firstMessage: info.firstMessage,
-		}));
+	private scanner: SessionScanner | undefined;
+
+	private get sessionScanner(): SessionScanner {
+		this.scanner ??= new SessionScanner(join(this.agentDir, "sessions"), join(this.runtime.dataDir, "cache", "pi-session-scan.json"));
+		return this.scanner;
+	}
+
+	private async scanNative(opts?: { since?: number; match?: (cwd: string) => boolean; keep?: ReadonlySet<string> }): Promise<NativeSessionInfo[]> {
+		return this.sessionScanner.scan(opts);
+	}
+
+	findPath(id: string): Promise<string | undefined> {
+		return this.sessionScanner.findPath(id);
 	}
 
 	async deleteNative(ref: SessionRef): Promise<void> {

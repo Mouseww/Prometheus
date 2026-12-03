@@ -6,7 +6,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use serde::Serialize;
-use tauri::{Manager, RunEvent};
+use tauri::{Emitter, Manager, RunEvent};
 
 mod runtimes;
 #[cfg(desktop)]
@@ -445,12 +445,18 @@ fn spawn_backend(app: &tauri::AppHandle, backend: &Backend) -> Result<(), String
     };
 
     let backend = backend.clone();
+    let app_handle = app.clone();
     std::thread::spawn(move || {
         let mut ready = false;
         // Keep draining after READY so a full pipe never blocks the server.
         for line in BufReader::new(stdout).lines() {
             let Ok(line) = line else { break };
             if !ready {
+                // Stage markers from the server, shown on the launch screen.
+                if let Some(stage) = line.strip_prefix("BAMBAO_PROGRESS ") {
+                    let _ = app_handle.emit("backend-progress", stage.trim());
+                    continue;
+                }
                 if let Some(port) = line.strip_prefix("BAMBAO_READY ").and_then(|p| p.trim().parse().ok()) {
                     ready = true;
                     backend.set(Status::Ready(BackendInfo { port, token: token.clone() }));

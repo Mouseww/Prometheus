@@ -29,3 +29,19 @@ export function dismissSplash(): void {
 		}, OUT_MS + 300);
 	}, wait);
 }
+
+function splashZh(): boolean {
+	let lang = "";
+	try {
+		lang = (JSON.parse(localStorage.getItem("bambao.prefs") || "{}") as { lang?: string }).lang ?? "";
+	} catch {
+		// Unreadable prefs: fall back to the browser language.
+	}
+	return (lang || navigator.language || "").toLowerCase().startsWith("zh");
+}
+
+/** Says what start-up is doing right now, so a slow launch shows progress instead of a frozen logo. No-op once the splash is gone. */
+export function setSplashStatus(zh: string, en: string): void {
+	const hint = document.querySelector<HTMLElement>("#splash .sp-hint");
+	if (hint) hint.textContent = splashZh() ? zh : en;
+}

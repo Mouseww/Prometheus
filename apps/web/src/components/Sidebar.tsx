@@ -51,6 +51,7 @@ import {
 	prefetchSession,
 	
 	pluginActive,
+	loadWorkspaceSessions,
 	startPersonalChat,
 	useSpace,
 	renameSession,
@@ -482,6 +483,11 @@ function WorkspaceGroup({ w, sessions, activeId, current }: { w: WorkspaceInfo; 
 		if (current) open.show();
 	}, [current]);
 
+	// A folded workspace costs nothing: its chats are fetched when it is first opened (and then kept fresh).
+	useEffect(() => {
+		if (open.isOpen || current) void loadWorkspaceSessions(w.id);
+	}, [open.isOpen, current, w.id]);
+
 	const shown = live.length > limit ? live.slice(0, limit) : live;
 	const askingIds = useStore((st) => st.assistant?.pending);
 	const askingCount = live.filter((x) => askingIds?.some((q) => q.sessionId === x.id)).length;
@@ -675,6 +681,12 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 		if (conn !== "open") return;
 		void call((c) => c.rpc("plugin.list", {})).then((list) => list && setPanels(list.flatMap((p) => (p.status === "loaded" ? p.panels : []))));
 	}, [conn, plugins]);
+
+	// The personal space lists its chats directly, so the assistant's own folders are loaded with it.
+	useEffect(() => {
+		if (!assistant) return;
+		for (const w of allWorkspaces) if (spaceOf(w.path, assistant.home) === "personal") void loadWorkspaceSessions(w.id);
+	}, [assistant, allWorkspaces]);
 
 	const grouped = useMemo(() => {
 		const map = new Map<string, SessionSummary[]>();

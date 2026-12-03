@@ -408,6 +408,9 @@ function SendModePicker() {
 	const t = useT(M);
 	const mode = usePrefs((p) => p.sendMode);
 	const { open, setOpen, ref } = usePopover();
+	// On a phone the panel spans the screen above the button. Its nearest positioned ancestor is the narrow button group, so
+	// anchoring left/right to it squeezed the text into a one-character column: position it against the viewport instead.
+	const [above, setAbove] = useState(0);
 	const options: { value: SendMode; icon: typeof ListEnd }[] = [
 		{ value: "followUp", icon: ListEnd },
 		{ value: "steer", icon: CornerDownRight },
@@ -416,7 +419,10 @@ function SendModePicker() {
 		<div ref={ref} className="md:relative">
 			<button
 				type="button"
-				onClick={() => setOpen(!open)}
+				onClick={(e) => {
+					setAbove(window.innerHeight - e.currentTarget.getBoundingClientRect().top + 8);
+					setOpen(!open);
+				}}
 				className="grid h-8 w-5 place-items-center rounded-r-full border-l border-ink-950/15 bg-ink-100 text-ink-950 transition hover:opacity-85 max-md:h-10"
 				title={t("sendModeTitle", { mode: t(mode) })}
 				aria-label={t("sendMode")}
@@ -425,7 +431,10 @@ function SendModePicker() {
 				<ChevronDown className="size-3" />
 			</button>
 			{open && (
-				<div className="absolute right-3 bottom-full left-3 z-40 mb-2 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:right-0 md:left-auto md:w-72">
+				<div
+					style={{ "--above": `${above}px` } as React.CSSProperties}
+					className="fixed inset-x-3 bottom-[var(--above)] z-40 animate-rise overflow-hidden rounded-xl border border-ink-700 bg-pop sheen md:absolute md:inset-x-auto md:right-0 md:bottom-full md:mb-2 md:w-72"
+				>
 					<div className="px-3.5 pt-3 pb-1.5 text-sm font-medium text-ink-100">{t("sendMode")}</div>
 					<div className="pb-1.5">
 						{options.map(({ value, icon: Icon }) => (

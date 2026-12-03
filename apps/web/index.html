@@ -64,7 +64,7 @@
         background: linear-gradient(90deg, transparent, rgb(var(--sp-glow)), transparent); animation: sp-scan 1.3s ease-in-out infinite; }
       #splash .sp-hint { position: absolute; top: calc(100% + 18px); left: 50%; transform: translateX(-50%); white-space: nowrap;
         font: 12px/1.4 "IBM Plex Sans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: var(--sp-fg); opacity: 0;
-        animation: sp-hint 0.6s 3.5s forwards; }
+        animation: sp-hint 0.6s 1.8s forwards; }
       /* Tile follows the theme: grey-white on dark, black on light (lib: BrandMark .bm-black/.bm-white). */
       #splash .sp-b { display: none; } #splash.sp-light .sp-b { display: inline; } #splash.sp-light .sp-w { display: none; }
       #splash.sp-still *, #splash.sp-still *::after { animation: none !important; }
@@ -128,7 +128,7 @@
         var p = {};
         try { p = JSON.parse(localStorage.getItem("bambao.prefs") || localStorage.getItem("prometheus.prefs") || "{}") || {}; } catch (e) {}
         var zh = (p.lang || navigator.language || "").toLowerCase().indexOf("zh") === 0;
-        el.querySelector(".sp-hint").textContent = zh ? "正在启动本地服务，首次启动可能稍慢…" : "Starting the local server, the first launch can take a moment…";
+        el.querySelector(".sp-hint").textContent = zh ? "正在启动本地服务…（首次启动可能稍慢）" : "Starting the local server, the first launch can take a moment…";
         window.__splashT0 = performance.now();
         // Follow the saved skin and theme so the splash hands over to the app without a colour jump.
         var skins = { bamboo: ["#0d8a55", "#12a566", "#78e3ae", "#b8f5d4", "18 165 102"], ember: ["#e0420f", "#ff5a1f", "#ffa055", "#ffc061", "255 90 31"], slate: ["#52525b", "#71717a", "#a8a8b0", "#c4c4cb", "113 113 122"], ocean: ["#1f6fe0", "#2f8cff", "#7cb8ff", "#a9d0ff", "47 140 255"], forest: ["#1f9457", "#2fb36b", "#72d69c", "#a3e6be", "47 179 107"],

@@ -1,3 +1,4 @@
+import { setSplashStatus } from "./splash.ts";
 import type { BackendTarget } from "./client.ts";
 import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
@@ -168,12 +169,33 @@ export function parseSetupNeeded(err: unknown): SetupNeeded | undefined {
 export async function startLocal(): Promise<BackendTarget> {
 	const { invoke } = await import("@tauri-apps/api/core");
 	let info: { port: number; token: string } | null;
+	setSplashStatus("正在启动本地服务（加载 Node）…", "Starting the local server (loading Node)…");
+	const stages: Record<string, [string, string]> = {
+		data: ["正在读取数据目录…", "Reading the data folder…"],
+		knowledge: ["正在加载知识库…", "Loading knowledge bases…"],
+		plugins: ["正在加载插件…", "Loading plugins…"],
+		agent: ["正在加载 Agent 运行环境…", "Loading the agent runtime…"],
+		sessions: ["正在读取会话索引…", "Reading the session index…"],
+	};
+	let unlisten: (() => void) | undefined;
+	try {
+		const { listen } = await import("@tauri-apps/api/event");
+		unlisten = await listen<string>("backend-progress", (e) => {
+			const text = stages[e.payload];
+			if (text) setSplashStatus(text[0], text[1]);
+		});
+	} catch {
+		// No event bridge: the generic text stays.
+	}
 	try {
 		info = await invoke<{ port: number; token: string } | null>("start_local_backend");
 	} catch (err) {
+		unlisten?.();
 		throw parseSetupNeeded(err) ?? (err instanceof Error ? err : new Error(String(err)));
 	}
+	unlisten?.();
 	if (!info) throw new Error("local mode unavailable");
+	setSplashStatus("本地服务已就绪，正在连接…", "Server is up, connecting…");
 	return { ...targetFromUrl(`http://127.0.0.1:${info.port}`, info.token), label: "local" };
 }
 

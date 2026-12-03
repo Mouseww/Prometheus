@@ -1,3 +1,4 @@
+import { setSplashStatus } from "./splash.ts";
 import { speedTracker } from "./speed.ts";
 import { initRemotes } from "./remotes.ts";
 import { type Attachment, toWire } from "./attachments.ts";
@@ -681,12 +682,49 @@ function activate(snapshot: SessionSnapshot): void {
 	const fromElsewhere = previous && ((previous.runtime ?? "pi") !== "pi" || isSharedChat(previous.id));
 	if (runtime !== "pi" || isSharedChat(snapshot.id) || fromElsewhere) void refreshSessionModels(runtime, snapshot.agent, snapshot.id);
 	localStorage.setItem("bambao.lastSession", snapshot.id);
+	if (snapshot.workspaceId) {
+		localStorage.setItem("bambao.lastWorkspace", snapshot.workspaceId);
+		void loadWorkspaceSessions(snapshot.workspaceId);
+	}
 	void refreshCommands();
 	void refreshStats();
 }
 
+/**
+ * Workspaces whose chats are fetched. Listing every chat of every project made start-up scale with all history; the
+ * sidebar asks for a workspace when it is opened, and the chat that was open last time brings its own along.
+ * Chats that are running or open come with every answer, so a folded project still shows its activity.
+ */
+const loadedWorkspaces = new Set<string>();
+
+/** Fetches (once) and from then on keeps fresh the chats of one workspace. */
+export async function loadWorkspaceSessions(id: string): Promise<void> {
+	if (!id || loadedWorkspaces.has(id)) return;
+	loadedWorkspaces.add(id);
+	// A request already in flight was made without this workspace: let it land, then ask again.
+	await inflight.get("sessions")?.catch(() => undefined);
+	await refreshSessions();
+}
+
+let backgroundLoading = false;
+
+/** After the first screen is up: lists the remaining workspaces one at a time, so search and the palette end up complete without delaying start-up. */
+function loadRestInBackground(): void {
+	if (backgroundLoading) return;
+	backgroundLoading = true;
+	void (async () => {
+		await new Promise((r) => setTimeout(r, 2000));
+		for (const w of get().workspaces) {
+			if (get().conn !== "open") break;
+			await loadWorkspaceSessions(w.id).catch(() => undefined);
+			await new Promise((r) => setTimeout(r, 300));
+		}
+		backgroundLoading = false;
+	})();
+}
+
 export async function refreshSessions(): Promise<void> {
-	const sessions = await coalesce("sessions", () => call((c) => c.rpc("session.list", {})));
+	const sessions = await coalesce("sessions", () => call((c) => c.rpc("session.list", { workspaceIds: [...loadedWorkspaces] })));
 	// One row per id: two rows of the same conversation would share every action, including delete.
 	// Group bots' own sessions are plumbing: the group page shows them, the lists do not.
 	if (sessions) set({ sessions: sessions.filter((s, i) => sessions.findIndex((x) => x.id === s.id) === i && !isHiddenPath(s.worktree?.root ?? s.cwd)) });
@@ -1777,12 +1815,28 @@ async function onConnected(): Promise<void> {
 	// The agent list is the one slow answer: the server starts every agent to check it is usable (a handshake takes seconds), and
 	// the first screen does not need it. It fills in afterwards and the untouched new-chat page then re-picks its agent.
 	void refreshRuntimes().then(resetDraftAgent);
+	// The chat that was open last time: its workspace is the only one that has to be listed to reopen it.
+	const lastWorkspace = get().booted || get().session ? null : localStorage.getItem("bambao.lastWorkspace");
+	if (lastWorkspace) loadedWorkspaces.add(lastWorkspace);
+	setSplashStatus("正在读取项目、模型和插件…", "Loading projects, models and plugins…");
 	await Promise.all([refreshSessions(), refreshModels(), refreshWorkspaces(), refreshPlugins(), refreshHostSettings(), refreshHostInfo(), refreshPackageJobs(), refreshGateways()]);
 	await Promise.all([refreshAssistant(), refreshGroupsInfo()]);
 	const current = get().session;
 	const target = current?.id ?? (get().booted ? null : localStorage.getItem("bambao.lastSession"));
-	const exists = target && get().sessions.some((s) => s.id === target && !s.archived);
-	if (exists) await openSession(target);
+	let exists = target && get().sessions.some((s) => s.id === target && !s.archived);
+	if (target && !exists && !get().booted && !lastWorkspace && localStorage.getItem("bambao.lastSession") === target) {
+		// Remembered before workspaces were tracked: list everything once to find where it lives.
+		const all = await call((c) => c.rpc("session.list", {}));
+		const found = all?.find((s) => s.id === target && !s.archived);
+		if (found) {
+			exists = true;
+			await loadWorkspaceSessions(found.workspaceId);
+		}
+	}
+	if (exists && target) {
+		setSplashStatus("正在打开上次的会话…", "Opening your last chat…");
+		await openSession(target);
+	}
 	else if (!get().booted && !get().session) {
 		// First start on the new-chat page: begin with the default agent.
 		const draft = defaultDraft();
@@ -1794,4 +1848,5 @@ async function onConnected(): Promise<void> {
 	// The personal space has no folder to pick on the new-chat page, so it never rests there: show the home page instead.
 	if (!get().session && effectiveSpace(get().space, get().assistant?.home ?? null) === "personal") set({ view: "home" });
 	set({ booted: true });
+	loadRestInBackground();
 }
