@@ -313,6 +313,11 @@ export function App() {
 	useEffect(() => {
 		setSidebar(!isMobile);
 	}, [isMobile]);
+	// Opening something in the side panel from the drawer (a workspace's folder) must reveal it too.
+	const workbench = useStore((s) => s.workbench);
+	useEffect(() => {
+		if (isMobile) setSidebar(false);
+	}, [workbench]);
 
 	// The back gesture closes the drawer and the open view before it hands the app to the background (lib/back.ts).
 	useBackLayer(BACK_LAYER.view, view !== "chat", closeView);

@@ -106,11 +106,17 @@ import tauriConf from "../../../apps/desktop/src-tauri/tauri.conf.json" with { t
 export const BAMBAO_VERSION: string = tauriConf.version;
 
 /** Fire-and-forget: the file manager's own exit code is meaningless (explorer.exe exits 1 on success). */
-function openInFileManager(dir: string): void {
+/** Resolves once the file manager launched; rejects when there is none (a phone host has no xdg-open), so the click is not silent. */
+function openInFileManager(dir: string): Promise<void> {
 	const [cmd, args] = process.platform === "win32" ? ["explorer.exe", [dir]] : process.platform === "darwin" ? ["open", [dir]] : ["xdg-open", [dir]];
-	const child = spawn(cmd as string, args as string[], { detached: true, stdio: "ignore" });
-	child.on("error", () => {});
-	child.unref();
+	return new Promise((resolve, reject) => {
+		const child = spawn(cmd as string, args as string[], { detached: true, stdio: "ignore" });
+		child.once("error", reject);
+		child.once("spawn", () => {
+			child.unref();
+			resolve();
+		});
+	});
 }
 
 export interface HostListener {
@@ -1492,7 +1498,9 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			const w = (await this.workspaces.list()).find((x) => x.id === id);
 			if (!w) throw new AppError("workspaceNotFound", { id });
 			if (!existsSync(w.path) || !statSync(w.path).isDirectory()) throw new AppError("dirNotFound", { dir: w.path });
-			openInFileManager(w.path);
+			await openInFileManager(w.path).catch(() => {
+				throw new AppError("generic");
+			});
 			return null;
 		},
 		"workspace.remove": async ({ id }) => {

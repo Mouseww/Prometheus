@@ -133,7 +133,7 @@ export function WorkbenchPanel() {
 				{tab.kind === "terminal" ? (
 					<TerminalView key={tab.id} tab={tab} />
 				) : tab.kind === "folder" ? (
-					<FolderView key={tab.id} cwd={tab.cwd} />
+					<FolderView key={`${tab.id}:${tab.cwd}`} cwd={tab.cwd} />
 				) : tab.kind === "ask" ? (
 					<AskPanel />
 				) : tab.kind === "changes" ? (

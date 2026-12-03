@@ -1552,7 +1552,7 @@ export function openTerminalTab(cwd: string): void {
 
 /** Open the folder tree for the current session's folder, or focus the one already open. */
 export function openFolderTab(cwd: string): void {
-	set((s) => ({ workbench: { ...s.workbench, tabs: s.workbench.tabs.some((t) => t.kind === "folder") ? s.workbench.tabs : [...s.workbench.tabs, { id: "folder", kind: "folder", cwd }], active: "folder", collapsed: false } }));
+	set((s) => ({ workbench: { ...s.workbench, tabs: s.workbench.tabs.some((t) => t.kind === "folder") ? s.workbench.tabs.map((t) => (t.kind === "folder" ? { ...t, cwd } : t)) : [...s.workbench.tabs, { id: "folder", kind: "folder", cwd }], active: "folder", collapsed: false } }));
 }
 
 /** Open the built-in browser in the side panel, or focus it. */
