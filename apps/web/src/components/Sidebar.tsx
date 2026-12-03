@@ -57,6 +57,7 @@ import {
 	setView,
 	openSettings,
 	startNewChat,
+	useSessionPick,
 	useStore,
 } from "../lib/store.ts";
 import { openPalette } from "./CommandPalette.tsx";
@@ -459,6 +460,7 @@ function displayName(w: WorkspaceInfo): string {
 
 /** How many projects the list shows before "more projects": the newest ones, plus the open one and any with work in flight. */
 const PROJECTS_SHOWN = 5;
+const SIDEBAR_FIELDS = ["id", "workspaceId"] as const;
 
 /** How many chats a workspace shows before the "show more" step, so one big folder cannot bury the rest. */
 const PAGE = 8;
@@ -659,7 +661,8 @@ export function Sidebar({ target, onDisconnect }: { target: BackendTarget; onDis
 	const space = useSpace();
 	// The assistant's home is the personal space, not a project: it never shows up in the project list.
 	const workspaces = useMemo(() => allWorkspaces.filter((w) => spaceOf(w.path, assistant?.home ?? null) === "work"), [allWorkspaces, assistant]);
-	const active = useStore((s) => s.session);
+	// Only the id and project of the open chat: the whole session object changes on every streamed frame.
+	const active = useSessionPick(SIDEBAR_FIELDS);
 	// The row clicked lights up at once, before its contents arrive.
 	const openingId = useStore((s) => s.opening?.id);
 	const view = useStore((s) => s.view);

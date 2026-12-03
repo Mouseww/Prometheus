@@ -378,8 +378,8 @@ export interface Identity {
 /** view: read only. chat: also send, abort, start chats in a shared workspace. operate: also answer permission requests and switch modes up to the ceiling. */
 export type ShareLevel = "view" | "chat" | "operate";
 export type ShareScope = { kind: "workspace"; workspaceId: string } | { kind: "session"; sessionId: string };
-/** The highest permission mode a guest may drive the agent in; auto and bypassPermissions are never shareable. */
-export type ShareMaxMode = "default" | "acceptEdits";
+/** The highest permission mode a guest may drive the agent in (bypassPermissions allows no asking at all; auto also lets the agent answer its own questions). Only an owner who picks them hands them out. */
+export type ShareMaxMode = "default" | "acceptEdits" | "bypassPermissions" | "auto";
 export type ShareStatus = "active" | "paused" | "revoked";
 
 /** A grant as the owner (and the guest it belongs to) sees it: never the secret or its hash. */

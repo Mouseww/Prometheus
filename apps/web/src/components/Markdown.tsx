@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { isValidElement, memo, useState, type ReactNode } from "react";
+import { isValidElement, memo, useDeferredValue, useState, type ReactNode } from "react";
 import { copyToClipboard } from "../lib/clipboard.ts";
 import { toast } from "../lib/store.ts";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
@@ -65,12 +65,23 @@ const components = {
 /** The default filter drops `C:\...` and `file:` targets as unsafe schemes; file paths are kept so FileLink can download them. */
 const urlTransform = (url: string): string => (fileLinkPath(url) ? url : defaultUrlTransform(url));
 
+const remarkPlugins = [remarkGfm];
 // Unlabeled code blocks get their language detected, so every code block is coloured.
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+const rehypeFinished = [[rehypeHighlight, { detect: true, ignoreMissing: true }]] as Parameters<typeof ReactMarkdown>[0]["rehypePlugins"];
+// While a reply streams the text is parsed again on every frame; trying every language on a growing unlabeled block is
+// the most expensive part of that, so detection waits until the reply is done (labeled blocks are coloured meanwhile).
+const rehypeLive = [[rehypeHighlight, { detect: false, ignoreMissing: true }]] as Parameters<typeof ReactMarkdown>[0]["rehypePlugins"];
+
+/**
+ * `live`: the text is still being written. The parse then runs as a deferred render, so typing, scrolling and clicks are
+ * never held up behind it; it simply catches up with the latest text a frame later.
+ */
+export const Markdown = memo(function Markdown({ text, live = false }: { text: string; live?: boolean }) {
+	const deferred = useDeferredValue(text);
 	return (
 		<div className="prose-forge">
-			<ReactMarkdown components={components} urlTransform={urlTransform} remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}>
-				{text}
+			<ReactMarkdown components={components} urlTransform={urlTransform} remarkPlugins={remarkPlugins} rehypePlugins={live ? rehypeLive : rehypeFinished}>
+				{live ? deferred : text}
 			</ReactMarkdown>
 		</div>
 	);

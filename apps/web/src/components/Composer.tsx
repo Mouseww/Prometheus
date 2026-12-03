@@ -12,7 +12,7 @@ import { fileToImage, ImageError, imageSrc, MAX_IMAGES } from "../lib/images.ts"
 import { inputAt, rememberInput } from "../lib/inputHistory.ts";
 import { loadDraft, NEW_CHAT_DRAFT, newChatDraft, saveDraft, switchDraft } from "../lib/drafts.ts";
 import { aliasKey, type SendMode, setPrefs, usePrefs } from "../lib/prefs.ts";
-import { abortRun, openAskTab, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
+import { abortRun, openAskTab, openSettings, pluginCall, sendPrompt, setModel, setPermissionMode, setThinking, toast, useSessionPick, useSpace, useStore, materializeWorkspace } from "../lib/store.ts";
 import { sendAsk } from "../lib/ask.ts";
 import { BACK_LAYER, useBackLayer } from "../lib/back.ts";
 import { useIsMobile, useVisualViewport } from "../lib/viewport.ts";
@@ -554,11 +554,14 @@ function EffortPicker() {
 /** Nonce of the last `editorText` a composer took in. */
 let appliedEditorNonce = 0;
 
+/** What the composer reads of the open conversation; none of it changes while a reply streams. */
+const COMPOSER_FIELDS = ["id", "cwd", "worktree", "workspaceId", "preview", "isStreaming", "capabilities"] as const;
+
 export function Composer({ newChat = false }: { newChat?: boolean }) {
 	const t = useT(M);
 	// A phone fits the long placeholder only on two lines, which makes the box taller than it needs to be.
 	const narrow = useIsMobile();
-	const session = useStore((s) => s.session);
+	const session = useSessionPick(COMPOSER_FIELDS);
 	const sharedGrant = useSharedGrant(session?.id);
 	const viewOnly = sharedGrant?.level === "view";
 	const mirrored = viewOnly;
@@ -1021,7 +1024,7 @@ export function Composer({ newChat = false }: { newChat?: boolean }) {
 					rows={1}
 					disabled={mirrored}
 					placeholder={viewOnly ? t("placeholderViewOnly") : streaming ? t("placeholderStreaming", { mode: t(sendMode) }) : narrow ? t("placeholderShort") : t("placeholder")}
-					className="block max-h-64 w-full resize-none bg-transparent py-2.5 pr-1 pl-1 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
+					className="block max-h-64 w-full resize-none bg-transparent pt-[7.5px] pb-[12.5px] pr-1 pl-1 text-lg text-ink-100 placeholder:text-ink-500 focus:outline-none"
 				/>
 				</div>
 					</div>

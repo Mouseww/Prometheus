@@ -4,6 +4,8 @@ import type { RuntimeInfo, RuntimeKind } from "@bambao/protocol";
 import { isAndroid } from "../lib/backend.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { openSettings, setDraftAgent, switchRuntime, useStore } from "../lib/store.ts";
+import { useSharedGrant } from "../lib/remotes.ts";
+import { runtimeLocked } from "../lib/share.ts";
 import { usePopover } from "./TitleBar.tsx";
 
 const M = defineMessages({
@@ -66,20 +68,23 @@ function Mark({ kind, name, dim, small }: { kind: RuntimeKind; name?: string; di
 export function useSelectedRuntime(mode: "draft" | "session"): RuntimeInfo | undefined {
 	const agents = useStore((s) => s.runtimes);
 	const draftAgentId = useStore((s) => s.draftAgentId);
-	const session = useStore((s) => s.session);
-	const selectedId = mode === "draft" ? draftAgentId : (session?.agent ?? session?.runtime ?? "pi");
-	return agents.find((a) => a.id === selectedId) ?? agents.find((a) => a.kind === (session?.runtime ?? "pi"));
+	const agent = useStore((s) => s.session?.agent);
+	const runtime = useStore((s) => s.session?.runtime ?? "pi");
+	const selectedId = mode === "draft" ? draftAgentId : (agent ?? runtime);
+	return agents.find((a) => a.id === selectedId) ?? agents.find((a) => a.kind === runtime);
 }
 
 /** `footer`: the picker sits in the composer row, whose buttons carry no chevron. */
 export function RuntimeMenu({ mode, footer = false }: { mode: "draft" | "session"; footer?: boolean }) {
 	const t = useT(M);
 	const agents = useStore((s) => s.runtimes);
-	const session = useStore((s) => s.session);
+	const streaming = useStore((s) => s.session?.isStreaming ?? false);
 	const { open, setOpen, ref } = usePopover();
 
 	const selected = useSelectedRuntime(mode);
-	const busy = mode === "session" && (session?.isStreaming ?? false);
+	// A guest below operate on a workspace share cannot move the chat to another agent.
+	const locked = runtimeLocked(useSharedGrant(useStore((s) => s.session?.id)));
+	const busy = mode === "session" && (streaming || locked);
 	if (agents.length === 0) return null;
 
 	const choose = (info: RuntimeInfo) => {

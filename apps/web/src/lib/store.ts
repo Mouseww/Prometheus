@@ -41,6 +41,7 @@ import type {
 	WorkspaceInfo,
 } from "@bambao/protocol";
 import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 import { OfflineError, type ConnState, type BambaoClient } from "./client.ts";
 import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
@@ -303,6 +304,23 @@ export const useStore = create<State>(() => ({
 
 const set = useStore.setState;
 const get = useStore.getState;
+
+/**
+ * Subscribes to a few fields of the open conversation instead of the whole object. While a reply streams the session
+ * object is replaced on every frame, so a component holding all of it re-renders 60 times a second for fields
+ * (id, model, cwd, ...) that never change mid-turn. With this it re-renders only when one of the named fields does.
+ */
+export function useSessionPick<const K extends keyof ActiveSession>(keys: readonly K[]): Pick<ActiveSession, K> | null {
+	return useStore(
+		useShallow((s) => {
+			const open = s.session;
+			if (!open) return null;
+			const picked = {} as Pick<ActiveSession, K>;
+			for (const k of keys) picked[k] = open[k];
+			return picked;
+		}),
+	);
+}
 
 export function toast(message: string, level: Toast["level"] = "info"): void {
 	const id = uuid();

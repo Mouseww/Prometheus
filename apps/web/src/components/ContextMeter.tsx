@@ -5,7 +5,7 @@ import type { ContextBreakdown } from "@bambao/protocol";
 import { cacheRate, fmtPercent, fmtTokens } from "../lib/format.ts";
 import { speedTracker } from "../lib/speed.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
-import { call, refreshStats, toast, useStore } from "../lib/store.ts";
+import { call, refreshStats, toast, useSessionPick, useStore } from "../lib/store.ts";
 import { Button } from "./ui.tsx";
 import { usePopover } from "./TitleBar.tsx";
 
@@ -107,10 +107,13 @@ function Ring({ percent }: { percent: number | null }) {
 	);
 }
 
+const METER_FIELDS = ["id", "stats", "banner", "isStreaming"] as const;
+
 /** Composer-footer usage ring; opens a popover with the context makeup and a manual compact action. */
 export function ContextMeter() {
 	const t = useT(M);
-	const session = useStore((s) => s.session);
+	// Stats and banner change at the end of a turn, not with every streamed frame.
+	const session = useSessionPick(METER_FIELDS);
 	const { open, setOpen, ref } = usePopover();
 	const [starting, setStarting] = useState(false);
 	const { summary, live } = useSpeed();

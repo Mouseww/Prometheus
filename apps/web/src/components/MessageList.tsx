@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { Collapse } from "./ui.tsx";
 import { confirmDialog } from "../lib/dialogs.ts";
 import { Brain, Check, Eye, ChevronDown, ChevronRight, CircleAlert, Copy, GitBranch, LoaderCircle, Pencil, RotateCcw, Target, Trash2 } from "lucide-react";
-import { type ReactNode, cloneElement, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, cloneElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type AssistantMessage, type ChatMessage, type ImageContent, parseGoalDirective, type SavedAttachment, splitAttachmentNote, stripGoalStatus, type ToolCallContent, type ToolResultMessage, type UserMessage, withAttachmentNote } from "@bambao/protocol";
 import { FileText } from "lucide-react";
 import { DownloadButton } from "./FileDownloadButton.tsx";
@@ -648,7 +648,7 @@ function AssistantBlock({
 			flush();
 			out.push(
 				<div key={i} className={clsx(live && i === last && "caret")}>
-					<Markdown text={stripGoalStatus(block.text)} />
+					<Markdown text={stripGoalStatus(block.text)} live={live && i === last} />
 				</div>,
 			);
 		});
@@ -889,6 +889,88 @@ function TurnBody({
 	);
 }
 
+type TurnGroup = { message: AssistantMessage; index: number }[];
+
+interface UserTurnProps {
+	message: UserMessage;
+	index: number;
+	editing: boolean;
+	streaming: boolean;
+	fresh: boolean;
+	far: boolean;
+	onEditAt: (index: number | null) => void;
+}
+
+/** One user prompt with its actions. Memoized: a streamed frame leaves every earlier prompt untouched. */
+const UserTurn = memo(function UserTurn({ message, index, editing, streaming, fresh, far, onEditAt }: UserTurnProps) {
+	const { text, files: attachedFiles, skill } = userParts(message);
+	return (
+		<div className={clsx("group/msg", fresh && "bubble-in", far && "msg-far")}>
+			<div className="flex justify-end">
+				{editing ? <UserEditor index={index} initial={text} files={attachedFiles} skillRaw={skill?.raw} onClose={() => onEditAt(null)} /> : <UserBubble text={text} images={userImages(message)} files={attachedFiles} skill={skill?.name} />}
+			</div>
+			{!editing && <Actions index={index} text={text} canRetry={!streaming} align="end" onEdit={() => onEditAt(index)} />}
+		</div>
+	);
+});
+
+interface AssistantTurnProps {
+	group: TurnGroup;
+	live: boolean;
+	awaitingNext: boolean;
+	lastIndex: number;
+	tools: Record<string, ToolRun>;
+	results: Map<string, ToolResultMessage>;
+	streaming: boolean;
+	fresh: boolean;
+	far: boolean;
+	sessionId: string;
+}
+
+/**
+ * Whether a turn would render the same. The list rebuilds `group`, `tools` and `results` on every streamed frame, so
+ * they are compared by what this turn actually reads: its own message objects (replaced, never mutated, when they
+ * change) and the runs and results of its own tool calls. `lastIndex` only matters to the turn that is still live.
+ */
+function sameTurn(a: AssistantTurnProps, b: AssistantTurnProps): boolean {
+	if (a.live !== b.live || a.awaitingNext !== b.awaitingNext || a.streaming !== b.streaming || a.fresh !== b.fresh || a.far !== b.far || a.sessionId !== b.sessionId) return false;
+	if (b.live && a.lastIndex !== b.lastIndex) return false;
+	if (a.group.length !== b.group.length) return false;
+	for (let i = 0; i < b.group.length; i++) {
+		if (a.group[i]?.message !== b.group[i]?.message || a.group[i]?.index !== b.group[i]?.index) return false;
+	}
+	for (const { message } of b.group) {
+		for (const block of message.content) {
+			if (block?.type !== "toolCall") continue;
+			if (a.tools[block.id] !== b.tools[block.id] || a.results.get(block.id) !== b.results.get(block.id)) return false;
+		}
+	}
+	return true;
+}
+
+/** A whole assistant turn (all its model rounds) with stats and actions once it is done. */
+const AssistantTurn = memo(function AssistantTurn({ group, live, awaitingNext, lastIndex, tools, results, streaming, fresh, far, sessionId }: AssistantTurnProps) {
+	const lastInGroup = group[group.length - 1]?.index ?? 0;
+	return (
+		<div className={clsx("group/msg flex gap-3", fresh && "animate-rise", far && "msg-far")}>
+			{/* On a phone the column padding is tight; the reply has no bubble, so it gets a little extra air on the left. */}
+			<div className="min-w-0 flex-1 max-md:pl-1.5">
+				<TurnBody group={group} live={live} awaitingNext={awaitingNext} lastIndex={lastIndex} tools={tools} results={results} />
+				{!live && <TurnStats group={group} sessionId={sessionId} />}
+				{!live && (
+					<Actions
+						index={lastInGroup}
+						indices={group.map((g) => g.index)}
+						text={group.map((g) => assistantText(g.message)).filter(Boolean).join("\n\n")}
+						canRetry={!streaming}
+						align="start"
+					/>
+				)}
+			</div>
+		</div>
+	);
+}, sameTurn);
+
 export function MessageList({
 	messages,
 	offset,
@@ -1105,21 +1187,12 @@ export function MessageList({
 				if (m.role === "user") {
 					const goal = parseGoalDirective(rawUserText(m));
 					if (goal) return <GoalMarker key={i + offset} turn={goal.turn} maxTurns={goal.maxTurns} objective={goal.objective} fresh={tracker.fresh.has(i + offset)} />;
-					const { text, files: attachedFiles, skill } = userParts(m);
-					const editing = editingAt === i && !streaming;
-					return (
-						<div key={i + offset} className={clsx("group/msg", tracker.fresh.has(i + offset) && "bubble-in", far(i) && "msg-far")}>
-							<div className="flex justify-end">
-								{editing ? <UserEditor index={i} initial={text} files={attachedFiles} skillRaw={skill?.raw} onClose={() => setEditingAt(null)} /> : <UserBubble text={text} images={userImages(m)} files={attachedFiles} skill={skill?.name} />}
-							</div>
-							{!editing && <Actions index={i} text={text} canRetry={!streaming} align="end" onEdit={() => setEditingAt(i)} />}
-						</div>
-					);
+					return <UserTurn key={i + offset} message={m} index={i} editing={editingAt === i && !streaming} streaming={streaming} fresh={tracker.fresh.has(i + offset)} far={far(i)} onEditAt={setEditingAt} />;
 				}
 				if (m.role === "assistant") {
 					// Each tool round is its own assistant message; render a whole turn as one block.
 					if (roleBefore[i] === "assistant") return null;
-					const group: { message: AssistantMessage; index: number }[] = [];
+					const group: TurnGroup = [];
 					for (let j = i; j < messages.length; j++) {
 						const g = messages[j];
 						if (g?.role === "assistant") group.push({ message: g, index: j });
@@ -1137,22 +1210,19 @@ export function MessageList({
 						stopReason: group[group.length - 1]?.message.stopReason,
 					});
 					return (
-						<div key={i + offset} className={clsx("group/msg flex gap-3", tracker.fresh.has(i + offset) && "animate-rise", far(i) && "msg-far")}>
-							{/* On a phone the column padding is tight; the reply has no bubble, so it gets a little extra air on the left. */}
-							<div className="min-w-0 flex-1 max-md:pl-1.5">
-								<TurnBody group={group} live={live} awaitingNext={awaitingNext} lastIndex={lastIndex} tools={tools} results={results} />
-								{!live && <TurnStats group={group} sessionId={sessionId} />}
-								{!live && (
-									<Actions
-										index={lastInGroup}
-										indices={group.map((g) => g.index)}
-										text={group.map((g) => assistantText(g.message)).filter(Boolean).join("\n\n")}
-										canRetry={!streaming}
-										align="start"
-									/>
-								)}
-							</div>
-						</div>
+						<AssistantTurn
+							key={i + offset}
+							group={group}
+							live={live}
+							awaitingNext={awaitingNext}
+							lastIndex={lastIndex}
+							tools={tools}
+							results={results}
+							streaming={streaming}
+							fresh={tracker.fresh.has(i + offset)}
+							far={far(i)}
+							sessionId={sessionId}
+						/>
 					);
 				}
 				if (m.role === "compactionSummary") {

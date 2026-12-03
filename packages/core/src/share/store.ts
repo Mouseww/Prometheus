@@ -16,7 +16,7 @@ interface SharesFile {
 }
 
 const LEVELS: readonly ShareLevel[] = ["view", "chat", "operate"];
-const MAX_MODES: readonly ShareMaxMode[] = ["default", "acceptEdits"];
+const MAX_MODES: readonly ShareMaxMode[] = ["default", "acceptEdits", "bypassPermissions", "auto"];
 const MAX_LABEL = 80;
 const MAX_GRANTS = 200;
 /** lastSeenAt is for the owner's list, not an audit trail: persisting it at most this often keeps a busy guest from rewriting the file. */

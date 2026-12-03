@@ -22,7 +22,7 @@ const M = defineMessages({
 		labelPlaceholder: "例如：小王",
 		level: "权限",
 		maxMode: "最高权限模式",
-		maxModeHint: "对方能让 Agent 达到的最高模式。自动模式永远不对共享开放。",
+		maxModeHint: "对方能让 Agent 达到的最高模式。选「完全放行」或「自动」后，对方的操作不再逐项询问你，请只给信任的人。",
 		expiry: "有效期",
 		cost: "对方使用的是你的模型和密钥，消耗计入你的额度。",
 		operateConfirm: "我明白：对方可以批准 Agent 在我电脑上执行命令和写文件",
@@ -66,7 +66,7 @@ const M = defineMessages({
 		labelPlaceholder: "e.g. Alex",
 		level: "Access",
 		maxMode: "Highest permission mode",
-		maxModeHint: "The highest mode they can put the agent in. Auto mode is never shared.",
+		maxModeHint: "The highest mode they can put the agent in. Bypass and Auto stop asking you before each action, so give them only to people you trust.",
 		expiry: "Valid for",
 		cost: "They use your models and keys; usage counts against your quota.",
 		operateConfirm: "I understand they can approve the agent running commands and writing files on my computer",
@@ -282,6 +282,8 @@ export function ShareDialog({ scope, name, onClose }: { scope: ShareScope; name:
 									<Select value={maxMode} onChange={(e) => setMaxMode(e.target.value as ShareMaxMode)}>
 										<option value="default">{tx("mode_default")}</option>
 										<option value="acceptEdits">{tx("mode_acceptEdits")}</option>
+										<option value="bypassPermissions">{tx("mode_bypassPermissions")}</option>
+										<option value="auto">{tx("mode_auto")}</option>
 									</Select>
 								</Field>
 							)}

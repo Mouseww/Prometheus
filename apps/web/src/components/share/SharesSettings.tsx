@@ -209,6 +209,8 @@ function GrantRow({ grant, onUpdate, onRevoke }: { grant: ShareGrantView; onUpda
 							<Select value={grant.maxMode} onChange={(e) => onUpdate({ id: grant.id, maxMode: e.target.value as ShareMaxMode })} className="py-1.5 text-xs" aria-label="max mode">
 								<option value="default">{tx("mode_default")}</option>
 								<option value="acceptEdits">{tx("mode_acceptEdits")}</option>
+								<option value="bypassPermissions">{tx("mode_bypassPermissions")}</option>
+								<option value="auto">{tx("mode_auto")}</option>
 							</Select>
 						</div>
 					)}

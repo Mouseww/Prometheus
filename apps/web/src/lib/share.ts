@@ -120,7 +120,13 @@ export function sortGrants(grants: readonly ShareGrantView[]): ShareGrantView[] 
 export function modesFor(grant: ShareGrantView | undefined): readonly PermissionMode[] {
 	if (!grant) return PERMISSION_MODES;
 	if (grant.level !== "operate") return [];
-	return PERMISSION_MODES.filter((m) => m === "default" || m === "plan" || (m === "acceptEdits" && grant.maxMode === "acceptEdits"));
+	const full = grant.maxMode === "bypassPermissions" || grant.maxMode === "auto";
+	return PERMISSION_MODES.filter((m) => m === "default" || m === "plan" || (m === "acceptEdits" && (grant.maxMode === "acceptEdits" || full)) || (m === "bypassPermissions" && full) || (m === "auto" && grant.maxMode === "auto"));
+}
+
+/** Whether a guest may continue the chat in another agent runtime: operate level on a workspace share (the new chat is a new session in that folder). */
+export function runtimeLocked(grant: ShareGrantView | undefined): boolean {
+	return !!grant && (grant.level !== "operate" || grant.scope.kind !== "workspace");
 }
 
 /** A shared chat whose grant may not change the model, thinking level or permission mode (anything below operate). */

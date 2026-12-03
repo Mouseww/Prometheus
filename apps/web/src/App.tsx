@@ -1,9 +1,9 @@
 import clsx from "clsx";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazyView, preloadViewsWhenIdle } from "./lib/lazyView.ts";
 import { usePanelWidth } from "./lib/panelWidth.ts";
 import { ResizeHandle } from "./components/ResizeHandle.tsx";
-import { AutomationsView } from "./components/AutomationsView.tsx";
-import { FlowsView } from "./components/FlowsView.tsx";
 import { ChatView } from "./components/ChatView.tsx";
 import { ProfileHost } from "./components/Profile.tsx";
 import { ConnectScreen } from "./components/ConnectScreen.tsx";
@@ -13,12 +13,7 @@ import { AppDialogHost } from "./components/AppDialog.tsx";
 import { ConnectionBanner, type Recovery } from "./components/ConnectionBanner.tsx";
 import { ContextMenuHost } from "./components/ContextMenuHost.tsx";
 import { DialogHost } from "./components/DialogHost.tsx";
-import { GitView } from "./components/GitView.tsx";
 import { PersonalHome } from "./components/PersonalHome.tsx";
-import { GroupsView } from "./components/groups/GroupsView.tsx";
-import { KnowledgeView } from "./components/KnowledgeView.tsx";
-import { MemoryView } from "./components/MemoryView.tsx";
-import { SettingsView } from "./components/SettingsView.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SubagentPanel } from "./components/SubagentPanel.tsx";
 import { SessionPanel } from "./components/SessionPanel.tsx";
@@ -42,6 +37,24 @@ import { dismissSplash } from "./lib/splash.ts";
 import { useIsMobile } from "./lib/viewport.ts";
 import { decideAxis, EDGE_START_MAX, EDGE_START_MIN, hasHorizontalScroller, shouldCloseAfterDrag, shouldOpenAfterDrag } from "./lib/drawerGesture.ts";
 import { haptic } from "./lib/haptics.ts";
+
+// Pages away from the chat stay out of the first bundle (start-up parses less) and are fetched once the app is idle.
+const { Component: SettingsView } = lazyView(() => import("./components/SettingsView.tsx").then((m) => m.SettingsView));
+const { Component: GroupsView } = lazyView(() => import("./components/groups/GroupsView.tsx").then((m) => m.GroupsView));
+const { Component: KnowledgeView } = lazyView(() => import("./components/KnowledgeView.tsx").then((m) => m.KnowledgeView));
+const { Component: MemoryView } = lazyView(() => import("./components/MemoryView.tsx").then((m) => m.MemoryView));
+const { Component: AutomationsView } = lazyView(() => import("./components/AutomationsView.tsx").then((m) => m.AutomationsView));
+const { Component: FlowsView } = lazyView(() => import("./components/FlowsView.tsx").then((m) => m.FlowsView));
+const { Component: GitView } = lazyView(() => import("./components/GitView.tsx").then((m) => m.GitView));
+
+/** Shown only if a page is opened before its code has arrived (normally it was preloaded while the app sat idle). */
+function ViewLoading() {
+	return (
+		<div className="grid flex-1 place-items-center p-8">
+			<LoaderCircle className="size-5 animate-spin text-ink-500" />
+		</div>
+	);
+}
 
 const closeView = () => setView("chat");
 
@@ -283,6 +296,10 @@ export function App() {
 	useEffect(() => {
 		if (target === null || conn === "unauthorized" || conn === "closed" || booted) dismissSplash();
 	}, [target, conn, booted]);
+	// The chat is on screen: fetch the other pages' code in the quiet moments after, so opening one never waits on it.
+	useEffect(() => {
+		if (booted) preloadViewsWhenIdle();
+	}, [booted]);
 	// Last resort only: start_local_backend itself gives up after 90 s and then lands on the connect chooser.
 	useEffect(() => {
 		const timer = window.setTimeout(dismissSplash, 120_000);
@@ -507,14 +524,18 @@ export function App() {
 	const page = (
 		<>
 			<main className="relative flex min-w-0 flex-1 flex-col">
-				{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : view === "groups" ? <GroupsView /> : <ChatView />}
+				<Suspense fallback={<ViewLoading />}>
+					{view === "settings" ? <SettingsView /> : view === "home" ? <PersonalHome /> : view === "groups" ? <GroupsView /> : <ChatView />}
+				</Suspense>
 				{view !== "chat" && view !== "home" && view !== "groups" && view !== "settings" && (
 					<Modal key={typeof view === "object" ? view.panel : view} onClose={closeView} floatingClose={typeof view === "object"}>
-						{view === "knowledge" && <KnowledgeView />}
-						{view === "memory" && <MemoryView />}
-						{view === "automations" && <AutomationsView />}
-						{view === "flows" && <FlowsView />}
-						{view === "git" && <GitView />}
+						<Suspense fallback={<ViewLoading />}>
+							{view === "knowledge" && <KnowledgeView />}
+							{view === "memory" && <MemoryView />}
+							{view === "automations" && <AutomationsView />}
+							{view === "flows" && <FlowsView />}
+							{view === "git" && <GitView />}
+						</Suspense>
 						{typeof view === "object" && <PanelFrame target={target} url={view.panel} />}
 					</Modal>
 				)}

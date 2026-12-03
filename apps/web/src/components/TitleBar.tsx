@@ -1,3 +1,4 @@
+import type { ChatMessage } from "@bambao/protocol";
 import clsx from "clsx";
 import { Code, Ellipsis, Share2, ExternalLink, FolderOpen, FolderTree, FileDiff, GitBranch, List, Globe, MessageCircleQuestion, Minus, PanelLeft, PanelRight, PanelRightClose, PanelRightOpen, Square, SquareTerminal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -6,7 +7,7 @@ import { isDesktopShell, isLoopbackHost, isMac } from "../lib/backend.ts";
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { requestReview } from "../lib/sessionChanges.ts";
-import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useStore } from "../lib/store.ts";
+import { call, NO_SUBAGENTS, pluginActive, toggleSubagentPanel, toggleWorkbenchKind, toggleWorkbenchPanel, useSessionPick, useStore } from "../lib/store.ts";
 import { TURN_DONE_EVENT } from "../lib/notify.ts";
 import { SpaceSwitcher } from "./SpaceSwitcher.tsx";
 import { BrandMark } from "./ui.tsx";
@@ -396,13 +397,16 @@ function ViewSwitch() {
 	);
 }
 
+const SHARE_FIELDS = ["id", "name"] as const;
+
 /** The open chat shared from the title bar; only where sharing is managed (on the machine itself). */
 function ShareButton() {
 	const t = useT(M);
-	const session = useStore((s) => s.session);
+	const session = useSessionPick(SHARE_FIELDS);
+	const hasMessages = useStore((s) => (s.session?.messages.length ?? 0) > 0);
 	const canShare = useStore((s) => s.client?.local ?? false);
 	const [open, setOpen] = useState(false);
-	if (!session || !canShare || session.messages.length === 0) return null;
+	if (!session || !canShare || !hasMessages) return null;
 	return (
 		<>
 			<button type="button" onClick={() => setOpen(true)} className="flex h-8 items-center gap-1.5 rounded-[10px] border border-ink-700 px-3 text-sm font-medium text-ink-100 transition-colors hover:bg-ink-800 max-md:hidden">
@@ -415,11 +419,11 @@ function ShareButton() {
 }
 
 function SessionTools() {
-	const session = useStore((s) => s.session);
-	if (!session) return null;
+	const statuses = useStore((s) => s.session?.statuses);
+	if (!statuses) return null;
 	return (
 		<div className="flex items-center gap-2">
-			{Object.entries(session.statuses).map(([k, v]) => (
+			{Object.entries(statuses).map(([k, v]) => (
 				<span key={k} className="hidden rounded-md bg-ink-850 px-2 py-0.5 font-mono text-xs text-ink-400 md:inline">
 					{v}
 				</span>
@@ -485,9 +489,21 @@ export function SidebarHeader({ onToggleSidebar }: { onToggleSidebar: () => void
 	);
 }
 
+const TITLE_FIELDS = ["id", "name", "workspaceId", "worktree", "isStreaming"] as const;
+
+/** The first user prompt as plain text (a leading skill block shown as `/skill:name`); "" when there is none. */
+function firstPromptText(messages: readonly ChatMessage[] | undefined): string {
+	const first = messages?.find((m) => m.role === "user");
+	if (!first || first.role !== "user") return "";
+	const raw = typeof first.content === "string" ? first.content : first.content.map((c) => (c.type === "text" ? c.text : "")).join("");
+	return raw.replace(/^<skill name="([^"]*)"[^>]*>[\s\S]*?<\/skill>\s*/, "/skill:$1 ");
+}
+
 export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onToggleSidebar?: () => void; bare?: boolean; /** The sidebar has its own header with the fold button (and the traffic-lights room), so this bar skips both. */ sidebarShown?: boolean }) {
 	const t = useT(M);
-	const session = useStore((s) => s.session);
+	const session = useSessionPick(TITLE_FIELDS);
+	// The first prompt as text, derived in the selector so streamed frames (new message arrays) do not re-render the bar.
+	const firstText = useStore((s) => firstPromptText(s.session?.messages));
 	const workspaces = useStore((s) => s.workspaces);
 	const title = useStore((s) => s.title);
 	const summary = useStore((s) => s.sessions.find((x) => x.id === s.session?.id));
@@ -496,8 +512,6 @@ export function TitleBar({ onToggleSidebar, bare, sidebarShown = false }: { onTo
 	// The groups page is not the open chat: name the page and leave the chat's project out.
 	const onGroups = useStore((s) => s.view === "groups");
 	const ws = onGroups ? undefined : workspaces.find((w) => w.id === session?.workspaceId);
-	const firstUser = session?.messages.find((m) => m.role === "user");
-	const firstText = firstUser ? (typeof firstUser.content === "string" ? firstUser.content : firstUser.content.map((c) => (c.type === "text" ? c.text : "")).join("")).replace(/^<skill name="([^"]*)"[^>]*>[\s\S]*?<\/skill>\s*/, "/skill:$1 ") : "";
 	// The chat's own name first; the runtime-set window title tracks the latest prompt, so it only fills in when nothing else names the chat. The server's first message beats the loaded page, which may start mid-chat.
 	const chatName = session?.name || summary?.name || localizeError(summary?.firstMessage ?? "").replace(/\s+/g, " ").slice(0, 60) || firstText.trim().replace(/\s+/g, " ").slice(0, 60) || title || t("newChat");
 	const name = onGroups ? t("groups") : chatName;

@@ -11,7 +11,7 @@ export const SHARE_GLOBAL_READS: ReadonlySet<string> = new Set(["host.info", "se
 export const SHARE_SESSION_METHODS: Readonly<Record<ShareLevel, ReadonlySet<string>>> = {
 	view: new Set(["session.open", "session.messages", "session.toolResult", "session.stats", "file.stat", "file.read", "file.link", "commands.list", "tools.list", "subagent.detail"]),
 	chat: new Set(["chat.prompt", "chat.abort", "chat.unqueue"]),
-	operate: new Set(["ui.respond", "permission.set", "model.set", "thinking.set", "chat.compact", "subagent.stop"]),
+	operate: new Set(["ui.respond", "permission.set", "model.set", "thinking.set", "chat.compact", "subagent.stop", "session.switchRuntime"]),
 };
 
 /** Starts a chat, so it needs `chat` and a workspace share; it carries a directory, not a session id. */
@@ -38,8 +38,9 @@ export function levelFor(method: string): ShareLevel | undefined {
 	return ORDER.find((level) => SHARE_SESSION_METHODS[level].has(method));
 }
 
-/** Whether a permission mode stays within the grant's ceiling. auto and bypassPermissions never do. */
+/** Whether a permission mode stays within the grant's ceiling. auto needs an auto ceiling; bypassPermissions needs one of those two. */
 export function modeWithin(mode: PermissionMode, maxMode: ShareMaxMode): boolean {
+	if (mode === "auto" && maxMode !== "auto") return false;
 	const access = accessOfMode(mode);
 	return clampAccess(access, accessOfMode(maxMode)) === access;
 }
@@ -73,6 +74,8 @@ export function assertShareMayCall(grant: ShareGrant, method: string, params: un
 	const sessionId = paramOf(params, "sessionId");
 	if (typeof sessionId !== "string" || !sessionInScope(grant, sessionId, facts)) throw new AppError("shareOutOfScope");
 
+	// The chat continues as a new session in the same folder, which only a workspace share can follow; a single-chat share would lose it.
+	if (method === "session.switchRuntime" && grant.scope.kind !== "workspace") throw new AppError("shareOutOfScope");
 	if (method === "chat.prompt") {
 		const mode = facts.modeOf(sessionId);
 		if (mode && !modeWithin(mode, grant.maxMode)) throw new AppError("shareModeTooHigh", { mode });

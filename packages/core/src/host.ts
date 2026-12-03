@@ -324,10 +324,8 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			console.warn("[prometheus] PI agent is not installed; only the other agent runtimes are available");
 		}
 		const host = new BambaoHost(runtime, pi, options);
-		await host.index.load();
-		await host.worktrees.load();
-		await host.permissions.load();
-		await host.shares.store.load();
+		// Four separate files with no ordering between them: read them side by side.
+		await Promise.all([host.index.load(), host.worktrees.load(), host.permissions.load(), host.shares.store.load()]);
 		pi?.syncGateways();
 		void pruneUploads().catch(() => {});
 		return host;
@@ -788,7 +786,10 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	private async downloadable(sessionId: string, path: string, caller?: Caller) {
 		const cwd = this.live.get(sessionId)?.session.cwd ?? this.index.get(sessionId)?.cwd;
 		if (!cwd) return undefined;
-		return resolveDownload(path, cwd, isShareIdentity(caller?.identity) ? [] : extraRoots(UPLOAD_ROOT));
+		if (isShareIdentity(caller?.identity)) return resolveDownload(path, cwd, []);
+		// A file a reply names in another project the user added is as reachable as in the side viewer.
+		const projects = (await this.workspaces.list()).map((w) => w.path);
+		return resolveDownload(path, cwd, [...extraRoots(UPLOAD_ROOT), ...projects]);
 	}
 
 	/** Sessions opened by `session.warm` that no one has opened for real yet, oldest first. */

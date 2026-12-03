@@ -149,8 +149,10 @@ export class WorktreeManager {
 	async load(): Promise<void> {
 		const raw = await this.store.read();
 		this.cache = { sessions: raw.sessions ?? {} };
-		const repos = new Set(Object.values(this.cache.sessions).map((w) => w.repo));
-		for (const repo of repos) if (existsSync(repo)) await git(repo, ["worktree", "prune"]).catch(() => {});
+		// Housekeeping only (ensure() and dispose() prune again right before they touch a worktree), so it must not hold up
+		// the server's start: one git process per repository, run side by side in the background.
+		const repos = [...new Set(Object.values(this.cache.sessions).map((w) => w.repo))].filter((repo) => existsSync(repo));
+		void Promise.all(repos.map((repo) => git(repo, ["worktree", "prune"]).catch(() => {})));
 	}
 
 	private async save(fn: (d: WorktreeFile_) => void): Promise<void> {

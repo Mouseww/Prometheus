@@ -49,7 +49,7 @@ describe("share policy: every RPC method against every level", () => {
 	});
 
 	it("never opens the dangerous methods, whatever the level", () => {
-		const dangerous = ["message.fork", "session.switchRuntime", "sync.exportSession", "sync.export", "session.delete", "settings.set", "gateway.list", "plugin.call", "plugin.install", "workspace.add", "fs.dirs", "system.open", "network.set", "runtime.env", "share.create", "share.list", "share.update", "share.revoke", "snapshot.export", "snapshot.import", "agent.install", "kb.search", "usage.stats", "panel.link"];
+		const dangerous = ["message.fork", "sync.exportSession", "sync.export", "session.delete", "settings.set", "gateway.list", "plugin.call", "plugin.install", "workspace.add", "fs.dirs", "system.open", "network.set", "runtime.env", "share.create", "share.list", "share.update", "share.revoke", "snapshot.export", "snapshot.import", "agent.install", "kb.search", "usage.stats", "panel.link"];
 		for (const m of dangerous) expect(allowed(grant({ level: "operate" }), m, { sessionId: "s1" }), m).toBe(false);
 	});
 
@@ -83,5 +83,21 @@ describe("share policy: scope and mode", () => {
 		expect(allowed(grant(), "permission.set", { sessionId: "s1", mode: "auto" })).toBe(false);
 		expect(allowed(grant(), "permission.set", { sessionId: "s1", mode: "bypassPermissions" })).toBe(false);
 		expect(allowed(grant(), "permission.set", { sessionId: "s1", mode: "plan" })).toBe(true);
+	});
+
+	it("lets an operate guest on a workspace share switch runtime, but not a chat share or a lower level", () => {
+		expect(allowed(grant(), "session.switchRuntime", { sessionId: "s1", runtime: "pi" })).toBe(true);
+		expect(allowed(grant({ level: "chat" }), "session.switchRuntime", { sessionId: "s1", runtime: "pi" })).toBe(false);
+		expect(allowed(grant({ scope: { kind: "session", sessionId: "s1" } }), "session.switchRuntime", { sessionId: "s1", runtime: "pi" })).toBe(false);
+	});
+
+	it("lets the owner raise the ceiling to bypassPermissions or auto", () => {
+		const bypass = grant({ maxMode: "bypassPermissions" });
+		expect(allowed(bypass, "permission.set", { sessionId: "s1", mode: "bypassPermissions" })).toBe(true);
+		expect(allowed(bypass, "permission.set", { sessionId: "s1", mode: "acceptEdits" })).toBe(true);
+		expect(allowed(bypass, "permission.set", { sessionId: "s1", mode: "auto" })).toBe(false);
+		const auto = grant({ maxMode: "auto" });
+		expect(allowed(auto, "permission.set", { sessionId: "s1", mode: "auto" })).toBe(true);
+		expect(allowed(auto, "permission.set", { sessionId: "s1", mode: "bypassPermissions" })).toBe(true);
 	});
 });
