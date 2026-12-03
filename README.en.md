@@ -134,6 +134,7 @@ See [Flows](docs/flows.md).
 <img src="https://raw.githubusercontent.com/Mouseww/Bambao/main/docs/images/v2/en/integrations.png" alt="Model gateway presets and connectors" width="820" />
 
 - **Any model.** Presets for DeepSeek, Zhipu, OpenAI, Claude, Gemini, Moonshot, OpenRouter and more, or any endpoint speaking OpenAI Chat / Responses, Anthropic or Gemini. Every answer shows tokens, cache hits and speed.
+- **Sign in with your plan.** Claude Pro/Max, ChatGPT / Codex, GitHub Copilot, SuperGrok, Kimi Code, Gemini CLI, Antigravity and more: sign in on the vendor's own OAuth page, no API key to paste, and their models show up in the model picker. Sign out any time in Settings.
 - **Connectors.** GitHub, Jira / Confluence, Bitbucket, Feishu, Microsoft 365, cloud drives over WebDAV and databases, some with one-click sign-in. Databases are read-only by default.
 - **MCP, SSH, knowledge bases, memory.** Use external MCP servers directly; Bambao's plugin tools are also exposed over MCP to external agents.
 - **Built-in browser and terminal.** You and the agent share one browser, so you can watch what it clicks. Terminal, file tree and file viewer open when needed.
