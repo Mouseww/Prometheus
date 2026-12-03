@@ -282,7 +282,7 @@ export class ToolBus {
 			result: {
 				content: result.content ?? [],
 				...(isError ? { isError: true } : {}),
-				...(result.details !== undefined ? { structuredContent: toStructured(result.details) } : {}),
+				...(hasStructured(result.details) ? { structuredContent: toStructured(result.details) } : {}),
 			},
 		};
 		if (sse) {
@@ -300,6 +300,16 @@ function toInputSchema(parameters: unknown): Record<string, unknown> {
 	const schema = parameters && typeof parameters === "object" ? { ...(parameters as Record<string, unknown>) } : {};
 	if (schema.type !== "object") return { type: "object", properties: {} };
 	return schema;
+}
+
+/**
+ * An empty `details` object carries nothing, but MCP clients (Claude Code) prefer `structuredContent` over `content`,
+ * so sending `{}` would hide the text result and the model would only see `{}`.
+ */
+function hasStructured(details: unknown): boolean {
+	if (details === undefined || details === null) return false;
+	if (typeof details === "object" && !Array.isArray(details)) return Object.keys(details).length > 0;
+	return true;
 }
 
 /** `structuredContent` must be an object. */

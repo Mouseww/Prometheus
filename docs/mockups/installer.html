@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Bambao Windows 安装程序 · 样稿</title>
+<style>
+  :root { --ink:#1b1b1d; --ink2:#2a2a2e; --muted:#6b6b73; --line:#d9d9de; --ember:#ff5a1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 40px 60px; background:#ececef; font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif; color:#222; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 28px; max-width:880px; }
+  .row { display:flex; flex-wrap:wrap; gap:36px 40px; }
+  figure { margin:0; }
+  figcaption { margin:10px 0 0; width:497px; color:var(--muted); font-size:12.5px; }
+  figcaption b { color:#222; }
+  /* The NSIS wizard: 497 x 392 client area, a 164 x 314 sidebar on the welcome and finish pages, a 57 px header on the others. */
+  .win { width:497px; height:392px; background:#fff; border:1px solid #9a9aa2; box-shadow:0 10px 30px rgb(0 0 0/.18); position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  .title { height:30px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; padding:0 10px; font-size:12px; }
+  .title img { width:16px; height:16px; }
+  .title .x { margin-left:auto; letter-spacing:14px; color:#555; }
+  .body { flex:1; position:relative; }
+  .foot { height:46px; border-top:1px solid var(--line); background:#f3f3f5; display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:0 12px; }
+  button { font:12.5px "Segoe UI","Microsoft YaHei UI"; padding:4px 18px; min-width:76px; border:1px solid #adadb4; background:#fdfdfd; border-radius:2px; }
+  button.go { background:#1b1b1d; color:#fff; border-color:#1b1b1d; }
+  /* sidebar art: 164 x 314 */
+  .side { position:absolute; left:0; top:0; width:164px; height:100%; background:linear-gradient(180deg,#26262a 0%,#1b1b1d 62%); color:#fff; overflow:hidden; }
+  .side .word { position:absolute; left:0; right:0; top:34px; text-align:center; font:600 22px "Segoe UI",sans-serif; letter-spacing:.5px; }
+  .side .tag { position:absolute; left:0; right:0; top:68px; text-align:center; font-size:11px; color:#a8a8b0; }
+  .side img { position:absolute; left:50%; bottom:-34px; width:150px; transform:translateX(-50%); }
+  .side .glow { position:absolute; left:50%; bottom:40px; width:170px; height:170px; transform:translateX(-50%); background:radial-gradient(circle,rgb(255 122 47/.22),transparent 65%); }
+  .main { position:absolute; left:164px; right:0; top:0; bottom:0; padding:30px 26px; }
+  .main h2 { font-size:17px; margin:0 0 12px; }
+  .main p { margin:0 0 10px; color:#333; }
+  .head { height:57px; border-bottom:1px solid var(--line); display:flex; align-items:center; padding:0 18px; gap:12px; background:#fff; }
+  .head h3 { margin:0; font-size:15px; } .head small { color:var(--muted); display:block; font-size:12px; }
+  .head img { width:38px; height:38px; margin-left:auto; }
+  .page { padding:20px 26px; }
+  .field { display:flex; gap:8px; margin:10px 0; } .field div { flex:1; border:1px solid #adadb4; padding:4px 8px; background:#fff; font-size:12.5px; }
+  .bar { height:16px; border:1px solid #adadb4; background:#f3f3f5; margin:14px 0 8px; }
+  .bar i { display:block; height:100%; width:58%; background:linear-gradient(90deg,#1b1b1d,#3a3a40); }
+  .log { font-size:12px; color:var(--muted); }
+  .chk { display:flex; align-items:center; gap:8px; margin:6px 0; }
+  .chk i { width:14px; height:14px; border:1px solid #777; display:inline-block; position:relative; background:#fff; }
+  .chk i.on::after { content:""; position:absolute; left:3px; top:0; width:4px; height:8px; border:solid #1b1b1d; border-width:0 2px 2px 0; transform:rotate(40deg); }
+  .now, .old { margin:34px 0 8px; font-size:15px; font-weight:600; }
+  table { border-collapse:collapse; max-width:900px; margin-top:8px; background:#fff; }
+  td, th { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; font-size:13px; }
+  th { background:#f6f6f8; }
+  .ok { color:#0d8a55; font-weight:600; } .no { color:#b3261e; font-weight:600; }
+</style>
+</head>
+<body>
+<h1>Bambao 安装程序 · 样稿</h1>
+<p class="sub">现在的安装向导用的是 NSIS 自带的蓝色侧栏图和默认文案，界面上看不出是 Bambao（安装包文件本身的图标已经是熊猫）。下面是改过之后的四个页面，按 NSIS 的真实尺寸 1:1 画：侧栏 164×314，页头 150×57，窗口内容区 497×392。样稿确认后我再把图做成 BMP、接进配置。</p>
+
+<div class="old">改过之后</div>
+<div class="row">
+
+<figure>
+  <div class="win">
+    <div class="title"><img src="../brand/bambao.svg" alt=""> Bambao 安装程序 <span class="x">–☐✕</span></div>
+    <div class="body">
+      <div class="side"><div class="glow"></div><div class="word">Bambao</div><div class="tag">你的个人智能体</div><img src="../brand/bambao.svg" alt=""></div>
+      <div class="main">
+        <h2>欢迎使用 Bambao</h2>
+        <p>这会把 Bambao 安装到这台电脑上，大约一分钟。</p>
+        <p>你的设置、会话和网关都留在用户目录里，升级不会动它们。</p>
+        <p style="color:#777;font-size:12.5px">如果之前装过 Prometheus，安装时会自动换成 Bambao，旧数据会被带过来。</p>
+      </div>
+    </div>
+    <div class="foot"><button class="go">安装</button><button>取消</button></div>
+  </div>
+  <figcaption><b>1 欢迎页</b>：深色侧栏、熊猫探头、一句话说明做什么、数据不会丢。"下一步 → 安装目录 → 开始安装"三步合成一个按钮，默认装到当前用户目录，不弹管理员授权。</figcaption>
+</figure>
+
+<figure>
+  <div class="win">
+    <div class="title"><img src="../brand/bambao.svg" alt=""> Bambao 安装程序 <span class="x">–☐✕</span></div>
+    <div class="body">
+      <div class="head"><div><h3>选择安装位置</h3><small>默认即可，多数人不用改</small></div><img src="../brand/bambao.svg" alt=""></div>
+      <div class="page">
+        <p>Bambao 将安装到下面的文件夹：</p>
+        <div class="field"><div>C:\Users\你\AppData\Local\Bambao</div><button>浏览…</button></div>
+        <p class="log">需要约 280 MB 空间，可用 96 GB。</p>
+        <div class="chk"><i class="on"></i> 创建桌面快捷方式</div>
+        <div class="chk"><i class="on"></i> 创建开始菜单项</div>
+      </div>
+    </div>
+    <div class="foot"><button>上一步</button><button class="go">安装</button><button>取消</button></div>
+  </div>
+  <figcaption><b>2 安装位置</b>（点"自定义"才出现）：页头换成白底加熊猫小图标，空间和快捷方式放同一页。</figcaption>
+</figure>
+
+<figure>
+  <div class="win">
+    <div class="title"><img src="../brand/bambao.svg" alt=""> Bambao 安装程序 <span class="x">–☐✕</span></div>
+    <div class="body">
+      <div class="head"><div><h3>正在安装</h3><small>请稍候，Bambao 正在准备好</small></div><img src="../brand/bambao.svg" alt=""></div>
+      <div class="page">
+        <p>正在复制程序文件…</p>
+        <div class="bar"><i></i></div>
+        <p class="log">关闭旧版本 → 复制文件 → 创建快捷方式</p>
+        <p class="log" style="margin-top:22px">安装过程中不需要操作。</p>
+      </div>
+    </div>
+    <div class="foot"><button disabled>上一步</button><button disabled>下一步</button><button>取消</button></div>
+  </div>
+  <figcaption><b>3 安装中</b>：进度条改成深色，进度文字用人话（"关闭旧版本 → 复制文件 → 创建快捷方式"），不再显示一长串文件路径。</figcaption>
+</figure>
+
+<figure>
+  <div class="win">
+    <div class="title"><img src="../brand/bambao.svg" alt=""> Bambao 安装程序 <span class="x">–☐✕</span></div>
+    <div class="body">
+      <div class="side"><div class="glow"></div><div class="word">Bambao</div><div class="tag">你的个人智能体</div><img src="../brand/bambao.svg" alt=""></div>
+      <div class="main">
+        <h2>安装完成</h2>
+        <p>Bambao 已经装好了。</p>
+        <div class="chk" style="margin-top:20px"><i class="on"></i> 现在启动 Bambao</div>
+      </div>
+    </div>
+    <div class="foot"><button class="go">完成</button></div>
+  </div>
+  <figcaption><b>4 完成页</b>：和欢迎页同一张侧栏，只留一个"现在启动"勾选。</figcaption>
+</figure>
+</div>
+
+<div class="now">能改与不能改</div>
+<table>
+  <tr><th>项目</th><th>做法</th><th>说明</th></tr>
+  <tr><td>侧栏图、页头图</td><td class="ok">能，做成 BMP 接进 <code>tauri.conf.json</code></td><td>Tauri 的 <code>nsis.sidebarImage</code>（164×314）和 <code>headerImage</code>（150×57）</td></tr>
+  <tr><td>安装包图标</td><td class="ok">已经是熊猫</td><td><code>icon.ico</code> 里有 16 到 256 的各种尺寸，不用动</td></tr>
+  <tr><td>文案改成上面这样</td><td class="ok">能，用自定义语言文件</td><td><code>customLanguageFiles</code> 覆盖中文和英文的欢迎、完成、进度文字</td></tr>
+  <tr><td>不弹管理员授权、默认装当前用户</td><td class="ok">能</td><td><code>installMode: currentUser</code>，目前的默认值是否已是这样需要我核对</td></tr>
+  <tr><td>语言</td><td class="ok">能</td><td>按系统语言显示简体中文或英文，不弹语言选择框</td></tr>
+  <tr><td>三步合一、深色进度条、自绘页面</td><td class="no">做不到完全一致</td><td>NSIS 的向导页是固定几种。"合并成一个安装按钮"要换成自定义页面（nsDialogs），工作量大且风险高；样稿里的第 1、2 页我会先用标准页面近似，进度条的深色靠主题颜色近似</td></tr>
+  <tr><td>macOS 的 .dmg 窗口背景</td><td class="ok">能，另做一张</td><td>同一套侧栏图的横版，放在 dmg 背景里；你没提到，可以不做</td></tr>
+</table>
+</body>
+</html>

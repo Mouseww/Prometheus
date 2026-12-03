@@ -4,9 +4,9 @@
 
 # Bambao
 
-**你的个人 AI Agent：电脑、手机、浏览器、终端、IM，同一个会话。**
+**你的个人 AI Agent：交代一句，它去做完；电脑、手机、聊天软件里都能接着管。**
 
-开源、可自托管的 AI Agent 工作台。出门用手机接着电脑里的任务，在飞书、Telegram 里给它派活，中途换 Agent 也不用另开会话；写文件前先问你，发给模型前先脱敏。
+开源、可自托管。一个长期陪着你的助理，在 Telegram、飞书里也能找到它；一群各有专长的 bot 分工干活；需要同事搭把手时，把会话直接共享过去。写代码时随时换 Claude Code、Codex 或 OpenCode，写文件前先问你，发给模型前先脱敏。
 
 <sub>Bambao = bamboo + 宝。熊猫抱住竹子就不撒手，Bambao 接下你交代的事，也会一直干到做完。基于 <a href="https://github.com/earendil-works/pi">PI</a> 构建，原名 <b>Prometheus</b>。</sub>
 
@@ -14,49 +14,139 @@
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=flat-square&logo=node.js&logoColor=white)](#快速开始)
 
-[快速开始](#快速开始) · [特性](#特性) · [Agent 运行时](#agent-运行时) · [架构](#架构) · [插件](#插件) · [文档](#文档) · [English](README.en.md)
+[下载](https://github.com/Mouseww/Bambao/releases) · [快速开始](#快速开始) · [功能](#个人助理) · [和同事一起用](#和同事一起用) · [插件](#插件) · [文档](#文档) · [English](README.en.md)
 
-<img src="docs/images/demo-phone.gif" alt="手机连上电脑里的 Agent" width="720" />
+<img src="docs/images/v2/zh/hero.gif" alt="一句话派活，换到手机上接着管，做完拿回报告" width="760" />
+
+<sub>▶ [观看 75 秒介绍](https://github.com/Mouseww/Bambao/releases/latest)</sub>
 
 </div>
 
-## 特性
+## 四个场景
 
-**个人助理，随叫随到**
-- **一条长期对话，有自己的家**：个人空间里的助理记得你说过的话，有自己的笔记和性格设定；需要动项目时，把明确的任务派到项目里另起一次运行，拿回报告。派出去的活权限由宿主限定，不会高于当前对话。详见 [个人助理](docs/personal-assistant.md)。
-- **在聊天软件里派活**：Telegram、飞书、QQ、企业微信都能接入，发送者白名单、只读运行；每日简报按时送到。
-- **子代理并行**：把大任务拆给多个子代理同时做，并行数和额度可在设置里限制。
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/images/v2/zh/scene-desktop.png" alt="电脑上派活" /><br/><b>在电脑上派活</b><br/><sub>说清楚要什么，它自己读代码、跑命令、改文件</sub></td>
+<td width="50%" align="center"><img src="docs/images/v2/zh/scene-im.png" alt="在飞书里给它发消息" /><br/><b>出门在飞书、Telegram 里找它</b><br/><sub>手机上发一句话，助理在电脑上查完回你</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/images/v2/zh/scene-group.png" alt="一群 bot 一起干" /><br/><b>让一群 bot 分工干活</b><br/><sub>写手出稿、评审挑刺、主持人汇总</sub></td>
+<td width="50%" align="center"><img src="docs/images/v2/zh/scene-team.png" alt="同事接进你的会话" /><br/><b>拉同事进来一起看</b><br/><sub>共享一个会话，对方在自己电脑上接着聊</sub></td>
+</tr>
+</table>
 
-**写代码，放心交给它**
-- **会话内无缝切换 Agent**：PI、Claude Code、Codex、OpenCode、Qwen Code 以及任何支持 ACP 的 Agent（Goose、Kimi CLI……）共用同一套界面、工具和权限，对话中途可换，已有记录会带过去。
-- **Worktree 模式**：每个对话在自己的检出里改，不动你的项目目录；改完逐文件审阅，一键合并回主分支，冲突不会污染工作区。详见 [Worktree 模式](docs/worktree-mode.md)。
-- **先问再做**：写文件、执行命令前展示完整内容并等你确认，可按命令“始终允许”。
+## 个人助理
+
+<img src="docs/images/v2/zh/assistant-delegate.png" alt="助理把任务派到项目，拿回报告" width="820" />
+
+- **一条长期对话，有自己的家**：助理记得你说过的话，有自己的笔记和性格设定，不用每次重新交代背景。
+- **把活派到项目里**：需要动代码时，助理在对应项目里另起一次运行，做完把报告带回来；派出去的任务权限不会高于当前对话。
+- **卡住了会回来问你**：运行中遇到需要你拍板的地方，问题回到助理对话里，首页显示"等你回答"，答完它接着干。
+- **每日简报**：每天定时翻一遍笔记和进行中的任务，把待办和安排写成一份简报。
+
+详见 [个人助理](docs/personal-assistant.md)。
+
+## 在聊天软件里找它
+
+<img src="docs/images/v2/zh/im-bots.png" alt="飞书里给助理发消息，电脑上出现对应的会话" width="820" />
+
+- **四个平台的机器人**：Telegram、飞书、QQ、企业微信。消息直达个人助理，回复发回原聊天窗口，长回复自动分段。
+- **每个人一条会话**：每个发消息的人在个人空间里有自己的对话，标着来源（例如"飞书 · 3f9a1c2e"），回到电脑上能看到完整过程。
+- **默认安全**：只有白名单里的人能用，陌生人只会收到自己的 ID；聊天软件进来的消息一律只读运行，并且限速。
+- **不一定要公网**：Telegram 和 QQ 由 Bambao 主动连平台，家里的电脑也能用；飞书、企业微信填回调地址即可。个人微信没有官方接口，可以用第三方桥接工具转到 `POST /plugins/assistant/inbound`，手机快捷指令也能直接调这个接口。
+
+在 **设置 → IM 通道** 里配置。
+
+## 群聊：一群 bot 一起干 <sup>新</sup>
+
+<img src="docs/images/v2/zh/groups.png" alt="主持人、写手、评审在一个群里协作" width="820" />
+
+- **用户说一句，相关的 bot 依次接话**：默认由主持人先回，再 @ 合适的成员接手；也可以切成圆桌模式，每人轮流发言。
+- **bot 之间互相 @**：写手出稿后 @ 评审，评审挑完问题 @ 回写手，一轮有发言上限，不会停不下来。
+- **预设和自建 bot**：内置主持人、写手、评审、研究员、画师、导演，名字、头像、人设、模型都能改。
+- **共享文件夹**：群里的产物落在同一个目录，谁写的都能接着改。
+
+<img src="docs/images/v2/zh/demo-group.gif" alt="三个 bot 在群里接力" width="720" />
+
+详见 [群组](docs/groups.md)。
+
+## 和同事一起用
+
+<img src="docs/images/v2/zh/team-share.png" alt="把会话共享给同事，按级别授权" width="820" />
+
+- **不用账号，不用服务器**：在工作区或会话的"…"菜单里点"分享"，生成一份凭据发给同事。对方粘贴进自己的 Bambao，就能看到你这边的工作区；Agent 和文件都还在你的电脑上。
+- **三级权限**：旁观只能看；对话可以发消息、中断、新建会话，但权限请求仍只弹给你；操作还能替你确认，权限模式有上限，自动模式永远不对外开放。
+- **随时收回**：改级别、暂停、撤销立即生效，连对方已经打开的连接也一起断开；可以设过期时间。同事发的每句话都带"来自 小王"的标记，记在本机审计里。
+- **交接给别人**：不想一直开着电脑，就导出会话快照发过去，对方在自己电脑上接着做，带着完整的上下文。
+- **隔着网也行**：局域网直接用；不在一个网络时，一键开公网地址，不用域名和反向代理。
+
+<img src="docs/images/v2/zh/demo-share.gif" alt="同事接入会话并发言，撤销后立即断开" width="720" />
+
+## 写代码，放心交给它
+
+<img src="docs/images/v2/zh/agent-switch.png" alt="一个会话，随时换 Agent" width="760" />
+
+- **一个会话，随时换 Agent**：PI、Claude Code、Codex、OpenCode、Qwen Code，以及任何支持 ACP 的 Agent（Goose、Kimi CLI、Antigravity……）共用一套界面、工具和权限。中途换，已有记录会带过去。
+- **Worktree 模式**：每个对话在自己的检出里改，不动你的项目目录；改完逐文件审阅，一键合并回主分支。
+- **问一下（`/btw`）**：主任务在跑时，在侧边小面板里问它"刚才为什么这么改"，不打断主对话。
+- **计划模式和 `/goal`**：先出方案再动手；或者给一个目标，让它一轮接一轮干到完成、受阻或用完轮数。
+
+<details>
+<summary>看截图：Worktree 审阅与合并、侧问面板</summary>
+
+<img src="docs/images/v2/zh/worktree-review.png" alt="逐文件审阅，一键合并" width="820" />
+
+<img src="docs/images/v2/zh/btw.png" alt="问一下侧问面板" width="820" />
+
+</details>
+
+<img src="docs/images/v2/zh/demo-switch.gif" alt="对话中途从 Claude Code 换到 Codex" width="720" />
+
+详见 [Agent 运行时](docs/agent-runtime.md)、[Worktree 模式](docs/worktree-mode.md)。
+
+## 写文件先问你，发出去先脱敏
+
+<img src="docs/images/v2/zh/permission-veil.png" alt="写文件确认与隐私面罩" width="820" />
+
+- **先问再做**：写文件、执行命令前展示完整内容等你确认，可按命令"始终允许"；也有只读、自动等权限模式。
 - **隐私面罩**：连接串、手机号、密钥在出网前换成化名，回答回来再换回；脱敏失败直接拦截。
-- **交给它自己推进**：`/goal <目标>` 让 Agent 一轮接一轮干到完成、受阻或用完轮数；[流程编排](docs/flows.md) 支持循环、重试、失败续跑；自动化按计划在后台跑。
+- **Computer Use 有黑名单**：操作桌面应用时，密码管理器和 Bambao 自己的窗口碰不到。
 
-**到处都能用，也能一起用**
-- **跨客户端**：TUI、桌面（Tauri）、Web、安卓共用同一套服务端与协议，同一个会话在任意设备上续接。局域网带密码和限速，也可一键开启公网地址。
-- **共享与协作**：把工作区或对话点对点共享给别人，或发一份快照，对方在自己的电脑上接着做；团队工作区只需一个仓库地址。
-- **接入你的服务**：[连接器](docs/connectors.md)（GitHub、飞书、WebDAV 等，部分一键授权）、MCP、SSH、知识库与记忆。
-- **内置浏览器与 Computer Use**：Agent 和你共用一个浏览器；也可以操作桌面应用，并自带黑名单保护密码管理器和自身窗口。
-- **接入任何模型**：OpenAI Chat / Responses、Anthropic、Gemini 四种协议，自定义地址、鉴权头和密钥。
-- **万物皆插件**：网关、知识库、工具、命令、HTTP 路由、UI 面板都通过 `definePlugin` 贡献，内置功能也是插件，可单独停用。
+<img src="docs/images/v2/zh/demo-veil.gif" alt="隐私面罩在出网前替换机密" width="720" />
 
-## 预览
+## 交给它自己推进
 
-<img src="docs/images/chat.png" alt="对话与工具调用" width="860" />
+<img src="docs/images/v2/zh/flows.png" alt="带回环的流程编排" width="820" />
 
-写文件和执行命令前先确认（Claude Sonnet 给函数加类型标注，写入与运行各确认一次）：
+- **流程编排**：把"写代码 → 跑测试 → 不通过就回去改"画成流程，支持循环、单步重试、超时和失败续跑。
+- **自动化**：按每天定时、固定间隔或一次性时间在后台跑任务。
+- **子代理并行**：大任务拆给多个子代理同时做，并行数和额度可以限制。
+- **任务清单**：多步任务的进度实时显示在对话旁边。
 
-<img src="docs/images/demo-chat.gif" alt="权限确认" width="720" />
+详见 [流程编排](docs/flows.md)。
 
-隐私面罩在出网前把机密换成化名：
+## 到处都能用
 
-<img src="docs/images/demo-veil.gif" alt="隐私面罩" width="720" />
+- **四个客户端，一套会话**：桌面（Windows / macOS / Linux）、Web、安卓、TUI 共用同一个服务端，同一个会话在任意设备上续接。
+- **局域网和公网**：手机扫码连上家里的电脑；局域网访问带登录密码和限速，也可以一键开启公网地址。
+- **语音输入**：边说边出草稿，停顿 2 秒自动结束。
+
+## 接入你的一切
+
+<img src="docs/images/v2/zh/integrations.png" alt="模型网关预设与连接器" width="820" />
+
+- **任何模型**：内置 DeepSeek、智谱、OpenAI、Claude、Gemini、Moonshot、OpenRouter 等预设；也支持 OpenAI Chat / Responses、Anthropic、Gemini 四种协议自定义接入。每次回答下方显示 token、缓存命中和速度。
+- **连接器**：GitHub、Jira / Confluence、Bitbucket、飞书、Microsoft 365、网盘（WebDAV）、数据库，部分一键授权；数据库默认只读。
+- **MCP、SSH、知识库、记忆**：外部 MCP 服务器直接用；Bambao 的插件工具也会以 MCP 形式提供给外部 Agent。
+- **内置浏览器与终端**：Agent 和你共用一个浏览器，你看得到它在点什么；终端、文件树、文件查看器按需打开。
+
+详见 [连接器](docs/connectors.md)、[内置浏览器](docs/browser.md)、[Computer Use](docs/computer-use.md)。
 
 ## 快速开始
 
-环境：Node ≥ 22.19（推荐 24）、pnpm 10。桌面版另需 Rust ≥ 1.77 和 [Tauri 2 依赖](https://tauri.app/start/prerequisites/)。
+**直接用**：到 [Releases](https://github.com/Mouseww/Bambao/releases) 下载桌面安装包或安卓 APK，首次启动后到 **设置 → AI 网关** 选一个预设填上密钥即可。
+
+**从源码运行**：Node ≥ 22.19（推荐 24）、pnpm 10。桌面版另需 Rust ≥ 1.77 和 [Tauri 2 依赖](https://tauri.app/start/prerequisites/)。
 
 ```bash
 git clone https://github.com/Mouseww/Bambao.git
@@ -66,78 +156,27 @@ pnpm install
 
 | 方式 | 命令 | 说明 |
 | --- | --- | --- |
-| TUI | `pnpm tui` | 终端交互界面 |
-| Web | `pnpm --filter @prometheus/web build && pnpm dev:server` | 访问 http://127.0.0.1:7420 |
 | 桌面 | `pnpm dev:desktop` | 自动拉起本地服务端 |
-
-首次启动后到 **设置 → AI 网关** 添加一个模型端点，即可开始对话。
+| Web | `pnpm --filter @bambao/web build && pnpm dev:server` | 访问 http://127.0.0.1:7420 |
+| TUI | `pnpm tui` | 终端交互界面 |
 
 ### Docker
 
 ```bash
-docker build -t prometheus .
-docker run -p 7420:7420 -e PROMETHEUS_TOKEN=<至少16位随机串> \
-  -v prometheus-data:/data -v $PWD:/workspace prometheus
+docker build -t bambao .
+docker run -p 7420:7420 -e BAMBAO_TOKEN=<至少16位随机串> \
+  -v bambao-data:/data -v $PWD:/workspace bambao
 ```
 
 > [!IMPORTANT]
-> 监听非回环地址必须设置 `PROMETHEUS_TOKEN`。公网部署请放在 HTTPS 反向代理之后。
-
-## Agent 运行时
-
-会话不绑定某个 Agent。输入框下方随时可以换：会话在原位置继续，已有记录作为背景交给新的 Agent，列表里只保留这一个会话。
-
-<img src="docs/images/agent-switch.png" alt="一个会话，随时换 Agent" width="760" />
-
-- 模型选择器列出当前 Agent 能用的全部模型：自带登录的模型，加上每个兼容网关的模型。
-- 选自带登录的模型走 Agent 自己的账号，选网关里的模型则经本机中继走该网关。网关密钥只留在 Bambao。
-- 设置 → Agent 可以指定新会话的默认 Agent，也能基于 Claude Code、Codex、OpenCode 或任意 ACP Agent 添加自定义 Agent（自带 Goose、Kimi CLI 等预设）。未安装的可在设置里一键安装。
-- OpenCode 可以不再每个会话起一个进程，而是连接你已经在跑的 `opencode serve`（填地址和密码），或让 Bambao 在固定端口起一个共享服务，你自己的 `opencode attach` 也能接入同一个服务。
-
-## 架构
-
-```mermaid
-flowchart TB
-  subgraph Clients["客户端：同一个会话"]
-    TUI["TUI 终端"]
-    Desktop["桌面 (Tauri 2)"]
-    Android["安卓"]
-    Browser["浏览器"]
-  end
-  subgraph Host["Bambao Host"]
-    WS["HTTP + WebSocket"]
-    Core["core：会话 / 插件 / 权限 / UI 桥"]
-    GW["gateway：模型网关与本机中继"]
-    KB["knowledge"]
-    Veil["veil：隐私面罩"]
-  end
-  Model["模型服务"]
-  subgraph Runtimes["Agent 运行时（会话内可切换）"]
-    PI["PI"]
-    CC["Claude Code"]
-    CX["Codex"]
-    OC["OpenCode（进程或常驻服务）"]
-    ACP["ACP Agent：Qwen Code、Goose…"]
-  end
-  Desktop & Android & Browser --> WS --> Core
-  TUI --> Core
-  Core <-->|"switchRuntime：记录随会话带过去"| Runtimes
-  Runtimes -->|"模型请求"| Veil
-  Veil -->|"脱敏后"| GW
-  GW -->|"出网"| Model
-  KB --> Core
-```
-
-| 目录 | 内容 |
-| --- | --- |
-| `apps/` | `cli`、`desktop`、`server`、`web` |
-| `packages/` | `core`、`protocol`、`gateway`、`knowledge`、`plugin-sdk`、`subagents` |
-| `plugins/` | 内置插件：veil、ssh、mcp、git、computer-use、browser 等 |
+> 监听非回环地址必须设置 `BAMBAO_TOKEN`。公网部署请放在 HTTPS 反向代理之后。
 
 ## 插件
 
+网关、知识库、工具、命令、HTTP 路由、UI 面板都通过 `definePlugin` 贡献。内置功能也是插件（群聊、助理、流程、浏览器、隐私面罩……），可以在 **设置 → Bambao 插件** 里单独停用。
+
 ```ts
-import { definePlugin } from "@prometheus/plugin-sdk";
+import { definePlugin } from "@bambao/plugin-sdk";
 
 export default definePlugin({
   name: "hello",
@@ -147,14 +186,54 @@ export default definePlugin({
 });
 ```
 
-> [!NOTE]
-> 上面只是骨架，实际可用的 `ctx` 接口见 `packages/plugin-sdk` 和 [docs/architecture.md](docs/architecture.md)。
+实际可用的 `ctx` 接口见 `packages/plugin-sdk` 和 [架构](docs/architecture.md)。
+
+<details>
+<summary>架构图</summary>
+
+```mermaid
+flowchart TB
+  subgraph Clients["客户端：同一个会话"]
+    TUI["TUI 终端"]
+    Desktop["桌面 (Tauri 2)"]
+    Android["安卓"]
+    Browser["浏览器"]
+    IM["Telegram / 飞书 / QQ / 企业微信"]
+  end
+  subgraph Host["Bambao Host"]
+    WS["HTTP + WebSocket"]
+    Core["core：会话 / 插件 / 权限 / UI 桥"]
+    Plugins["插件：助理 / 群聊 / 流程 / 浏览器 …"]
+    GW["gateway：模型网关与本机中继"]
+    Veil["veil：隐私面罩"]
+  end
+  Model["模型服务"]
+  subgraph Runtimes["Agent 运行时（会话内可切换）"]
+    PI["PI"]
+    CC["Claude Code"]
+    CX["Codex"]
+    OC["OpenCode"]
+    ACP["ACP Agent：Qwen Code、Goose…"]
+  end
+  Desktop & Android & Browser & IM --> WS --> Core
+  TUI --> Core
+  Core <--> Plugins
+  Core <-->|"切换时记录随会话带过去"| Runtimes
+  Runtimes -->|"模型请求"| Veil -->|"脱敏后"| GW -->|"出网"| Model
+```
+
+| 目录 | 内容 |
+| --- | --- |
+| `apps/` | `cli`、`desktop`、`server`、`web` |
+| `packages/` | `core`、`protocol`、`gateway`、`knowledge`、`plugin-sdk`、`subagents` |
+| `plugins/` | 内置插件：assistant、groups、flows、veil、browser、computer-use、connectors、git 等 |
+
+</details>
 
 ## 文档
 
-- [架构](docs/architecture.md)
-- [部署](docs/deployment.md)
-- [Agent 运行时](docs/agent-runtime.md)
-- [连接器](docs/connectors.md)
-- [Computer Use](docs/computer-use.md)
-- [内置浏览器](docs/browser.md)
+[个人助理](docs/personal-assistant.md) · [群组](docs/groups.md) · [Agent 运行时](docs/agent-runtime.md) · [Worktree 模式](docs/worktree-mode.md) · [流程编排](docs/flows.md) · [连接器](docs/connectors.md) · [内置浏览器](docs/browser.md) · [Computer Use](docs/computer-use.md) · [架构](docs/architecture.md) · [部署](docs/deployment.md)
+
+## 许可证
+
+[AGPL-3.0](LICENSE)

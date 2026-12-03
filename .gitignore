@@ -18,3 +18,8 @@ apps/desktop/src-tauri/gen/
 docs/promo/video/*/*.webm
 docs/promo/video/*/assets/
 docs/mockups/accent/shots/
+
+# README capture scratch
+docs/images/v2/*/_parts/
+docs/promo/video/*/clips/
+docs/promo/video/*/_work/

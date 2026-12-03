@@ -298,6 +298,8 @@ body { margin: 0; overflow: hidden; overscroll-behavior: none; }
 .prose-forge ol { list-style: decimal; padding-left: 1.4em; }
 .prose-forge li + li { margin-top: 0.25em; }
 .prose-forge blockquote { border-left: 2px solid rgb(var(--hair) / 0.2); padding-left: 1em; color: var(--color-ink-300); }
+.prose-forge :not(pre) > code.path-link { cursor: pointer; background: transparent; padding: 0; color: var(--color-ember-400); text-decoration: underline; text-underline-offset: 3px; }
+.prose-forge :not(pre) > code.path-link:hover { color: var(--color-ember-300); }
 .prose-forge :not(pre) > code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-ink-800); padding: 0.1em 0.4em; border-radius: 6px; color: var(--color-ink-100); }
 .prose-forge pre { font-family: var(--font-mono); font-size: var(--text-sm); background: var(--color-ink-900) !important; border: 1px solid rgb(var(--hair) / var(--hair-a, 0.08)); border-radius: 14px; padding: 1em 1.1em; overflow-x: auto; max-width: 100%; }
 .prose-forge pre code.hljs { background: transparent; padding: 0; }

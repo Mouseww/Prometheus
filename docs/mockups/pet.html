@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>桌面宠物 mockup</title>
+<style>
+:root{--bg:#eceef2;--ink:#14161a;--mut:#6b7280;--line:#d9dce2;--card:#fff;--ember:#e5622d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:40px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 32px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-family:ui-monospace,Consolas,monospace;color:var(--mut);margin:40px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card figcaption{padding:12px 14px;border-top:1px solid var(--line);font-size:13px}
+.card figcaption b{display:block}
+.card figcaption span{color:var(--mut);font-size:12px}
+.stage{position:relative;height:220px;background:
+ linear-gradient(#f6f7f9,#e9ebef);overflow:hidden}
+.stage .win{position:absolute;left:14px;top:14px;width:62%;height:120px;background:#fff;border:1px solid var(--line);border-radius:8px;opacity:.75}
+.stage .win i{display:block;height:8px;margin:12px 12px 0;background:#e6e8ec;border-radius:4px}
+.stage .win i:nth-child(2){width:70%}.stage .win i:nth-child(3){width:50%}
+.dock{position:absolute;left:0;right:0;bottom:0;height:30px;background:rgba(20,22,26,.86)}
+/* pet: the approved peek-up panda, placeholder body */
+.pet{position:absolute;right:26px;bottom:30px;width:84px;height:72px}
+.pet .ear{position:absolute;top:0;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4a4d55,#0c0d10 70%)}
+.pet .ear.l{left:4px}.pet .ear.r{right:4px}
+.pet .face{position:absolute;left:0;right:0;bottom:0;height:56px;border-radius:44px 44px 0 0;background:linear-gradient(#fff,#e3e5ea);box-shadow:inset 0 2px 0 #fff,0 1px 3px rgba(0,0,0,.2)}
+.pet .eye{position:absolute;top:14px;width:19px;height:25px;border-radius:50%;background:#0b0c0f;transform:rotate(-12deg)}
+.pet .eye.l{left:14px}.pet .eye.r{right:14px;transform:rotate(12deg)}
+.pet .eye:after{content:"";position:absolute;left:5px;top:4px;width:8px;height:8px;border-radius:50%;background:#fff}
+/* states */
+.s-idle .eye{height:7px;top:26px;border-radius:0 0 10px 10px}.s-idle .eye:after{display:none}
+.s-idle{animation:breathe 4s ease-in-out infinite}
+.s-sleep .eye{height:4px;top:28px;border-radius:2px}.s-sleep .eye:after{display:none}
+.s-sleep{filter:saturate(.7);opacity:.9}
+.zzz{position:absolute;right:20px;bottom:104px;font:700 13px ui-monospace;color:#6b7280;letter-spacing:4px}
+.s-ask{animation:wob 1.2s ease-in-out infinite}
+.s-error .eye{transform:rotate(-22deg)}.s-error .eye.r{transform:rotate(22deg)}
+.s-done{animation:up 1.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(2px)}}
+@keyframes wob{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes up{50%{transform:translateY(-4px)}}
+.bub{position:absolute;right:16px;bottom:112px;max-width:190px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.bub:after{content:"";position:absolute;right:46px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.bub .t{color:var(--mut);font-size:11px;font-family:ui-monospace,Consolas,monospace;margin-bottom:3px}
+.bub code{background:#f1f2f5;border-radius:4px;padding:0 4px;font-size:11px}
+.btns{display:flex;gap:6px;margin-top:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 10px;font-size:12px}
+.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:inline-block;width:14px;text-align:left;animation:d 1.2s steps(4) infinite;overflow:hidden;vertical-align:bottom}
+@keyframes d{from{width:0}to{width:14px}}
+.badge{position:absolute;right:20px;bottom:98px;min-width:18px;height:18px;border-radius:9px;background:var(--ember);color:#fff;font-size:11px;text-align:center;line-height:18px;padding:0 5px}
+.ember{color:var(--ember)}
+/* quick input */
+.qi{position:absolute;right:16px;bottom:112px;width:260px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px}
+.qi .in{border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--mut);font-size:13px}
+.qi .hint{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:7px}
+.drop{position:absolute;right:16px;bottom:112px;width:230px;background:#fff;border:1px dashed var(--ember);border-radius:14px;padding:10px;box-shadow:0 8px 28px rgba(0,0,0,.16)}
+.drop .f{font-size:12px;margin-bottom:7px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px}
+/* skins */
+.skin{height:170px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#f6f7f9,#e9ebef);position:relative}
+.ph{width:100px;height:130px;border:2px dashed #b9bec8;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8a909c;font-size:11px;padding:8px}
+.blob{width:70px;height:50px;border-radius:35px 35px 6px 6px;background:#0b0c0f;position:relative}
+.blob:before,.blob:after{content:"";position:absolute;top:16px;width:10px;height:10px;border-radius:50%;background:#fff}
+.blob:before{left:16px}.blob:after{right:16px}
+.note{background:#fff7ef;border:1px solid #f1d4bd;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px}
+td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;background:#f6f7f9}
+.set{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px;max-width:560px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row small{color:var(--mut);display:block}
+.sw{width:34px;height:20px;border-radius:10px;background:#cfd3da;position:relative}
+.sw.on{background:var(--ink)}.sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on:after{left:16px}
+</style>
+</head>
+<body>
+<h1>桌面宠物 <span style="font-weight:400;color:var(--mut)">mockup,占位形象,未实现</span></h1>
+<p class="sub">宠物的每个姿态都对应一个真实事件。下面先看一件事:<b>你不开主窗口,也能知道 agent 在干嘛,并在需要时答复它。</b></p>
+
+<h2>01 状态哨兵:六种姿态</h2>
+<div class="grid">
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="pet s-idle"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>空闲</b><span>没有运行中的会话。趴着,偶尔打哈欠。点一下展开快捷输入。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="bub"><div class="t">会话 重构登录模块</div>正在读 <code>auth/session.ts</code><span class="dots">...</span></div>
+    <div class="pet"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>正在干活</b><span>气泡显示当前工具。点击展开运行列表,点一行进主窗口。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="bub" style="max-width:215px"><div class="t ember">需要你确认 · 工作区 api</div>要运行 <code>pnpm test</code><div class="btns"><span class="btn">拒绝</span><span class="btn p">允许一次</span></div></div>
+    <div class="pet s-ask"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>需要你确认</b><span>最有用的一条。低风险一键通过;删除、联网、绕过权限只给"去主窗口看"。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="bub"><div class="t">做完了 · 用时 6 分钟</div>登录模块已拆成 3 个文件,测试全部通过。<div class="btns"><span class="btn p">查看</span></div></div>
+    <div class="pet s-done"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>做完了</b><span>伸懒腰,一句话结果。几秒后自己回到空闲。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="bub"><div class="t ember">失败</div>模型连续 3 次超时,已停止重试。<div class="btns"><span class="btn p">打开对话</span></div></div>
+    <div class="pet s-error"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>失败</b><span>皱眉,气泡写原因,点击回到出错的对话。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="zzz">Z z z</div><div class="badge">3</div>
+    <div class="pet s-sleep"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>勿扰</b><span>手动或时段。睡着,所有气泡压成角标(3 条未读)。全屏应用时也自动睡。</span></figcaption></figure>
+</div>
+
+<h2>02 一句话入口</h2>
+<div class="grid">
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="qi"><div class="in">问个人助理…  明天上午有什么安排</div><div class="hint"><span>发给 个人助理(只读)</span><span>Enter 发送</span></div></div>
+    <div class="pet"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>快捷输入</b><span>快捷键 Alt+Space 或双击宠物。默认发给个人助理那条长期对话。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="drop"><div class="f">周报-草稿.docx</div><div class="chips"><span class="chip">总结</span><span class="chip">翻译</span><span class="chip">存进笔记</span><span class="chip">发到对话…</span></div></div>
+    <div class="pet"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>拖给它</b><span>文件、文字、截图拖到宠物身上,选一个动作。只传路径和动作,不自动读内容。</span></figcaption></figure>
+
+  <figure class="card" style="margin:0"><div class="stage"><div class="win"><i></i><i></i><i></i></div><div class="dock"></div>
+    <div class="bub"><div class="t">早上的简报</div>今天 3 件事,1 个自动化昨晚失败了。<div class="btns"><span class="btn p">打开简报</span></div></div>
+    <div class="pet s-done"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>简报与提醒</b><span>每日简报、自动化结果、群组里有人 @ 你。只用已有能力,不另造日程。</span></figcaption></figure>
+</div>
+
+<h2>03 形象方向(占位,美术另行制作)</h2>
+<div class="grid" style="grid-template-columns:repeat(4,1fr)">
+  <figure class="card" style="margin:0"><div class="skin"><div class="pet" style="position:relative;right:auto;bottom:auto"><div class="ear l"></div><div class="ear r"></div><div class="face"><div class="eye l"></div><div class="eye r"></div></div></div></div>
+    <figcaption><b>A 懒懒熊猫(默认)</b><span>沿用图标里已定稿的熊猫。扩出身体版:趴着、靠窗、抱竹子。眼神是主要表情。</span></figcaption></figure>
+  <figure class="card" style="margin:0"><div class="skin"><div class="ph">熊猫连体睡衣女孩<br>帽子带耳朵,帽檐压低,有点困<br>(待出图)</div></div>
+    <figcaption><b>B 熊猫玩偶装女孩</b><span>用手势表达状态:举牌、托腮、抱笔记本。</span></figcaption></figure>
+  <figure class="card" style="margin:0"><div class="skin"><div class="ph">同一个女孩<br>写代码:卫衣+耳机<br>写作:眼镜+笔<br>夜里:睡衣<br>(待出图)</div></div>
+    <figcaption><b>C Coser 换装</b><span>按当前工作模式换装,换装本身就是模式提示。</span></figcaption></figure>
+  <figure class="card" style="margin:0"><div class="skin"><div class="blob"></div></div>
+    <figcaption><b>D 团子(极简)</b><span>一块黑色加两个眼神。占地最小,适合小屏。</span></figcaption></figure>
+</div>
+<div class="note">B、C 的角色美术不会用代码手画(手写 SVG 剪贴画此前被否过)。我会出美术需求单(姿势表、六个状态、透明背景、矢量或高清序列),由你定走图像生成加修整还是找画师。</div>
+
+<h2>04 设置页</h2>
+<div class="set">
+  <div class="row"><div>桌面宠物<small>在屏幕边缘常驻,仅桌面版</small></div><div class="sw on"></div></div>
+  <div class="row"><div>皮肤<small>懒懒熊猫</small></div><span class="btn">更换</span></div>
+  <div class="row"><div>需要我确认时提醒<small>权限请求、计划批准</small></div><div class="sw on"></div></div>
+  <div class="row"><div>做完了提醒</div><div class="sw on"></div></div>
+  <div class="row"><div>失败时提醒</div><div class="sw"></div></div>
+  <div class="row"><div>简报与自动化结果</div><div class="sw"></div></div>
+  <div class="row"><div>勿扰时段<small>22:00 到 08:00,全屏应用时自动勿扰</small></div><div class="sw on"></div></div>
+  <div class="row"><div>快捷输入快捷键<small>Alt+Space</small></div><span class="btn">修改</span></div>
+  <div class="row"><div>工作节奏提醒<small>久坐、喝水。只数键鼠活动时长,不读内容</small></div><div class="sw"></div></div>
+</div>
+
+<h2>05 分期</h2>
+<table>
+<tr><th>期</th><th>内容</th><th>验收</th></tr>
+<tr><td>1</td><td>pet 窗口 + 占位皮肤 + 状态哨兵(含确认气泡)+ 勿扰</td><td>跑长任务不开主窗口也能知道进度,并完成一次权限确认</td></tr>
+<tr><td>2</td><td>快捷输入、拖入、简报/自动化/群组提醒</td><td>不开主窗口向个人助理提问并拿到回复</td></tr>
+<tr><td>3</td><td>皮肤包格式、女孩形象、Coser 换装</td><td>切换个人/工作模式,宠物换装</td></tr>
+<tr><td>4</td><td>工作节奏、剪贴板快捷键、群组 bot 召唤</td><td>按需</td></tr>
+</table>
+</body>
+</html>

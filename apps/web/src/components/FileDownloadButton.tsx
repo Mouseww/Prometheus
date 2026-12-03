@@ -44,7 +44,7 @@ export function DownloadButton({ path, name, className = "" }: { path: string; n
 export function PathCode({ path, children }: { path: string; children: React.ReactNode }) {
 	const sessionId = useStore((s) => s.session?.id);
 	const cwd = useStore((s) => s.session?.cwd ?? "");
-	const viewer = useStore((s) => pluginActive(s.plugins, "workbench"));
+	const viewer = useStore((s) => pluginActive(s.plugins, "workbench"));
 	const [exists, setExists] = useState(false);
 	useEffect(() => {
 		let live = true;
@@ -56,8 +56,15 @@ export function PathCode({ path, children }: { path: string; children: React.Rea
 	}, [sessionId, path]);
 	return (
 		<>
-			{exists && viewer ? (
-				<code className="cursor-pointer underline decoration-dotted underline-offset-2 hover:text-ember-300" title={path} onClick={() => openFile(path, cwd)}>
+			{exists ? (
+				// Opens in the side viewer (the viewer is a plugin: without it a click downloads).
+				<code
+					className="path-link"
+					title={path}
+					role="link"
+					tabIndex={0}
+					onClick={() => (viewer ? openFile(path, cwd) : void downloadFile(path))}
+				>
 					{children}
 				</code>
 			) : (

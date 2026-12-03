@@ -507,7 +507,8 @@ describe("file.stat / file.read", () => {
 		await host.call("session.open", { sessionId: id });
 
 		expect(await host.call("file.stat", { sessionId: id, path: "result.bin" })).toEqual({ exists: true, name: "result.bin", size: 9000 });
-		expect(await host.call("file.stat", { sessionId: id, path: join(root, "private.txt") })).toEqual({ exists: false });
+		// The owner may open an absolute path outside the folder (a guest may not: see share-host.test.ts); a relative way out stays closed.
+		expect(await host.call("file.stat", { sessionId: id, path: join(root, "private.txt") })).toMatchObject({ exists: true, name: "private.txt" });
 		expect(await host.call("file.stat", { sessionId: id, path: "../private.txt" })).toEqual({ exists: false });
 
 		const parts: Buffer[] = [];
@@ -519,7 +520,7 @@ describe("file.stat / file.read", () => {
 			if (piece.eof) break;
 		}
 		expect(Buffer.concat(parts)).toEqual(payload);
-		await expect(host.call("file.read", { sessionId: id, path: join(root, "private.txt"), offset: 0, length: 10 })).rejects.toMatchObject({ code: "fileNotFound" });
+		await expect(host.call("file.read", { sessionId: id, path: "../private.txt", offset: 0, length: 10 })).rejects.toMatchObject({ code: "fileNotFound" });
 		await expect(host.call("file.stat", { sessionId: "no-such-session", path: "result.bin" })).resolves.toEqual({ exists: false });
 	});
 });

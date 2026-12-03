@@ -171,6 +171,13 @@ describe("ToolBus", () => {
 		expect((await fetch(session.url, { headers: { authorization: `Bearer ${session.token}` } })).status).toBe(405);
 	});
 
+	it("omits structuredContent for empty details so clients keep reading the text content", async () => {
+		tools = [{ ...echo, execute: async () => ({ content: [{ type: "text", text: "real result" }], details: {} }) }];
+		const out = (await (await call("echo", {})).json()) as any;
+		expect(out.result.content).toEqual([{ type: "text", text: "real result" }]);
+		expect(out.result).not.toHaveProperty("structuredContent");
+	});
+
 	it("wraps non-object structured details and non-object schemas", async () => {
 		tools = [{ ...echo, parameters: { type: "string" }, execute: async () => ({ content: [], details: [1, 2] }) }];
 		const list = (await (await rpc({ jsonrpc: "2.0", id: 1, method: "tools/list" })).json()) as any;

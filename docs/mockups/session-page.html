@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bambao · 会话页 mockup</title>
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+  --bg:#fff; --side:#f7f7f8; --raise:#f0f0f2; --line:rgba(0,0,0,.08); --line2:rgba(0,0,0,.14);
+  --fg:#1d1d1f; --fg2:#5f5f66; --fg3:#9a9aa1; --hover:rgba(0,0,0,.045); --sel:rgba(0,0,0,.07);
+  --add:#e9f6ec; --addt:#1a7f37; --del:#fdecec; --delt:#c62828; --acc:#f05a1a; --accsoft:rgba(240,90,26,.1);
+  --new:#3b82f6;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; height:100%; }
+body { font:14px/1.5 var(--font); color:var(--fg); background:#e9e9ec; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+svg { width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.mk { display:flex; align-items:center; gap:10px; padding:10px 18px; background:#1d1d1f; color:#ddd; font-size:13px; flex-wrap:wrap; }
+.mk b { color:#fff; } .mk .sp { flex:1; }
+.seg { display:inline-flex; background:#2c2c30; border-radius:8px; padding:2px; }
+.seg button { padding:4px 14px; border-radius:6px; color:#bbb; } .seg button.on { background:#fff; color:#111; }
+.stage { flex:1; display:flex; gap:18px; padding:18px; min-height:0; }
+.notes { width:310px; flex:none; overflow:auto; font-size:13px; color:#333; }
+.notes h2 { margin:0 0 4px; font-size:15px; } .notes p.lead { margin:0 0 12px; color:#777; }
+.note { display:grid; grid-template-columns:22px 1fr; gap:8px; padding:7px 8px; border-radius:9px; }
+.note b { display:block; font-weight:600; } .note span { color:#6b6b72; font-size:12.5px; }
+.num { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--new); color:#fff; font-size:11px; font-weight:700; font-style:normal; }
+.ask { margin-top:12px; padding:10px 12px; border-radius:10px; background:#fff7ed; border:1px solid #fed7aa; font-size:12.5px; color:#7c3a0a; }
+.ask b { display:block; margin-bottom:2px; }
+.legend { margin-top:12px; font-size:12px; color:#777; display:flex; gap:12px; align-items:center; }
+.legend i { display:inline-block; width:22px; height:12px; border-radius:4px; vertical-align:-2px; margin-right:4px; }
+.legend .l-old { border:1px solid var(--line2); background:#fff; } .legend .l-new { border:1.5px dashed var(--new); background:rgba(59,130,246,.07); }
+.pin { position:absolute; z-index:6; } .pn { position:absolute; bottom:-12px; left:50%; margin-left:-10px; z-index:7; box-shadow:0 0 0 2px #fff; } .pin .num { box-shadow:0 0 0 2px #fff; }
+
+/* ---------- the window ---------- */
+/* ---------- real project tokens (apps/web/src/styles.css), scoped to the window ---------- */
+.win { background:var(--bg); color:var(--fg);
+  --bg:var(--i950); --side:var(--i900); --raise:var(--i850); --line:rgb(var(--hair) / .08); --line2:var(--i700);
+  --fg:var(--i100); --fg2:var(--i400); --fg3:var(--i500); --hover:rgb(var(--hair) / .06); --sel:var(--i800);
+  --acc:var(--e500); --accsoft:rgb(var(--glow) / .12);
+  --addt:var(--moss); --delt:var(--rose);
+  --add:color-mix(in srgb, var(--moss) 14%, transparent); --del:color-mix(in srgb, var(--rose) 14%, transparent); }
+.win[data-theme="light"] { --hair:0 0 0; --i950:#ffffff; --i900:#f7f7f8; --i850:#f4f4f5; --i800:#ececef; --i700:#dcdce0; --i600:#c2c2c8; --i500:#8e8e93; --i400:#5d5d63; --i300:#46464b; --i200:#2a2a2e; --i100:#0d0d0f; --pop:#ffffff; --moss:#3f8a2b; --rose:#d23a42; --sky:#2c6fa3; --acct:var(--e600); }
+.win[data-theme="dark"] { --hair:255 255 255; --i950:#1b1b1d; --i900:#212124; --i850:#252528; --i800:#2e2e32; --i700:#3c3c41; --i600:#56565d; --i500:#74747c; --i400:#a6a6ae; --i300:#c3c3ca; --i200:#dedee3; --i100:#f3f3f5; --pop:#2a2a2d; --moss:#9bc77a; --rose:#f0767a; --sky:#7fb2d9; --acct:var(--e300); }
+
+.winwrap { flex:1; min-width:0; overflow:hidden; position:relative; }
+.win { width:1180px; height:900px; background:var(--bg); border-radius:12px; box-shadow:0 18px 50px rgb(var(--hair) / .16),0 0 0 1px rgb(var(--hair) / .08); display:flex; flex-direction:column; overflow:hidden; position:relative; }
+.tb { height:44px; flex:none; display:flex; align-items:center; gap:8px; padding:0 10px 0 14px; border-bottom:1px solid var(--line); }
+.crumb { display:flex; align-items:center; gap:7px; min-width:0; flex:1; font-size:13px; }
+.crumb .ws { color:var(--fg2); } .crumb .sl { color:var(--fg3); } .crumb .tt { font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:380px; }
+.chip { display:inline-flex; align-items:center; gap:4px; font:12px var(--mono); color:var(--fg2); padding:2px 8px; border-radius:99px; }
+.chip.wt { background:var(--accsoft); color:var(--acct); }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--acc); box-shadow:0 0 0 3px rgb(var(--glow) / .15); animation:br 1.6s ease-in-out infinite; }
+@keyframes br { 50% { opacity:.45; } }
+.vsw { display:flex; height:32px; padding:2px; border-radius:10px; background:var(--raise); }
+.vsw span { padding:0 12px; display:grid; place-items:center; font-size:12px; border-radius:8px; color:var(--fg2); } .vsw span.on { background:var(--pop); color:var(--fg); box-shadow:0 1px 2px rgb(var(--hair) / .1); }
+.cap { display:flex; height:32px; padding:2px; gap:1px; border-radius:10px; background:var(--raise); }
+.ib { position:relative; display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:var(--fg2); }
+.ib.on { background:var(--sel); color:var(--fg); } .ib.ac { background:var(--accsoft); color:var(--acct); }
+.ib .bd { position:absolute; top:-2px; right:-2px; min-width:15px; height:15px; border-radius:99px; background:var(--acc); color:#fff; font-size:12px; line-height:15px; text-align:center; padding:0 3px; font-weight:600; }
+.share { display:flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:1px solid var(--line2); border-radius:10px; font-size:13px; font-weight:500; }
+.body { flex:1; display:flex; min-height:0; }
+
+/* chat column */
+.chat { flex:1; min-width:0; display:flex; flex-direction:column; position:relative; }
+.scroll { flex:1; overflow:hidden; padding:22px 24px 8px; }
+.col { max-width:640px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+.u { align-self:flex-end; background:var(--raise); border-radius:16px; padding:8px 14px; max-width:80%; }
+.fold { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--fg3); }
+.fold svg { width:14px; height:14px; }
+.tools { font-size:13px; color:var(--fg2); display:flex; flex-direction:column; gap:4px; }
+.tools .cur { padding-left:20px; color:var(--fg3); font-size:12px; }
+.tools .hd { display:flex; align-items:center; gap:6px; } .tools .hd small { font:12px var(--mono); color:var(--fg3); }
+.a p { margin:0 0 8px; } .a code { font:13px var(--mono); background:var(--raise); padding:1px 5px; border-radius:5px; }
+.meta { font:12px var(--mono); color:var(--fg3); }
+.think { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--fg2); }
+.spin { animation:sp 1s linear infinite; color:var(--acc); } @keyframes sp { to { transform:rotate(360deg); } }
+.shim { background:linear-gradient(90deg,var(--fg3),var(--fg),var(--fg3)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:sh 2s linear infinite; } @keyframes sh { to { background-position:-200% 0; } }
+
+/* the stack above the composer */
+.dock { padding:0 24px 12px; }
+.dockin { max-width:640px; margin:0 auto; position:relative; }
+.strip { border:1px solid var(--line); border-radius:12px; background:rgb(var(--hair) / .02); margin-bottom:8px; overflow:hidden; font-size:13px; }
+.strip .r { display:flex; align-items:center; gap:8px; padding:6px 12px; color:var(--fg2); }
+.strip .r .grow { flex:1; } .strip .r a { color:var(--acct); }
+.strip .lst { border-top:1px solid var(--line); padding:4px; }
+.strip .f { display:flex; gap:8px; padding:3px 8px; border-radius:6px; color:var(--fg2); } .strip .f span:nth-child(2) { flex:1; }
+.ldr { display:flex; align-items:center; gap:8px; }
+.pm { font:12px var(--mono); } .pm i { font-style:normal; color:var(--addt); } .pm u { text-decoration:none; color:var(--delt); }
+.queue { font-size:12px; color:var(--fg2); padding:0 4px 6px; display:flex; align-items:center; gap:6px; }
+.tasks { border:1px solid var(--line); border-radius:12px; margin-bottom:8px; font-size:13px; }
+.tasks .r { display:flex; align-items:center; gap:8px; padding:6px 12px; }
+.tasks .ck { padding:2px 12px 8px 34px; color:var(--fg2); display:flex; flex-direction:column; gap:3px; }
+.tasks .done { color:var(--fg3); text-decoration:line-through; }
+.goal { display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; font-size:13px; }
+.goal .st { color:var(--acc); } .goal .sp { flex:1; }
+.comp { background:var(--pop); border:1px solid var(--line2); border-radius:22px; box-shadow:0 2px 12px rgb(var(--hair) / .07); padding:6px 8px; display:flex; align-items:center; gap:6px; min-height:56px; }
+.comp .ph { flex:1; font-size:16px; color:var(--fg3); padding:0 6px; }
+.comp .send { width:34px; height:34px; border-radius:50%; background:var(--acc); color:#fff; display:grid; place-items:center; }
+.comp .send.stop { background:var(--fg); }
+.runset { display:flex; align-items:center; gap:14px; padding:8px 8px 0; font-size:12px; color:var(--fg2); }
+.runset .sp { flex:1; }
+
+/* right side panels */
+.wb { flex:none; border-left:1px solid var(--line); background:var(--bg); display:flex; flex-direction:column; min-width:0; position:relative; }
+.rail { display:flex; align-items:center; gap:4px; padding:4px 6px; border-bottom:1px solid var(--line); }
+.tab { display:flex; align-items:center; gap:6px; padding:4px 6px 4px 9px; border-radius:7px; font-size:12px; color:var(--fg2); white-space:nowrap; }
+.tab.on { background:var(--sel); color:var(--fg); } .tab svg { width:14px; height:14px; } .tab .x { width:16px; height:16px; display:grid; place-items:center; border-radius:4px; color:var(--fg3); } .tab .x svg { width:11px; height:11px; }
+.tab .n { font:600 12px var(--mono); background:var(--acc); color:#fff; border-radius:99px; padding:0 5px; line-height:15px; }
+.rail .end { margin-left:auto; display:flex; gap:2px; color:var(--fg2); }
+.wbbody { flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+.askhd { padding:8px 12px; font-size:12px; color:var(--fg3); border-bottom:1px solid var(--line); display:flex; gap:6px; align-items:center; }
+.askq { align-self:flex-end; background:var(--raise); padding:6px 12px; border-radius:14px; font-size:13px; margin:12px 12px 0 40px; }
+.aska { margin:10px 12px; font-size:13px; color:var(--fg); }
+.askin { margin:auto 10px 10px; border:1px solid var(--line2); border-radius:14px; padding:8px 12px; color:var(--fg3); font-size:13px; display:flex; }
+.askin span { flex:1; }
+
+.sp-panel { flex:none; width:320px; border-left:1px solid var(--line); background:var(--bg); overflow:hidden; display:flex; flex-direction:column; position:relative; }
+.sec { padding:12px 16px; border-bottom:1px solid var(--line); }
+.sec h3 { margin:0 0 8px; font-size:12px; font-weight:600; color:var(--fg2); display:flex; align-items:center; gap:6px; }
+.sec h3 .r { margin-left:auto; font-weight:400; color:var(--fg3); }
+.er { display:flex; align-items:center; gap:10px; min-height:28px; font-size:13px; } .er svg { color:var(--fg3); } .er small { color:var(--fg3); font-size:12px; }
+.bar { display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--raise); margin:8px 0; }
+.bar i { display:block; height:100%; }
+.crow { display:grid; grid-template-columns:10px 1fr auto 44px; gap:8px; align-items:center; font-size:13px; padding:2px 0; } .crow .sw { width:8px; height:8px; border-radius:50%; } .crow .t { color:var(--fg2); font:12px var(--mono); text-align:right; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:8px; border:1px solid var(--line2); font-size:13px; background:var(--pop); }
+.btn.pri { background:var(--fg); color:#fff; border-color:var(--fg); } .btn.dng { color:var(--delt); }
+
+/* collapsible side-panel sections */
+.fs { padding:0; position:relative; } .fh { display:flex; align-items:center; gap:6px; width:100%; padding:10px 34px 10px 16px; font-size:12px; color:var(--fg2); text-align:left; }
+.fh b { font-weight:600; } .fh svg { width:13px; height:13px; transition:transform .15s; color:var(--fg3); } .fs.open .fh svg { transform:rotate(90deg); }
+.fh .sm { margin-left:auto; font-weight:400; color:var(--fg3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:190px; } .fh .sm.live { color:var(--acc); }
+.fh:hover { color:var(--fg); } .fb { padding:0 16px 12px; }
+.sub { display:flex; align-items:center; gap:8px; min-height:26px; font-size:13px; } .sub .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .sub small { font:12px var(--mono); color:var(--fg3); }
+.sub .ok { color:var(--addt); }
+.lbl { margin:8px 0 2px; font-size:12px; color:var(--fg2); display:flex; align-items:center; gap:6px; }
+/* ---------- polished side panel (no annotations) ---------- */
+.pv { width:340px; flex:none; border-left:1px solid var(--line); background:var(--pop); overflow:hidden; padding:6px 0 12px; font-variant-numeric:tabular-nums; }
+.pv-s { padding:0 16px 12px; }
+.pv-s + .pv-s { border-top:1px solid var(--line); }
+.pv-hd { display:flex; align-items:center; height:36px; }
+.pv-h { display:flex; align-items:center; gap:4px; flex:1; min-width:0; height:36px; font-size:12px; font-weight:600; color:var(--fg2); text-align:left; }
+.pv-h .sm { margin-left:auto; font-size:12px; font-weight:400; color:var(--fg3); padding-left:8px; }
+.pv-h .cv { width:14px; height:14px; color:var(--fg3); transition:transform .15s; }
+.pv-s.shut .pv-h .cv { transform:rotate(-90deg); } .pv-s.shut { padding-bottom:2px; }
+.pv-grip { width:20px; height:24px; display:grid; place-items:center; color:var(--fg3); cursor:grab; border-radius:6px; opacity:0; transition:opacity .12s; margin-right:-4px; }
+.pv-grip svg { width:14px; height:14px; } .pv-grip:hover { background:var(--hover); color:var(--fg2); } .pv-grip:active { cursor:grabbing; }
+.pv-s:hover .pv-grip, .pv-s.dragging .pv-grip { opacity:1; }
+.pv-s.dragging { opacity:.4; }
+.pv-s.drop-before { box-shadow:inset 0 2px 0 var(--acc); } .pv-s.drop-after { box-shadow:inset 0 -2px 0 var(--acc); }
+.pv-reset { padding:10px 16px; font-size:12px; color:var(--fg3); display:flex; gap:6px; align-items:center; border-top:1px solid var(--line); }
+.pv-reset button { color:var(--fg2); text-decoration:underline; text-underline-offset:2px; }
+/* context, expanded */
+.cx-top { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 8px; }
+.cx-top b { font-size:14px; font-weight:600; } .cx-top span { font-size:13px; color:var(--fg2); font-variant-numeric:tabular-nums; }
+.cx-bar { display:flex; gap:2px; height:6px; border-radius:99px; overflow:hidden; background:rgb(var(--hair) / .08); margin-bottom:12px; }
+.cx-bar i { display:block; height:100%; }
+.cx-g { display:flex; flex-direction:column; margin-bottom:10px; }
+.cx-r { display:grid; grid-template-columns:14px 1fr 52px 52px; gap:10px; align-items:center; min-height:28px; font-size:13px; color:var(--fg); font-variant-numeric:tabular-nums; }
+.cx-r .sw { width:12px; height:12px; border-radius:3px; }
+.cx-r .tip { text-decoration:underline dotted; text-decoration-color:var(--fg3); text-underline-offset:3px; }
+.cx-r .n { text-align:right; color:var(--fg2); } .cx-r .p { text-align:right; font-weight:600; }
+.cx-r.mute { color:var(--fg2); } .cx-r.sub .n, .cx-r.sub .p { color:var(--fg3); font-weight:400; }
+.cx-x { display:flex; align-items:center; gap:8px; min-height:28px; font-size:13px; color:var(--fg2); } .cx-x svg { width:14px; height:14px; color:var(--fg3); } .cx-x .nm { flex:1; } .cx-x .ct { color:var(--fg3); font-variant-numeric:tabular-nums; }
+.pv-live { display:inline-flex; align-items:center; gap:6px; }
+.pv-live i { width:6px; height:6px; border-radius:50%; background:var(--acc); animation:br 1.6s ease-in-out infinite; }
+.pv-lb { margin:10px 0 4px; font-size:12px; color:var(--fg3); display:flex; align-items:center; }
+.pv-lb .rt { margin-left:auto; }
+.pv-row { display:flex; align-items:center; gap:10px; min-height:30px; font-size:13px; color:var(--fg); }
+.pv-row > svg { width:16px; height:16px; color:var(--fg3); }
+.pv-row .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pv-row .rt { font-size:12px; color:var(--fg3); }
+.pv-row.mute { color:var(--fg3); }
+.pv-meter { height:4px; border-radius:99px; background:rgb(var(--hair) / .06); overflow:hidden; margin:2px 0 4px; }
+.pv-meter i { display:block; height:100%; border-radius:99px; background:var(--i200); }
+.pv-ck { width:16px; height:16px; border-radius:50%; border:1.5px solid rgb(var(--hair) / .18); flex:none; display:grid; place-items:center; }
+.pv-ck.done { background:var(--i200); border-color:var(--i200); color:var(--i950); } .pv-ck.done svg { width:10px; height:10px; stroke-width:2.6; }
+.pv-ck.run { border-color:transparent; border-top-color:var(--acc); border-right-color:var(--acc); animation:sp 1s linear infinite; }
+.pv-link { display:inline-flex; align-items:center; gap:2px; font-size:12px; color:var(--fg2); }
+.pv-link svg { width:12px; height:12px; }
+.pv-big { display:flex; align-items:baseline; gap:8px; margin:2px 0 8px; }
+.pv-big b { font-size:26px; font-weight:600; letter-spacing:-.02em; }
+.pv-big span { font-size:12px; color:var(--fg3); }
+.pv-bar { display:flex; height:6px; border-radius:99px; overflow:hidden; background:rgb(var(--hair) / .06); gap:2px; }
+.pv-bar i { display:block; height:100%; }
+.pv-leg { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:12px; color:var(--fg2); }
+.pv-leg span { display:inline-flex; align-items:center; gap:6px; } .pv-leg i { width:6px; height:6px; border-radius:50%; }
+.pv-foot { display:flex; gap:16px; margin-top:10px; }
+.pv-add { color:var(--moss); } .pv-del { color:var(--rose); }
+.pv-strip { display:flex; align-items:center; gap:10px; margin-bottom:8px; padding:7px 14px; border-radius:12px; background:rgb(var(--hair) / .03); font-size:13px; color:var(--fg2); }
+.pv-strip i { width:6px; height:6px; border-radius:50%; background:var(--acc); animation:br 1.6s ease-in-out infinite; }
+.pv-strip .sp { flex:1; } .pv-strip .rt { color:var(--fg3); }
+/* what is new: dashed blue */
+.nw { outline:1.5px dashed var(--new); outline-offset:-1px; background-image:linear-gradient(rgba(59,130,246,.05),rgba(59,130,246,.05)); position:relative; }
+.nw.pad { border-radius:10px; }
+
+/* changes tab */
+.chh { padding:10px 12px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:8px; }
+.chh b { font-size:13px; } .chh small { color:var(--fg3); font-size:12px; }
+.flist { padding:4px; border-bottom:1px solid var(--line); background:var(--side); max-height:170px; overflow:hidden; }
+.fi { display:flex; align-items:center; gap:8px; padding:4px 8px; border-radius:7px; font-size:13px; } .fi.on { background:var(--sel); }
+.fi .b { font:600 12px var(--mono); width:16px; height:16px; border-radius:4px; display:grid; place-items:center; background:var(--accsoft); color:var(--acct); }
+.fi .nm { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .fi .nm small { color:var(--fg3); margin-left:4px; }
+.fbar { display:flex; align-items:center; gap:8px; padding:6px 12px; border-bottom:1px solid var(--line); font-size:13px; } .fbar b { font-weight:600; } .fbar small { color:var(--fg3); }
+.code { flex:1; overflow:hidden; font:12px/19px var(--mono); }
+.hk { padding:2px 12px; background:rgb(var(--hair) / .05); color:var(--sky); font:12px var(--font); border-block:1px solid var(--line); }
+.ln { display:grid; grid-template-columns:34px 34px 14px 1fr; white-space:pre; } .ln .g { color:var(--fg3); text-align:right; padding-right:6px; } .ln .s { text-align:center; color:var(--fg3); }
+.ln.a { background:var(--add); } .ln.a .s { color:var(--addt); } .ln.d { background:var(--del); } .ln.d .s { color:var(--delt); }
+.mrg { border-top:1px solid var(--line); padding:8px 10px; display:flex; flex-direction:column; gap:8px; background:var(--pop); }
+.mrg .hint { font-size:12px; color:var(--fg3); }
+.mrg .row { display:flex; gap:6px; align-items:center; }
+.mrg .sel { border:1px solid var(--line2); border-radius:8px; padding:4px 8px; font-size:12px; display:flex; gap:6px; align-items:center; }
+.mrg .inp { flex:1; border:1px solid var(--line2); border-radius:8px; padding:4px 8px; font-size:12px; color:var(--fg3); }
+
+/* ghost hint line for the "simple" state */
+.hidden { display:none !important; }
+.tgl { display:inline-flex; background:var(--raise); border-radius:9px; padding:2px; font-size:12px; margin:0 0 10px; }
+.tgl button { padding:3px 10px; border-radius:7px; color:var(--fg2); } .tgl button.on { background:var(--pop); color:var(--fg); box-shadow:0 1px 2px rgb(var(--hair) / .1); }
+</style>
+</head>
+<body>
+<div class="mk">
+  <b>Bambao · 会话页</b>
+  <div class="seg" id="seg"></div>
+  <span class="sp"></span>
+  <div class="seg" id="skinseg"></div><div class="seg" id="themeseg"></div>
+  <span>仅 mockup，不改应用代码</span>
+</div>
+<div class="stage">
+  <div class="notes" id="notes"></div>
+  <div class="winwrap"><div class="win" id="win"></div></div>
+</div>
+
+<script>
+const I = {
+  help:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  list:'<path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/>',
+  diff:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6M12 13V7M9 17h6"/>',
+  term:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m7 10 3 2-3 2M13 15h4"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  fold:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/>',
+  chev:'<path d="m9 18 6-6-6-6"/>', chevd:'<path d="m6 9 6 6 6-6"/>',
+  tree:'<path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"/><path d="M3 5a2 2 0 0 0 2 2h3"/><path d="M3 3v13a2 2 0 0 0 2 2h3"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>', check:'<path d="M20 6 9 17l-5-5"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  branch:'<line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>',
+  up:'<path d="m5 12 7-7 7 7M12 19V5"/>', mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>', load:'<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+  merge:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+  sync:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  max:'<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  laptop:'<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+  spark:'<path d="M9.94 14.06 12 21l2.06-6.94L21 12l-6.94-2.06L12 3 9.94 9.94 3 12Z"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  corner:'<path d="m15 10 5 5-5 5"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+};
+const ic = (n, s) => `<svg viewBox="0 0 24 24"${s ? ` style="width:${s}px;height:${s}px"` : ''}>${I[n]}</svg>`;
+const pin = (n, style) => `<span class="pin" style="${style}"><i class="num">${n}</i></span>`;
+
+/* ---------- reusable pieces of the real page ---------- */
+function titlebar({ changes = 2, ask = false, panel = false, fold = true, wt = false, running = false, pins = {} } = {}) {
+  const P = (k) => (pins[k] ? `<i class="num pn">${pins[k]}</i>` : '');
+  return `<div class="tb" style="position:relative">
+    <div class="crumb"><span class="ws">Prometheus</span><span class="sl">/</span>${running ? '<span class="dot"></span>' : ''}<span class="tt">已完成的历史数据，展开已完成步骤后，也要像刚对话完一样把同一范围的命令</span>${P('crumb')}
+      ${wt ? `<span class="chip wt">${ic('branch', 12)}wt/export-fix</span>` : `<span class="chip">${ic('branch', 12)}main ${ic('chevd', 11)}</span>`}</div>
+    <div class="vsw" style="position:relative"><span class="on">简洁</span><span>详细</span>${P('vsw')}</div>
+    <div class="cap">
+      <span class="ib ${ask ? 'ac' : ''}" title="问一下">${ic('help')}${P('ask')}</span>
+      <span class="ib ${panel ? 'on' : ''}" title="会话侧栏">${ic('list')}${P('panel')}</span>
+      <span class="ib" title="文件变更">${ic('diff')}${changes ? `<span class="bd">${changes}</span>` : ''}${P('diff')}</span>
+      <span class="ib" title="终端">${ic('term')}</span>
+      ${fold ? `<span class="ib" title="收起侧边栏">${ic('fold')}</span>` : ''}
+      <span class="ib" title="更多">${ic('more')}${P('more')}</span>
+    </div>
+    <span class="share">${ic('share', 14)}分享</span></div>`;
+}
+
+function chatScroll({ running = false, steps = 6, tail = '' } = {}) {
+  return `<div class="scroll"><div class="col">
+    <div class="u">现在的会话页还有什么不足吗？</div>
+    <div class="fold">${ic('chev')}已完成 ${steps} 个步骤</div>
+    <div class="a"><p>对照下来，主要差距在 <code>查看模式</code> 和 <code>会话信息</code> 两块。第 4 点我查清楚了。</p><p>建议先做 Changes 标签页。</p></div>
+    ${running ? `<div class="tools"><div class="hd">${ic('load', 14).replace('<svg', '<svg class="spin"')}<span>正在运行 2 个命令</span><small>12.3s</small>${ic('chevd', 14)}</div><div class="cur">读取文件 SessionPanel.tsx</div></div>
+    <div class="think">${ic('load', 14).replace('<svg', '<svg class="spin"')}<span class="shim">思考中</span></div>` : '<div class="meta">完成于 10:12:10</div>'}
+    ${tail}
+  </div></div>`;
+}
+
+function composer({ running = false, stack = '' } = {}) {
+  return `<div class="dock"><div class="dockin">${stack}
+    <div class="comp"><span class="ib">${ic('plus')}</span><span class="ph">${running ? '运行中：回车引导，Alt+回车排队' : '给 Bambao 发消息'}</span><span class="ib">${ic('mic')}</span><span class="send ${running ? 'stop' : ''}">${running ? '<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:var(--bg);stroke:none"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>' : ic('up')}</span></div>
+    <div class="runset"><span>Claude Code</span><span>Default</span><span class="sp"></span><span>Claude Sonnet ▮▮▮</span><span>默认</span></div></div></div>`;
+}
+
+const strip = (n = 5, open = false, wt = false, newLink = false) => `<div class="strip">
+  <div class="r">${ic('chev', 14)}${wt ? `<span class="grow">已改 ${n} 个文件，待合并到项目</span>` : `${ic('diff', 14).replace('<svg', '<svg style="width:14px;height:14px;color:var(--acc)"')}<span class="grow">本对话修改了 ${n} 个文件</span>`}<span class="pm"><i>+159</i> <u>-32</u></span><a ${newLink ? 'class="nw pad" style="padding:1px 8px"' : ''}>${newLink ? '在工作台审查' : '审查'}</a></div>
+  ${open ? `<div class="lst"><div class="f"><span>M</span><span>MessageList.tsx</span><span class="pm"><i>+31</i> <u>-14</u></span></div><div class="f"><span>M</span><span>SessionPanel.tsx</span><span class="pm"><i>+58</i> <u>-9</u></span></div></div>` : ''}</div>`;
+const goal = (collapsed = false) => `<div class="goal">${ic('target', 14).replace('<svg', '<svg class="st"')}<span class="st">目标</span><span style="color:var(--fg2)">${collapsed ? '把导出功能做完 · 第 3/10 轮' : '把导出功能做完'}</span><span class="sp"></span><span style="color:var(--fg3)">${collapsed ? '' : '自动推进中 · 第 3/10 轮'}</span>${collapsed ? '' : '<span class="btn" style="padding:1px 8px">暂停</span>'}</div>`;
+const tasks = (collapsed = false) => `<div class="tasks"><div class="r">${ic('load', 14).replace('<svg', '<svg class="spin"')}<span>任务清单</span><span style="color:var(--fg3)">· 2/5 已完成 · 正在改 SessionPanel</span><span style="flex:1"></span>${ic(collapsed ? 'chev' : 'chevd', 14)}</div>${collapsed ? '' : `<div class="ck"><span class="done">读取现有会话页</span><span class="done">对照 Claude Desktop</span><span style="color:var(--fg)">改 SessionPanel 实时刷新</span><span>改 Changes 标签页</span><span>补测试</span></div>`}</div>`;
+const queued = `<div class="queue">${ic('corner', 12)}<span>已引导：先别动 Composer</span></div>`;
+
+const ctxRows = [['#3b82f6', '消息', '38.2k', '19.1%'], ['#f97316', '系统工具', '14.0k', '7.0%'], ['#14b8a6', '记忆文件', '3.1k', '1.5%'], ['#8b8b93', '系统提示词', '6.4k', '3.2%'], ['rgb(var(--hair) / .12)', '可用空间', '138.3k', '69.2%']];
+function contextSec(live = false) {
+  return `<div class="sec ${live ? 'nw' : ''}">${live ? '<i class="num" style="position:absolute;top:-10px;right:6px;z-index:5">2</i>' : ''}<h3>上下文${live ? '<span class="r" style="color:var(--acc)">● 实时</span>' : ''}</h3>
+    <div style="font-size:13px;margin-bottom:2px"><b>已使用 30.8%</b> <small style="color:var(--fg3)">距自动压缩还剩 56.2k</small></div>
+    <div class="bar"><i style="width:19%;background:#3b82f6"></i><i style="width:7%;background:#f97316"></i><i style="width:1.5%;background:#14b8a6"></i><i style="width:3.2%;background:#8b8b93"></i></div>
+    ${ctxRows.map(r => `<div class="crow"><span class="sw" style="background:${r[0]}"></span><span>${r[1]}</span><span class="t">${r[2]}</span><span class="t">${r[3]}</span></div>`).join('')}
+    <div style="margin-top:8px"><span class="btn">压缩会话</span></div></div>`;
+}
+const envSec = `<div class="sec"><h3>环境</h3>
+  <div class="er">${ic('laptop')}<span>本电脑</span></div>
+  <div class="er">${ic('folder')}<span>Prometheus</span><small>· D:\\projects\\Prometheus</small></div>
+  <div class="er">${ic('branch')}<span style="font:12px var(--mono)">main</span></div>
+  <div class="er">${ic('spark')}<span>claude-sonnet-5-5</span><small>· claude</small></div></div>`;
+const connSec = `<div class="sec"><h3>连接器<span class="r">管理</span></h3><div class="er"><span style="width:8px;height:8px;border-radius:50%;background:var(--moss)"></span><span>GitHub</span><small>· 24 个工具</small></div><div class="er"><span style="width:8px;height:8px;border-radius:50%;background:var(--moss)"></span><span>Atlassian</span><small>· 31 个工具</small></div></div>`;
+const outSec = `<div class="sec"><h3>输出内容</h3><div class="er">${ic('file')}<span>session-page.html</span></div><div class="er">${ic('file')}<span>MessageList.tsx</span></div></div>`;
+
+const rail = (tabs, end = '') => `<div class="rail">${tabs.map(t => `<div class="tab ${t.on ? 'on' : ''} ${t.nw ? 'nw' : ''}" style="${t.nw ? 'border-radius:7px' : ''}">${ic(t.i)}<span>${t.t}</span>${t.n ? `<span class="n">${t.n}</span>` : ''}<span class="x">${ic('x')}</span></div>`).join('')}<div class="end">${end}<span class="ib" style="width:24px;height:24px">${ic('fold')}</span></div></div>`;
+
+/* ---------- the three screens ---------- */
+const SCREENS = [
+  {
+    id: 'now', name: '现状（全部已有功能）',
+    title: '现在的会话页：先对齐我的理解',
+    lead: '下面是我读代码后画出的现状，没有任何新东西。请先确认我没漏、没错。',
+    notes: [
+      ['1', '标题栏', '面包屑 + 分支（独立工作树时显示橙色分支徽章）；简洁/详细切换；工具胶囊；分享。'],
+      ['2', '问一下', '只读侧问，基于当前对话回答，不写入对话。Ctrl+J。在右侧工作台里是一个标签页。'],
+      ['3', '会话侧栏', '胶囊里的列表按钮。环境、上下文（含压缩）、连接器、输出内容。只在对话停止后刷新。'],
+      ['4', '文件变更', '胶囊里的按钮，带数量。点击弹出全屏审查（左文件列表，右 diff）。'],
+      ['5', '输入框上方的叠放条', '排队/引导消息、目标条、任务清单、变更条。独立工作树时变更条换成「待合并」条，可展开选合并方式、说明，同步、丢弃、合并到项目。'],
+      ['6', '工作台', '右侧标签：终端、文件夹、文件、浏览器、问一下。可拖宽，可整体收起。'],
+      ['7', '更多', '在其他应用中打开、文件夹、浏览器。窄屏时问一下、会话侧栏也收进这里。'],
+    ],
+    ask: ['我漏了什么吗？', '比如子代理面板（有子代理时胶囊里多一个按钮）、批准条、顶部的「命令还在运行时」提示等。如果你常用的功能不在上面，告诉我。'],
+    render: () => {
+      const wb = `<div class="wb" style="width:330px">${rail([{ i: 'help', t: '问一下', on: 1 }, { i: 'term', t: '终端' }, { i: 'file', t: 'MessageList.tsx' }])}
+        <div class="wbbody"><div class="askhd">${ic('help', 14)}基于当前对话回答 · 不会写入对话、不会改文件</div>
+        <div class="askq">改了哪些文件？</div><div class="aska">本对话改了 5 个文件，主要在 MessageList.tsx 和 SessionPanel.tsx。</div>
+        <div class="askin"><span>追问…</span>${ic('up')}</div></div>${pin(6, 'left:-10px;top:60px')}</div>`;
+      const sp = `<div class="sp-panel">${envSec}${contextSec(false)}${connSec}${outSec}</div>`;
+      return `<div class="win">${titlebar({ changes: 5, ask: true, panel: true, pins: { crumb: 1, ask: 2, panel: 3, diff: 4, more: 7 } })}
+        <div class="body"><div class="chat">${chatScroll()}${composer({ stack: queued + goal(false) + tasks(true) + strip(5, true, false) + pin(5, 'left:-30px;top:4px') })}</div>${wb}${sp}</div></div>`;
+    },
+  },
+  {
+    id: 'changes', name: '提议 A：变更成为工作台标签页',
+    title: '提议 A：边看 diff 边对话',
+    lead: '把全屏审查搬进右侧工作台，成为和「终端、问一下」并列的一个标签页。全屏版保留，从标签页里一键进入。',
+    notes: [
+      ['1', '新标签「变更 5」', '和终端、文件夹并列，带数量。可以一边看 diff 一边在左边继续对话，agent 每改一个文件这里实时更新。'],
+      ['2', '入口都指向它', '标题栏的文件变更按钮、输入框上方变更条的「审查」，都打开这个标签（原来是弹全屏）。'],
+      ['3', '文件列表 + diff', '窄面板里文件列表在上（可收起），diff 在下，和现在全屏审查是同一套内容。'],
+      ['4', '全屏按钮', '想看大图时仍然能放大成现在的全屏审查，不损失任何能力。'],
+      ['5', '合并操作跟着走', '独立工作树时，合并方式、提交说明、同步、丢弃、合并到项目放在标签页底部，不用再展开输入框上方的条。'],
+    ],
+    ask: ['要拍板：', '输入框上方的变更条还留着吗？我建议留，变成一行摘要（没展开列表了），点「在工作台审查」打开标签。你觉得去掉更干净吗？'],
+    render: (state) => {
+      const wt = state.wt;
+      const files = [['MessageList.tsx', '+31 -14', 1, 'apps/web/src/components'], ['SessionPanel.tsx', '+58 -9', 0, 'apps/web/src/components'], ['WorkbenchPanel.tsx', '+40 -6', 0, 'apps/web/src/components'], ['SessionChanges.tsx', '+9 -2', 0, 'apps/web/src/components'], ['store.ts', '+21 -1', 0, 'apps/web/src/lib']];
+      const wb = `<div class="wb" style="width:560px">${rail([{ i: 'diff', t: '变更', n: 5, on: 1, nw: 1 }, { i: 'term', t: '终端' }, { i: 'tree', t: '文件夹' }], `<span class="ib nw" style="width:24px;height:24px;border-radius:7px" title="全屏审查">${ic('max', 14)}</span>`)}
+        <div class="wbbody">
+          <div class="chh"><b>本对话改了 5 个文件</b><span class="pm"><i>+159</i> <u>-32</u></span><small>${wt ? '相对本对话开始时的版本' : '相对上次提交的未提交变更'}</small></div>
+          <div class="flist">${files.map(f => `<div class="fi ${f[2] ? 'on' : ''}"><span class="b">M</span><span class="nm">${f[0]}<small>${f[3]}</small></span><span class="pm"><i>${f[1].split(' ')[0]}</i> <u>${f[1].split(' ')[1]}</u></span></div>`).join('')}</div>
+          <div class="fbar"><b>MessageList.tsx</b><small>apps/web/src/components</small></div>
+          <div class="code">
+            <div class="hk">@@ -506,12 +506,31 @@ function ToolGroup</div>
+            <div class="ln"><span class="g">506</span><span class="g">506</span><span class="s"></span><span>function ToolGroup({ rows, calls, tools, results }) {</span></div>
+            <div class="ln d"><span class="g">509</span><span class="g"></span><span class="s">-</span><span>  const [open, setOpen] = useState(!followed);</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">509</span><span class="s">+</span><span>  const detailed = usePrefs((p) =&gt; p.showThinking);</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">510</span><span class="s">+</span><span>  const [open, setOpen] = useState(detailed &amp;&amp; !followed);</span></div>
+            <div class="ln"><span class="g">510</span><span class="g">511</span><span class="s"></span><span>  useEffect(() =&gt; {</span></div>
+            <div class="ln d"><span class="g">512</span><span class="g"></span><span class="s">-</span><span>    if (followed) setOpen(false);</span></div>
+            <div class="ln a"><span class="g"></span><span class="g">512</span><span class="s">+</span><span>    if (followed || !detailed) setOpen(false);</span></div>
+          </div>
+          ${wt ? `<div class="mrg nw"><div class="hint">这些改动在独立分支 wt/export-fix 里，合并后才会进入项目文件夹。</div>
+            <div class="row"><span class="sel">压缩为一个提交 ${ic('chevd', 12)}</span><span class="inp">提交说明（可留空）</span></div>
+            <div class="row"><span class="btn" title="同步基础分支">${ic('sync', 13)}</span><span style="flex:1"></span><span class="btn dng">${ic('trash', 13)}丢弃</span><span class="btn pri">${ic('merge', 13)}合并到项目</span></div></div>` : ''}
+        </div>${pin(1, 'left:-10px;top:8px')}${pin(3, 'left:-10px;top:100px')}${pin(4, 'right:34px;top:-8px')}${wt ? pin(5, 'left:-10px;bottom:70px') : ''}</div>`;
+      return `<div class="win">${titlebar({ changes: 5, wt, pins: { diff: 2 } })}
+        <div class="body"><div class="chat">${chatScroll()}${composer({ stack: strip(5, false, wt, true) + pin(2, 'left:-30px;top:2px') })}</div>${wb}</div></div>`;
+    },
+    toggles: [['wt', false, '普通对话（直接改项目）', '独立工作树（待合并）']],
+  },
+  {
+    id: 'panel', name: '提议 B：会话侧栏看进度',
+    title: '提议 B：会话侧栏运行中也实时，并汇总进度',
+    lead: '侧栏现在只在对话停止后才刷新。这里让它在运行中实时更新，并把散在各处的进度汇到顶部。',
+    notes: [
+      ['1', '排序原则：由动到静', '越是正在发生、要现在就看的越靠上，越是静态配置越靠下：进度、产出、上下文、环境、连接器。'],
+      ['2', '进度（正在发生）', '目标、任务清单、子代理、本轮用量。现在这些分别在输入框上方和独立的子代理面板里。'],
+      ['3', '产出（已经发生的结果）', '变更和输出内容合成一个区块：改了几个文件（点一下打开变更标签页），下面是写出的文件。'],
+      ['4', '上下文（资源，缓变）', '运行中每几秒刷新一次，带「实时」标记；快满时能看着它涨。'],
+      ['5', '环境、连接器（静态配置）', '基本不变，默认收起，沉到最下面。收起后标题行只留一行摘要。'],
+      ['6', '输入框上方收成一行', '侧栏打开时，目标条和任务清单只留一行摘要，避免两处重复；侧栏关着时和现在一样。'],
+      ['7', '子代理并进「进度」', '子代理就是正在发生的工作，每个一行：名称、状态、用时。点一行打开现有的子代理面板看完整过程，侧栏不放长内容。'],
+      ['+', '每个区块都能收起', '点标题收起或展开，状态会记住。收起时标题行显示一行摘要（试试点「环境」「上下文」）。'],
+    ],
+    ask: ['要拍板：', '默认只展开进度、产出、上下文，环境和连接器收起，可以吗？上下文放在产出之后，是因为它变化比进度慢、比环境快。'],
+    render: (st) => {
+      const P = (n, top) => `<i class="num" style="position:absolute;top:${top}px;right:6px;z-index:5">${n}</i>`;
+      const fold = (id, title, summary, body, o = {}) => {
+        const open = st.open[id] ?? o.open ?? true;
+        return `<div class="sec fs ${open ? 'open' : ''} ${o.nw ? 'nw' : ''}">${o.pin || ''}<button class="fh" data-fold="${id}" aria-expanded="${open}">${ic('chev')}<b>${title}</b><span class="sm ${o.live && open ? 'live' : ''}">${open ? (o.tag || '') : summary}</span></button>${open ? `<div class="fb">${body}</div>` : ''}</div>`;
+      };
+      const row = (icon, text, extra = '', st2 = '') => `<div class="er" style="min-height:22px;font-size:13px;${st2}">${icon}<span>${text}</span>${extra}</div>`;
+      const progBody = `
+        <div class="er" style="min-height:26px">${ic('target', 14).replace('<svg', '<svg style="width:14px;height:14px;color:var(--acc)"')}<span>把导出功能做完</span><small>· 第 3/10 轮</small></div>
+        <div class="lbl">任务清单 · 2/5</div>
+        ${row(ic('check', 13), '<s>读取现有会话页</s>', '', 'color:var(--fg3)')}
+        ${row(ic('check', 13), '<s>对照 Claude Desktop</s>', '', 'color:var(--fg3)')}
+        ${row(ic('load', 13).replace('<svg', '<svg class="spin"'), '改 SessionPanel 实时刷新')}
+        ${row('<span style="width:13px"></span>', '还有 2 项', '', 'color:var(--fg3)')}
+        <div class="lbl nw pad" style="padding:4px 6px;margin-top:8px;position:relative"><i class="num" style="position:absolute;top:-8px;right:-4px;z-index:5">7</i>${ic('users', 14)}子代理 · 1 运行中，1 已完成</div>
+        <div class="sub">${ic('load', 13).replace('<svg', '<svg class="spin"')}<span class="nm">审查 diff</span><small>0:42</small>${ic('chev', 12)}</div>
+        <div class="sub"><span class="ok">${ic('check', 13)}</span><span class="nm" style="color:var(--fg3)">核对 Claude Desktop 文档</span><small>1:05</small>${ic('chev', 12)}</div>
+        <div class="lbl">本轮用量</div>
+        <small style="font:12px var(--mono);color:var(--fg3)">输入 12.4k · 输出 3.1k · 缓存命中 82%</small>`;
+      const outBody = `
+        <div class="er" style="min-height:26px">${ic('diff', 15).replace('<svg', '<svg style="width:15px;height:15px;color:var(--acc)"')}<span>改了 5 个文件</span><span class="pm"><i>+159</i> <u>-32</u></span><span style="flex:1"></span><span style="color:var(--acc);font-size:13px">在工作台查看</span></div>
+        <div class="lbl">输出内容</div>
+        <div class="er" style="min-height:24px">${ic('file', 14)}<span>session-page.html</span></div>
+        <div class="er" style="min-height:24px">${ic('file', 14)}<span>MessageList.tsx</span></div>`;
+      const ctxBody = `
+        <div style="font-size:13px;margin-bottom:2px"><b>已使用 30.8%</b> <small style="color:var(--fg3)">距自动压缩还剩 56.2k</small></div>
+        <div class="bar"><i style="width:19%;background:#3b82f6"></i><i style="width:7%;background:#f97316"></i><i style="width:1.5%;background:#14b8a6"></i><i style="width:3.2%;background:#8b8b93"></i></div>
+        ${ctxRows.map(r => `<div class="crow"><span class="sw" style="background:${r[0]}"></span><span>${r[1]}</span><span class="t">${r[2]}</span><span class="t">${r[3]}</span></div>`).join('')}
+        <div style="margin-top:8px"><span class="btn">压缩会话</span></div>`;
+      const envBody = `
+        <div class="er">${ic('laptop')}<span>本电脑</span></div>
+        <div class="er">${ic('folder')}<span>Prometheus</span><small>· D:\\projects\\Prometheus</small></div>
+        <div class="er">${ic('branch')}<span style="font:12px var(--mono)">main</span></div>
+        <div class="er">${ic('spark')}<span>claude-sonnet-5-5</span><small>· claude</small></div>`;
+      const connBody = `<div class="er"><span style="width:8px;height:8px;border-radius:50%;background:var(--moss)"></span><span>GitHub</span><small>· 24 个工具</small></div><div class="er"><span style="width:8px;height:8px;border-radius:50%;background:var(--moss)"></span><span>Atlassian</span><small>· 31 个工具</small></div>`;
+      const sp = `<div class="sp-panel" style="width:340px">
+        ${fold('prog', '进度', '2/5 · 子代理 1 运行中', progBody, { nw: 1, live: 1, tag: '● 运行中 1m 23s', pin: P(2, 8) })}
+        ${fold('out', '产出', '5 个文件 +159 -32', outBody, { nw: 1, pin: P(3, 8) })}
+        ${fold('ctx', '上下文', '已使用 30.8%', ctxBody, { nw: 1, live: 1, tag: '● 实时', pin: P(4, -10) })}
+        ${fold('env', '环境', '本电脑 · Prometheus · main', envBody, { open: false, pin: P(5, 8) })}
+        ${fold('conn', '连接器', '2 个已连接', connBody, { open: false, pin: P(5, 8) })}</div>`;
+      return `<div class="win">${titlebar({ changes: 5, panel: true, running: true, fold: false })}
+        <div class="body"><div class="chat">${chatScroll({ running: true })}${composer({ running: true, stack: `<div class="nw pad" style="margin-bottom:8px;border-radius:12px;padding:6px 12px;font-size:13px;color:var(--fg2);display:flex;gap:8px;align-items:center">${ic('target', 14)}<span>目标 第 3/10 轮</span><span style="color:var(--fg3)">· 任务 2/5 · 正在改 SessionPanel</span><span style="flex:1"></span><span style="color:var(--fg3)">详情在侧栏</span></div>` + pin(6, 'left:-30px;top:2px') })}</div>${sp}</div></div>`;
+    },
+  },
+  {
+    id: 'polish', name: '提议 B 精修（无标注）',
+    title: '提议 B 精修版：同样的内容，换一种克制的画法',
+    lead: '功能、顺序和上一屏完全一样，只改视觉。去掉所有标注，方便判断「好不好看」。',
+    notes: [
+      ['1', '强调色只留给「运行中」', '强调色跟随皮肤（右上角可切换试试）：只有呼吸点和正在做的那一项转圈用它；链接、图标、数字都回到灰阶。'],
+      ['2', '标题沿用现有规格', '区块标题和现在一样：12px 半粗灰字，水平内边距 16px，区块间用发丝线分隔；只在右侧加了折叠箭头和一行摘要。'],
+      ['3', '上下文展开：按你给的样子', '「已使用 25%」加总量、多色分段条、色块加名称加数量加占比；缓冲区、可用空间、延迟加载、可展开的分组各自成组。虚线下划线的名称悬停有说明。'],
+      ['4', '进度用进度条说话', '目标和任务各一条细进度条；任务只列正在做和下一项，其余收成「还有 3 项」。'],
+      ['5', '本轮用量归到上下文', '输入、输出、缓存命中是资源，按「由动到静」原则放进上下文，不再挤在进度里。'],
+      ['6', '只用项目已有的规格', '字号只有 12 / 13 / 14 / 16 / 26 五档；颜色全部取自项目的灰阶和皮肤变量；图标统一 16px。'],
+      ['7', '拖动调整顺序，全局生效', '鼠标移到区块标题上，右侧出现拖动把手（⋮⋮），拖到想要的位置，插入线显示落点。顺序和折叠状态都存在应用设置里，所有对话共用；改过顺序时底部出现「恢复默认顺序」。试试拖拽，刷新页面也会记住。'],
+    ],
+    ask: ['要拍板：', '「进度」也允许被拖到下面吗？我的做法是五个区块完全对等、都能拖。另外折叠状态和顺序一起记住，是不是也要全局？我按全局做。'],
+    render: (st) => {
+      const shut = (id, d = false) => !(st.open['pv-' + id] ?? !d);
+      const GRIP = '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>';
+      const head = (id, title, right) => `<div class="pv-hd"><button class="pv-h" data-pv="${id}">${title}${ic('chevd').replace('<svg', '<svg class="cv"')}<span class="sm">${right}</span></button><span class="pv-grip" draggable="true" data-grip="${id}" title="拖动调整顺序">${GRIP}</span></div>`;
+      const sec = (id, title, openRight, shutRight, body, d = false) => {
+        const closed = shut(id, d);
+        return `<div class="pv-s ${closed ? 'shut' : ''}" data-pvsec="${id}">${head(id, title, closed ? shutRight : openRight)}${closed ? '' : body}</div>`;
+      };
+      const ck = (k) => k === 'done' ? `<span class="pv-ck done">${ic('check')}</span>` : `<span class="pv-ck ${k}"></span>`;
+      const prog = sec('prog', '进度', '<span class="pv-live"><i></i>运行中 1:23</span>', '<span class="pv-live"><i></i>任务 2/5</span>', `
+        <div class="pv-lb">目标<span class="rt">第 3 / 10 轮</span></div>
+        <div class="pv-row">${ic('target')}<span class="nm">把导出功能做完</span></div>
+        <div class="pv-meter"><i style="width:30%"></i></div>
+        <div class="pv-lb">任务<span class="rt">2 / 5</span></div>
+        <div class="pv-meter"><i style="width:40%"></i></div>
+        <div class="pv-row">${ck('run')}<span class="nm">改 SessionPanel 实时刷新</span></div>
+        <div class="pv-row mute">${ck('')}<span class="nm">改 Changes 标签页</span></div>
+        <div class="pv-row mute"><span style="width:16px"></span><span class="nm">还有 3 项</span><span class="pv-link">全部${ic('chev')}</span></div>
+        <div class="pv-lb">子代理</div>
+        <div class="pv-row">${ck('run')}<span class="nm">审查 diff</span><span class="rt">0:42</span></div>
+        <div class="pv-row mute">${ck('done')}<span class="nm">核对 Claude Desktop 文档</span><span class="rt">1:05</span></div>`);
+      const out = sec('out', '产出', '5 个文件', '5 个文件', `
+        <div class="pv-row">${ic('file')}<span class="nm">SessionPanel.tsx</span><span class="rt"><span class="pv-add">+58</span> <span class="pv-del">−9</span></span></div>
+        <div class="pv-row">${ic('file')}<span class="nm">WorkbenchPanel.tsx</span><span class="rt"><span class="pv-add">+40</span> <span class="pv-del">−6</span></span></div>
+        <div class="pv-row">${ic('file')}<span class="nm">MessageList.tsx</span><span class="rt"><span class="pv-add">+31</span> <span class="pv-del">−14</span></span></div>
+        <div class="pv-row mute"><span style="width:16px"></span><span class="nm">还有 2 个文件</span><span class="pv-link">审查改动${ic('chev')}</span></div>`);
+      const g = 'var(--i500)';
+      const R = (c, name, n, pct, o = {}) => `<div class="cx-r ${o.mute ? 'mute' : ''} ${o.sub ? 'sub' : ''}"><span class="sw" style="background:${c}"></span><span class="${o.tip ? 'tip' : ''}">${name}</span><span class="n">${n}</span><span class="p">${pct}</span></div>`;
+      const X = (name, ct) => `<div class="cx-x">${ic('chev')}<span class="nm">${name}</span><span class="ct">${ct}</span></div>`;
+      const ctx = sec('ctx', '上下文', '<span class="pv-live"><i></i>实时</span>', '已使用 25%', `
+        <div class="cx-top"><b>已使用 25%</b><span>10.1万 / 40万</span></div>
+        <div class="cx-bar"><i style="width:7.6%;background:#3b82f6"></i><i style="width:5.9%;background:#f97316"></i><i style="width:3.7%;background:#10b981"></i><i style="width:2.5%;background:#d9a02b"></i><i style="width:6.4%;background:${g}"></i></div>
+        <div class="cx-g">
+          ${R('#3b82f6', '消息', '3.1万', '7.6%')}
+          ${R('#f97316', '系统工具', '2.4万', '5.9%')}
+          ${R('#10b981', 'MCP 工具', '1.5万', '3.7%', { tip: 1 })}
+          ${R('#d9a02b', 'Skills', '9,899', '2.5%', { tip: 1 })}
+          ${R(g, '系统提示词', '9,684', '2.4%')}
+          ${R(g, '记忆文件', '6,818', '1.7%', { tip: 1 })}
+          ${R(g, '自定义智能体', '3,886', '1.0%', { tip: 1 })}
+          ${R(g, 'MCP 服务器指令', '1,335', '0.3%', { tip: 1 })}
+        </div>
+        <div class="cx-g">
+          ${R('var(--i600)', '自动压缩缓冲区', '3.3万', '8.3%', { mute: 1 })}
+          ${R('rgb(var(--hair) / .14)', '可用空间', '26.6万', '66.6%', { mute: 1 })}
+        </div>
+        <div class="cx-g">
+          ${R('var(--i600)', 'MCP 工具（延迟加载）', '9.4万', '—', { mute: 1, sub: 1 })}
+          ${R('var(--i600)', '系统工具（延迟加载）', '2.7万', '—', { mute: 1, sub: 1 })}
+        </div>
+        <div class="cx-g">${X('MCP 工具', '194')}${X('记忆文件', '11')}${X('自定义智能体', '43')}</div>
+        <div class="pv-lb" style="margin-top:12px">本轮用量</div>
+        <div class="pv-row" style="min-height:22px;font-size:12px;color:var(--fg2)">输入 12.4k<span style="color:var(--fg3)">·</span>输出 3.1k<span style="color:var(--fg3)">·</span>缓存命中 82%</div>
+        <div class="pv-foot"><span class="pv-link">压缩会话${ic('chev')}</span></div>`);
+      const env = sec('env', '环境', '', '本电脑 · main', `
+        <div class="pv-row">${ic('laptop')}<span class="nm">本电脑</span></div>
+        <div class="pv-row">${ic('folder')}<span class="nm">Prometheus</span><span class="rt">D:\\projects</span></div>
+        <div class="pv-row">${ic('branch')}<span class="nm">main</span></div>
+        <div class="pv-row">${ic('spark')}<span class="nm">claude-sonnet-5-5</span></div>`, true);
+      const conn = sec('conn', '连接器', '管理', '2 个已连接', `
+        <div class="pv-row"><span class="pv-ck done" style="background:var(--moss);border-color:var(--moss)">${ic('check')}</span><span class="nm">GitHub</span><span class="rt">24 个工具</span></div>
+        <div class="pv-row"><span class="pv-ck done" style="background:var(--moss);border-color:var(--moss)">${ic('check')}</span><span class="nm">Atlassian</span><span class="rt">31 个工具</span></div>`, true);
+      const secs = { prog, out, ctx, env, conn };
+      const changed = st.order.join() !== DEFAULT_ORDER.join();
+      const panel = `<div class="pv">${st.order.map((id) => secs[id]).join('')}${changed ? '<div class="pv-reset">已自定义排列<button data-pvreset>恢复默认顺序</button></div>' : ''}</div>`;
+      const stack = `<div class="pv-strip"><i></i><span>目标第 3 / 10 轮</span><span class="rt">任务 2 / 5 · 正在改 SessionPanel</span><span class="sp"></span><span class="rt">详情在侧栏</span></div>`;
+      return `<div class="win">${titlebar({ changes: 5, panel: true, running: true, fold: false })}
+        <div class="body"><div class="chat">${chatScroll({ running: true })}${composer({ running: true, stack })}</div>${panel}</div></div>`;
+    },
+  },
+];
+
+const SKINS = {
+  ember:  { n: '火焰', g: '255 90 31',  e: ['#e0420f', '#ff5a1f', '#ff7a2f', '#ffa055'] },
+  bamboo: { n: '竹绿', g: '18 165 102', e: ['#0d8a55', '#12a566', '#3fd68a', '#78e3ae'] },
+  ocean:  { n: '海蓝', g: '47 140 255', e: ['#1f6fe0', '#2f8cff', '#4fa0ff', '#7cb8ff'] },
+  forest: { n: '森林', g: '47 179 107', e: ['#1f9457', '#2fb36b', '#45c47e', '#72d69c'] },
+  violet: { n: '紫罗兰', g: '139 92 246', e: ['#7444e0', '#8b5cf6', '#9d74f8', '#b89afa'] },
+  rose:   { n: '玫瑰', g: '244 63 110', e: ['#d92a58', '#f43f6e', '#f65c86', '#f88aa7'] },
+  slate:  { n: '石板', g: '113 113 122', e: ['#52525b', '#71717a', '#8e8e96', '#a8a8b0'] },
+};
+const skinVars = (k) => { const x = SKINS[k]; return `--glow:${x.g};--e600:${x.e[0]};--e500:${x.e[1]};--e400:${x.e[2]};--e300:${x.e[3]}`; };
+const DEFAULT_ORDER = ['prog', 'out', 'ctx', 'env', 'conn'];
+const loadOrder = () => { try { const o = JSON.parse(localStorage.getItem('bambao.panelOrder') || 'null'); return Array.isArray(o) && o.length === 5 && DEFAULT_ORDER.every((x) => o.includes(x)) ? o : DEFAULT_ORDER.slice(); } catch { return DEFAULT_ORDER.slice(); } };
+const saveOrder = (o) => { try { localStorage.setItem('bambao.panelOrder', JSON.stringify(o)); } catch {} };
+const state = { wt: false, open: {}, skin: 'bamboo', theme: 'light', order: loadOrder() };
+let cur = 0;
+const seg = document.getElementById('seg');
+function draw() {
+  const s = SCREENS[cur];
+  seg.innerHTML = SCREENS.map((x, i) => `<button class="${i === cur ? 'on' : ''}" data-i="${i}">${x.name}</button>`).join('');
+  document.getElementById('notes').innerHTML = `<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+    ${s.toggles ? s.toggles.map(t => `<div class="tgl" data-k="${t[0]}"><button class="${!state[t[0]] ? 'on' : ''}" data-v="0">${t[2]}</button><button class="${state[t[0]] ? 'on' : ''}" data-v="1">${t[3]}</button></div>`).join('') : ''}
+    ${s.notes.map(n => `<div class="note"><i class="num">${n[0]}</i><div><b>${n[1]}</b><span>${n[2]}</span></div></div>`).join('')}
+    <div class="ask"><b>${s.ask[0]}</b>${s.ask[1]}</div>
+    <div class="legend"><span><i class="l-old"></i>已有</span><span><i class="l-new"></i>新增 / 改动</span></div>`;
+  const win = document.getElementById('win');
+  document.getElementById('skinseg').innerHTML = Object.keys(SKINS).map(k => `<button class="${k === state.skin ? 'on' : ''}" data-s="${k}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:${SKINS[k].e[1]}"></i>${SKINS[k].n}</button>`).join('');
+  document.getElementById('themeseg').innerHTML = [['light', '浅色'], ['dark', '深色']].map(t => `<button class="${t[0] === state.theme ? 'on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('');
+  win.outerHTML = s.render(state).replace('<div class="win">', `<div class="win" id="win" data-theme="${state.theme}" data-skin="${state.skin}" style="${skinVars(state.skin)}">`);
+  fit();
+}
+function fit() {
+  const w = document.getElementById('win'); const wrap = w.parentElement;
+  const z = Math.min(1, (wrap.clientWidth - 4) / 1180, (wrap.clientHeight - 4) / 900);
+  w.style.zoom = z;
+}
+window.addEventListener('resize', fit);
+let dragId = null;
+const clearMarks = () => document.querySelectorAll('.pv-s').forEach((el) => el.classList.remove('drop-before', 'drop-after', 'dragging'));
+document.addEventListener('dragstart', (e) => {
+  const g = e.target.closest && e.target.closest('[data-grip]'); if (!g) return;
+  dragId = g.dataset.grip; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId);
+  const sec = g.closest('.pv-s'); sec.classList.add('dragging'); e.dataTransfer.setDragImage(sec, 20, 18);
+});
+document.addEventListener('dragover', (e) => {
+  if (!dragId) return; const sec = e.target.closest && e.target.closest('.pv-s'); if (!sec) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.pv-s').forEach((el) => el.classList.remove('drop-before', 'drop-after'));
+  if (sec.dataset.pvsec === dragId) return;
+  const r = sec.getBoundingClientRect(); sec.classList.add(e.clientY < r.top + r.height / 2 ? 'drop-before' : 'drop-after');
+});
+document.addEventListener('drop', (e) => {
+  if (!dragId) return; const sec = e.target.closest && e.target.closest('.pv-s'); if (!sec || sec.dataset.pvsec === dragId) { clearMarks(); dragId = null; return; }
+  e.preventDefault();
+  const r = sec.getBoundingClientRect(); const after = e.clientY >= r.top + r.height / 2;
+  const next = state.order.filter((x) => x !== dragId); const at = next.indexOf(sec.dataset.pvsec) + (after ? 1 : 0);
+  next.splice(at, 0, dragId); state.order = next; saveOrder(next); dragId = null; draw();
+});
+document.addEventListener('dragend', () => { dragId = null; clearMarks(); });
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#seg button'); if (b) { cur = +b.dataset.i; draw(); return; }
+  if (e.target.closest('[data-pvreset]')) { state.order = DEFAULT_ORDER.slice(); saveOrder(state.order); draw(); return; }
+  const sk = e.target.closest('#skinseg button'); if (sk) { state.skin = sk.dataset.s; draw(); return; }
+  const th = e.target.closest('#themeseg button'); if (th) { state.theme = th.dataset.t; draw(); return; }
+  const v = e.target.closest('[data-pv]'); if (v) { const k = 'pv-' + v.dataset.pv; state.open[k] = v.parentElement.classList.contains('shut'); draw(); return; }
+  const f = e.target.closest('[data-fold]'); if (f) { state.open[f.dataset.fold] = !f.closest('.fs').classList.contains('open'); draw(); return; }
+  const t = e.target.closest('.tgl button'); if (t) { state[t.parentElement.dataset.k] = t.dataset.v === '1'; draw(); }
+});
+document.addEventListener('keydown', (e) => { if (e.altKey && e.key === 'ArrowRight') { cur = (cur + 1) % SCREENS.length; draw(); } if (e.altKey && e.key === 'ArrowLeft') { cur = (cur + SCREENS.length - 1) % SCREENS.length; draw(); } });
+draw();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { DEFAULT_CATALOG_URL, listModels, matchModelDefaults, mergeGatewayUpdate, type ModelCatalog, parseModelCatalog, redactGateway } from "@bambao/gateway";
 import type { AgentRunOptions, AgentRunResult, OpenSessionOptions, BambaoPlugin, StreamPublishOptions } from "@bambao/plugin-sdk";
 import {
@@ -789,7 +789,10 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		if (isShareIdentity(caller?.identity)) return resolveDownload(path, cwd, []);
 		// A file a reply names in another project the user added is as reachable as in the side viewer.
 		const projects = (await this.workspaces.list()).map((w) => w.path);
-		return resolveDownload(path, cwd, [...extraRoots(UPLOAD_ROOT), ...projects]);
+		const found = await resolveDownload(path, cwd, [...extraRoots(UPLOAD_ROOT), ...projects]);
+		if (found) return found;
+		// The owner already has a terminal on this machine, so a file the agent wrote elsewhere (an absolute path) is theirs to open too.
+		return isAbsolute(path) ? resolveDownload(path, cwd, [dirname(resolve(path))]) : undefined;
 	}
 
 	/** Sessions opened by `session.warm` that no one has opened for real yet, oldest first. */

@@ -1,5 +1,5 @@
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import { Type } from "typebox";
 import { definePlugin } from "@bambao/plugin-sdk";
 import { OPEN_FILE_TOOL } from "@bambao/protocol";
@@ -29,7 +29,13 @@ export default definePlugin({
 			const cwd = str(p.cwd) || ctx.cwd;
 			// The session's own folder counts as a root, but only when it is a folder the app knows.
 			const known = await roots();
-			const real = await resolveAllowed(str(p.path), cwd, known);
+			// Only the app's own owner reaches this RPC (share guests cannot call plugins), and the owner has a terminal on this
+			// machine anyway: a file the agent wrote outside every project, named by its absolute path, opens too.
+			const path = str(p.path);
+			const real = await resolveAllowed(path, cwd, known).catch(async (err: unknown) => {
+				if (!isAbsolute(path)) throw err;
+				return resolveAllowed(path, cwd, [dirname(path)]);
+			});
 			return readForViewer(real);
 		});
 
