@@ -42,7 +42,11 @@ export function ImageStrip({ images, align = "start" }: { images: ImageContent[]
 	return (
 		<>
 			<div className={align === "end" ? "flex flex-wrap justify-end gap-2" : "flex flex-wrap gap-2"}>
-				{images.map((img, i) => (
+				{images.map((img, i) =>
+					// A picture the server left out is on its way (the card fetches it when opened).
+					img.omittedChars ? (
+						<div key={i} role="status" aria-label={t("image")} className={single ? "h-40 w-64 max-w-full animate-pulse rounded-xl border border-ink-700 bg-ink-900" : "size-24 animate-pulse rounded-xl border border-ink-700 bg-ink-900 md:size-32"} />
+					) : (
 					<button
 						key={i}
 						type="button"
@@ -52,7 +56,8 @@ export function ImageStrip({ images, align = "start" }: { images: ImageContent[]
 					>
 						<img src={imageSrc(img)} alt={t("image")} loading="lazy" className={single ? "max-h-72 max-w-full object-contain" : "size-24 object-cover md:size-32"} />
 					</button>
-				))}
+					),
+				)}
 			</div>
 			{open && <Lightbox image={open} onClose={() => setOpen(null)} />}
 		</>

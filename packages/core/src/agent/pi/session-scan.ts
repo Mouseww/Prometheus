@@ -175,6 +175,18 @@ export class SessionScanner {
 		return undefined;
 	}
 
+	/** Every session file, by folder listing alone (nothing is read). */
+	async listPaths(): Promise<string[]> {
+		let dirs: string[];
+		try {
+			dirs = (await readdir(this.sessionsDir, { withFileTypes: true })).filter((e) => e.isDirectory() || e.isSymbolicLink()).map((e) => join(this.sessionsDir, e.name));
+		} catch {
+			return [];
+		}
+		const listed = await mapLimit(dirs, 64, async (dir) => (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".jsonl")).map((f) => join(dir, f)));
+		return listed.flat();
+	}
+
 	/**
 	 * Lists sessions, parsing only what the caller wants.
 	 * - `since` (ms): files not written since then are skipped (a file's mtime is never earlier than its last message).

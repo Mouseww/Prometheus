@@ -1,8 +1,8 @@
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { collectUsage } from "../src/usage.ts";
+import { collectUsage, UsageIndex } from "../src/usage.ts";
 
 const usage = (input: number, output: number, cost: number) => ({ input, output, cacheRead: 5, cacheWrite: 0, totalTokens: input + output, cost: { total: cost } });
 const reply = (timestamp: string, model: string, u: ReturnType<typeof usage> | (ReturnType<typeof usage> & { reasoning: number })) =>
@@ -39,6 +39,34 @@ describe("collectUsage", () => {
 		const stats = await collectUsage([file], 1, new Date("2026-10-15T12:00:00"));
 		expect(stats.totals.input).toBe(7);
 		expect(stats.byDay).toHaveLength(1);
+	});
+
+	it("reads only what was appended, and again from the start when a file was rewritten", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "usage-"));
+		const file = join(dir, "s.jsonl");
+		const cache = join(dir, "cache", "u.json");
+		const now = new Date("2026-10-15T12:00:00");
+		await writeFile(file, reply("2026-10-15T10:00:00", "a", usage(1, 0, 0)) + "\n");
+		const index = new UsageIndex(cache);
+		expect((await index.collect([file], 0, now)).totals.input).toBe(1);
+
+		// A half-written line is not counted, and is counted once it is complete.
+		const second = reply("2026-10-15T10:01:00", "a", usage(10, 0, 0));
+		await appendFile(file, second.slice(0, 40));
+		expect((await index.collect([file], 0, now)).totals.input).toBe(1);
+		await appendFile(file, second.slice(40) + "\n");
+		expect((await index.collect([file], 0, now)).totals).toMatchObject({ input: 11, requests: 2 });
+
+		// A new process starts from the saved cache and still sees the same, plus later appends.
+		await new Promise((r) => setTimeout(r, 50));
+		await appendFile(file, reply("2026-10-15T10:02:00", "a", usage(100, 0, 0)) + "\n");
+		expect((await new UsageIndex(cache).collect([file], 0, now)).totals).toMatchObject({ input: 111, requests: 3 });
+
+		// Rewritten (shorter or different) content is read from the start, not mixed with the old entries.
+		await writeFile(file, reply("2026-10-15T10:00:00", "b", usage(5, 0, 0)) + "\n" + reply("2026-10-15T10:01:00", "b", usage(5, 0, 0)) + "\n" + reply("2026-10-15T10:02:00", "b", usage(5, 0, 0)) + "\n");
+		const after = await index.collect([file], 0, now);
+		expect(after.totals).toMatchObject({ input: 15, requests: 3 });
+		expect(after.byModel.map((m) => m.model)).toEqual(["b"]);
 	});
 
 	it("sums reasoning tokens apart from output", async () => {

@@ -436,6 +436,22 @@ describe("huge tool results", () => {
 		await expect(host.call("session.toolResult", { sessionId: sm.getSessionId(), toolCallId: "nope" })).rejects.toThrow();
 	});
 
+	it("leave large pictures out of the conversation and return them on request", async () => {
+		const sm = SessionManager.create(cwd);
+		const shot = "A".repeat(3_000_000);
+		sm.appendMessage({ role: "user", content: [{ type: "text", text: "look" }], timestamp: 1 } as never);
+		sm.appendMessage({ role: "toolResult", toolCallId: "t1", toolName: "shot", content: [{ type: "text", text: "ok" }, { type: "image", data: shot, mimeType: "image/png" }, { type: "image", data: "tiny", mimeType: "image/png" }], isError: false, timestamp: 2 } as never);
+		const snap = await host.call("session.open", { sessionId: sm.getSessionId(), tail: 5 });
+		const r = snap.messages[1] as { content: { type: string; data?: string; omittedChars?: number }[]; truncatedChars?: number };
+		expect(r.content[1]).toEqual({ type: "image", data: "", mimeType: "image/png", omittedChars: shot.length });
+		expect(r.content[2]!.data).toBe("tiny");
+		expect(r.truncatedChars).toBeUndefined();
+		expect(JSON.stringify(snap).length).toBeLessThan(40_000);
+
+		const full = await host.call("session.toolResult", { sessionId: sm.getSessionId(), toolCallId: "t1" });
+		expect((full.content[1] as { data: string }).data).toBe(shot);
+	});
+
 	it("small results are untouched", async () => {
 		const sm = SessionManager.create(cwd);
 		sm.appendMessage({ role: "user", content: [{ type: "text", text: "x" }], timestamp: 1 } as never);

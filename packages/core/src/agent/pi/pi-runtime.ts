@@ -22,7 +22,7 @@ import { skipPiImageAutoResize } from "../../images.ts";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { pluginBuilderExtension } from "../../plugin-tool.ts";
 import type { Runtime } from "../../runtime.ts";
-import { collectUsage } from "../../usage.ts";
+import { UsageIndex } from "../../usage.ts";
 import type { AgentRuntime, GatewayChoice, NativeSessionInfo, ResumeInit, RuntimeHealth, RuntimeSession, SessionInit, SessionRef } from "../types.ts";
 import { PendingForks } from "./forks.ts";
 import { SessionScanner } from "./session-scan.ts";
@@ -39,6 +39,9 @@ const builtInExtensions: InlineExtension[] = [
 	{ name: "tool-search", factory: createToolSearchExtension(), replaceable: true, builtin: true },
 	{ name: "mcp", factory: createMcpExtension(), replaceable: true, builtin: true },
 ];
+
+/** How long package/skill discovery results are shared between sessions opened close together. */
+const DISCOVERY_TTL_MS = 10_000;
 
 export interface PiRuntimeOptions {
 	/** The bootstrapped Bambao runtime: plugins, dynamic extension and gateway config. */
@@ -82,8 +85,40 @@ export class PiRuntime implements AgentRuntime {
 				console.warn(`[prometheus] ${name} provider unavailable: ${err instanceof Error ? err.message : err}`);
 			}
 		}
-		return new PiRuntime(options, agentDir, modelRuntime);
+		const runtime = new PiRuntime(options, agentDir, modelRuntime);
+		runtime.prewarm();
+		return runtime;
 	}
+
+	/**
+	 * Does the slow first-time work in the background, so the first chat the user opens and the first visit to the
+	 * statistics page are not the ones that pay for it: loading PI's extension code and scanning skills, and building
+	 * the usage index of existing transcripts. Failures are ignored; the real calls then do the work themselves.
+	 */
+	private prewarm(): void {
+		const timer = setTimeout(() => {
+			// Opening a chat waits for this instead of repeating it: two loaders loading the same extension code at once
+			// would both block the event loop, which is the stutter the warm-up is meant to prevent.
+			this.warming = (async () => {
+				try {
+					const loader = new DefaultResourceLoader({ cwd: this.cwd, agentDir: this.agentDir, extensionFactories: builtInExtensions });
+					const restore = this.withDiscoveryCache(loader, this.cwd);
+					try {
+						await loader.reload();
+					} finally {
+						restore();
+					}
+				} catch {
+					// Nothing to warm.
+				}
+			})();
+			// The usage index reads in slices and yields between them, so it can run alongside whatever the user does.
+			void this.warming.then(() => this.collectUsage(0)).catch(() => undefined);
+		}, 300);
+		timer.unref?.();
+	}
+
+	private warming: Promise<void> | undefined;
 
 	get version(): string {
 		return PI_VERSION;
@@ -209,10 +244,66 @@ export class PiRuntime implements AgentRuntime {
 
 	// ---------- sessions ----------
 
+	private readonly discovery = new Map<string, { at: number; value: unknown }>();
+
+	/** Forgets what resource discovery found, so the next session sees new or removed skills and packages at once. */
+	invalidateDiscovery(): void {
+		this.discovery.clear();
+	}
+
+	/**
+	 * Opening a chat builds a loader that scans packages and every skill folder (~150 ms on a warm disk), and each switch,
+	 * fork and resend does it again for the same folders. For the loader's first `reload()` only, the two pure scans
+	 * (package resolution, skill loading) are answered from a short-lived shared copy; later reloads of that loader
+	 * (`refreshTools`) use PI's own code again. Anything unexpected in PI's internals just leaves the loader untouched.
+	 */
+	private withDiscoveryCache(loader: DefaultResourceLoader, cwd: string): () => void {
+		const l = loader as unknown as {
+			packageManager?: { resolve?: (...a: unknown[]) => Promise<unknown> };
+			updateSkillsFromPaths?: (paths: string[], meta: unknown) => void;
+			skills?: unknown;
+			skillDiagnostics?: unknown;
+		};
+		const pm = l.packageManager;
+		if (typeof pm?.resolve !== "function" || typeof l.updateSkillsFromPaths !== "function") return () => {};
+		const fresh = (key: string) => {
+			const hit = this.discovery.get(key);
+			return hit && Date.now() - hit.at < DISCOVERY_TTL_MS ? hit : undefined;
+		};
+		const resolve = pm.resolve.bind(pm);
+		const updateSkills = l.updateSkillsFromPaths.bind(loader);
+		pm.resolve = (...args: unknown[]) => {
+			if (args.length) return resolve(...args);
+			const key = `resolve\0${cwd}`;
+			const hit = fresh(key);
+			if (hit) return hit.value as Promise<unknown>;
+			const pending = resolve();
+			this.discovery.set(key, { at: Date.now(), value: pending });
+			pending.catch(() => this.discovery.delete(key));
+			return pending;
+		};
+		l.updateSkillsFromPaths = (paths, meta) => {
+			const key = `skills\0${cwd}\0${JSON.stringify(paths)}`;
+			const hit = fresh(key)?.value as { skills: unknown; diagnostics: unknown } | undefined;
+			if (hit) {
+				l.skills = hit.skills;
+				l.skillDiagnostics = hit.diagnostics;
+				return;
+			}
+			updateSkills(paths, meta);
+			this.discovery.set(key, { at: Date.now(), value: { skills: l.skills, diagnostics: l.skillDiagnostics } });
+		};
+		return () => {
+			delete (pm as { resolve?: unknown }).resolve;
+			delete (l as { updateSkillsFromPaths?: unknown }).updateSkillsFromPaths;
+		};
+	}
+
 	/** One loader per session: its extension runtime is invalidated when that session is disposed or reloaded, so sharing it would break sibling sessions. */
 	private async loader(cwd: string, gate: PermissionGate, subagents: SubagentRuntime | undefined): Promise<DefaultResourceLoader> {
 		// Read the current caps first: the tool description states them, and it is built with the extension.
 		await subagents?.currentLimits();
+		await this.warming;
 		const loader = new DefaultResourceLoader({
 			cwd,
 			agentDir: this.agentDir,
@@ -221,7 +312,12 @@ export class PiRuntime implements AgentRuntime {
 			// The app has its own `subagent` tool; the pi-subagents package would register a second one under the same name.
 			extensionsOverride: (base) => ({ ...base, extensions: base.extensions.filter((x) => !/pi-subagents/i.test(`${x.path} ${x.resolvedPath}`)) }),
 		});
-		await loader.reload();
+		const restore = this.withDiscoveryCache(loader, cwd);
+		try {
+			await loader.reload();
+		} finally {
+			restore();
+		}
 		return loader;
 	}
 
@@ -342,12 +438,19 @@ export class PiRuntime implements AgentRuntime {
 		return this.sessionScanner.findPath(id);
 	}
 
+	listPaths(): Promise<string[]> {
+		return this.sessionScanner.listPaths();
+	}
+
 	async deleteNative(ref: SessionRef): Promise<void> {
 		if (ref.path?.endsWith(".jsonl")) await rm(ref.path, { force: true });
 	}
 
+	private usageIndex: UsageIndex | undefined;
+
 	async collectUsage(days: number): Promise<UsageStats> {
-		const infos = await SessionManager.listAll();
-		return collectUsage(infos.map((i) => i.path), Number.isInteger(days) && days > 0 ? days : 0);
+		// PI's own listAll() parses every transcript just to name the files; the folder listing is enough, and the index reads only what changed.
+		this.usageIndex ??= new UsageIndex(join(this.runtime.dataDir, "cache", "pi-usage.json"));
+		return this.usageIndex.collect(await this.sessionScanner.listPaths(), Number.isInteger(days) && days > 0 ? days : 0);
 	}
 }

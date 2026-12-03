@@ -443,7 +443,21 @@ function ToolCard({ call, run, result }: { call: ToolCallContent; run?: ToolRun;
 	const [loadingFull, setLoadingFull] = useState(false);
 	const cut = result?.truncatedChars && full === null ? result.truncatedChars : 0;
 	const output = full ?? (result ? resultText(result) : resultText(run?.result ?? run?.partial));
-	const pictures = result ? imagesOf(result) : imagesOf(run?.result ?? run?.partial);
+	const [loadedPictures, setLoadedPictures] = useState<ImageContent[] | null>(null);
+	const shown = result ? imagesOf(result) : imagesOf(run?.result ?? run?.partial);
+	const pictures = loadedPictures ?? shown;
+	const pendingPictures = !loadedPictures && shown.some((p) => p.omittedChars);
+	// Large pictures stay out of the conversation until the card is opened: then they are fetched once.
+	useEffect(() => {
+		if (!open || !pendingPictures) return;
+		let alive = true;
+		void fetchToolResult(call.id).then((content) => {
+			if (alive && content) setLoadedPictures(imagesOf(content));
+		});
+		return () => {
+			alive = false;
+		};
+	}, [open, pendingPictures, call.id]);
 	const viewer = useStore((s) => pluginActive(s.plugins, "workbench"));
 	const cwd = useStore((s) => s.session?.cwd ?? "");
 	const filePath = ["read", "write", "edit"].includes(call.name) && typeof call.arguments?.path === "string" ? call.arguments.path : undefined;

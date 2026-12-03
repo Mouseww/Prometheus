@@ -34,7 +34,13 @@ export const GATEWAY_FORMATS: readonly GatewayFormat[] = [
 
 export interface TextContent { type: "text"; text: string }
 export interface ThinkingContent { type: "thinking"; thinking: string; redacted?: boolean }
-export interface ImageContent { type: "image"; data: string; mimeType: string }
+export interface ImageContent {
+	type: "image";
+	data: string;
+	mimeType: string;
+	/** A large picture left out of a snapshot or history page: `data` is empty and this is its length. `session.toolResult` returns it whole. */
+	omittedChars?: number;
+}
 export interface ToolCallContent { type: "toolCall"; id: string; name: string; arguments: Record<string, unknown> }
 
 export interface Usage {

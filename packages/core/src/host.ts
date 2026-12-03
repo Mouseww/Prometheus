@@ -624,6 +624,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	// ---------- sessions ----------
 
 	private async reloadSessions(): Promise<void> {
+		this.pi?.invalidateDiscovery();
 		await Promise.all(
 			[...this.live.entries()].map(async ([id, live]) => {
 				if (live.session.isStreaming) {
