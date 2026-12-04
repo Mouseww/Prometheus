@@ -74,3 +74,22 @@ describe("continuedTitle", () => {
 		expect(continuedTitle("hello")).toBeNull();
 	});
 });
+
+describe("withoutOversizedImages", () => {
+	const png = (w: number, h: number) => {
+		const b = Buffer.alloc(33);
+		Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b);
+		b.writeUInt32BE(w, 16);
+		b.writeUInt32BE(h, 20);
+		return b.toString("base64");
+	};
+	it("replaces a picture over 8000 px and leaves others", async () => {
+		const { withoutOversizedImages, imageSize } = await import("../src/images.ts");
+		expect(imageSize(png(100, 9000))).toEqual({ width: 100, height: 9000 });
+		const msgs = [{ role: "toolResult", content: [{ type: "image", data: png(100, 9000), mimeType: "image/png" }] }, { role: "user", content: [{ type: "image", data: png(100, 100), mimeType: "image/png" }] }];
+		const out = withoutOversizedImages(msgs)!;
+		expect((out[0]!.content as any)[0].type).toBe("text");
+		expect(out[1]).toBe(msgs[1]);
+		expect(withoutOversizedImages([msgs[1]!])).toBeNull();
+	});
+});

@@ -18,7 +18,7 @@ import {
 import { parsePiModels, toProviderConfig } from "@bambao/gateway";
 import { AppError, encodeError, type ModelInfo, type UsageStats } from "@bambao/protocol";
 import { createPiRunner, type SubagentRuntime } from "@bambao/subagents";
-import { skipPiImageAutoResize } from "../../images.ts";
+import { oversizedImageGuard, skipPiImageAutoResize } from "../../images.ts";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { pluginBuilderExtension } from "../../plugin-tool.ts";
 import type { Runtime } from "../../runtime.ts";
@@ -308,7 +308,7 @@ export class PiRuntime implements AgentRuntime {
 			cwd,
 			agentDir: this.agentDir,
 			// PI's own built-ins (MCP client, codemode, tool search) come first, as in the TUI.
-			extensionFactories: [...builtInExtensions, this.runtime.dynamicExtension(), pluginBuilderExtension(this.runtime.plugins), gate.extension(), ...(subagents ? [subagents.extension()] : [])],
+			extensionFactories: [...builtInExtensions, oversizedImageGuard as never, this.runtime.dynamicExtension(), pluginBuilderExtension(this.runtime.plugins), gate.extension(), ...(subagents ? [subagents.extension()] : [])],
 			// The app has its own `subagent` tool; the pi-subagents package would register a second one under the same name.
 			extensionsOverride: (base) => ({ ...base, extensions: base.extensions.filter((x) => !/pi-subagents/i.test(`${x.path} ${x.resolvedPath}`)) }),
 		});

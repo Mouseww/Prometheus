@@ -6,6 +6,7 @@ import { withLoopbackNoProxy } from "../loopback-env.ts";
 import type { Options, Query, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { GatewayChoice } from "../types.ts";
 import { AppError, gatewayAs, type ChatMessage, type ImageContent, type MessageRef, type CommandInfo, type ModelRef, type PermissionMode, type PromptDisposition, type SessionEvent, type ContextDetail, type McpServerState, type SessionStats, type ThinkingLevel, type ToolInfo } from "@bambao/protocol";
+import { findRef } from "../locate-ref.ts";
 import type { PluginTool, PluginToolContext } from "@bambao/plugin-sdk";
 import type { PermissionGate } from "../../permission-gate.ts";
 import { applyPermissionPrompt } from "../../permission-gate.ts";
@@ -442,9 +443,8 @@ export class ClaudeCodeSession implements RuntimeSession {
 	private async locate(ref: MessageRef): Promise<{ at: Located; pos: number; user: Extract<ChatMessage, { role: "user" }> }> {
 		if (this.mapper.running) throw new AppError("waitForReply");
 		const list = this.mapper.messages;
-		const hit = list[ref.index];
-		if (!hit || hit.role !== ref.role || hit.timestamp !== ref.timestamp) throw new AppError("messageChanged");
-		let pos = ref.index;
+		let pos = findRef(list, ref);
+		if (pos < 0) throw new AppError("messageChanged");
 		while (pos >= 0 && list[pos]!.role !== "user") pos--;
 		// Nothing is in the transcript before the first reply is stored, so there is nothing to go back to.
 		if (pos < 0 || !this.persisted) throw new AppError("messageNotFound");

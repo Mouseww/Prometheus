@@ -1,6 +1,7 @@
 // PiRuntimeSession: one PI AgentSession behind the runtime-neutral RuntimeSession interface.
 // The per-session PI logic that used to live in host.ts is here; the host sees only wire shapes.
 import { type AgentSession, type AgentSessionEvent, type ModelRuntime, SessionManager, sessionEntryToContextMessages } from "@earendil-works/pi-coding-agent";
+import { findRef } from "../locate-ref.ts";
 import {
 	AppError,
 	type ChatMessage,
@@ -345,9 +346,10 @@ export class PiRuntimeSession implements RuntimeSession {
 		const s = this.session;
 		if (s.isStreaming) throw new AppError("waitForReply");
 		const flat = this.displayEntries();
-		const hit = flat[ref.index];
-		if (!hit || hit.message.role !== ref.role || hit.message.timestamp !== ref.timestamp) throw new AppError("messageChanged");
-		return { entryId: hit.entryId, flat, pos: ref.index };
+		const pos = findRef(flat.map((x) => x.message), ref);
+		const hit = flat[pos];
+		if (!hit) throw new AppError("messageChanged");
+		return { entryId: hit.entryId, flat, pos };
 	}
 
 	/** Nearest user message at or before `pos`. */

@@ -230,7 +230,7 @@ describe("PiRuntimeSession message operations", () => {
 
 	it("reports messageChanged for a missing index or a mismatched role or timestamp", async () => {
 		const { adapter, edits } = chat();
-		await expect(adapter.deleteMessages(refOf(9, user))).rejects.toMatchObject({ code: "messageChanged" });
+		await expect(adapter.deleteMessages({ ...refOf(9, user), timestamp: 12345 })).rejects.toMatchObject({ code: "messageChanged" });
 		await expect(adapter.deleteMessages({ ...refOf(0, user), role: "assistant" })).rejects.toMatchObject({ code: "messageChanged" });
 		await expect(adapter.rewind({ ...refOf(0, user), timestamp: 99 })).rejects.toMatchObject({ code: "messageChanged" });
 		expect(edits).toEqual([]);
