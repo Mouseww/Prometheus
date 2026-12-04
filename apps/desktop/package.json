@@ -1,6 +1,6 @@
 {
   "name": "@bambao/desktop",
-  "version": "0.39.5-4",
+  "version": "0.39.5",
   "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
