@@ -13,6 +13,7 @@ Open source and self-hostable. One assistant that stays with you and answers on 
 [![Release](https://img.shields.io/github/v/release/Mouseww/Bambao?style=flat-square&color=ffc061)](https://github.com/Mouseww/Bambao/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=flat-square&logo=node.js&logoColor=white)](#quick-start)
+[![LINUX DO](https://img.shields.io/badge/LINUX%20DO-community-1f1f1f?style=flat-square)](https://linux.do)
 
 [Download](https://github.com/Mouseww/Bambao/releases) · [Quick start](#quick-start) · [Features](#personal-assistant) · [Phone](#connect-your-phone-to-the-computer-at-home) · [Work with your team](#work-with-your-team) · [Plugins](#plugins) · [Docs](#docs) · [中文](README.md)
 
@@ -258,6 +259,10 @@ flowchart TB
 [Personal assistant](docs/personal-assistant.md) · [Agent runtimes](docs/agent-runtime.md) · [Worktree mode](docs/worktree-mode.md) · [Flows](docs/flows.md) · [Connectors](docs/en/connectors.md) · [Built-in browser](docs/browser.md) · [Computer Use](docs/computer-use.md) · [Architecture](docs/en/architecture.md) · [Deployment](docs/en/deployment.md)
 
 <sub>Docs without an English version are in Chinese.</sub>
+
+## Friends
+
+- [LINUX DO](https://linux.do): a sincere, friendly, united and professional community. Much of Bambao's feedback comes from there; thanks to everyone in it.
 
 ## License
 

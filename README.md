@@ -13,6 +13,7 @@
 [![Release](https://img.shields.io/github/v/release/Mouseww/Bambao?style=flat-square&color=ffc061)](https://github.com/Mouseww/Bambao/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A5%2022.19-339933?style=flat-square&logo=node.js&logoColor=white)](#快速开始)
+[![LINUX DO](https://img.shields.io/badge/LINUX%20DO-community-1f1f1f?style=flat-square)](https://linux.do)
 
 [下载](https://github.com/Mouseww/Bambao/releases) · [快速开始](#快速开始) · [功能](#个人助理) · [手机连电脑](#用手机连上家里的电脑) · [和同事一起用](#和同事一起用) · [插件](#插件) · [文档](#文档) · [English](README.en.md)
 
@@ -258,6 +259,10 @@ flowchart TB
 ## 文档
 
 [个人助理](docs/personal-assistant.md) · [群组](docs/groups.md) · [Agent 运行时](docs/agent-runtime.md) · [Worktree 模式](docs/worktree-mode.md) · [流程编排](docs/flows.md) · [连接器](docs/connectors.md) · [内置浏览器](docs/browser.md) · [Computer Use](docs/computer-use.md) · [架构](docs/architecture.md) · [部署](docs/deployment.md)
+
+## 友情链接
+
+- [LINUX DO](https://linux.do)：真诚、友善、团结、专业，共建你我引以为荣之社区。Bambao 的很多反馈和建议都来自这里，感谢佬友们。
 
 ## 许可证
 
