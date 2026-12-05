@@ -438,6 +438,10 @@ export class CenterService {
 		this.proxy?.stop();
 	}
 
+	async signedIn(): Promise<boolean> {
+		return Boolean((await this.load()).refreshToken);
+	}
+
 	async setGatewayHidden(hidden: boolean): Promise<void> {
 		await this.opts.config.setCenterGatewayHidden(hidden);
 		if (hidden) await this.removeGateway();

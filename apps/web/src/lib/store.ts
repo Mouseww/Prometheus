@@ -1481,7 +1481,14 @@ export async function sendPrompt(text: string, delivery?: "steer" | "followUp", 
 	const mark = session.isStreaming ? null : { text, timestamp: Date.now(), ...(images?.length ? { images } : {}), ...(files?.length ? { files: files.map((f) => ({ name: f.name, size: f.size })) } : {}) };
 	if (mark) set({ session: { ...session, pending: mark } });
 
-	const result = await call((c) => c.rpc("chat.prompt", { sessionId: session.id, text, delivery, ...(images?.length ? { images } : {}), ...(files?.length ? { files: toWire(files) } : {}) }));
+	let result: { disposition?: string } | undefined;
+	try {
+		result = (await get().client?.rpc("chat.prompt", { sessionId: session.id, text, delivery, ...(images?.length ? { images } : {}), ...(files?.length ? { files: toWire(files) } : {}) }));
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		// Not signed in to Bambao: show the sign-in dialog instead of an error, and keep the text in the box.
+		if (!(await import("./center.ts")).handleLoginRequired(message)) toast(errorText(err), "error");
+	}
 
 	// Only a started run echoes the user message later; anything else must drop the placeholder now.
 	if (mark && result?.disposition !== "started") {

@@ -9,6 +9,7 @@ import {
 	type AgentProfile,
 	type AgentUpdateInfo,
 	AppError,
+	BAMBAO_GATEWAY_ID,
 	withAttachmentNote,
 	type ChatMessage,
 	type SessionStats,
@@ -1632,6 +1633,8 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			// Like a granted team member, a share guest's words are marked so the owner and the agent know who spoke.
 			const text = isShareIdentity(caller?.identity) ? `[来自 ${caller.identity.name ?? "共享访客"}] ${typed}` : typed;
 			checkImages(images);
+			// The default Bambao gateway needs an account: refuse before anything leaves the machine.
+			if (this.require(sessionId).session.snapshotState().model?.provider === BAMBAO_GATEWAY_ID && !(await this.center.signedIn())) throw new AppError("centerNotLoggedIn");
 			const wt = this.worktrees.get(sessionId);
 			if (wt && wt.state !== "active") throw new AppError("worktreeGone");
 			// Documents the model cannot read itself: stored in a temporary folder, and the message says where.

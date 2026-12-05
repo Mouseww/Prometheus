@@ -3,7 +3,7 @@
 //
 // Guiding people to sign in follows the same restraint as star.ts: a small dismissible card, and one "not now" is
 // remembered on this machine for good. Signing in later is always one click away in Settings → Bambao account.
-import { BAMBAO_GATEWAY_ID, type CenterLoginStart, type CenterStatus } from "@bambao/protocol";
+import { BAMBAO_GATEWAY_ID, decodeError, type CenterLoginStart, type CenterStatus } from "@bambao/protocol";
 import { create } from "zustand";
 import { localizeError } from "./errors.ts";
 import { defineMessages, tr } from "./i18n.ts";
@@ -40,6 +40,14 @@ function readDismissed(): boolean {
 }
 
 export const useCenter = create<CenterStore>(() => ({ status: null, loading: false, phase: "idle", login: null, guideDismissed: readDismissed(), dialog: false }));
+
+/** True when the error says the Bambao account is needed; the sign-in dialog is opened for it. */
+export function handleLoginRequired(message: string): boolean {
+	const e = decodeError(message);
+	if (e?.code !== "centerNotLoggedIn") return false;
+	useCenter.setState({ dialog: true });
+	return true;
+}
 
 export const closeLoginDialog = (): void => useCenter.setState({ dialog: false });
 
