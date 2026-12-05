@@ -14,6 +14,9 @@ import { build } from "esbuild";
 
 // SERVER_NODE_TARGET=node20 builds the legacy-macOS flavour (Node 20 is the newest line that runs on macOS 10.15); it adds the Node 22 APIs Node 20 lacks.
 const nodeTarget = process.env.SERVER_NODE_TARGET ?? "node22";
+// Baked into the bundle so the signed-gateway handshake can prove this is an official build (packages/core/src/center.ts reads it).
+// Only replaced when set: an empty value would freeze "" into the bundle and stop the environment variable from working at run time.
+const handshakeSecret = process.env.BAMBAO_HANDSHAKE_SECRET?.trim();
 const android = process.argv.includes("--android");
 const withPi = android || nodeTarget !== "node22" || process.env.SERVER_BUNDLE_PI === "1";
 const PI_SCOPE = "@earendil-works/";
@@ -76,6 +79,7 @@ const built = await build({
 	target: nodeTarget,
 	banner: nodeTarget === "node22" ? undefined : { js: 'import "./polyfills.js";' },
 	legalComments: "none",
+	...(handshakeSecret ? { define: { "process.env.BAMBAO_HANDSHAKE_SECRET": JSON.stringify(handshakeSecret) } } : {}),
 	plugins: [
 		{
 			name: "externalize-third-party",
