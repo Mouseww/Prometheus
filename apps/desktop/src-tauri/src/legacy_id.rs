@@ -107,7 +107,31 @@ pub fn migrate_all(parents: &[PathBuf]) -> Vec<(PathBuf, Outcome)> {
 }
 
 /// Entry point for the desktop app: call before the web view is created.
+/// On macOS the updater swaps the contents of the installed bundle but keeps its file name, so an app installed as
+/// `Prometheus.app` stays that on disk and Spotlight/Finder keep showing the old name. Rename the bundle to `Bambao.app`
+/// (a running bundle can be renamed safely). Skipped when the target exists or the folder is not writable.
+#[cfg(target_os = "macos")]
+fn rename_bundle() {
+    let Ok(exe) = std::env::current_exe() else { return };
+    // <dir>/<Name>.app/Contents/MacOS/<bin>
+    let Some(bundle) = exe.ancestors().nth(3) else { return };
+    if bundle.extension().and_then(|e| e.to_str()) != Some("app") {
+        return;
+    }
+    let Some(dir) = bundle.parent() else { return };
+    let target = dir.join("Bambao.app");
+    if bundle == target || target.exists() {
+        return;
+    }
+    match fs::rename(bundle, &target) {
+        Ok(()) => eprintln!("[bambao] renamed {} to Bambao.app", bundle.display()),
+        Err(e) => eprintln!("[bambao] could not rename {}: {e}", bundle.display()),
+    }
+}
+
 pub fn run() {
+    #[cfg(target_os = "macos")]
+    rename_bundle();
     let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from);
     let parents = identifier_parents(home.as_deref(), &|name| std::env::var_os(name).map(PathBuf::from));
     for (parent, outcome) in migrate_all(&parents) {

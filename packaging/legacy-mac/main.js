@@ -7,6 +7,12 @@ const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 
+// The menu and About box show the app name, which Electron takes from package.json. Keep the data folder where it was
+// (named after the old package name) so localStorage and settings survive the rename.
+const oldUserData = path.join(app.getPath("appData"), "prometheus-legacy-mac");
+app.setName("Bambao");
+app.setPath("userData", oldUserData);
+
 // A fixed port keeps the page origin (and so localStorage: settings, history) the same between launches.
 const PREFERRED_PORT = 17420;
 let server = null;

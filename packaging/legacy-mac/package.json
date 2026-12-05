@@ -1,5 +1,6 @@
 {
   "name": "prometheus-legacy-mac",
+  "productName": "Bambao",
   "version": "0.10.7",
   "private": true,
   "description": "Bambao for macOS 10.15: an Electron shell (bundled Chromium) around the same server and web UI",

@@ -375,6 +375,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 	}
 
 	async dispose(): Promise<void> {
+		this.center.dispose();
 		this.goals.dispose();
 		this.pi?.disposeSubscriptions();
 		for (const [id] of this.live) await this.closeSession(id);

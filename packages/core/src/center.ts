@@ -1,8 +1,13 @@
 import { AppError, BAMBAO_GATEWAY_ID, type CenterAnnouncement, type CenterLoginStart, type CenterStatus, type CenterVersionInfo, type GatewayConfig, type GatewayFormat, GATEWAY_FORMATS, type GatewayModel } from "@bambao/protocol";
 import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { dirname, join } from "node:path";
 import type { ConfigStore } from "./config.ts";
+import { SigningProxy, type Ticket } from "./center-proxy.ts";
+
+/** Baked into the build (BAMBAO_HANDSHAKE_SECRET at bundle time or in the environment); empty when the server does not ask for proof. */
+const HANDSHAKE_SECRET = process.env.BAMBAO_HANDSHAKE_SECRET ?? "";
+const HANDSHAKE_BACKOFF_MS = 5 * 60_000;
 
 export const DEFAULT_CENTER_URL = "https://bambao.us.goldras.edu.kg";
 
@@ -91,6 +96,10 @@ export class CenterService {
 	private readonly doFetch: typeof fetch;
 
 	private readonly opts: CenterOptions;
+	private ticketCache: Ticket | undefined;
+	private handshaking: Promise<Ticket | undefined> | undefined;
+	private handshakeFailedAt = 0;
+	private proxy: SigningProxy | undefined;
 
 	constructor(opts: CenterOptions) {
 		this.opts = opts;
@@ -214,6 +223,7 @@ export class CenterService {
 	}
 
 	private async clearLogin(): Promise<void> {
+		this.ticketCache = undefined;
 		const s = await this.load();
 		delete s.refreshToken;
 		delete s.accessToken;
@@ -383,6 +393,51 @@ export class CenterService {
 
 	// ---------- default gateway ----------
 
+	/**
+	 * Handshake ticket for signed gateway requests (docs §4.0). Undefined when signed out or when the server
+	 * refused us: a refusal means the proof secret is wrong, so it is not retried for a few minutes.
+	 */
+	private async ticket(force: boolean): Promise<Ticket | undefined> {
+		const s = await this.load();
+		if (!s.refreshToken) return undefined;
+		if (!force && this.ticketCache && Date.now() < this.ticketCache.renewAt) return this.ticketCache;
+		if (Date.now() - this.handshakeFailedAt < HANDSHAKE_BACKOFF_MS) return this.ticketCache;
+		this.handshaking ??= this.handshake().finally(() => {
+			this.handshaking = undefined;
+		});
+		return this.handshaking;
+	}
+
+	private async handshake(): Promise<Ticket | undefined> {
+		const ts = Math.floor(Date.now() / 1000);
+		const proof = HANDSHAKE_SECRET ? createHmac("sha256", HANDSHAKE_SECRET).update(String(ts)).digest("hex") : undefined;
+		try {
+			const r = asObj(await this.authed("POST", "/api/v1/gateway/handshake", { ts, ...(proof ? { proof } : {}) }));
+			const ticket = str(r.ticket);
+			const signKey = str(r.signKey);
+			if (!ticket || !signKey) throw new AppError("centerError", { code: "bad_handshake" });
+			// Tickets live an hour; renew ten minutes early.
+			this.ticketCache = { ticket, signKey, renewAt: Date.now() + Math.max(60, (num(r.expiresIn) ?? 3600) - 600) * 1000 };
+			this.handshakeFailedAt = 0;
+			return this.ticketCache;
+		} catch (err) {
+			// A flaky network is retried on the next request; a definite refusal backs off.
+			if (!(err instanceof AppError && err.code === "centerUnreachable")) this.handshakeFailedAt = Date.now();
+			return undefined;
+		}
+	}
+
+	/** Loopback URL the gateway is registered under, so every request is signed on its way out. */
+	private async signedBaseUrl(remote: string): Promise<string> {
+		this.proxy ??= new SigningProxy({ origin: new URL(remote).origin, ticket: (force) => this.ticket(force) });
+		const local = await this.proxy.start();
+		return `${local}${new URL(remote).pathname.replace(/\/+$/, "")}`;
+	}
+
+	dispose(): void {
+		this.proxy?.stop();
+	}
+
 	async setGatewayHidden(hidden: boolean): Promise<void> {
 		await this.opts.config.setCenterGatewayHidden(hidden);
 		if (hidden) await this.removeGateway();
@@ -456,7 +511,19 @@ export class CenterService {
 				},
 			];
 		});
-		const baseUrl = str(r.baseUrl) ?? `${this.baseUrl}/ai/api`;
+		let baseUrl = str(r.baseUrl) ?? `${this.baseUrl}/ai/api`;
+		// `handshake` in the config means the server only takes signed requests from Bambao clients.
+		const signed = Boolean(r.handshake && typeof r.handshake === "object");
+		if (signed) {
+			baseUrl = await this.signedBaseUrl(baseUrl);
+			if (s.refreshToken) void this.ticket(false);
+		}
+		// Further protocols the same key serves (Claude Code speaks Anthropic Messages, Codex OpenAI Responses).
+		const alternates: Partial<Record<GatewayFormat, string>> = {};
+		for (const [fmt, url] of Object.entries(asObj(r.alternates))) {
+			if (fmt === format || !(GATEWAY_FORMATS as readonly string[]).includes(fmt) || !str(url)) continue;
+			alternates[fmt as GatewayFormat] = signed ? await this.signedBaseUrl(url as string) : (url as string);
+		}
 		if (!models.length) {
 			// Nothing to offer yet; a gateway without models is invalid and would only confuse the picker.
 			await this.removeGateway();
@@ -470,6 +537,7 @@ export class CenterService {
 			auth: { type: "native" },
 			apiKey: s.refreshToken && s.gatewayKey ? s.gatewayKey : GUEST_KEY,
 			models,
+			...(Object.keys(alternates).length ? { alternates } : {}),
 			enabled: true,
 			readOnly: true,
 		};

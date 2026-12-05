@@ -2,7 +2,9 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createServer } from "node:http";
 import { CenterService } from "../src/center.ts";
+import { signRequest } from "../src/center-proxy.ts";
 import { ConfigStore } from "../src/config.ts";
 
 const dirs: string[] = [];
@@ -142,5 +144,35 @@ describe("CenterService", () => {
 	it("requires a login for account actions", async () => {
 		const { center } = await setup(base);
 		await expect(center.checkin()).rejects.toMatchObject({ code: "centerNotLoggedIn" });
+	});
+
+	it("signs gateway requests through a loopback proxy when the server asks for a handshake", async () => {
+		const seen: Record<string, string | string[] | undefined>[] = [];
+		const upstream = createServer((req, res) => {
+			seen.push({ ...req.headers, url: req.url });
+			res.end("{}");
+		});
+		await new Promise<void>((r) => upstream.listen(0, "127.0.0.1", () => r()));
+		const origin = `http://127.0.0.1:${(upstream.address() as { port: number }).port}`;
+		const signKey = Buffer.from("secret-key").toString("base64url");
+		const { center, config } = await setup((url, init) => {
+			if (url.pathname === "/api/v1/auth/token") return { body: { accessToken: "at", expiresIn: 900, refreshToken: "rt", gatewayKey: "bb-k", user: { id: "u1" } } };
+			if (url.pathname === "/api/v1/gateway/handshake") return { body: { ticket: "tk", signKey, expiresIn: 3600 } };
+			if (url.pathname === "/api/v1/gateway/config") return { body: { ...gatewayConfig, baseUrl: `${origin}/ai/api`, handshake: { path: "/api/v1/gateway/handshake", proof: false }, alternates: { "anthropic-messages": `${origin}/ai/api` } } };
+			return base(url, init);
+		});
+		await center.loginStart();
+		await center.loginPoll();
+		const g = config.gateways().find((x) => x.id === "bambao");
+		expect(g?.baseUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/ai\/api$/);
+		const res = await fetch(`${g?.baseUrl}/v1/models?x=1`, { headers: { authorization: "Bearer bb-k" } });
+		expect(res.status).toBe(200);
+		const h = seen[0] as Record<string, string>;
+		expect(h["x-bambao-ticket"]).toBe("tk");
+		expect(h.authorization).toBe("Bearer bb-k");
+		expect(h["x-bambao-sig"]).toBe(signRequest(signKey, "GET", "/ai/api/v1/models?x=1", Number(h["x-bambao-ts"]) * 1000).sig);
+		expect(g?.alternates?.["anthropic-messages"]).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/ai\/api$/);
+		center.dispose();
+		upstream.close();
 	});
 });
