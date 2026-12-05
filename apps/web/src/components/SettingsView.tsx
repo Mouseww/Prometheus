@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowUp, BarChart3, ChevronLeft, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Share2, Shield, Sparkles, Sun, SlidersHorizontal, Terminal } from "lucide-react";
+import { ArrowUp, BarChart3, ChevronLeft, Blocks, Bug, Boxes, Bot, Info, Cable, Check, FolderOpen, Globe, Laptop, Layers, Mic, Moon, Network, Package, Palette, MessageCircle, MessagesSquare, Plug, Server, Share2, Shield, Sparkles, Sun, SlidersHorizontal, Terminal, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isAndroid, isDesktopShell, isTauri, loadMode } from "../lib/backend.ts";
@@ -20,6 +20,7 @@ import { McpView } from "./McpView.tsx";
 import { NetworkSettings } from "./NetworkSettings.tsx";
 import { SharesSettings } from "./share/SharesSettings.tsx";
 import { AgentsSettings } from "./AgentsSettings.tsx";
+import { AccountView } from "./AccountView.tsx";
 import { AboutView } from "./AboutView.tsx";
 import { RuntimesSettings } from "./RuntimesSettings.tsx";
 import { PlatformsView } from "./PlatformsView.tsx";
@@ -40,6 +41,7 @@ const M = defineMessages({
 	zh: {
 		general: "通用",
 		agents: "Agent",
+		account: "Bambao 账号",
 		gateways: "AI 网关",
 		mcp: "MCP",
 		connectors: "连接器",
@@ -175,6 +177,7 @@ const M = defineMessages({
 	en: {
 		general: "General",
 		agents: "Agents",
+		account: "Bambao account",
 		gateways: "AI Gateways",
 		mcp: "MCP",
 		connectors: "Connectors",
@@ -924,6 +927,7 @@ const TAB_GROUPS: { id: SettingsTab; icon: typeof Network; plugin?: string; loca
 		{ id: "appearance", icon: Palette },
 		{ id: "chat", icon: MessagesSquare },
 		{ id: "agents", icon: Bot },
+		{ id: "account", icon: UserRound },
 		{ id: "gateways", icon: Network },
 		{ id: "voice", icon: Mic, plugin: "voice" },
 		{ id: "channels", icon: MessageCircle, plugin: "assistant" },
@@ -1010,6 +1014,7 @@ export function SettingsView() {
 				{tab === "appearance" && <AppearanceSettings />}
 				{tab === "chat" && <ChatSettings />}
 				{tab === "agents" && <AgentsSettings />}
+				{tab === "account" && <AccountView />}
 				{tab === "gateways" && <GatewaysView />}
 				{tab === "mcp" && <McpView />}
 				{tab === "connectors" && <ConnectorsView />}

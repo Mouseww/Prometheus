@@ -1,3 +1,4 @@
+import { CenterLoginDialog } from "./components/AccountView.tsx";
 import clsx from "clsx";
 import { LoaderCircle } from "lucide-react";
 import { type ReactNode, Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -584,6 +585,7 @@ export function App() {
 				</>
 			)}
 			<DialogHost />
+			<CenterLoginDialog />
 			<ProfileHost />
 			<AppDialogHost />
 			<ContextMenuHost />

@@ -868,6 +868,53 @@ export interface GatewayConfig {
 	 * `format`/`baseUrl` stay the primary one (used by PI and as the fallback).
 	 */
 	alternates?: Partial<Record<GatewayFormat, string>>;
+	/** Managed by Bambao itself (the default Bambao gateway): clients may not edit or delete it, and sync leaves it out. */
+	readOnly?: boolean;
+}
+
+/** Id of the default gateway registered after signing in to BamBao.Center. */
+export const BAMBAO_GATEWAY_ID = "bambao";
+
+export interface CenterAnnouncement {
+	id: string;
+	title: string;
+	body?: string;
+}
+
+export interface CenterVersionInfo {
+	latest?: string;
+	minimum?: string;
+	downloadUrl?: string;
+	updateAvailable: boolean;
+	mustUpdate: boolean;
+}
+
+/** The account side of BamBao.Center. Signing in is optional; everything local works without it. */
+export interface CenterStatus {
+	baseUrl: string;
+	/** Account page of the web portal (recharge, orders). */
+	portalUrl: string;
+	loggedIn: boolean;
+	user?: { id: string; nickname?: string };
+	points?: number;
+	/** null: check-in is switched off on the server. */
+	checkin?: { today: boolean; streak: number; nextReward: number } | null;
+	/** True when the server could not be reached; the cached login is kept. */
+	offline?: boolean;
+	/** Whether the default gateway is registered locally. */
+	gatewayReady: boolean;
+	/** The user hid the default gateway. */
+	gatewayHidden: boolean;
+	announcements: CenterAnnouncement[];
+	version?: CenterVersionInfo;
+}
+
+export interface CenterLoginStart {
+	userCode: string;
+	verifyUrl: string;
+	/** Seconds between polls. */
+	interval: number;
+	expiresIn: number;
 }
 
 /** Every protocol a gateway can be reached over, primary first. */
@@ -1674,6 +1721,17 @@ export interface RpcMethods {
 	"gateway.piList": { params: Record<string, never>; result: PiGatewayInfo[] };
 	/** Import the named PI providers (all importable ones when `ids` is omitted); returns the ids imported. */
 	"gateway.piImport": { params: { ids?: string[] }; result: { imported: string[]; skipped: { id: string; reason: string }[] } };
+
+	/** Account state of BamBao.Center. Works without a login (announcements, version); `refresh` forces a reload from the server. */
+	"center.status": { params: { refresh?: boolean }; result: CenterStatus };
+	/** Begin the device-code login; open `verifyUrl`, then poll `center.loginPoll`. */
+	"center.loginStart": { params: Record<string, never>; result: CenterLoginStart };
+	"center.loginPoll": { params: Record<string, never>; result: { state: "pending" | "done" | "expired" | "denied" } };
+	/** Show or hide the default Bambao gateway in the model list. Shown by default, also when signed out. */
+	"center.setGatewayHidden": { params: { hidden: boolean }; result: null };
+	"center.logout": { params: Record<string, never>; result: null };
+	"center.checkin": { params: Record<string, never>; result: { reward: number; streak: number; balance: number } };
+	"center.redeem": { params: { code: string }; result: { points: number; balance: number } };
 
 	/** AI vendors that can be signed in to with OAuth (subscription plans), and whether each one is. */
 	"subscription.list": { params: Record<string, never>; result: SubscriptionInfo[] };

@@ -7,8 +7,10 @@ import type { GatewayAuth, GatewayConfig, GatewayFormat, GatewayModel, GatewayPr
 import { localizeError } from "../lib/errors.ts";
 import { defineMessages, useT } from "../lib/i18n.ts";
 import { usePrefs } from "../lib/prefs.ts";
-import { call, refreshModels, toast } from "../lib/store.ts";
+import { loadCenter } from "../lib/center.ts";
+import { call, openSettings, refreshModels, toast } from "../lib/store.ts";
 import { Badge, Button, Empty, Field, Input, PageHeader, Select } from "./ui.tsx";
+import { CenterGuideCard } from "./AccountView.tsx";
 import { SubscriptionLogins } from "./SubscriptionLogins.tsx";
 
 const M = defineMessages({
@@ -27,6 +29,7 @@ const M = defineMessages({
 		emptyTitle: "还没有网关",
 		emptyBody: "添加一个网关后，它的模型会立即出现在对话的模型选择器中。PI 自带的 /login 账号同样可用。",
 		subscriptions: "订阅登录",
+		managed: "账号托管",
 		modelCount: "{n} 模型",
 		saved: "已保存网关 {name}",
 		confirmDelete: "删除网关「{name}」？",
@@ -113,6 +116,7 @@ const M = defineMessages({
 		emptyTitle: "No gateways yet",
 		emptyBody: "Once added, a gateway's models appear right away in the chat model picker. Accounts from PI's /login work too.",
 		subscriptions: "Subscription sign-in",
+		managed: "Managed",
 		modelCount: "{n} models",
 		saved: "Saved gateway {name}",
 		confirmDelete: "Delete gateway \"{name}\"?",
@@ -247,6 +251,7 @@ export function GatewaysView() {
 	};
 	useEffect(() => {
 		void load();
+		void loadCenter({ once: true });
 	}, []);
 
 	return (
@@ -270,6 +275,7 @@ export function GatewaysView() {
 			/>
 			<div className="flex min-h-0 flex-1">
 				<div className={clsx("min-h-0 overflow-y-auto p-4 @3xl:p-6", editing || picking || piOpen || subsOpen ? "hidden w-96 shrink-0 border-r hairline @4xl:block" : "flex-1")}>
+					<CenterGuideCard className="mb-4" />
 					{list.length === 0 ? (
 						<Empty icon={<Network className="size-5" />} title={t("emptyTitle")}>
 							{t("emptyBody")}
@@ -281,6 +287,8 @@ export function GatewaysView() {
 									key={g.id}
 									type="button"
 									onClick={() => {
+										// The default Bambao gateway is managed by the account, not edited here.
+										if (g.readOnly) return openSettings("account");
 										show(null);
 										setEditing({ gateway: structuredClone(g), isNew: false });
 									}}
@@ -299,6 +307,7 @@ export function GatewaysView() {
 										<Badge tone="ember">{gatewayFormats(g).join(" + ")}</Badge>
 										<Badge>{t(AUTH_LABEL[g.auth.type])}</Badge>
 										<Badge tone="sky">{t("modelCount", { n: g.models.length })}</Badge>
+										{g.readOnly && <Badge tone="moss">{t("managed")}</Badge>}
 									</div>
 								</button>
 							))}

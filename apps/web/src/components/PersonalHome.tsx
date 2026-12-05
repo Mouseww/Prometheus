@@ -10,6 +10,8 @@ import { onPluginChange, openSession, type PendingQuestion, pluginCall, refreshC
 import { delegatedRuns, delegationTitle, samePath } from "../lib/spaces.ts";
 import { answerStar, REPO_URL, useStar } from "../lib/star.ts";
 import { openExternal } from "../lib/links.ts";
+import { CenterGuideCard } from "./AccountView.tsx";
+import { loadCenter } from "../lib/center.ts";
 import { Badge, Button, HeroMark } from "./ui.tsx";
 import { Mentions, SlashCommands, SuggestionPanel } from "./suggestions.tsx";
 
@@ -302,6 +304,7 @@ export function PersonalHome() {
 	}, []);
 	useEffect(() => {
 		void load();
+		void loadCenter({ once: true });
 		const offA = onPluginChange("assistant", () => void load());
 		const offB = onPluginChange("automations", () => void load());
 		// Skills are added and switched off in Settings: the cards follow.
@@ -673,6 +676,8 @@ export function PersonalHome() {
 							</div>
 						</form>
 					</div>
+					{/* Signing in is optional; the card is dismissible for good. See lib/center.ts. */}
+					<CenterGuideCard />
 					{/* The one and only ask for a star: shown at most once per machine, only after runs have actually
 					    finished on a couple of different days, and never while a run is going. Answering it — either way —
 					    silences it forever. See lib/star.ts. */}

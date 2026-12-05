@@ -51,6 +51,8 @@ export interface BambaoConfig {
 	worktreeAutoPull: boolean;
 	/** Chats untouched for more than this many days drop out of the session list; 0 keeps everything. */
 	recycleDays: number;
+	/** The user hid the default Bambao gateway; it is then never registered. */
+	centerGatewayHidden: boolean;
 }
 
 function normalizeNetwork(raw: Partial<NetworkConfig> | undefined): NetworkConfig {
@@ -68,7 +70,7 @@ export function defaultDataDir(): string {
 	return resolveDataDir().dataDir;
 }
 
-const EMPTY: BambaoConfig = { gateways: [], agents: [], plugins: [], disabledPlugins: [], pluginSettings: {}, network: normalizeNetwork(undefined), workspaceRoot: "", defaultAgent: "", defaultPermission: "", defaultThinking: "", goalTurns: 0, compactPercent: 0, worktreeMode: "", worktreeDefault: true, worktreeStrategy: "", worktreeAutoPull: false, recycleDays: 0 };
+const EMPTY: BambaoConfig = { gateways: [], agents: [], plugins: [], disabledPlugins: [], pluginSettings: {}, network: normalizeNetwork(undefined), workspaceRoot: "", defaultAgent: "", defaultPermission: "", defaultThinking: "", goalTurns: 0, compactPercent: 0, worktreeMode: "", worktreeDefault: true, worktreeStrategy: "", worktreeAutoPull: false, recycleDays: 0, centerGatewayHidden: false };
 
 /** config.json holds API keys, so it is always written owner-only. */
 export class ConfigStore {
@@ -102,6 +104,7 @@ export class ConfigStore {
 				worktreeStrategy: typeof raw.worktreeStrategy === "string" ? raw.worktreeStrategy : "",
 				worktreeAutoPull: raw.worktreeAutoPull === true,
 				recycleDays: typeof raw.recycleDays === "number" && raw.recycleDays >= 1 ? Math.floor(raw.recycleDays) : 0,
+				centerGatewayHidden: raw.centerGatewayHidden === true,
 				goalTurns: typeof raw.goalTurns === "number" && raw.goalTurns >= 1 ? Math.floor(raw.goalTurns) : 0,
 				// Out-of-range values are dropped rather than clamped: the caller falls back to the default.
 				compactPercent:
@@ -129,6 +132,11 @@ export class ConfigStore {
 
 	async setNetwork(next: NetworkConfig): Promise<void> {
 		this.config.network = normalizeNetwork(next);
+		await this.persist();
+	}
+
+	async setCenterGatewayHidden(hidden: boolean): Promise<void> {
+		this.config.centerGatewayHidden = hidden;
 		await this.persist();
 	}
 

@@ -75,6 +75,7 @@ import { cleanSyncSettings, emptyReport, pickSyncSettings, SyncLedger } from "./
 import { installOptionalPackage, isOptionalPackage, OPTIONAL_PACKAGES, type OptionalPackageId, optionalPackageStatus, uninstallOptionalPackage } from "./optional-packages.ts";
 import { isPiMissing, piAgentDir } from "./pi-paths.ts";
 import { buildHandoff, handoffBlock } from "./agent/handoff.ts";
+import { CenterService } from "./center.ts";
 import { GatewayRelay } from "./agent/relay/gateway-relay.ts";
 import { SessionIndex } from "./agent/session-index.ts";
 import { firstUserText } from "./first-text.ts";
@@ -224,6 +225,7 @@ export class BambaoHost {
 	private readonly titling = new Set<string>();
 	private readonly listener: HostListener;
 	private readonly workspaces: WorkspaceStore;
+	private readonly center: CenterService;
 	private readonly worktrees: WorktreeManager;
 	private readonly index: SessionIndex;
 	private readonly syncLedger: SyncLedger;
@@ -273,6 +275,15 @@ export class BambaoHost {
 		this.cwd = options.cwd ?? process.cwd();
 		this.listener = options.listener;
 		this.workspaces = new WorkspaceStore(join(runtime.dataDir, "workspaces.json"));
+		this.center = new CenterService({
+			dataDir: runtime.dataDir,
+			config: runtime.config,
+			version: BAMBAO_VERSION,
+			gatewayChanged: () => {
+				this.pi?.syncGateways();
+				this.listener.gatewaysChanged();
+			},
+		});
 		this.worktrees = new WorktreeManager(runtime.dataDir);
 		this.syncLedger = new SyncLedger(join(runtime.dataDir, "sessions", "sync-ledger.json"));
 		this.index = new SessionIndex(join(runtime.dataDir, "sessions", "index.json"));
@@ -285,6 +296,7 @@ export class BambaoHost {
 			workspaceOfDir: (dir) => workspaceId(this.worktrees.rootOf(dir.trim())),
 			modeOf: (id) => this.live.get(id)?.gate.mode,
 		});
+		void this.center.syncGateway().catch(() => {});
 		runtime.plugins.reloadSessions = () => this.reloadSessions();
 		runtime.plugins.workspaces = async () => (await this.workspaces.list()).map((w) => ({ id: w.id, path: w.path, name: w.name }));
 		runtime.plugins.hostProviders.push(async (req) => {
@@ -1827,12 +1839,14 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 
 		"gateway.list": () => this.runtime.config.gateways().map(redactGateway),
 		"gateway.save": async ({ gateway }) => {
+			if (gateway.readOnly || this.runtime.config.gateways().find((g) => g.id === gateway.id)?.readOnly) throw new AppError("gatewayReadOnly");
 			const saved = await this.runtime.config.saveGateway(gateway);
 			this.pi?.syncGateways();
 			this.listener.gatewaysChanged();
 			return redactGateway(saved);
 		},
 		"gateway.delete": async ({ id }) => {
+			if (this.runtime.config.gateways().find((g) => g.id === id)?.readOnly) throw new AppError("gatewayReadOnly");
 			await this.runtime.config.deleteGateway(id);
 			this.pi?.syncGateways();
 			this.listener.gatewaysChanged();
@@ -1903,6 +1917,20 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 			}
 			return { source, defaults: matchModelDefaults(catalog, models) };
 		},
+		"center.status": ({ refresh }) => this.center.status(refresh === true),
+		"center.loginStart": () => this.center.loginStart(),
+		"center.loginPoll": () => this.center.loginPoll(),
+		"center.setGatewayHidden": async ({ hidden }) => {
+			await this.center.setGatewayHidden(hidden);
+			return null;
+		},
+		"center.logout": async () => {
+			await this.center.logout();
+			return null;
+		},
+		"center.checkin": () => this.center.checkin(),
+		"center.redeem": ({ code }) => this.center.redeem(code),
+
 		"gateway.piList": async () => {
 			const existing = new Set(this.runtime.config.gateways().map((g) => g.id));
 			return ((await this.pi?.readPiGateways()) ?? []).map(({ gateway: g, missingKey }) => ({
@@ -1953,7 +1981,7 @@ ${extras.map((p) => `- ${p}`).join("\n")}` }, guidelines: [] } };
 		"sync.export": async ({ scopes }) => {
 			const want = new Set(scopes);
 			return {
-				...(want.has("gateways") ? { gateways: this.runtime.config.gateways() } : {}),
+				...(want.has("gateways") ? { gateways: this.runtime.config.gateways().filter((g) => !g.readOnly) } : {}),
 				...(want.has("settings") ? { settings: pickSyncSettings(this.hostSettings()) } : {}),
 				...(want.has("projects") ? { projects: (await this.workspaces.list()).map((w) => ({ path: w.path, name: w.name, ...(w.extraPaths?.length ? { extraPaths: w.extraPaths } : {}) })) } : {}),
 				...(want.has("sessions") ? { sessionList: await this.listSessions() } : {}),
