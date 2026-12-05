@@ -36,6 +36,7 @@ const base: Handler = (url) => {
 	if (url.pathname === "/api/v1/auth/device") return { body: { deviceCode: "dc", userCode: "ABCD", verifyUrl: "https://center.test/verify", interval: 3, expiresIn: 600 } };
 	if (url.pathname === "/api/v1/announcements") return { body: { items: [{ id: "a", title: "Hello", body: "World" }] } };
 	if (url.pathname === "/api/v1/client/version") return { body: { latest: "1.3.0", minimum: "1.0.0", updateAvailable: true, mustUpdate: false } };
+	if (url.pathname === "/api/v1/promo") return { body: { pointsPerUsd: 1000, models: [{ id: "m1", in1k: 2.5, out1k: 10 }] } };
 	if (url.pathname === "/api/v1/gateway/config") return { body: gatewayConfig };
 	if (url.pathname === "/api/v1/me") return { body: { user: { id: "u1", nickname: "Ann" }, points: { balance: 42 }, checkin: { today: false, streak: 2, nextReward: 5 } } };
 	return { status: 404, body: { code: "not_found" } };
@@ -49,6 +50,12 @@ describe("CenterService", () => {
 		expect(s.announcements[0]?.title).toBe("Hello");
 		expect(s.version?.updateAvailable).toBe(true);
 		expect(calls.some((c) => c.includes("/me"))).toBe(false);
+	});
+
+	it("pulls context and price info from the server, so users set nothing locally", async () => {
+		const { center, config } = await setup(base);
+		await center.status();
+		expect(config.gateways()[0]?.models[0]).toMatchObject({ id: "m1", contextWindow: 100000, maxTokens: 8000, reasoning: true, cost: { input: 2.5, output: 10 } });
 	});
 
 	it("stays usable when the server is down", async () => {

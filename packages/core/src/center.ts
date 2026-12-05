@@ -18,6 +18,8 @@ interface CenterState {
 	user?: { id: string; nickname?: string };
 	/** Last /gateway/config, so the models stay visible when signed out or offline. */
 	cachedConfig?: Json;
+	/** Last /promo, for model prices. */
+	cachedPromo?: Json;
 }
 
 class CenterHttpError extends Error {
@@ -406,6 +408,29 @@ export class CenterService {
 			await this.save();
 		} else r = s.cachedConfig;
 		if (!r) return;
+		// Model prices (points per 1k tokens) come from the public promo page; cost is USD per 1M tokens.
+		let promo: Json | undefined;
+		try {
+			promo = asObj(await this.http("GET", "/api/v1/promo"));
+			if (!Array.isArray(promo.models)) promo = undefined;
+		} catch {
+			promo = undefined;
+		}
+		if (promo) {
+			s.cachedPromo = promo;
+			await this.save();
+		} else promo = s.cachedPromo;
+		const perUsd = num(promo?.pointsPerUsd) ?? 0;
+		const prices = new Map<string, { input: number; output: number }>();
+		if (perUsd > 0) {
+			for (const raw of Array.isArray(promo?.models) ? (promo?.models as unknown[]) : []) {
+				const m = asObj(raw);
+				const id = str(m.id);
+				const i = num(m.in1k);
+				const o = num(m.out1k);
+				if (id && i !== undefined && o !== undefined) prices.set(id, { input: (i / perUsd) * 1000, output: (o / perUsd) * 1000 });
+			}
+		}
 		if (s.refreshToken && !s.gatewayKey) {
 			// The key is only shown at login; this device lost it, so mint a new one.
 			const k = asObj(await this.authed("POST", "/api/v1/gateway/key/rotate"));
@@ -427,6 +452,7 @@ export class CenterService {
 					...(num(m.maxTokens) ? { maxTokens: num(m.maxTokens) } : {}),
 					reasoning: m.reasoning === true,
 					vision: m.vision === true,
+					...(prices.has(id) ? { cost: { ...(prices.get(id) as { input: number; output: number }), cacheRead: 0, cacheWrite: 0 } } : {}),
 				},
 			];
 		});
